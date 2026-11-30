@@ -233,7 +233,7 @@ function RecipeCard({
             color: style.ink,
           }}
         >
-          {recipe.category} · {recipe.minutes} min
+          {recipe.comfort ? "Comfort" : recipe.category} · {recipe.minutes} min
         </p>
         <h3 style={{ fontFamily: DISPLAY, fontSize: "0.98rem", lineHeight: 1.3, fontWeight: 600, margin: 0, color: C.heading }}>
           {recipe.title}
@@ -325,7 +325,7 @@ function RecipeDetail({
             color: style.ink,
           }}
         >
-          {recipe.category}
+          {recipe.category}{recipe.comfort ? " · Comfort food" : ""}
         </p>
         <h1 style={{ fontFamily: DISPLAY, fontSize: "1.65rem", lineHeight: 1.2, fontWeight: 600, margin: "0 0 8px", color: C.heading }}>
           {recipe.title}
@@ -346,7 +346,7 @@ function RecipeDetail({
       </div>
 
       <section style={card}>
-        <h2 style={label}>Why it's nourishing</h2>
+        <h2 style={label}>{recipe.comfort ? "Why we love it" : "Why it's nourishing"}</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
           {recipe.nutrients.map((n) => (
             <span
@@ -479,7 +479,7 @@ interface RecipesPageProps {
 
 export default function RecipesPage({ onBack }: RecipesPageProps) {
   const [openId, setOpenId] = useState<string | null>(getRecipeIdFromHash);
-  const [filter, setFilter] = useState<RecipeCategory | "All" | "Saved">("All");
+  const [filter, setFilter] = useState<RecipeCategory | "All" | "Comfort food" | "Saved">("All");
   const [saved, setSaved] = useState<string[]>(readSaved);
 
   useEffect(() => {
@@ -502,7 +502,9 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
       ? recipes
       : filter === "Saved"
         ? recipes.filter((r) => saved.includes(r.id))
-        : recipes.filter((r) => r.category === filter);
+        : filter === "Comfort food"
+          ? recipes.filter((r) => r.comfort)
+          : recipes.filter((r) => r.category === filter);
 
   return (
     <div
@@ -540,7 +542,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
               Fertility-Friendly Recipes
             </h1>
             <p style={{ fontSize: "1rem", color: C.muted, margin: "0 0 18px", lineHeight: 1.6 }}>
-              Simple, wholesome meals packed with nutrients that are often recommended while trying to conceive.
+              Nourishing meals and cosy favourites for every kind of day. You don't need to eat perfectly: balance matters far more than any single meal.
             </p>
 
             <div
@@ -559,8 +561,8 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
             >
               <span aria-hidden="true" style={{ color: C.accent }}>✦</span>
               <span>
-                No single food can guarantee results, so be gentle with yourself. These are everyday healthy-eating
-                ideas, not medical advice. Check with your clinic about diet and supplements during treatment.
+                No single food can make or break your treatment, so enjoy what you eat and be gentle with yourself.
+                These are everyday ideas, not medical advice. Check with your clinic about diet and supplements.
               </span>
             </div>
 
@@ -569,7 +571,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
               aria-label="Filter recipes"
               style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px", scrollbarWidth: "none" }}
             >
-              {(["All", ...RECIPE_CATEGORIES, "Saved"] as const).map((f) => (
+              {(["All", "Comfort food", ...RECIPE_CATEGORIES, "Saved"] as const).map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f} style={pill(filter === f)}>
                   {f === "Saved" ? `♡ Saved${saved.length ? ` (${saved.length})` : ""}` : f}
                 </button>

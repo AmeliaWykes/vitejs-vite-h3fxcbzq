@@ -280,7 +280,7 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
           </button>
         </div>
         <p style={{ fontSize: "0.9rem", color: "#766858", margin: "0 0 14px", lineHeight: 1.5 }}>
-          Simple, nourishing meals for every part of your day.
+          From nourishing bowls to cosy comfort food.
         </p>
 
         <div
@@ -335,7 +335,7 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
                       color: style.ink,
                     }}
                   >
-                    {recipe.category} · {recipe.minutes} min
+                    {recipe.comfort ? "Comfort" : recipe.category} · {recipe.minutes} min
                   </p>
                   <h3
                     style={{
