@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a mug of golden turmeric milk with cinnamon sticks and a jar of honey">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4eef2"/><stop offset="1" stop-color="#e2d2df"/></linearGradient>
+    
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#ecdde8" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#ecdde8" opacity="0.6"/>
+
+  <g transform="translate(334 258) rotate(-62) scale(1.0)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(80 56) scale(1.0)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#b98fae"/><path transform="translate(326 48) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#b98fae"/><circle cx="104" cy="112" r="3" fill="#b98fae"/>
+  <ellipse cx="196" cy="254" rx="86" ry="12" fill="#000" opacity="0.07"/>
+  <g transform="translate(190 196) scale(1)"><g fill="none" stroke="#c9b6c6" stroke-width="3" stroke-linecap="round" opacity="0.8"><path d="M-14 -60 c -6 8, 6 12, 0 22"/><path d="M2 -66 c -6 8, 6 12, 0 22"/><path d="M18 -60 c -6 8, 6 12, 0 22"/></g><path d="M38 -22 C 62 -22, 62 16, 34 14" fill="none" stroke="#fffaf2" stroke-width="10" stroke-linecap="round"/><path d="M-42 -32 L 42 -32 L 36 36 C 34 46, 26 50, 16 50 L -16 50 C -26 50, -34 46, -36 36 Z" fill="#fffaf2"/><ellipse cx="0" cy="-32" rx="42" ry="11" fill="#fffaf2"/><ellipse cx="0" cy="-31" rx="36" ry="8" fill="#f0b440"/></g>
+  <path d="M168 164 C 180 158, 196 170, 210 162" stroke="#f7d27a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g fill="#8a5a33"><circle cx="176" cy="166" r="1.3"/><circle cx="202" cy="162" r="1.3"/><circle cx="190" cy="168" r="1.1"/></g>
+  <g transform="translate(286 232) rotate(-14)"><rect x="-30" y="-5" width="60" height="10" rx="5" fill="#a8693a"/><rect x="-26" y="5" width="56" height="10" rx="5" fill="#8f5a2f"/></g>
+  <g transform="translate(104 220)"><rect x="-22" y="-24" width="44" height="46" rx="10" fill="#f1b53c" opacity="0.9"/><rect x="-24" y="-32" width="48" height="12" rx="4" fill="#c99a74"/>
+    <path d="M14 -30 L 30 -56" stroke="#c99a74" stroke-width="4" stroke-linecap="round"/><ellipse cx="32" cy="-60" rx="7" ry="5" fill="#c99a74" transform="rotate(-58 32 -60)"/></g>
+
+</svg>

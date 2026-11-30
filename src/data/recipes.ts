@@ -1,4 +1,4 @@
-export type RecipeCategory = "Breakfast" | "Lunch" | "Dinner" | "Snacks";
+export type RecipeCategory = "Breakfast" | "Lunch" | "Dinner" | "Snacks" | "Drinks";
 
 export interface Recipe {
   id: string;
@@ -16,7 +16,7 @@ export interface Recipe {
   comfort?: boolean;
 }
 
-export const RECIPE_CATEGORIES: RecipeCategory[] = ["Breakfast", "Lunch", "Dinner", "Snacks"];
+export const RECIPE_CATEGORIES: RecipeCategory[] = ["Breakfast", "Lunch", "Dinner", "Snacks", "Drinks"];
 
 export const recipes: Recipe[] = [
   {
@@ -121,6 +121,54 @@ export const recipes: Recipe[] = [
     tip: "Add the granola just before eating so it stays crunchy.",
   },
   {
+    id: "berry-spinach-smoothie",
+    title: "Berry & Spinach Smoothie",
+    description: "For mornings when you're not very hungry.",
+    category: "Breakfast",
+    minutes: 5,
+    serves: 1,
+    nutrients: ["Folate", "Fibre", "Calcium"],
+    why: "A gentle way to start the day. The berries hide the spinach, which adds folate, and yoghurt and oats make it filling.",
+    ingredients: [
+      "A large handful of spinach",
+      "100g frozen mixed berries",
+      "½ banana",
+      "2 tbsp Greek yoghurt",
+      "1 tbsp rolled oats",
+      "200ml milk (any kind)",
+    ],
+    method: [
+      "Put everything in a blender.",
+      "Blend until smooth, adding a splash more milk if it's too thick.",
+      "Pour into a glass and enjoy straight away.",
+    ],
+    tip: "Freeze ripe banana halves so they're ready for smoothies.",
+  },
+  {
+    id: "avocado-toast-egg",
+    title: "Avocado Toast with a Poached Egg",
+    description: "A café-style breakfast, made at home.",
+    category: "Breakfast",
+    minutes: 10,
+    serves: 1,
+    nutrients: ["Healthy fats", "Protein", "Folate"],
+    why: "Avocado gives you healthy fats and folate, and an egg adds protein to keep you full until lunch.",
+    ingredients: [
+      "1 slice sourdough or wholegrain bread",
+      "½ ripe avocado",
+      "1 egg",
+      "A squeeze of lemon",
+      "Chilli flakes and black pepper (optional)",
+    ],
+    method: [
+      "Bring a small pan of water to a gentle simmer.",
+      "Crack in the egg and poach for 3–4 minutes, or longer for a firm yolk.",
+      "Meanwhile, toast the bread and mash the avocado with lemon, salt and pepper.",
+      "Spread the avocado on the toast and top with the egg and a pinch of chilli.",
+    ],
+    tip: "In the UK, eggs with the British Lion stamp are safe to eat runny. Otherwise, cook until the yolk is firm.",
+  },
+  {
     id: "lentil-roasted-veg-salad",
     title: "Mediterranean Lentil & Roasted Veg Salad",
     description: "Colourful, filling and great for packed lunches.",
@@ -198,6 +246,54 @@ export const recipes: Recipe[] = [
       "Microwave for 8–10 minutes, turning halfway, until soft in the middle.",
       "For crispy skin, finish in a hot oven for 10 minutes (optional).",
       "Warm the beans, split the potato, add the butter, then top with beans and cheese.",
+    ],
+  },
+  {
+    id: "chicken-avocado-wrap",
+    title: "Chicken, Avocado & Salad Wrap",
+    description: "Quick to make and easy to pack for work.",
+    category: "Lunch",
+    minutes: 10,
+    serves: 1,
+    nutrients: ["Protein", "Healthy fats", "Fibre"],
+    why: "Lean chicken gives you protein, avocado adds healthy fats, and a wholemeal wrap brings fibre. Filling without feeling heavy.",
+    ingredients: [
+      "1 wholemeal tortilla wrap",
+      "80g cooked chicken, sliced",
+      "½ avocado, sliced",
+      "A handful of salad leaves",
+      "A few cherry tomatoes, halved",
+      "1 tbsp Greek yoghurt mixed with a squeeze of lemon",
+    ],
+    method: [
+      "Spread the lemony yoghurt over the wrap.",
+      "Layer the leaves, chicken, avocado and tomatoes down the middle.",
+      "Fold in the sides, roll up tightly and cut in half.",
+    ],
+    tip: "Use chicken that's been fully cooked and kept in the fridge. Leftover roast chicken is perfect.",
+  },
+  {
+    id: "veggie-omelette",
+    title: "Cheesy Veggie Omelette",
+    description: "Ready in 10 minutes with whatever veg you have.",
+    category: "Lunch",
+    minutes: 10,
+    serves: 1,
+    nutrients: ["Protein", "Choline", "Vitamin C"],
+    why: "Eggs are packed with protein and choline, and the peppers and spinach add vitamin C and folate.",
+    ingredients: [
+      "2–3 eggs",
+      "½ pepper, finely chopped",
+      "A handful of spinach",
+      "2 spring onions, sliced",
+      "20g grated cheddar",
+      "1 tsp oil or butter",
+    ],
+    method: [
+      "Soften the pepper and spring onions in the oil for 3 minutes, then add the spinach to wilt.",
+      "Whisk the eggs with a pinch of salt and pour over the veg.",
+      "Cook gently, pulling the edges in, until the egg is set all the way through.",
+      "Sprinkle with cheese, fold in half and slide onto a plate.",
     ],
   },
   {
@@ -543,6 +639,75 @@ export const recipes: Recipe[] = [
       "Chill for 15 minutes until set.",
     ],
     tip: "Dark chocolate contains a little caffeine (roughly 25mg in 50g), so count it towards your 200mg a day.",
+  },
+  {
+    id: "golden-milk",
+    title: "Golden Milk",
+    description: "A warm, spiced, caffeine-free mug for winding down.",
+    category: "Drinks",
+    minutes: 5,
+    serves: 1,
+    nutrients: ["Caffeine-free", "Calcium"],
+    why: "A soothing, caffeine-free alternative to an evening coffee, with warming spices and calcium from the milk.",
+    ingredients: [
+      "250ml milk (any kind)",
+      "½ tsp ground turmeric",
+      "¼ tsp ground cinnamon",
+      "A pinch of ground ginger and black pepper",
+      "1 tsp honey",
+    ],
+    method: [
+      "Gently heat the milk and spices in a small pan, whisking, until steaming. Don't let it boil.",
+      "Stir in the honey.",
+      "Pour into your favourite mug.",
+    ],
+    tip: "Turmeric used as a spice like this is fine. Check with your clinic before taking any turmeric supplements.",
+  },
+  {
+    id: "ginger-lemon-tea",
+    title: "Fresh Ginger & Lemon Tea",
+    description: "Bright, warming and caffeine-free.",
+    category: "Drinks",
+    minutes: 5,
+    serves: 1,
+    nutrients: ["Caffeine-free", "Hydrating"],
+    why: "A simple, cosy way to drink more water, with no caffeine at all.",
+    ingredients: [
+      "A thumb-sized piece of fresh ginger, sliced",
+      "2 slices of lemon",
+      "1 tsp honey (optional)",
+      "Boiling water",
+    ],
+    method: [
+      "Put the ginger and lemon in a mug.",
+      "Pour over boiling water and leave to steep for 5 minutes.",
+      "Stir in honey to taste.",
+    ],
+    tip: "Many herbal teas are fine to enjoy, but check with your clinic if you're unsure about a particular herb.",
+  },
+  {
+    id: "cosy-hot-chocolate",
+    title: "Cosy Hot Chocolate",
+    description: "A proper treat for the hard days.",
+    category: "Drinks",
+    comfort: true,
+    minutes: 5,
+    serves: 1,
+    nutrients: ["Calcium", "Comfort"],
+    why: "Sometimes you just need a hug in a mug. Made with milk, it brings calcium too.",
+    ingredients: [
+      "250ml milk",
+      "1 tbsp cocoa powder",
+      "1–2 tsp sugar or maple syrup",
+      "A few squares of chocolate (optional)",
+      "A pinch of cinnamon or a few marshmallows (optional)",
+    ],
+    method: [
+      "Whisk the cocoa and sugar with a splash of the milk to make a smooth paste.",
+      "Add the rest of the milk and heat gently, whisking, until hot.",
+      "Stir in the chocolate squares to melt, then top with cinnamon or marshmallows.",
+    ],
+    tip: "Hot chocolate has a little caffeine, but far less than coffee.",
   },
 ];
 

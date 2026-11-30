@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a mug of hot chocolate topped with marshmallows beside squares of chocolate">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4eef2"/><stop offset="1" stop-color="#e2d2df"/></linearGradient>
+    
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#ecdde8" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#ecdde8" opacity="0.6"/>
+
+  <g transform="translate(334 258) rotate(-62) scale(1.0)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(80 56) scale(1.0)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#b98fae"/><path transform="translate(326 48) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#b98fae"/><circle cx="104" cy="112" r="3" fill="#b98fae"/>
+  <ellipse cx="196" cy="254" rx="86" ry="12" fill="#000" opacity="0.07"/>
+  <g transform="translate(190 196) scale(1)"><g fill="none" stroke="#c9b6c6" stroke-width="3" stroke-linecap="round" opacity="0.8"><path d="M-14 -60 c -6 8, 6 12, 0 22"/><path d="M2 -66 c -6 8, 6 12, 0 22"/><path d="M18 -60 c -6 8, 6 12, 0 22"/></g><path d="M38 -22 C 62 -22, 62 16, 34 14" fill="none" stroke="#c98fa0" stroke-width="10" stroke-linecap="round"/><path d="M-42 -32 L 42 -32 L 36 36 C 34 46, 26 50, 16 50 L -16 50 C -26 50, -34 46, -36 36 Z" fill="#c98fa0"/><ellipse cx="0" cy="-32" rx="42" ry="11" fill="#c98fa0"/><ellipse cx="0" cy="-31" rx="36" ry="8" fill="#6e4430"/></g>
+  <rect x="160" y="152" width="14" height="11" rx="4" transform="rotate(-10 167 157)" fill="#fffdf8"/><rect x="178" y="148" width="14" height="11" rx="4" transform="rotate(14 185 153)" fill="#f6dde3"/><rect x="196" y="154" width="14" height="11" rx="4" transform="rotate(-6 203 159)" fill="#fffdf8"/><rect x="212" y="148" width="14" height="11" rx="4" transform="rotate(20 219 153)" fill="#f6dde3"/>
+  <g fill="#c4895a"><circle cx="169" cy="163" r="1.1"/><circle cx="179" cy="163" r="1.1"/><circle cx="204" cy="164" r="1.1"/><circle cx="175" cy="167" r="1.1"/><circle cx="206" cy="168" r="1.1"/><circle cx="162" cy="165" r="1.1"/><circle cx="216" cy="161" r="1.1"/><circle cx="173" cy="168" r="1.1"/></g>
+  <g transform="translate(110 232) rotate(-12)"><rect x="-30" y="-14" width="60" height="28" rx="4" fill="#4a2c1f"/>
+    <g stroke="#6e4430" stroke-width="2"><line x1="-10" y1="-14" x2="-10" y2="14"/><line x1="10" y1="-14" x2="10" y2="14"/><line x1="-30" y1="0" x2="30" y2="0"/></g></g>
+  <rect x="284" y="226" width="14" height="11" rx="4" fill="#fffdf8" transform="rotate(18 291 231)"/><rect x="302" y="236" width="14" height="11" rx="4" fill="#f6dde3" transform="rotate(-12 309 241)"/>
+
+</svg>

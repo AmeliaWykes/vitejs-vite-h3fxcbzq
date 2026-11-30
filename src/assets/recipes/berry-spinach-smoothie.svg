@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a tall glass of berry and spinach smoothie with a straw, berries and a banana">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8ecdc"/><stop offset="1" stop-color="#efd6b8"/></linearGradient>
+    
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#f3dcc0" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#f3dcc0" opacity="0.6"/>
+
+  <g transform="translate(66 258) rotate(-8) scale(1.1)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(326 50) scale(1.1)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#c99a74"/><path transform="translate(92 60) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#c99a74"/><circle cx="350" cy="118" r="3" fill="#c99a74"/>
+  <ellipse cx="200" cy="262" rx="70" ry="10" fill="#000" opacity="0.07"/>
+  <rect x="214" y="44" width="9" height="90" rx="4.5" fill="#e3b9c3" transform="rotate(14 218 90)"/>
+  <path d="M154 92 L 246 92 L 236 248 C 235 256, 228 260, 220 260 L 180 260 C 172 260, 165 256, 164 248 Z" fill="#fffaf2" opacity="0.55" stroke="#d8c9b2" stroke-width="3"/>
+  <path d="M159 112 L 241 112 L 232 244 C 231 250, 226 252, 220 252 L 180 252 C 174 252, 169 250, 168 244 Z" fill="#b5577a"/>
+  <path d="M161 140 L 239 140 L 233 230 L 167 230 Z" fill="#c4688a"/>
+  <path d="M159 112 C 180 104, 220 104, 241 112 L 240 122 L 160 122 Z" fill="#d98aa4"/>
+  <circle cx="186" cy="104" r="9" fill="#c9506a"/><circle cx="182.6" cy="100.6" r="2.9" fill="#e07b90"/><circle cx="189.4" cy="100.6" r="2.9" fill="#e07b90"/><circle cx="186.0" cy="105.1" r="2.9" fill="#e07b90"/><circle cx="181.5" cy="107.4" r="2.9" fill="#e07b90"/><circle cx="190.5" cy="107.4" r="2.9" fill="#e07b90"/><circle cx="186.0" cy="97.2" r="2.9" fill="#e07b90"/><circle cx="206" cy="100" r="8" fill="#4f5d8c"/><circle cx="203.2" cy="97.2" r="2.4" fill="#8190bd" opacity="0.8"/><path d="M204 100.5 l2 -2 2 2" stroke="#2f3a63" stroke-width="1.2" fill="none"/><g transform="translate(212 104) rotate(-40) scale(0.6)"><path d="M0 0 C 6 -12, 24 -16, 34 -4 C 24 8, 8 8, 0 0 Z" fill="#5d8a45"/><path d="M2 -1 C 12 -4, 22 -5, 31 -4" stroke="#7fa064" stroke-width="1.2" fill="none"/></g>
+  <g transform="translate(296 226) rotate(-20)"><path d="M-36 6 C -20 -16, 20 -16, 38 -2 C 28 6, -14 14, -36 6 Z" fill="#f4d56a"/><path d="M-36 6 C -20 -4, 18 -8, 38 -2" stroke="#e0b93f" stroke-width="2" fill="none"/><path d="M38 -2 l 6 -3" stroke="#6e4430" stroke-width="3" stroke-linecap="round"/></g>
+  <circle cx="104" cy="238" r="7" fill="#4f5d8c"/><circle cx="101.5" cy="235.6" r="2.1" fill="#8190bd" opacity="0.8"/><path d="M102 238.5 l2 -2 2 2" stroke="#2f3a63" stroke-width="1.2" fill="none"/><circle cx="122" cy="246" r="8" fill="#c9506a"/><circle cx="119.0" cy="243.0" r="2.6" fill="#e07b90"/><circle cx="125.0" cy="243.0" r="2.6" fill="#e07b90"/><circle cx="122.0" cy="247.0" r="2.6" fill="#e07b90"/><circle cx="118.0" cy="249.0" r="2.6" fill="#e07b90"/><circle cx="126.0" cy="249.0" r="2.6" fill="#e07b90"/><circle cx="122.0" cy="240.0" r="2.6" fill="#e07b90"/><g transform="translate(278 252) rotate(-10) scale(0.7)"><path d="M0 0 C 6 -12, 24 -16, 34 -4 C 24 8, 8 8, 0 0 Z" fill="#4f7a3a"/><path d="M2 -1 C 12 -4, 22 -5, 31 -4" stroke="#7fa064" stroke-width="1.2" fill="none"/></g>
+
+</svg>

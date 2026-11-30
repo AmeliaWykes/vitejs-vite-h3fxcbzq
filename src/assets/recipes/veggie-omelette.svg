@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a folded golden omelette with peppers, spinach and melted cheese">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eff0e3"/><stop offset="1" stop-color="#d9ddc2"/></linearGradient>
+    
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#e3e6cf" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#e3e6cf" opacity="0.6"/>
+
+  <g transform="translate(334 258) rotate(-62) scale(1.0)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(78 56) scale(1.0)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#a9a57a"/><path transform="translate(330 46) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#a9a57a"/><circle cx="102" cy="112" r="3" fill="#a9a57a"/>
+  <ellipse cx="204" cy="250" rx="134" ry="14" fill="#000" opacity="0.07"/>
+  <ellipse cx="200" cy="186" rx="134" ry="56" fill="#fffaf2"/>
+  <ellipse cx="200" cy="186" rx="110" ry="44" fill="none" stroke="#efe3d0" stroke-width="3"/>
+  <path d="M118 190 C 112 130, 288 126, 282 190 Z" fill="#f2c24a"/>
+  <path d="M118 190 C 160 206, 240 206, 282 190 C 270 204, 130 206, 118 190 Z" fill="#e3ab33"/>
+  <path d="M126 186 C 124 140, 276 136, 274 186" fill="none" stroke="#f8d877" stroke-width="5" opacity="0.7"/>
+  <g fill="#e5a02f" opacity="0.7"><circle cx="183" cy="150" r="2.8"/><circle cx="174" cy="156" r="2.1"/><circle cx="155" cy="179" r="2.1"/><circle cx="215" cy="157" r="2.4"/><circle cx="240" cy="160" r="2.4"/><circle cx="195" cy="174" r="3.0"/><circle cx="245" cy="164" r="3.0"/><circle cx="227" cy="166" r="3.4"/><circle cx="197" cy="155" r="2.2"/><circle cx="236" cy="175" r="3.9"/><circle cx="224" cy="170" r="2.3"/><circle cx="244" cy="154" r="2.8"/></g>
+  <path d="M150 190 C 158 202, 172 200, 176 192" fill="#f7da6a"/><path d="M214 192 C 222 206, 238 204, 240 194" fill="#f7da6a"/>
+  <rect x="180" y="190" width="14" height="7" rx="3" fill="#d9493f"/><rect x="250" y="188" width="12" height="6" rx="3" fill="#5f8a3a"/><rect x="132" y="186" width="12" height="6" rx="3" fill="#d9493f"/>
+  <g transform="translate(196 192) rotate(10) scale(0.5)"><path d="M0 0 C 6 -12, 24 -16, 34 -4 C 24 8, 8 8, 0 0 Z" fill="#4f7a3a"/><path d="M2 -1 C 12 -4, 22 -5, 31 -4" stroke="#7fa064" stroke-width="1.2" fill="none"/></g>
+  <g stroke="#6f8a44" stroke-width="2.5" stroke-linecap="round"><line x1="170" y1="150" x2="173" y2="145"/><line x1="206" y1="142" x2="209" y2="137"/><line x1="238" y1="152" x2="241" y2="147"/><line x1="222" y1="166" x2="225" y2="161"/><line x1="186" y1="166" x2="189" y2="161"/></g>
+  <circle cx="296" cy="216" r="9" fill="#d9493f"/><ellipse cx="292.9" cy="212.8" rx="2.7" ry="1.6" fill="#f19a86" opacity="0.8"/><path d="M292 208 l4 2 4 -2 M296 210 v-3" stroke="#6f8a3c" stroke-width="1.8" fill="none" stroke-linecap="round"/><path transform="translate(104 214) rotate(-170) scale(0.8)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#7d9a4c"/>
+
+</svg>
