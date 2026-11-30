@@ -108,10 +108,11 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
   const [allStages, setAllStages] = useState<Record<string, ChecklistItem[]>>(() =>
     loadAllStages()
   );
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [, setOpenIndex] = useState<number | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editingText, setEditingText] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+  const [manage, setManage] = useState(false);
   const [newItemText, setNewItemText] = useState('');
   const [newItemPosition, setNewItemPosition] = useState(0);
 
@@ -182,12 +183,6 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
     setIsAdding(false);
   };
 
-  const handleCircleClick = (index: number) => {
-    setIsAdding(false);
-    setEditingIndex(null);
-    setOpenIndex((prev) => (prev === index ? null : index));
-  };
-
   const openAddForm = () => {
     setOpenIndex(null);
     setEditingIndex(null);
@@ -195,89 +190,165 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
     setIsAdding(true);
   };
 
-  const openItem = openIndex !== null ? items[openIndex] : null;
-  const isEditingOpenItem = openIndex !== null && editingIndex === openIndex;
+
+  const doneCount = items.filter((item) => item.checked).length;
+  const rowButton: React.CSSProperties = {
+    background: 'none',
+    border: 'none',
+    cursor: 'pointer',
+    padding: 4,
+    lineHeight: 1,
+    fontSize: 13,
+    color: '#8a7d68',
+  };
 
   return (
-    <div style={{ marginTop: 16 }}>
+    <div style={{ marginTop: 16, position: 'relative', zIndex: 1 }}>
       {items.length > 0 && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            marginBottom: 10,
-            flexWrap: 'wrap',
-            rowGap: 8,
-          }}
-        >
-          {items.map((item, index) => {
-            const isDone = item.checked;
-            const isOpenCircle = openIndex === index;
-            return (
-              <React.Fragment key={index}>
-                <button
-                  type="button"
-                  onClick={() => handleCircleClick(index)}
-                  title={item.text}
+        <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+            <div
+              aria-hidden="true"
+              style={{ flex: 1, height: 6, borderRadius: 999, background: 'rgba(125,129,93,0.15)', overflow: 'hidden' }}
+            >
+              <div
+                style={{
+                  width: `${(doneCount / items.length) * 100}%`,
+                  height: '100%',
+                  borderRadius: 999,
+                  background: '#7d815d',
+                  transition: 'width 0.3s ease',
+                }}
+              />
+            </div>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#5f6544', whiteSpace: 'nowrap' }}>
+              {doneCount} of {items.length} done
+            </span>
+          </div>
+
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {items.map((item, index) => {
+              const isEditingThis = editingIndex === index;
+              return (
+                <li
+                  key={index}
                   style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: '50%',
-                    border: isOpenCircle
-                      ? '2px solid #7f9a6b'
-                      : isDone
-                      ? 'none'
-                      : '2px solid #cbbfa9',
-                    background: isDone ? '#7f9a6b' : '#fff',
-                    color: isDone ? '#fff' : '#7f6a52',
-                    fontWeight: 700,
-                    fontSize: 14,
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    flexShrink: 0,
+                    gap: 10,
+                    padding: '8px 0',
+                    borderTop: index === 0 ? 'none' : '1px solid rgba(125,129,93,0.12)',
                   }}
                 >
-                  {isDone ? '✓' : index + 1}
-                </button>
-                {index < items.length - 1 && (
-                  <div
-                    style={{
-                      flex: 1,
-                      height: 2,
-                      background: isDone ? '#7f9a6b' : '#e4dccb',
-                      minWidth: 12,
-                    }}
-                  />
-                )}
-              </React.Fragment>
-            );
-          })}
-          <button
-            type="button"
-            onClick={openAddForm}
-            title="Add a checkpoint"
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: '50%',
-              border: '2px dashed #cbbfa9',
-              background: '#fff',
-              color: '#7f9a6b',
-              fontWeight: 700,
-              fontSize: 16,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              flexShrink: 0,
-              marginLeft: 10,
-            }}
-          >
-            +
-          </button>
-        </div>
+                  {isEditingThis ? (
+                    <>
+                      <input
+                        type="text"
+                        value={editingText}
+                        onChange={(e) => setEditingText(e.target.value)}
+                        autoFocus
+                        aria-label="Step text"
+                        style={{
+                          flex: 1,
+                          minWidth: 0,
+                          padding: '7px 10px',
+                          borderRadius: 10,
+                          border: '1px solid rgba(125,129,93,0.35)',
+                          fontSize: 14,
+                          fontFamily: 'inherit',
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') saveEdit(index);
+                          if (e.key === 'Escape') setEditingIndex(null);
+                        }}
+                      />
+                      <button type="button" onClick={() => saveEdit(index)} style={{ ...rowButton, color: '#5f6544', fontWeight: 700 }}>
+                        Save
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => toggleChecked(index)}
+                        aria-pressed={item.checked}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                          flex: 1,
+                          minWidth: 0,
+                          padding: 0,
+                          border: 'none',
+                          background: 'none',
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                          fontFamily: 'inherit',
+                          fontSize: 14.5,
+                          lineHeight: 1.4,
+                          color: item.checked ? '#a09382' : '#33291f',
+                          textDecoration: item.checked ? 'line-through' : 'none',
+                        }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            flex: '0 0 22px',
+                            height: 22,
+                            borderRadius: '50%',
+                            border: item.checked ? 'none' : '2px solid #b8bd97',
+                            background: item.checked ? '#7d815d' : '#fffdf9',
+                            color: '#fff',
+                            display: 'grid',
+                            placeItems: 'center',
+                            fontSize: 12,
+                          }}
+                        >
+                          {item.checked ? '✓' : ''}
+                        </span>
+                        <span>{item.text}</span>
+                      </button>
+                      {manage && (
+                        <>
+                          <button type="button" onClick={() => startEditing(index)} aria-label={`Edit "${item.text}"`} style={rowButton}>
+                            Edit
+                          </button>
+                          <button type="button" onClick={() => removeItem(index)} aria-label={`Remove "${item.text}"`} style={rowButton}>
+                            ✕
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div style={{ display: 'flex', gap: 16, marginTop: 6 }}>
+            <button
+              type="button"
+              onClick={() => {
+                setManage((m) => !m);
+                setEditingIndex(null);
+                setIsAdding(false);
+              }}
+              style={{ ...rowButton, padding: 0, color: '#6c7150', fontWeight: 700 }}
+            >
+              {manage ? 'Done editing' : 'Edit steps'}
+            </button>
+            {manage && !isAdding && (
+              <button type="button" onClick={openAddForm} style={{ ...rowButton, padding: 0, color: '#6c7150', fontWeight: 700 }}>
+                + Add a step
+              </button>
+            )}
+          </div>
+          {manage && (
+            <p style={{ margin: '6px 0 0', fontSize: 12, color: '#a99c89', lineHeight: 1.4 }}>
+              These steps are for your own tracking, not medical advice. Edit them to match your clinic's plan.
+            </p>
+          )}
+        </>
       )}
 
       {cycleStage && items.length === 0 && !isAdding && (
@@ -295,154 +366,19 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
             cursor: 'pointer',
           }}
         >
-          Set up checkpoints for this stage
+          Add steps for this stage
         </button>
-      )}
-
-      {/* Only the single clicked checkpoint shows here */}
-      {openItem && !isEditingOpenItem && (
-        <div
-          style={{
-            background: '#fff',
-            borderRadius: 14,
-            padding: '14px 16px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-            <label
-              style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                gap: 8,
-                fontSize: 14,
-                color: '#4a4030',
-                cursor: 'pointer',
-                flex: 1,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={openItem.checked}
-                onChange={() => toggleChecked(openIndex as number)}
-                style={{ marginTop: 3 }}
-              />
-              <span>{openItem.text}</span>
-            </label>
-            <button
-              type="button"
-              onClick={() => startEditing(openIndex as number)}
-              title="Edit this checkpoint"
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#8a7d68',
-                cursor: 'pointer',
-                fontSize: 14,
-                lineHeight: 1,
-                padding: 2,
-              }}
-            >
-              ✏️
-            </button>
-            <button
-              type="button"
-              onClick={() => removeItem(openIndex as number)}
-              title="Remove this checkpoint"
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#b59c86',
-                cursor: 'pointer',
-                fontSize: 14,
-                lineHeight: 1,
-                padding: 2,
-              }}
-            >
-              ✕
-            </button>
-          </div>
-          <p
-            style={{
-              marginTop: 10,
-              marginBottom: 0,
-              fontSize: 12,
-              color: '#a99c89',
-              lineHeight: 1.4,
-            }}
-          >
-            For your own tracking only — not medical advice.
-          </p>
-        </div>
-      )}
-
-      {/* Edit mode for the currently open checkpoint */}
-      {openItem && isEditingOpenItem && (
-        <div
-          style={{
-            background: '#fff',
-            borderRadius: 14,
-            padding: '14px 16px',
-          }}
-        >
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <input
-              type="text"
-              value={editingText}
-              onChange={(e) => setEditingText(e.target.value)}
-              autoFocus
-              style={{
-                flex: 1,
-                minWidth: 160,
-                padding: '6px 10px',
-                borderRadius: 8,
-                border: '1px solid #d8cdb8',
-                fontSize: 13,
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') saveEdit(openIndex as number);
-                if (e.key === 'Escape') setEditingIndex(null);
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => saveEdit(openIndex as number)}
-              style={{
-                background: '#7f9a6b',
-                color: '#fff',
-                border: 'none',
-                borderRadius: 8,
-                padding: '6px 12px',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Save
-            </button>
-            <button
-              type="button"
-              onClick={() => setEditingIndex(null)}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#8a7d68',
-                fontSize: 13,
-                cursor: 'pointer',
-              }}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
       )}
 
       {/* Add-checkpoint form with position picker */}
       {isAdding && (
         <div
           style={{
-            background: '#fff',
+            background: '#fffdf9',
+            border: '1px solid rgba(125,129,93,0.18)',
             borderRadius: 14,
-            padding: '14px 16px',
+            padding: '12px 14px',
+            marginTop: 10,
           }}
         >
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -450,7 +386,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
               type="text"
               value={newItemText}
               onChange={(e) => setNewItemText(e.target.value)}
-              placeholder="e.g. Go to your monitoring scan"
+              placeholder="For example, lining scan at the clinic"
               autoFocus
               style={{
                 flex: 1,

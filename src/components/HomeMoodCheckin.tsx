@@ -87,8 +87,22 @@ const MOODS = [
   { label: 'Calm', fill: '#d3dfb9' },
   { label: 'Okay', fill: '#ece2cf' },
   { label: 'Low', fill: '#dcd3e8' },
-  { label: 'Struggling', fill: '#efc9cb' },
+  { label: 'Struggling', fill: '#efc9cb', short: 'Hard day' },
 ];
+
+function moodFill(label: string | undefined): string | null {
+  return MOODS.find((m) => m.label === label)?.fill ?? null;
+}
+
+/** The last seven days (oldest first), ending today. */
+function lastSevenDays(): Date[] {
+  const today = new Date();
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(today);
+    d.setDate(today.getDate() - (6 - i));
+    return d;
+  });
+}
 
 export default function HomeMoodCheckin() {
   const todayKey = getTodayKey();
@@ -166,14 +180,43 @@ export default function HomeMoodCheckin() {
             }`}
             onClick={() => handleMoodClick(item.label)}
             aria-pressed={mood === item.label}
+            aria-label={item.label}
           >
             <span className="mood-option__emoji" aria-hidden="true">
               <MoodFace mood={item.label} fill={item.fill} />
             </span>
-            <span className="mood-option__label">{item.label}</span>
+            <span className="mood-option__label">{'short' in item ? item.short : item.label}</span>
           </button>
         ))}
       </div>
+
+      {(() => {
+        const logs = readLogs();
+        const days = lastSevenDays();
+        const logged = days.filter((d) => logs[format(d, 'yyyy-MM-dd')]?.mood).length;
+        if (logged === 0 && !mood) return null;
+        return (
+          <div className="mood-week" aria-label="Your moods over the last 7 days">
+            <span className="mood-week__label">Last 7 days</span>
+            <div className="mood-week__days">
+              {days.map((d) => {
+                const key = format(d, 'yyyy-MM-dd');
+                const dayMood = key === todayKey ? mood : logs[key]?.mood;
+                const fill = moodFill(dayMood);
+                return (
+                  <span key={key} className="mood-week__day" title={`${format(d, 'EEEE')}: ${dayMood || 'not logged'}`}>
+                    <span
+                      className="mood-week__dot"
+                      style={{ background: fill ?? 'transparent', borderColor: fill ? 'transparent' : '#d8cfbf' }}
+                    />
+                    <span className="mood-week__letter">{format(d, 'EEEEE')}</span>
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       {showWriteBox && (
         <div className="mood-write-box">

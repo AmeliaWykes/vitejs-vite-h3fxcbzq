@@ -1,6 +1,26 @@
 import React, { useState } from 'react';
 
 const PARTNER_NOTE_KEY = 'ivf-partner-note';
+const PARTNER_NOTE_DATE_KEY = 'ivf-partner-note-date';
+
+function loadNoteDate(): string {
+  try {
+    return localStorage.getItem(PARTNER_NOTE_DATE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function describeWhen(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return 'Left today';
+  if (date.toDateString() === yesterday.toDateString()) return 'Left yesterday';
+  return `Left on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+}
 
 function loadNote(): string {
   try {
@@ -14,13 +34,18 @@ const HomePartnerNote: React.FC = () => {
   const [note, setNote] = useState<string>(loadNote);
   const [draft, setDraft] = useState<string>(note);
   const [isEditing, setIsEditing] = useState<boolean>(!note);
+  const [savedAt, setSavedAt] = useState<string>(loadNoteDate);
 
   const handleSave = () => {
     const trimmed = draft.trim();
+    const changed = trimmed !== note;
     setNote(trimmed);
-    setIsEditing(false);
+    setIsEditing(!trimmed);
+    const when = changed ? new Date().toISOString() : savedAt;
+    if (changed) setSavedAt(when);
     try {
       localStorage.setItem(PARTNER_NOTE_KEY, trimmed);
+      if (changed) localStorage.setItem(PARTNER_NOTE_DATE_KEY, when);
     } catch {
       // ignore storage errors
     }
@@ -50,6 +75,7 @@ const HomePartnerNote: React.FC = () => {
       ) : (
         <>
           <p className="partner-note-text">{note}</p>
+          {savedAt && <p className="partner-note-when">{describeWhen(savedAt)}</p>}
           <button
             type="button"
             className="partner-note-edit"
@@ -122,6 +148,11 @@ const HomePartnerNote: React.FC = () => {
           font-size: 0.9rem;
           font-weight: 700;
           cursor: pointer;
+        }
+        .partner-note-when {
+          margin: -4px 0 8px;
+          font-size: 0.8rem;
+          color: #a09382;
         }
         .partner-note-edit {
           padding: 4px 0;

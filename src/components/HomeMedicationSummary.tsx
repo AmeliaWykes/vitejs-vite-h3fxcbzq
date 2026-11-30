@@ -473,6 +473,88 @@ export function findNextMedicationDose(
   return todayOccurrences.at(-1) ?? null;
 }
 
+export { DOSE_HISTORY_EVENT, getLocalDateString };
+
+export type DayDose = NextMedicationDose & { status: DoseStatus | null };
+
+/** Every scheduled dose on one day, with whether it has been taken or skipped. */
+export function getDosesForDate(
+  dateString: string,
+  medications: MedicationRecord[] = loadMedications(),
+  history: DoseHistory = loadDoseHistory(),
+): DayDose[] {
+  const candidateDate = parseLocalDate(dateString);
+  if (!candidateDate) return [];
+  const doses: DayDose[] = [];
+
+  medications.forEach((medication, medicationIndex) => {
+    const schedule = getSchedule(medication);
+    const medicationId = getMedicationId(medication, schedule, medicationIndex);
+    const name = getString(medication, schedule, 'name', 'medicationName') || 'Medication';
+    const dose = getString(medication, schedule, 'dose', 'exactDose');
+    const route = getString(medication, schedule, 'route', 'administrationRoute');
+    const legacySchedule = typeof medication.schedule === 'string' ? medication.schedule : '';
+    const frequency = getString(medication, schedule, 'frequency') || legacySchedule || 'Once daily';
+    const startDate = parseLocalDate(getString(medication, schedule, 'startDate') || dateString);
+    if (!startDate) return;
+    const endDateString = getString(medication, schedule, 'endDate');
+    const endDate = endDateString ? parseLocalDate(endDateString) : null;
+
+    if (candidateDate < startDate) return;
+    if (endDate && candidateDate > endDate) return;
+    if (!occursOnDate(frequency, startDate, candidateDate)) return;
+
+    for (const time of getMedicationTimes(medication, schedule, frequency)) {
+      const scheduledAt = createScheduledDate(dateString, time);
+      if (!scheduledAt) continue;
+      const occurrenceKey = `${medicationId}|${dateString}|${time}`;
+      doses.push({
+        medicationId,
+        occurrenceKey,
+        name,
+        dose,
+        route,
+        date: dateString,
+        time,
+        scheduledAt,
+        status: history[occurrenceKey]?.status ?? null,
+      });
+    }
+  });
+
+  return doses.sort((a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime());
+}
+
+/** Mark a dose as taken or skipped (or clear it with null), keeping stock counts in step. */
+export function setDoseStatus(
+  dose: { medicationId: string; occurrenceKey: string },
+  status: DoseStatus | null,
+): void {
+  const history = loadDoseHistory();
+  const existing = history[dose.occurrenceKey];
+
+  if (existing?.status === 'taken' && typeof existing.stockDeducted === 'number') {
+    restoreMedicationStock(dose.medicationId, existing.stockDeducted);
+  }
+
+  if (status === null) {
+    delete history[dose.occurrenceKey];
+  } else {
+    let stockDeducted: number | undefined;
+    if (status === 'taken') {
+      const deducted = deductMedicationStock(dose.medicationId);
+      if (deducted !== null) stockDeducted = deducted;
+    }
+    history[dose.occurrenceKey] = {
+      status,
+      updatedAt: new Date().toISOString(),
+      ...(stockDeducted !== undefined ? { stockDeducted } : {}),
+    };
+  }
+
+  saveDoseHistory(history);
+}
+
 function getTimingLabel(dose: NextMedicationDose, now: Date): string {
   const differenceMinutes =
     (dose.scheduledAt.getTime() - now.getTime()) / (60 * 1000);
@@ -519,7 +601,6 @@ export default function HomeMedicationSummary({
   const [revision, setRevision] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [lastAction, setLastAction] = useState<LastAction | null>(null);
-  console.log('MED DEBUG', loadMedications());
   const nextDose = useMemo(() => {
     return findNextMedicationDose(loadMedications(), loadDoseHistory(), now);
   }, [revision, now]);

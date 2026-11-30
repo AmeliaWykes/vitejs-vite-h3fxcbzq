@@ -57,7 +57,7 @@ const input: CSSProperties = {
   color: "#33291f",
 };
 
-export default function HomeKeyDate() {
+export default function HomeKeyDate({ inline = false }: { inline?: boolean }) {
   const [keyDate, setKeyDate] = useState<KeyDate | null>(readKeyDate);
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState(
@@ -84,16 +84,27 @@ export default function HomeKeyDate() {
     setEditing(false);
   };
 
-  const card: CSSProperties = {
-    position: "relative",
-    overflow: "hidden",
-    padding: "20px 20px 18px",
-    borderRadius: 24,
-    background: "rgba(255,253,249,0.85)",
-    border: "1px solid rgba(125,129,93,0.16)",
-    boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
-    fontFamily: SANS,
-  };
+  const card: CSSProperties = inline
+    ? {
+        position: "relative",
+        zIndex: 1,
+        marginTop: 16,
+        padding: "14px 16px",
+        borderRadius: 18,
+        background: "#fdf2f2",
+        border: "1px solid rgba(154,85,96,0.14)",
+        fontFamily: SANS,
+      }
+    : {
+        position: "relative",
+        overflow: "hidden",
+        padding: "20px 20px 18px",
+        borderRadius: 24,
+        background: "rgba(255,253,249,0.85)",
+        border: "1px solid rgba(125,129,93,0.16)",
+        boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
+        fontFamily: SANS,
+      };
   const eyebrow: CSSProperties = {
     margin: "0 0 6px",
     fontSize: "0.72rem",
@@ -179,6 +190,28 @@ export default function HomeKeyDate() {
     );
   }
 
+  if (!keyDate && inline) {
+    return (
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        style={{
+          ...card,
+          display: "flex",
+          width: "100%",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          textAlign: "left",
+          cursor: "pointer",
+        }}
+      >
+        <span style={{ fontSize: "0.9rem", color: "#766858" }}>Counting down to transfer or test day?</span>
+        <span style={{ fontSize: "0.88rem", fontWeight: 700, color: "#9a5560", whiteSpace: "nowrap" }}>+ Add a date</span>
+      </button>
+    );
+  }
+
   if (!keyDate) {
     return (
       <section style={card} aria-label="Key date">
@@ -219,7 +252,7 @@ export default function HomeKeyDate() {
       <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 16 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={eyebrow}>Counting down to</p>
-          <h3 style={{ fontFamily: DISPLAY, fontSize: "1.25rem", fontWeight: 600, margin: "0 0 4px", color: "#33291f" }}>
+          <h3 style={{ fontFamily: DISPLAY, fontSize: inline ? "1.1rem" : "1.25rem", fontWeight: 600, margin: "0 0 2px", color: "#33291f" }}>
             {keyDate.label}
           </h3>
           <p style={{ margin: 0, fontSize: "0.9rem", color: "#766858" }}>{formatDate(keyDate.date)}</p>
@@ -247,7 +280,7 @@ export default function HomeKeyDate() {
           </p>
         )}
       </div>
-      <div style={{ position: "relative", marginTop: 14 }}>
+      <div style={{ position: "relative", marginTop: inline ? 8 : 14 }}>
         <button type="button" onClick={() => setEditing(true)} style={linkButton}>
           Change date
         </button>

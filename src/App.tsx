@@ -3,10 +3,8 @@ import type { FormEvent } from "react";
 
 import BottomNav from "./components/BottomNav";
 import MedicationTracker from "./components/MedicationTracker";
-import HomeMedicationSummary from "./components/HomeMedicationSummary";
 import CalendarPage from "./components/CalendarPage";
 import AppointmentTracker from "./components/AppointmentTracker";
-import HomeAppointmentSummary from "./components/HomeAppointmentSummary";
 import HomeWeekCalendar from './components/HomeWeekCalendar';
 import CommunityPage from "./components/CommunityPage"; 
 import IvfGuidePage from "./components/IvfGuidePage";
@@ -19,6 +17,7 @@ import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
+import HomeTodayPlan from './components/HomeTodayPlan';
 import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
@@ -57,6 +56,8 @@ type Page =
     pronouns: string;
     cycleStage: string;
     cycleDay: string;
+    /** The date (YYYY-MM-DD) cycleDay was correct on, so it can count up by itself. */
+    cycleDaySetOn: string;
     clinic: string;
     reasons: string[];
     reasonsOther: string;
@@ -73,6 +74,7 @@ const emptyProfile: Profile = {
   pronouns: "",
   cycleStage: "",
   cycleDay: "",
+  cycleDaySetOn: "",
   clinic: "",
   reasons: [],
 reasonsOther: "",
@@ -271,6 +273,17 @@ const HOME_STYLES = `
   }
   .home-v2 .journey-stage { font-size: 1.65rem; max-width: 70%; color: #33291f; }
   .home-v2 .journey-meta { color: #766858; font-weight: 600; max-width: 70%; }
+  .home-v2 .journey-tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-width: 72%; }
+  .home-v2 .journey-tag {
+    padding: 4px 10px; border-radius: 999px;
+    background: #e7ead9; color: #4f5a2f;
+    font-size: 0.78rem; font-weight: 700;
+  }
+  .home-v2 .journey-link {
+    position: relative; z-index: 1; margin-top: 14px; padding: 0;
+    border: none; background: none; cursor: pointer;
+    font: inherit; font-size: 0.88rem; font-weight: 700; color: #6c7150;
+  }
   .home-v2 .journey-button {
     min-height: 40px; margin-top: 18px; padding: 0 18px;
     border: 1px solid rgba(125, 129, 93, 0.35);
@@ -306,6 +319,17 @@ const HOME_STYLES = `
     box-shadow: 0 0 0 2px rgba(125, 129, 93, 0.18);
   }
 
+  .home-v2 .mood-option__label { font-size: 11.5px; }
+  .home-v2 .mood-week {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(125, 129, 93, 0.12);
+  }
+  .home-v2 .mood-week__label { font-size: 0.8rem; font-weight: 700; color: #766858; }
+  .home-v2 .mood-week__days { display: flex; gap: 8px; }
+  .home-v2 .mood-week__day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .home-v2 .mood-week__dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px dashed #d8cfbf; box-sizing: border-box; }
+  .home-v2 .mood-week__letter { font-size: 10px; font-weight: 700; color: #a09382; }
+
   .home-v2 .mood-write-box__save {
     background: #33291f !important; color: #fbf8f2 !important;
     border: none !important; border-radius: 999px !important; font-weight: 700;
@@ -324,6 +348,25 @@ const HOME_STYLES = `
     color: #a09382; font-size: 0.82rem; line-height: 1.55;
   }
 `;
+
+function todayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Works out today's cycle day from the day that was entered and when it was entered. */
+function currentCycleDay(cycleDay: string, setOn: string): { cycleDay: string; cycleDaySetOn: string } {
+  const base = Number(cycleDay);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(setOn);
+  if (!cycleDay || !Number.isFinite(base) || !match) {
+    return { cycleDay, cycleDaySetOn: cycleDay ? todayKey() : "" };
+  }
+  const then = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const days = Math.max(0, Math.round((now.getTime() - then.getTime()) / 86400000));
+  return { cycleDay: String(base + days), cycleDaySetOn: todayKey() };
+}
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -351,11 +394,13 @@ function readProfile(): Profile {
         typeof parsed.pronouns === "string" ? parsed.pronouns : "",
       cycleStage:
         typeof parsed.cycleStage === "string" ? parsed.cycleStage : "",
-      cycleDay:
+      ...currentCycleDay(
         typeof parsed.cycleDay === "string" ||
-        typeof parsed.cycleDay === "number"
+          typeof parsed.cycleDay === "number"
           ? String(parsed.cycleDay)
           : "",
+        typeof parsed.cycleDaySetOn === "string" ? parsed.cycleDaySetOn : "",
+      ),
       clinic:
         typeof parsed.clinic === "string" ? parsed.clinic : "",
       reasons:
@@ -518,6 +563,7 @@ export default function App() {
       pronouns: profileDraft.pronouns.trim(),
       cycleStage: profileDraft.cycleStage,
       cycleDay: profileDraft.cycleDay.trim(),
+      cycleDaySetOn: profileDraft.cycleDay.trim() ? todayKey() : "",
       clinic: profileDraft.clinic.trim(),
       reasons: profileDraft.reasons,
       reasonsOther: profileDraft.reasons.includes("Other")
@@ -1504,46 +1550,52 @@ export default function App() {
           {profile.cycleStage || "Your journey"}
         </h2>
 
-        {profile.cycleStage === "Stimulation" &&
-          profile.stimulationProtocol && (
-            <p className="journey-meta">
-              Protocol: {profile.stimulationProtocol}
-            </p>
-          )}
+        {(() => {
+          const protocol =
+            profile.cycleStage === "Stimulation"
+              ? profile.stimulationProtocol
+              : profile.cycleStage === "Frozen embryo transfer"
+                ? profile.frozenTransferProtocol
+                : "";
+          if (!profile.cycleStage) {
+            return <p className="journey-meta">Add your details when you feel ready</p>;
+          }
+          if (!protocol && !profile.cycleDay) return null;
+          return (
+            <div className="journey-tags">
+              {profile.cycleDay && <span className="journey-tag">Cycle day {profile.cycleDay}</span>}
+              {protocol && <span className="journey-tag">{protocol} protocol</span>}
+            </div>
+          );
+        })()}
 
-        {profile.cycleStage === "Frozen embryo transfer" &&
-          profile.frozenTransferProtocol && (
-            <p className="journey-meta">
-              Protocol: {profile.frozenTransferProtocol}
-            </p>
-          )}
-
-        {(profile.cycleDay || !profile.cycleStage) && (
-          <p className="journey-meta">
-            {profile.cycleDay
-              ? `Cycle day ${profile.cycleDay}`
-              : "Add your details when you feel ready"}
-          </p>
-        )}
+        {profile.cycleStage && <HomeKeyDate inline />}
 
         <HomeStageTracker
           cycleStage={profile.cycleStage}
           onAdvanceStage={advanceCycleStage}
         />
 
-        <button
-          type="button"
-          className="journey-button"
-          onClick={() => navigate("about")}
-        >
-          {profile.preferredName ? "Update details" : "Add my details"}
-        </button>
-        
+        {profile.preferredName ? (
+          <button type="button" className="journey-link" onClick={() => navigate("about")}>
+            Update my details →
+          </button>
+        ) : (
+          <button type="button" className="journey-button" onClick={() => navigate("about")}>
+            Add my details
+          </button>
+        )}
       </article>
 
-      <HomeKeyDate />
+      {!profile.cycleStage && <HomeKeyDate />}
 
       <h2 className="home-section-title">Today</h2>
+
+
+      <HomeTodayPlan
+        onOpenMedication={() => navigate("medication")}
+        onOpenAppointments={() => navigate("appointments")}
+      />
 
       <HomeWeekCalendar
         onSelectDate={(dateKey) => {
@@ -1563,110 +1615,6 @@ export default function App() {
           }, 0);
         }}
       />
-
-      <div className="home-grid">
-        <div className="home-card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "13px",
-              marginBottom: "20px",
-            }}
-          >
-            <span
-              className="card-icon sage"
-              aria-hidden="true"
-              style={{ marginBottom: 0 }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M8.2 4.5a4 4 0 0 1 5.6 0l5.7 5.7a4 4 0 0 1-5.7 5.6l-5.6-5.6a4 4 0 0 1 0-5.7Z" />
-                <path d="m10.8 12.8 5.7-5.7" />
-              </svg>
-            </span>
-            <h3 style={{ margin: 0, lineHeight: 1.2 }}>Upcoming Medication</h3>
-          </div>
-
-          <HomeMedicationSummary />
-
-          <button
-            type="button"
-            className="card-link"
-            onClick={() => navigate("medication")}
-            style={{
-              appearance: "none",
-              WebkitAppearance: "none",
-              background: "none",
-              border: 0,
-              padding: 0,
-              font: "inherit",
-              color: "inherit",
-              cursor: "pointer",
-            }}
-          >
-            {medicationCount > 0 ? "View schedule →" : "Get started →"}
-          </button>
-        </div>
-
-        <div className="home-card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "13px",
-              marginBottom: "20px",
-            }}
-          >
-            <span
-              className="card-icon"
-              aria-hidden="true"
-              style={{ marginBottom: 0, color: "#9f6d47" }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="3.5" y="5.5" width="17" height="15" rx="2" />
-                <path d="M8 3v5M16 3v5M3.5 10h17" />
-              </svg>
-            </span>
-            <h3 style={{ margin: 0, lineHeight: 1.2 }}>
-              Upcoming Appointments
-            </h3>
-          </div>
-
-          <HomeAppointmentSummary />
-
-          <button
-            type="button"
-            className="card-link"
-            onClick={() => navigate("appointments")}
-            style={{
-              appearance: "none",
-              WebkitAppearance: "none",
-              background: "none",
-              border: 0,
-              padding: 0,
-              font: "inherit",
-              color: "inherit",
-              cursor: "pointer",
-            }}
-          >
-            View appointments →
-          </button>
-        </div>
-      </div>
 
       <section className="home-support-section" aria-labelledby="home-support-title">
         <h2 id="home-support-title" className="home-section-title">
@@ -1881,7 +1829,7 @@ export default function App() {
                   />
 
                   <p className="form-help">
-                    This is optional and can be updated whenever you need.
+                    Optional. Once it's set, it goes up by one each day by itself.
                   </p>
                 </div>
                

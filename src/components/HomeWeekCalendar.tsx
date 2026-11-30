@@ -1,4 +1,6 @@
 import { addDays, format, startOfWeek } from 'date-fns';
+import { getDosesForDate } from './HomeMedicationSummary';
+import { readAppointments } from './HomeAppointmentSummary';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
@@ -149,6 +151,12 @@ export default function HomeWeekCalendar({
   const periodRanges = readPeriodRanges();
   const dailyLogs = readDailyLogs();
   const todayKey = format(today, 'yyyy-MM-dd');
+  const appointmentDates = new Set(readAppointments().map((a) => a.date));
+  const dayInfo = weekDates.map((date) => {
+    const key = format(date, 'yyyy-MM-dd');
+    return { meds: getDosesForDate(key).length > 0, appointment: appointmentDates.has(key) };
+  });
+  const showKey = dayInfo.some((d) => d.meds || d.appointment);
 
   return (
     <section
@@ -163,14 +171,16 @@ export default function HomeWeekCalendar({
     >
       <div
         style={{
-          margin: '0 4px 12px',
-          color: '#33291f',
-          fontFamily: '"Lora", Georgia, serif',
-          fontSize: 16,
-          fontWeight: 600,
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          margin: '0 4px 10px',
         }}
       >
-        This week
+        <span style={{ color: '#33291f', fontFamily: '"Lora", Georgia, serif', fontSize: 16, fontWeight: 600 }}>
+          This week
+        </span>
+        <span style={{ color: '#a09382', fontSize: 12 }}>Tap a day to open it</span>
       </div>
 
       <div
@@ -180,7 +190,7 @@ export default function HomeWeekCalendar({
           gap: 5,
         }}
       >
-        {weekDates.map((date) => {
+        {weekDates.map((date, dayIndex) => {
           const dateKey = format(date, 'yyyy-MM-dd');
           const dailyLog = dailyLogs[dateKey];
           const sexualActivity = dailyLog?.sexualActivity;
@@ -200,7 +210,7 @@ export default function HomeWeekCalendar({
               aria-label={format(date, 'EEEE d MMMM yyyy')}
               style={{
                 minWidth: 0,
-                minHeight: 84,
+                minHeight: 70,
                 padding: '8px 2px 6px',
                 border: isToday
                   ? '1.5px solid #7d815d'
@@ -228,7 +238,7 @@ export default function HomeWeekCalendar({
               <span
                 style={{
                   display: 'block',
-                  marginBottom: 7,
+                  marginBottom: 4,
                   fontSize: 15,
                   fontWeight: isToday ? 700 : 600,
                 }}
@@ -239,7 +249,7 @@ export default function HomeWeekCalendar({
               <span
                 style={{
                   display: 'flex',
-                  minHeight: 30,
+                  minHeight: 16,
                   alignContent: 'flex-start',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -247,6 +257,12 @@ export default function HomeWeekCalendar({
                   gap: 3,
                 }}
               >
+                {dayInfo[dayIndex].meds && (
+                  <span title="Medication" style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} />
+                )}
+                {dayInfo[dayIndex].appointment && (
+                  <span title="Appointment" style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} />
+                )}
                 {hasPeriod && (
                   <span title="Period day">
                     <PeriodMarkerIcon />
@@ -333,6 +349,16 @@ export default function HomeWeekCalendar({
           );
         })}
       </div>
+      {showKey && (
+        <div style={{ display: 'flex', gap: 14, margin: '10px 4px 0', fontSize: 11.5, color: '#766858' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} /> Medication
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} /> Appointment
+          </span>
+        </div>
+      )}
     </section>
   );
 }

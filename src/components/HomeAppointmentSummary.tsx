@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-interface Appointment {
+export interface Appointment {
   id: string;
   type: string;
   date: string;
@@ -13,7 +13,7 @@ interface Appointment {
 }
 
 const APPOINTMENTS_STORAGE_KEY = "ivf-appointments";
-const APPOINTMENTS_UPDATED_EVENT = "ivf-appointments-updated";
+export const APPOINTMENTS_UPDATED_EVENT = "ivf-appointments-updated";
 
 function isAppointment(value: unknown): value is Appointment {
   if (!value || typeof value !== "object") {
@@ -30,7 +30,7 @@ function isAppointment(value: unknown): value is Appointment {
   );
 }
 
-function readAppointments(): Appointment[] {
+export function readAppointments(): Appointment[] {
   try {
     const saved = localStorage.getItem(
       APPOINTMENTS_STORAGE_KEY,
