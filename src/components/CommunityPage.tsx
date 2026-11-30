@@ -1,7 +1,7 @@
 import React from "react";
 import { communityArticles, getReadingMinutes } from "../data/communityArticles";
 import { recipes } from "../data/recipes";
-import { CATEGORY_STYLE, MealIcon, openRecipe } from "./RecipesPage";
+import { CATEGORY_STYLE, RecipeArt, openRecipe } from "./RecipesPage";
 
 interface CommunityPageProps {
   onNavigate: (page: string) => void;
@@ -321,8 +321,8 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
                   cursor: "pointer",
                 }}
               >
-                <div style={{ height: 96, background: style.bg, display: "grid", placeItems: "center" }}>
-                  <MealIcon category={recipe.category} size={44} />
+                <div style={{ position: "relative", height: 104, background: style.bg, display: "grid", placeItems: "center" }}>
+                  <RecipeArt recipe={recipe} iconSize={44} />
                 </div>
                 <div style={{ padding: "10px 12px 12px" }}>
                   <p

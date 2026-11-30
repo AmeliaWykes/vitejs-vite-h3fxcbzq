@@ -7,6 +7,12 @@ import {
   type RecipeCategory,
 } from "../data/recipes";
 
+const RECIPE_ART = import.meta.glob<string>("../assets/recipes/*.svg", { eager: true, import: "default" });
+
+export function getRecipeArt(id: string): string | undefined {
+  return RECIPE_ART[`../assets/recipes/${id}.svg`];
+}
+
 const DISPLAY = "'Lora', Georgia, serif";
 const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
 const SAVED_KEY = "ivf-saved-recipes";
@@ -26,6 +32,19 @@ const CATEGORY_STYLE: Record<RecipeCategory, { bg: string; ink: string; soft: st
   Dinner: { bg: "linear-gradient(135deg, #f3d9d6 0%, #dba9a8 100%)", ink: "#9a5560", soft: "#f6e4e3" },
   Snacks: { bg: "linear-gradient(135deg, #efe3d3 0%, #d9c3a6 100%)", ink: "#86684a", soft: "#f2e9de" },
 };
+
+/** The recipe's own illustration, falling back to a simple meal icon. */
+function RecipeArt({ recipe, iconSize }: { recipe: Recipe; iconSize: number }) {
+  const src = getRecipeArt(recipe.id);
+  if (!src) return <MealIcon category={recipe.category} size={iconSize} />;
+  return (
+    <img
+      src={src}
+      alt=""
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+    />
+  );
+}
 
 /** Simple line icon for each kind of meal. */
 function MealIcon({ category, size = 56 }: { category: RecipeCategory; size?: number }) {
@@ -198,7 +217,7 @@ function RecipeCard({
       }}
     >
       <div style={{ position: "relative", height: 112, background: style.bg, display: "grid", placeItems: "center" }}>
-        <MealIcon category={recipe.category} />
+        <RecipeArt recipe={recipe} iconSize={56} />
         <div style={{ position: "absolute", top: 8, right: 8 }}>
           <HeartButton saved={saved} onToggle={onToggleSave} title={recipe.title} />
         </div>
@@ -267,15 +286,16 @@ function RecipeDetail({
       <div
         style={{
           position: "relative",
-          height: 220,
+          height: 260,
           borderRadius: 28,
+          overflow: "hidden",
           background: style.bg,
           display: "grid",
           placeItems: "center",
           boxShadow: "0 18px 40px -22px rgba(51,41,31,0.5)",
         }}
       >
-        <MealIcon category={recipe.category} size={96} />
+        <RecipeArt recipe={recipe} iconSize={96} />
         <button type="button" onClick={onBack} className="article-back" style={{ ...backButton, position: "absolute", top: 14, left: 14 }}>
           <span aria-hidden="true">←</span> Recipes
         </button>
@@ -610,4 +630,4 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
   );
 }
 
-export { MealIcon, CATEGORY_STYLE };
+export { MealIcon, RecipeArt, CATEGORY_STYLE };
