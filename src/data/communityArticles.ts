@@ -167,3 +167,11 @@ export const communityArticles: Article[] = [
     ],
   },
 ];
+export function getReadingMinutes(article: Article): number {
+  const text = [
+    article.subtitle,
+    ...article.sections.flatMap((s) => [s.heading ?? "", ...(s.paragraphs ?? []), ...(s.list ?? [])]),
+  ].join(" ");
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}

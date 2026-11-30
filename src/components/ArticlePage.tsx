@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Article } from "../data/communityArticles";
+import { getReadingMinutes, type Article } from "../data/communityArticles";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
 
@@ -119,7 +119,7 @@ function InjectionChecklist() {
     >
       <div
         style={{
-          fontFamily: "Georgia, 'Times New Roman', serif",
+          fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
           fontSize: "0.95rem",
           fontWeight: 600,
           color: "#8a6a2f",
@@ -165,7 +165,7 @@ function InjectionChecklist() {
                 padding: 0,
                 cursor: "pointer",
                 textAlign: "left",
-                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
               }}
             >
               <span
@@ -252,7 +252,7 @@ function SiteRotationTracker() {
     >
       <div
         style={{
-          fontFamily: "Georgia, 'Times New Roman', serif",
+          fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
           fontSize: "0.95rem",
           fontWeight: 600,
           color: "#8a6a2f",
@@ -295,7 +295,7 @@ function SiteRotationTracker() {
                 border: isLast ? "2px solid #d4a857" : "1px solid #e3cfa0",
                 background: isLast ? "#fbead0" : "#fffdf8",
                 color: "#4a4232",
-                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
                 fontSize: "0.88rem",
                 cursor: "pointer",
                 boxShadow: isLast
@@ -320,7 +320,7 @@ function VideoLibrary() {
     <div style={{ margin: "24px 0" }}>
       <div
         style={{
-          fontFamily: "Georgia, 'Times New Roman', serif",
+          fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
           fontSize: "0.95rem",
           fontWeight: 600,
           color: "#5c6e4c",
@@ -389,7 +389,7 @@ function VideoLibrary() {
                 padding: "8px 10px",
                 fontSize: "0.82rem",
                 color: "#4a4232",
-                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
               }}
             >
               {video.label}
@@ -789,7 +789,7 @@ function TwwChecklist() {
                 cursor: "pointer",
                 textAlign: "left",
                 width: "100%",
-                fontFamily: "Georgia, 'Times New Roman', serif",
+                fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
               }}
             >
               <span
@@ -843,194 +843,333 @@ function TwwChecklist() {
   );
 }
 
+const DISPLAY = "'Lora', Georgia, serif";
+const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+
+interface ArticleTheme {
+  accent: string;
+  accentSoft: string;
+  heading: string;
+  body: string;
+  muted: string;
+  heroFallback: string;
+  cardBorder: string;
+}
+
+const DEFAULT_THEME: ArticleTheme = {
+  accent: "#9f6d47",
+  accentSoft: "#f3e7da",
+  heading: "#33291f",
+  body: "#4a3f33",
+  muted: "#766858",
+  heroFallback: "linear-gradient(135deg, #a4a883 0%, #7d815d 100%)",
+  cardBorder: "rgba(125,129,93,0.16)",
+};
+
+const TWW_THEME: ArticleTheme = {
+  accent: "#a8566b",
+  accentSoft: "#f8e6ea",
+  heading: "#4d3540",
+  body: "#5c4a50",
+  muted: "#8c7278",
+  heroFallback: "linear-gradient(135deg, #e3b9c3 0%, #b9788a 100%)",
+  cardBorder: "rgba(168,86,107,0.16)",
+};
+
 export default function ArticlePage({ article, onBack }: ArticlePageProps) {
-  const [backHover, setBackHover] = useState(false);
   const isTWW = article.id === "two-week-wait";
+  const isQuestions = article.id === "clinic-questions";
+  const t = isTWW ? TWW_THEME : DEFAULT_THEME;
+  const minutes = getReadingMinutes(article);
+  const lastIndex = article.sections.length - 1;
+
+  let questionNumber = 0;
 
   return (
     <div
       style={{
         minHeight: "100vh",
-        background: "linear-gradient(to bottom, #fdfaf4, #eef2e6)",
-        padding: "24px 20px 100px",
-        fontFamily: "Georgia, 'Times New Roman', serif",
-        color: "#3f3a30",
+        background: "linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
+        padding: "16px 16px 120px",
+        fontFamily: SANS,
+        color: t.body,
       }}
     >
-      <button
-        onClick={onBack}
-        onMouseEnter={() => setBackHover(true)}
-        onMouseLeave={() => setBackHover(false)}
-        style={{
-          background: "none",
-          border: "none",
-          color: "#5c6e4c",
-          fontSize: "0.85rem",
-          letterSpacing: "0.04em",
-          textTransform: "uppercase",
-          marginBottom: "18px",
-          cursor: "pointer",
-          padding: "0 0 2px 0",
-          fontFamily: "Georgia, 'Times New Roman', serif",
-          borderBottom: backHover ? "1px solid #d4a857" : "1px solid transparent",
-          transition: "border-color 0.2s ease",
-        }}
-      >
-        ← Back to Community
-      </button>
-
-      <img
-        src={article.image}
-        alt={article.title}
-        style={{
-          width: "100%",
-          height: "200px",
-          objectFit: "cover",
-          borderRadius: "18px",
-          marginBottom: "18px",
-          boxShadow: isTWW
-            ? "0 10px 26px rgba(168, 71, 90, 0.18)"
-            : "0 6px 18px rgba(63, 58, 48, 0.15)",
-        }}
-      />
-
-      <h1
-        style={{
-          fontSize: "1.5rem",
-          marginBottom: "10px",
-          color: isTWW ? "#5c4650" : "#3f3a30",
-          fontWeight: 600,
-        }}
-      >
-        {article.title}
-      </h1>
-
-      <div
-        style={{
-          width: "48px",
-          height: "3px",
-          background: isTWW
-            ? "linear-gradient(90deg, #c98fa0, transparent)"
-            : "linear-gradient(90deg, #d4a857, transparent)",
-          borderRadius: "999px",
-          marginBottom: "16px",
-        }}
-      />
-
-      <p
-        style={{
-          fontSize: "0.95rem",
-          color: isTWW ? "#8c7278" : "#6b6354",
-          marginBottom: "24px",
-          fontStyle: "italic",
-        }}
-      >
-        {article.subtitle}
-      </p>
-
-      {isTWW && <TestDateCountdown />}
-      {isTWW && <DailyAffirmation />}
-
-      {article.sections.map((section, index) => (
+      <div style={{ maxWidth: 600, margin: "0 auto" }}>
+        {/* Hero */}
         <div
-          key={index}
-          style={
-            isTWW
-              ? {
-                  background: "#fffaf7",
-                  border: "1px solid #f3e1da",
-                  borderRadius: "20px",
-                  padding: "24px 22px",
-                  marginBottom: "22px",
-                  boxShadow: "0 6px 20px rgba(168, 71, 90, 0.08)",
-                }
-              : { marginBottom: "22px" }
-          }
+          style={{
+            position: "relative",
+            height: 280,
+            borderRadius: 28,
+            overflow: "hidden",
+            background: t.heroFallback,
+            boxShadow: "0 18px 40px -20px rgba(51,41,31,0.5)",
+          }}
         >
-          {section.heading && (
-            <h2
-              style={{
-                fontSize: "1.15rem",
-                color: isTWW ? "#8c5363" : "#5c6e4c",
-                marginBottom: "14px",
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                fontWeight: 600,
-                letterSpacing: "0.01em",
-              }}
-            >
-              <span style={{ color: isTWW ? "#c98fa0" : "#d4a857", fontSize: "0.9rem" }}>
-                ✦
-              </span>
-              {section.heading}
-            </h2>
-          )}
+          <img
+            src={article.image}
+            alt=""
+            onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: "linear-gradient(180deg, rgba(30,24,17,0.25) 0%, rgba(30,24,17,0) 35%)",
+            }}
+          />
+          <button
+            onClick={onBack}
+            className="article-back"
+            aria-label="Back to Community"
+            style={{
+              position: "absolute",
+              top: 14,
+              left: 14,
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "8px 14px 8px 12px",
+              borderRadius: 999,
+              border: "1px solid rgba(255,255,255,0.4)",
+              background: "rgba(255,255,255,0.25)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              color: "#fff",
+              fontFamily: SANS,
+              fontSize: "0.82rem",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true">←</span> Community
+          </button>
+        </div>
 
-          {section.paragraphs?.map((p, i) => (
-            <p
-              key={i}
-              style={{
-                fontSize: "0.96rem",
-                lineHeight: 1.75,
-                marginBottom: "10px",
-                color: isTWW ? "#6b5a5f" : "#3f3a30",
-              }}
-            >
-              {p}
-            </p>
-          ))}
+        {/* Title block, overlapping the hero */}
+        <div
+          style={{
+            position: "relative",
+            margin: "-48px 12px 28px",
+            padding: "24px 22px 22px",
+            borderRadius: 24,
+            background: "#fffdf9",
+            border: `1px solid ${t.cardBorder}`,
+            boxShadow: "0 14px 34px -20px rgba(51,41,31,0.4)",
+          }}
+        >
+          <p
+            style={{
+              margin: "0 0 10px",
+              fontSize: "0.72rem",
+              fontWeight: 700,
+              letterSpacing: "0.16em",
+              textTransform: "uppercase",
+              color: t.accent,
+            }}
+          >
+            Support Article · {minutes} min read
+          </p>
+          <h1
+            style={{
+              fontFamily: DISPLAY,
+              fontSize: "1.85rem",
+              lineHeight: 1.2,
+              fontWeight: 600,
+              margin: "0 0 10px",
+              color: t.heading,
+              letterSpacing: "-0.01em",
+            }}
+          >
+            {article.title}
+          </h1>
+          <p style={{ margin: 0, fontSize: "1rem", lineHeight: 1.6, color: t.muted }}>
+            {article.subtitle}
+          </p>
+        </div>
 
-          {section.list && (
-            <ul
+        {isTWW && <TestDateCountdown />}
+        {isTWW && <DailyAffirmation />}
+
+        {article.sections.map((section, index) => {
+          const isClosing = index === lastIndex && !section.list && index > 0 && !isTWW;
+
+          if (isClosing) {
+            return (
+              <div
+                key={index}
+                style={{
+                  position: "relative",
+                  margin: "8px 0 26px",
+                  padding: "30px 24px 26px",
+                  borderRadius: 24,
+                  background: `linear-gradient(160deg, ${t.accentSoft} 0%, #fffdf9 100%)`,
+                  border: `1px solid ${t.cardBorder}`,
+                  textAlign: "center",
+                }}
+              >
+                <div
+                  aria-hidden="true"
+                  style={{ fontFamily: DISPLAY, fontSize: "2.6rem", lineHeight: 0.6, color: t.accent, opacity: 0.5 }}
+                >
+                  “
+                </div>
+                {section.heading && (
+                  <h2
+                    style={{
+                      fontFamily: DISPLAY,
+                      fontSize: "1.2rem",
+                      fontWeight: 600,
+                      margin: "14px 0 10px",
+                      color: t.heading,
+                    }}
+                  >
+                    {section.heading}
+                  </h2>
+                )}
+                {section.paragraphs?.map((p, i) => (
+                  <p
+                    key={i}
+                    style={{
+                      fontFamily: DISPLAY,
+                      fontStyle: "italic",
+                      fontSize: "1.02rem",
+                      lineHeight: 1.75,
+                      margin: "0 0 8px",
+                      color: t.body,
+                    }}
+                  >
+                    {p}
+                  </p>
+                ))}
+              </div>
+            );
+          }
+
+          return (
+            <section
+              key={index}
               style={{
-                paddingLeft: isTWW ? 0 : "20px",
-                marginTop: "10px",
-                listStyle: isTWW ? "none" : "disc",
+                background: "rgba(255,255,255,0.7)",
+                border: `1px solid ${t.cardBorder}`,
+                borderRadius: 24,
+                padding: "24px 22px",
+                marginBottom: 18,
+                boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
               }}
             >
-              {section.list.map((item, i) => (
-                <li
-                  key={i}
+              <p
+                style={{
+                  margin: "0 0 6px",
+                  fontSize: "0.72rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.16em",
+                  color: t.accent,
+                }}
+              >
+                {String(index + 1).padStart(2, "0")}
+              </p>
+              {section.heading && (
+                <h2
                   style={{
-                    fontSize: "0.96rem",
-                    lineHeight: 1.7,
-                    marginBottom: isTWW ? "10px" : "4px",
-                    display: isTWW ? "flex" : "list-item",
-                    alignItems: "flex-start",
-                    gap: "9px",
-                    color: isTWW ? "#6b5a5f" : "#3f3a30",
+                    fontFamily: DISPLAY,
+                    fontSize: "1.3rem",
+                    lineHeight: 1.3,
+                    fontWeight: 600,
+                    margin: "0 0 14px",
+                    color: t.heading,
                   }}
                 >
-                  {isTWW && <span style={{ color: "#c98fa0" }}>♥</span>}
-                  {item}
-                </li>
+                  {section.heading}
+                </h2>
+              )}
+
+              {section.paragraphs?.map((p, i) => (
+                <p key={i} style={{ fontSize: "1rem", lineHeight: 1.75, margin: "0 0 12px", color: t.body }}>
+                  {p}
+                </p>
               ))}
-            </ul>
-          )}
 
-          {article.id === "injection-tips" &&
-            section.heading === "Before You Begin" && <InjectionChecklist />}
+              {section.list && (
+                <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 0" }}>
+                  {section.list.map((item, i) => {
+                    if (isQuestions) questionNumber += 1;
+                    return (
+                      <li
+                        key={i}
+                        style={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: 14,
+                          padding: "12px 0",
+                          borderTop: i === 0 ? "none" : `1px solid ${t.cardBorder}`,
+                          fontSize: "0.98rem",
+                          lineHeight: 1.6,
+                          color: t.body,
+                        }}
+                      >
+                        {isQuestions ? (
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              flex: "0 0 28px",
+                              height: 28,
+                              borderRadius: "50%",
+                              display: "grid",
+                              placeItems: "center",
+                              background: t.accentSoft,
+                              color: t.accent,
+                              fontSize: "0.78rem",
+                              fontWeight: 700,
+                              marginTop: 1,
+                            }}
+                          >
+                            {questionNumber}
+                          </span>
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              flex: "0 0 8px",
+                              height: 8,
+                              borderRadius: "50%",
+                              background: t.accent,
+                              opacity: 0.7,
+                              marginTop: 9,
+                            }}
+                          />
+                        )}
+                        <span>{item}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
 
-          {article.id === "injection-tips" &&
-            section.heading === "During the Injection" && <SiteRotationTracker />}
+              {article.id === "injection-tips" && section.heading === "Before You Begin" && (
+                <InjectionChecklist />
+              )}
 
-          {isTWW && section.heading === "Things That Might Help" && (
-            <>
-            
-              <TwwChecklist />
-            </>
-          )}
+              {article.id === "injection-tips" && section.heading === "During the Injection" && (
+                <SiteRotationTracker />
+              )}
 
-          {isTWW && section.heading === "It's Okay to Feel Both" && (
-            <div style={{ marginTop: "18px" }}>
-              <HomeMoodCheckin />
-            </div>
-          )}
-        </div>
-      ))}
-{isTWW && <HelpfulResources />}
-      {article.id === "injection-tips" && <VideoLibrary />}
+              {isTWW && section.heading === "Things That Might Help" && <TwwChecklist />}
+
+              {isTWW && section.heading === "It's Okay to Feel Both" && (
+                <div style={{ marginTop: 18 }}>
+                  <HomeMoodCheckin />
+                </div>
+              )}
+            </section>
+          );
+        })}
+
+        {isTWW && <HelpfulResources />}
+        {article.id === "injection-tips" && <VideoLibrary />}
+      </div>
     </div>
   );
 }

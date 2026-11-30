@@ -105,3 +105,19 @@ a {
 #root {
   padding-bottom: 9rem;
 }
+/* Community & article cards */
+.community-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.community-card:hover {
+  transform: translateY(-2px);
+}
+.community-card:focus-visible,
+.article-back:focus-visible {
+  outline: 2px solid #9f6d47;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .community-card { transition: none; }
+  .community-card:hover { transform: none; }
+}

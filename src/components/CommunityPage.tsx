@@ -1,66 +1,252 @@
 import React from "react";
-import { communityArticles } from "../data/communityArticles";
+import { communityArticles, getReadingMinutes } from "../data/communityArticles";
 
 interface CommunityPageProps {
   onNavigate: (page: string) => void;
 }
 
+const DISPLAY = "'Lora', Georgia, serif";
+const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+
+function hideBrokenImage(e: React.SyntheticEvent<HTMLImageElement>) {
+  e.currentTarget.style.visibility = "hidden";
+}
+
 export default function CommunityPage({ onNavigate }: CommunityPageProps) {
+  const [featured, ...rest] = communityArticles;
+
+  const open = (id: string) => onNavigate(id);
+  const keyOpen = (id: string) => (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      open(id);
+    }
+  };
+
   return (
     <div
       style={{
         minHeight: "100vh",
-        background: "linear-gradient(180deg, #fdfaf4 0%, #eef2e6 100%)",
-        padding: "24px 20px 100px",
-        fontFamily: "Georgia, 'Times New Roman', serif",
+        background:
+          "radial-gradient(120% 60% at 100% 0%, #f4e9dc 0%, rgba(244,233,220,0) 60%), linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
+        padding: "32px 20px 120px",
+        fontFamily: SANS,
+        color: "#3a3226",
       }}
     >
-      <h1 style={{ fontSize: "1.6rem", margin: "0 0 6px", color: "#3f3a30" }}>
-        Community
-      </h1>
-      <p
-        style={{ fontSize: "0.95rem", color: "#6b6354", margin: "0 0 24px", lineHeight: 1.5 }}
-      >
-        A quiet space with support, guidance, and comfort for your journey.
-      </p>
-
-      <h2 style={{ fontSize: "1.1rem", color: "#5c6e4c", margin: "0 0 16px" }}>
-        Support Articles
-      </h2>
-
-      {communityArticles.map((article) => (
-        <div
-          key={article.id}
-          onClick={() => onNavigate(article.id)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") onNavigate(article.id);
-          }}
+      <div style={{ maxWidth: 560, margin: "0 auto" }}>
+        <p
           style={{
-            background: "#fdfbf6",
-            borderRadius: "18px",
-            marginBottom: "20px",
-            boxShadow: "0 2px 10px rgba(74, 90, 67, 0.1)",
-            overflow: "hidden",
-            cursor: "pointer",
+            fontSize: "0.72rem",
+            letterSpacing: "0.18em",
+            textTransform: "uppercase",
+            color: "#9f6d47",
+            fontWeight: 700,
+            margin: "0 0 10px",
           }}
         >
-          <img
-            src={article.image}
-            alt={article.title}
-            style={{ width: "100%", height: "200px", objectFit: "cover" }}
-          />
-          <div style={{ padding: "14px 16px", borderLeft: "4px solid #9caf88" }}>
-            <h3 style={{ fontSize: "1rem", margin: "0 0 6px", color: "#3f3a30" }}>
-              {article.title}
-            </h3>
-            <p style={{ fontSize: "0.9rem", color: "#6b6354", margin: 0, lineHeight: 1.5 }}>
-              {article.subtitle}
-            </p>
+          Support Library
+        </p>
+        <h1
+          style={{
+            fontFamily: DISPLAY,
+            fontSize: "2.1rem",
+            lineHeight: 1.15,
+            fontWeight: 600,
+            margin: "0 0 10px",
+            color: "#33291f",
+            letterSpacing: "-0.01em",
+          }}
+        >
+          Community
+        </h1>
+        <p
+          style={{
+            fontSize: "1rem",
+            color: "#766858",
+            margin: "0 0 28px",
+            lineHeight: 1.6,
+            maxWidth: 420,
+          }}
+        >
+          A quiet space with support, guidance, and comfort for your journey.
+        </p>
+
+        {/* Featured article */}
+        {featured && (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => open(featured.id)}
+            onKeyDown={keyOpen(featured.id)}
+            className="community-card"
+            style={{
+              position: "relative",
+              borderRadius: 28,
+              overflow: "hidden",
+              height: 300,
+              marginBottom: 32,
+              cursor: "pointer",
+              background: "linear-gradient(135deg, #a4a883 0%, #7d815d 100%)",
+              boxShadow: "0 18px 40px -18px rgba(51, 41, 31, 0.45)",
+            }}
+          >
+            <img
+              src={featured.image}
+              alt=""
+              onError={hideBrokenImage}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(180deg, rgba(30,24,17,0) 30%, rgba(30,24,17,0.78) 100%)",
+              }}
+            />
+            <span
+              style={{
+                position: "absolute",
+                top: 16,
+                left: 16,
+                padding: "6px 12px",
+                borderRadius: 999,
+                background: "rgba(255,255,255,0.22)",
+                backdropFilter: "blur(10px)",
+                WebkitBackdropFilter: "blur(10px)",
+                border: "1px solid rgba(255,255,255,0.35)",
+                color: "#fff",
+                fontSize: "0.7rem",
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+              }}
+            >
+              Featured
+            </span>
+            <div style={{ position: "absolute", left: 22, right: 22, bottom: 22, color: "#fff" }}>
+              <p style={{ margin: "0 0 6px", fontSize: "0.78rem", opacity: 0.85, letterSpacing: "0.04em" }}>
+                {getReadingMinutes(featured)} min read
+              </p>
+              <h2
+                style={{
+                  fontFamily: DISPLAY,
+                  fontSize: "1.6rem",
+                  lineHeight: 1.2,
+                  margin: "0 0 6px",
+                  fontWeight: 600,
+                  color: "#fff",
+                }}
+              >
+                {featured.title}
+              </h2>
+              <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: 1.5, opacity: 0.92 }}>
+                {featured.subtitle}
+              </p>
+            </div>
           </div>
+        )}
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            margin: "0 0 14px",
+          }}
+        >
+          <h2 style={{ fontFamily: DISPLAY, fontSize: "1.25rem", fontWeight: 600, margin: 0, color: "#33291f" }}>
+            More to read
+          </h2>
+          <span style={{ fontSize: "0.8rem", color: "#a09382" }}>{rest.length} articles</span>
         </div>
-      ))}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {rest.map((article) => (
+            <div
+              key={article.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => open(article.id)}
+              onKeyDown={keyOpen(article.id)}
+              className="community-card"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 16,
+                padding: 12,
+                borderRadius: 22,
+                background: "rgba(255,255,255,0.72)",
+                border: "1px solid rgba(125,129,93,0.14)",
+                boxShadow: "0 8px 24px -16px rgba(51,41,31,0.35)",
+                cursor: "pointer",
+              }}
+            >
+              <div
+                style={{
+                  flex: "0 0 92px",
+                  height: 92,
+                  borderRadius: 16,
+                  overflow: "hidden",
+                  background: "linear-gradient(135deg, #e8d3c0 0%, #dfe1d2 100%)",
+                }}
+              >
+                <img
+                  src={article.image}
+                  alt=""
+                  onError={hideBrokenImage}
+                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p
+                  style={{
+                    margin: "0 0 4px",
+                    fontSize: "0.72rem",
+                    color: "#9f6d47",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {getReadingMinutes(article)} min read
+                </p>
+                <h3
+                  style={{
+                    fontFamily: DISPLAY,
+                    fontSize: "1.05rem",
+                    lineHeight: 1.3,
+                    margin: "0 0 4px",
+                    fontWeight: 600,
+                    color: "#33291f",
+                  }}
+                >
+                  {article.title}
+                </h3>
+                <p style={{ fontSize: "0.86rem", color: "#766858", margin: 0, lineHeight: 1.45 }}>
+                  {article.subtitle}
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                style={{
+                  flex: "0 0 32px",
+                  height: 32,
+                  borderRadius: "50%",
+                  display: "grid",
+                  placeItems: "center",
+                  background: "#f3efe5",
+                  color: "#7d815d",
+                  fontSize: "1rem",
+                }}
+              >
+                →
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
