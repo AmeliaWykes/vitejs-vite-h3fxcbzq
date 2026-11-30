@@ -18,6 +18,7 @@ import HomeStageTracker from './components/HomeStageTracker';
 import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
+import HomeKeyDate from './components/HomeKeyDate';
 import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
@@ -212,6 +213,13 @@ function getPageFromHash(): Page {
   }
 
   return "home";
+}
+
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }
 
 function readProfile(): Profile {
@@ -1332,12 +1340,12 @@ export default function App() {
 
     <header className="home-header">
       <div>
-        <p className="eyebrow">Your IVF companion</p>
+        <p className="eyebrow">
+          {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+        </p>
         <h1 id="home-title" className="home-title">
-          {profile.preferredName
-            ? `Hello, ${profile.preferredName}`
-            : "Hello"}
-    
+          {getGreeting()}
+          {profile.preferredName ? `, ${profile.preferredName}` : ""}
         </h1>
       </div>
       <button
@@ -1389,11 +1397,13 @@ export default function App() {
             </p>
           )}
 
-        <p className="journey-meta">
-          {profile.cycleDay
-            ? `Cycle day ${profile.cycleDay}`
-            : "Add your details when you feel ready"}
-        </p>
+        {(profile.cycleDay || !profile.cycleStage) && (
+          <p className="journey-meta">
+            {profile.cycleDay
+              ? `Cycle day ${profile.cycleDay}`
+              : "Add your details when you feel ready"}
+          </p>
+        )}
 
         <HomeStageTracker
           cycleStage={profile.cycleStage}
@@ -1409,6 +1419,8 @@ export default function App() {
         </button>
         
       </article>
+
+      <HomeKeyDate />
 
       <HomeAffirmation />
 

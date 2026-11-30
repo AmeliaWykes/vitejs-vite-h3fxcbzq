@@ -280,16 +280,16 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
         </div>
       )}
 
-      {items.length === 0 && !isAdding && (
+      {cycleStage && items.length === 0 && !isAdding && (
         <button
           type="button"
           onClick={openAddForm}
           style={{
-            background: 'none',
-            border: '1px dashed #cbbfa9',
-            borderRadius: 8,
-            padding: '6px 12px',
-            color: '#7f9a6b',
+            background: 'rgba(255, 253, 249, 0.85)',
+            border: '1px dashed rgba(255, 253, 249, 0.9)',
+            borderRadius: 999,
+            padding: '7px 14px',
+            color: '#4f5a2f',
             fontSize: 13,
             fontWeight: 600,
             cursor: 'pointer',

@@ -33,12 +33,61 @@ function writeLogs(logs: Record<string, DailyLogMoodFields>) {
   }
 }
 
+/** Soft drawn faces that match the app's illustrations (instead of phone emojis). */
+function MoodFace({ mood, fill }: { mood: string; fill: string }) {
+  const ink = '#5a4a3a';
+  const eyes =
+    mood === 'Calm' ? (
+      <>
+        <path d="M8.5 11.5 q2 1.6 4 0" />
+        <path d="M15.5 11.5 q2 1.6 4 0" />
+      </>
+    ) : (
+      <>
+        <circle cx="10.5" cy="11.5" r="1.3" fill={ink} stroke="none" />
+        <circle cx="17.5" cy="11.5" r="1.3" fill={ink} stroke="none" />
+      </>
+    );
+  const mouth: Record<string, string> = {
+    Good: 'M9 16.5 q5 5 10 0',
+    Calm: 'M10.5 17 q3.5 2.6 7 0',
+    Okay: 'M10.5 17.5 h7',
+    Low: 'M10.5 19 q3.5 -2.6 7 0',
+    Struggling: 'M9.5 19 q1.5 -2 3 0 t3 0 t3 0',
+  };
+  return (
+    <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke={ink} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="14" cy="14" r="12" fill={fill} stroke="none" />
+      {mood === 'Good' && (
+        <>
+          <circle cx="7.5" cy="15.5" r="1.8" fill="#f0a98f" stroke="none" opacity="0.6" />
+          <circle cx="20.5" cy="15.5" r="1.8" fill="#f0a98f" stroke="none" opacity="0.6" />
+        </>
+      )}
+      {mood === 'Low' && (
+        <>
+          <path d="M8.5 9 l3 -1" />
+          <path d="M19.5 9 l-3 -1" />
+        </>
+      )}
+      {mood === 'Struggling' && (
+        <>
+          <path d="M8.5 8.5 l3 1.2" />
+          <path d="M19.5 8.5 l-3 1.2" />
+        </>
+      )}
+      {eyes}
+      <path d={mouth[mood]} />
+    </svg>
+  );
+}
+
 const MOODS = [
-  { label: 'Good', emoji: '😊' },
-  { label: 'Calm', emoji: '😌' },
-  { label: 'Okay', emoji: '😐' },
-  { label: 'Low', emoji: '😔' },
-  { label: 'Struggling', emoji: '😣' },
+  { label: 'Good', fill: '#f5d98f' },
+  { label: 'Calm', fill: '#d3dfb9' },
+  { label: 'Okay', fill: '#ece2cf' },
+  { label: 'Low', fill: '#dcd3e8' },
+  { label: 'Struggling', fill: '#efc9cb' },
 ];
 
 export default function HomeMoodCheckin() {
@@ -118,7 +167,9 @@ export default function HomeMoodCheckin() {
             onClick={() => handleMoodClick(item.label)}
             aria-pressed={mood === item.label}
           >
-            <span className="mood-option__emoji">{item.emoji}</span>
+            <span className="mood-option__emoji" aria-hidden="true">
+              <MoodFace mood={item.label} fill={item.fill} />
+            </span>
             <span className="mood-option__label">{item.label}</span>
           </button>
         ))}

@@ -1125,29 +1125,102 @@ stockUsedPerDose:
   
   return (
     <main className="tracker">
-      <section className="tracker__hero">
+      <header className="tracker__header">
         <p className="tracker__eyebrow">Your routine</p>
-        <h1>Dose tracker</h1>
-        <p className="tracker__hero-note">
-          Reminders are saved with each dose, but phone alerts aren’t active yet
-          until notifications are set up.
+        <h1>Medication</h1>
+        <p className="tracker__intro">
+          Keep every dose, time and reminder in one calm place.
         </p>
-        <p className="tracker__notes" style={{ marginTop: '10px' }}>
-          {remainingTodayCount === 0
-            ? 'All doses taken today 🎉'
-            : `${remainingTodayCount} dose${
-                remainingTodayCount === 1 ? '' : 's'
-              } remaining today.`}
-        </p>
-
         <button
           type="button"
           className="tracker__add-button"
           onClick={() => setIsFormOpen((open) => !open)}
+          aria-expanded={isFormOpen}
         >
-          {isFormOpen ? '− Hide form' : '+ Add medication'}
+          {isFormOpen ? 'Close form' : 'Add medication +'}
         </button>
-      </section>
+      </header>
+
+      {entries.length === 0 && !isFormOpen ? (
+        <section className="tracker__empty" aria-label="No medication yet">
+          <svg className="tracker__empty-art" viewBox="0 0 120 90" aria-hidden="true">
+            <circle cx="60" cy="45" r="38" fill="#e7ead9" />
+            <g transform="rotate(-35 60 45)">
+              <rect x="30" y="34" width="60" height="22" rx="11" fill="#fffaf2" stroke="#c9c3b4" strokeWidth="2" />
+              <path d="M60 34 h19 a11 11 0 0 1 0 22 h-19 Z" fill="#a4a883" />
+            </g>
+            <path d="M92 20 l2.2 5.8 5.8 2.2 -5.8 2.2 -2.2 5.8 -2.2 -5.8 -5.8 -2.2 5.8 -2.2 Z" fill="#c99a74" />
+            <circle cx="28" cy="22" r="2.5" fill="#c99a74" />
+          </svg>
+          <h2>No medication added yet</h2>
+          <p>
+            Add each medication from your clinic plan, and you'll see what's due
+            today right here.
+          </p>
+          <button
+            type="button"
+            className="tracker__empty-button"
+            onClick={() => setIsFormOpen(true)}
+          >
+            Add your first medication
+          </button>
+        </section>
+      ) : entries.length > 0 ? (
+        <section className="tracker__today" aria-label="Today's doses">
+          <div className="tracker__today-text">
+            <p className="tracker__today-label">Today</p>
+            {todayDoses.length === 0 ? (
+              <>
+                <p className="tracker__today-main">Nothing scheduled today</p>
+                <p className="tracker__today-sub">Enjoy a little breathing space.</p>
+              </>
+            ) : remainingTodayCount === 0 ? (
+              <>
+                <p className="tracker__today-main">All done for today</p>
+                <p className="tracker__today-sub">
+                  {todayDoses.length} of {todayDoses.length} dose{todayDoses.length === 1 ? '' : 's'} taken. Well done. 💛
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="tracker__today-main">
+                  {remainingTodayCount} dose{remainingTodayCount === 1 ? '' : 's'} to go
+                </p>
+                <p className="tracker__today-sub">
+                  {todayDoses.length - remainingTodayCount} of {todayDoses.length} taken today
+                </p>
+              </>
+            )}
+          </div>
+          {todayDoses.length > 0 && (
+            <svg
+              className="tracker__ring"
+              viewBox="0 0 44 44"
+              role="img"
+              aria-label={`${todayDoses.length - remainingTodayCount} of ${todayDoses.length} doses taken`}
+            >
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#e7ead9" strokeWidth="5" />
+              {todayDoses.length - remainingTodayCount > 0 && (
+              <circle
+                cx="22"
+                cy="22"
+                r="18"
+                fill="none"
+                stroke="#7d815d"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeDasharray={`${(2 * Math.PI * 18 * (todayDoses.length - remainingTodayCount)) / todayDoses.length} ${2 * Math.PI * 18}`}
+                transform="rotate(-90 22 22)"
+              />
+              )}
+            </svg>
+          )}
+        </section>
+      ) : null}
+
+      <p className="tracker__reminder-note">
+        Reminder times are saved with each dose. Phone alerts aren't switched on yet.
+      </p>
 
       <div ref={formRef}>
         <form
@@ -1951,35 +2024,144 @@ stockUsedPerDose:
     color: #443725;
   }
 
-  .tracker__hero {
-    background: #8f9b5d;
-    color: #f3efe5;
-    border-radius: 18px;
-    padding: 24px 22px;
-    margin-bottom: 24px;
+  .tracker__header {
+    margin: 0 0 20px;
   }
 
   .tracker__eyebrow {
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #7d815d;
+    margin: 0 0 8px;
+  }
+
+  .tracker__header h1 {
+    font-family: "Lora", serif;
+    font-size: 2rem;
     font-weight: 600;
-    opacity: 0.85;
+    line-height: 1.15;
+    color: #33291f;
+    margin: 0 0 8px;
+  }
+
+  .tracker__intro {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #766858;
+    margin: 0 0 18px;
+  }
+
+  .tracker__header .tracker__add-button {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 999px;
+    background: #6c7150;
+    color: #fbf8f2;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 10px 22px -14px rgba(51, 41, 31, 0.6);
+  }
+
+  .tracker__empty {
+    text-align: center;
+    padding: 26px 22px 24px;
+    margin-bottom: 14px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(125, 129, 93, 0.16);
+    box-shadow: 0 8px 24px -18px rgba(51, 41, 31, 0.35);
+  }
+
+  .tracker__empty-art {
+    width: 120px;
+    height: 90px;
+    display: block;
+    margin: 0 auto 10px;
+  }
+
+  .tracker__empty h2 {
+    font-family: "Lora", serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #33291f;
     margin: 0 0 6px;
   }
 
-  .tracker__hero h1 {
-    font-family: "Lora", serif;
-    font-size: 1.6rem;
-    font-weight: 700;
-    margin: 0 0 10px;
+  .tracker__empty p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #766858;
+    margin: 0 auto 16px;
+    max-width: 320px;
   }
 
-  .tracker__hero-note {
-    font-size: 0.9rem;
-    line-height: 1.4;
+  .tracker__empty-button {
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(125, 129, 93, 0.35);
+    background: #fffdf9;
+    color: #33291f;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tracker__today {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #eceee0 0%, #fffdf9 100%);
+    border: 1px solid rgba(125, 129, 93, 0.16);
+    box-shadow: 0 8px 24px -18px rgba(51, 41, 31, 0.35);
+  }
+
+  .tracker__today-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tracker__today-label {
+    margin: 0 0 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7d815d;
+  }
+
+  .tracker__today-main {
+    margin: 0 0 2px;
+    font-family: "Lora", serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #33291f;
+  }
+
+  .tracker__today-sub {
     margin: 0;
-    opacity: 0.9;
+    font-size: 0.92rem;
+    color: #766858;
+  }
+
+  .tracker__ring {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .tracker__reminder-note {
+    margin: 0 4px 22px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: #a09382;
   }
 
   .tracker__form {
