@@ -28,7 +28,11 @@ const HomePartnerNote: React.FC = () => {
 
   return (
     <div className="partner-note-card">
-      <div className="partner-note-icon">🫶ᩚ</div>
+      <div className="partner-note-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#c98fa0" />
+        </svg>
+      </div>
       <h3 className="partner-note-title">A note from your support person</h3>
       {isEditing ? (
         <>
@@ -57,90 +61,77 @@ const HomePartnerNote: React.FC = () => {
       )}
       <style>{`
         .partner-note-card {
-          padding: 22px 20px;
-          margin-bottom: 20px;
-          background:  #8f9b5d;  /* 👈 replace with your exact green if different */
-          border: none;
-          border-radius: 20px;
-          box-shadow: 0 4px 14px rgba(90, 100, 70, 0.25);
-          text-align: center;
+          padding: 18px 18px 16px;
+          background: linear-gradient(155deg, #f8e6e8 0%, #fffdf9 70%);
+          border: 1px solid rgba(154, 85, 96, 0.16);
+          border-radius: 24px;
+          box-shadow: 0 8px 24px -18px rgba(51, 41, 31, 0.35);
+          text-align: left;
         }
         .partner-note-icon {
-          font-size: 24px;
-          margin-bottom: 6px;
-          background: none;
-          border: none;
-          box-shadow: none;
-          display: inline-block;
-          line-height: 1;
-        }
+          width: 36px;
+          height: 36px;
+          display: grid;
+          place-items: center;
+          margin-bottom: 10px;
+          border-radius: 50%;
+          background: #fffdf9;
+          border: 1px solid rgba(154, 85, 96, 0.16);
         }
         .partner-note-title {
-          margin: 0 0 14px;
+          margin: 0 0 12px;
           font-family: "Lora", serif;
-          font-weight: 500;
-          font-size: 17px;
-          color: #fdfaf3;         /* cream, readable on green */
+          font-weight: 600;
+          font-size: 1.05rem;
+          color: #33291f;
         }
         .partner-note-text {
-          margin: 0 0 14px;
-          font-size: 14.5px;
+          margin: 0 0 10px;
+          font-family: "Lora", serif;
+          font-size: 1rem;
           line-height: 1.6;
-          color: #fdfaf3;         /* cream */
+          color: #4a3f33;
           font-style: italic;
           white-space: pre-wrap;
         }
         .partner-note-input {
           width: 100%;
           padding: 12px 14px;
-          border: 1px solid #c9d2b8;
+          border: 1px solid rgba(154, 85, 96, 0.22);
           border-radius: 14px;
-          background: #fffdf8;
+          background: #fffdf9;
           font-family: inherit;
-          font-size: 14px;
-          color: #3f3a30;
+          font-size: 0.95rem;
+          color: #33291f;
           resize: vertical;
           box-sizing: border-box;
           margin-bottom: 12px;
-          text-align: left;
         }
         .partner-note-input:focus {
           outline: none;
-          border-color: #fdfaf3;
-          box-shadow: 0 0 0 3px rgba(253, 250, 243, 0.35);
+          border-color: #c98fa0;
+          box-shadow: 0 0 0 3px rgba(201, 143, 160, 0.2);
         }
         .partner-note-save {
-          padding: 9px 22px;
+          padding: 10px 20px;
           border: none;
           border-radius: 999px;
-          background: #fdfaf3;    /* cream button on green card */
-          color: #4a5c43;
+          background: #33291f;
+          color: #fbf8f2;
           font-family: inherit;
-          font-size: 13.5px;
-          font-weight: 500;
+          font-size: 0.9rem;
+          font-weight: 700;
           cursor: pointer;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-          transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-        .partner-note-save:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
         }
         .partner-note-edit {
-          padding: 6px 4px;
+          padding: 4px 0;
           border: none;
           background: transparent;
-          color: #fdfaf3;          /* cream so it's visible on green */
+          color: #9a5560;
           font-family: inherit;
-          font-size: 13px;
-          font-weight: 500;
+          font-size: 0.88rem;
+          font-weight: 700;
           cursor: pointer;
-          text-decoration: underline;
-          text-underline-offset: 3px;
-          opacity: 0.85;
-        }
-        .partner-note-edit:hover {
-          opacity: 1;
         }
       `}</style>
     </div>

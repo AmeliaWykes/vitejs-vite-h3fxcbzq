@@ -154,19 +154,20 @@ export default function HomeWeekCalendar({
     <section
       aria-label="This week"
       style={{
-        marginBottom: 18,
-        padding: '16px 12px',
-        border: '1px solid #ded5c7',
-        borderRadius: 18,
-        background: '#f8f3e9',
+        padding: '16px 12px 14px',
+        border: '1px solid rgba(125, 129, 93, 0.16)',
+        borderRadius: 24,
+        background: 'rgba(255, 253, 249, 0.85)',
+        boxShadow: '0 8px 24px -18px rgba(51, 41, 31, 0.35)',
       }}
     >
       <div
         style={{
-          marginBottom: 13,
-          color: '#443725',
-          fontSize: 15,
-          fontWeight: 700,
+          margin: '0 4px 12px',
+          color: '#33291f',
+          fontFamily: '"Lora", Georgia, serif',
+          fontSize: 16,
+          fontWeight: 600,
         }}
       >
         This week
@@ -202,10 +203,10 @@ export default function HomeWeekCalendar({
                 minHeight: 84,
                 padding: '8px 2px 6px',
                 border: isToday
-                  ? '2px solid #8f9b5d'
-                  : '1px solid #ded5c7',
-                borderRadius: 13,
-                background: isToday ? '#edf0df' : '#fffaf1',
+                  ? '1.5px solid #7d815d'
+                  : '1px solid transparent',
+                borderRadius: 16,
+                background: isToday ? '#eef0e3' : '#fbf8f2',
                 color: '#443725',
                 cursor: 'pointer',
                 fontFamily: 'inherit',

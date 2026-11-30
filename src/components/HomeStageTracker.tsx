@@ -285,8 +285,8 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
           type="button"
           onClick={openAddForm}
           style={{
-            background: 'rgba(255, 253, 249, 0.85)',
-            border: '1px dashed rgba(255, 253, 249, 0.9)',
+            background: '#fffdf9',
+            border: '1px dashed #a4a883',
             borderRadius: 999,
             padding: '7px 14px',
             color: '#4f5a2f',

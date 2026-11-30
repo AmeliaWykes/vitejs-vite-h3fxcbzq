@@ -215,6 +215,116 @@ function getPageFromHash(): Page {
   return "home";
 }
 
+
+const HOME_STYLES = `
+  .home-v2 .home-header { align-items: flex-start; margin-bottom: 22px; }
+  .home-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; }
+  .home-v2 .home-title { color: #33291f; font-size: clamp(2rem, 8.5vw, 2.6rem); letter-spacing: -0.01em; }
+  .home-v2 .affirmation-card { background: none; border: none; padding: 0; margin: 10px 0 0; gap: 0; }
+  .home-v2 .affirmation-icon { display: none; }
+  .home-v2 .affirmation-text { color: #766858; font-size: 1rem; }
+  .home-v2 .header-mark {
+    width: 46px; height: 46px; margin-top: 2px;
+    background: rgba(255, 253, 249, 0.85);
+    border: 1px solid rgba(125, 129, 93, 0.2) !important;
+    color: #6c7150;
+    box-shadow: 0 6px 16px -10px rgba(51, 41, 31, 0.4);
+  }
+  .home-v2 .header-mark svg { width: 22px; height: 22px; }
+
+  .home-v2 .home-stack > * { margin-bottom: 16px; }
+  .home-v2 .home-stack > *:last-child { margin-bottom: 0; }
+
+  .home-v2 .home-section-title {
+    margin: 14px 2px 0;
+    font-family: "Lora", Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #33291f;
+  }
+  .home-v2 .home-stack > .home-section-title { margin-bottom: 12px; }
+
+  /* One card style for everything */
+  .home-v2 .journey-card,
+  .home-v2 .home-card,
+  .home-v2 .mood-checkin-card,
+  .home-v2 .home-payments-due {
+    border: 1px solid rgba(125, 129, 93, 0.16);
+    border-radius: 24px;
+    background: rgba(255, 253, 249, 0.85);
+    box-shadow: 0 8px 24px -18px rgba(51, 41, 31, 0.35);
+  }
+
+  .home-v2 .journey-card {
+    padding: 24px 22px 22px;
+    background: linear-gradient(155deg, #eef0e3 0%, #fffdf9 62%);
+    color: #33291f;
+  }
+  .home-v2 .journey-card::after { display: none; }
+  .home-v2 .journey-art {
+    position: absolute; top: -6px; right: -8px;
+    width: 150px; height: 132px; pointer-events: none;
+  }
+  .home-v2 .journey-card-label {
+    margin: 0 0 8px; color: #7d815d;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
+  }
+  .home-v2 .journey-stage { font-size: 1.65rem; max-width: 70%; color: #33291f; }
+  .home-v2 .journey-meta { color: #766858; font-weight: 600; max-width: 70%; }
+  .home-v2 .journey-button {
+    min-height: 40px; margin-top: 18px; padding: 0 18px;
+    border: 1px solid rgba(125, 129, 93, 0.35);
+    background: #fffdf9; color: #33291f; font-weight: 700;
+  }
+
+  .home-v2 .home-grid { gap: 16px; }
+  .home-v2 .home-card { padding: 20px; }
+  .home-v2 .home-card h3 { color: #33291f; font-size: 1.08rem; }
+  .home-v2 .card-icon { border-radius: 50%; width: 38px; height: 38px; }
+  .home-v2 .card-icon.sage { background: #e7ead9; color: #5f6544; }
+  .home-v2 .card-icon:not(.sage) { background: #f6e6de !important; color: #a0553a !important; }
+  .home-v2 .card-link { color: #6c7150; font-weight: 700; font-size: 0.88rem; }
+
+  .home-v2 .home-support-section {
+    background: none; border: none; border-radius: 0; padding: 0;
+  }
+  .home-v2 .home-support-section .home-section-title { margin: 14px 2px 12px; }
+  .home-v2 .home-support-grid { gap: 16px; }
+
+  .home-v2 .mood-checkin-card { padding: 18px 16px; }
+  .home-v2 .mood-checkin-title {
+    margin: 0 0 4px; font-family: "Lora", Georgia, serif;
+    font-size: 1.05rem; font-weight: 600; color: #33291f;
+  }
+  .home-v2 .mood-option {
+    border: 1px solid rgba(125, 129, 93, 0.16);
+    background: #fbf8f2; border-radius: 16px; min-height: 66px;
+  }
+  .home-v2 .mood-option:hover { background: #f4efe4; }
+  .home-v2 .mood-option--active {
+    border-color: #7d815d; background: #eef0e3;
+    box-shadow: 0 0 0 2px rgba(125, 129, 93, 0.18);
+  }
+
+  .home-v2 .mood-write-box__save {
+    background: #33291f !important; color: #fbf8f2 !important;
+    border: none !important; border-radius: 999px !important; font-weight: 700;
+  }
+  .home-v2 .mood-write-box__cancel {
+    border-radius: 999px !important; background: #fffdf9 !important;
+    border: 1px solid rgba(125, 129, 93, 0.3) !important; color: #33291f !important;
+  }
+
+  .home-v2 .support-note {
+    margin: 4px 0 0; padding: 4px 8px 0;
+    border: none; background: none; border-radius: 0;
+  }
+  .home-v2 .support-note p {
+    margin: 0; text-align: center;
+    color: #a09382; font-size: 0.82rem; line-height: 1.55;
+  }
+`;
+
 function getGreeting(): string {
   const hour = new Date().getHours();
   if (hour < 12) return "Good morning";
@@ -1336,10 +1446,11 @@ export default function App() {
       <main className="app-main">
        
       {currentPage === "home" && (
-  <section aria-labelledby="home-title">
+  <section aria-labelledby="home-title" className="home-v2">
+    <style>{HOME_STYLES}</style>
 
     <header className="home-header">
-      <div>
+      <div style={{ minWidth: 0 }}>
         <p className="eyebrow">
           {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
         </p>
@@ -1347,6 +1458,7 @@ export default function App() {
           {getGreeting()}
           {profile.preferredName ? `, ${profile.preferredName}` : ""}
         </h1>
+        <HomeAffirmation />
       </div>
       <button
         type="button"
@@ -1377,6 +1489,15 @@ export default function App() {
     <div className="home-stack">
 
       <article className="journey-card">
+        <svg className="journey-art" viewBox="0 0 160 140" aria-hidden="true">
+          <circle cx="104" cy="56" r="46" fill="#f3dcd2" opacity="0.75" />
+          <path d="M44 132 C 54 100, 70 72, 96 48" fill="none" stroke="#7d815d" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M60 104 C 40 104, 30 90, 32 76 C 50 78, 62 90, 60 104 Z" fill="#a4a883" />
+          <path d="M70 86 C 82 70, 98 68, 108 74 C 98 88, 82 92, 70 86 Z" fill="#8f9b5d" />
+          <path d="M82 66 C 78 50, 86 38, 98 34 C 102 48, 96 62, 82 66 Z" fill="#b8bd97" />
+          <path d="M136 22 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z" fill="#c99a74" />
+          <circle cx="146" cy="70" r="2.6" fill="#c99a74" />
+        </svg>
         <p className="journey-card-label">Your current stage</p>
 
         <h2 className="journey-stage">
@@ -1422,7 +1543,7 @@ export default function App() {
 
       <HomeKeyDate />
 
-      <HomeAffirmation />
+      <h2 className="home-section-title">Today</h2>
 
       <HomeWeekCalendar
         onSelectDate={(dateKey) => {
@@ -1548,9 +1669,9 @@ export default function App() {
       </div>
 
       <section className="home-support-section" aria-labelledby="home-support-title">
-        <h3 id="home-support-title" className="home-support-title">
+        <h2 id="home-support-title" className="home-section-title">
           A little space for you
-        </h3>
+        </h2>
         <div className="home-support-grid">
           <HomeMoodCheckin />
           <HomePartnerNote />
@@ -1558,14 +1679,10 @@ export default function App() {
       </section>
 
       <aside className="support-note">
-        <span className="support-note-dot" aria-hidden="true" />
-        <div>
-          <h3>A gentle reminder</h3>
-          <p>
-            Always follow the exact instructions given by your clinic.
-            Contact them if anything in your plan is unclear.
-          </p>
-        </div>
+        <p>
+          Always follow the exact instructions given by your clinic, and contact
+          them if anything in your plan is unclear.
+        </p>
       </aside>
 
     </div>

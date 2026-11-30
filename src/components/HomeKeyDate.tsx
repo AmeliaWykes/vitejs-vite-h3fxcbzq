@@ -89,8 +89,8 @@ export default function HomeKeyDate() {
     overflow: "hidden",
     padding: "20px 20px 18px",
     borderRadius: 24,
-    background: "linear-gradient(150deg, #f6e4e3 0%, #fffdf9 70%)",
-    border: "1px solid rgba(154,85,96,0.16)",
+    background: "rgba(255,253,249,0.85)",
+    border: "1px solid rgba(125,129,93,0.16)",
     boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
     fontFamily: SANS,
   };
@@ -216,9 +216,6 @@ export default function HomeKeyDate() {
 
   return (
     <section style={card} aria-label={`Countdown to ${keyDate.label}`}>
-      <svg aria-hidden="true" viewBox="0 0 120 120" style={{ position: "absolute", right: -18, top: -18, width: 120, height: 120, opacity: 0.5 }}>
-        <circle cx="60" cy="60" r="56" fill="#f1d3d1" />
-      </svg>
       <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 16 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={eyebrow}>Counting down to</p>
