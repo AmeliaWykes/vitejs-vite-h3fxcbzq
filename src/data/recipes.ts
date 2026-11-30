@@ -343,7 +343,7 @@ export const recipes: Recipe[] = [
       "Chopped parsley and a squeeze of lemon",
     ],
     method: [
-      "Bring the broth to a simmer and add the carrot and celery. Cook for 8 minutes.",
+      "Bring the stock to a simmer and add the carrot and celery. Cook for 8 minutes.",
       "Add the noodles and cook according to the packet, usually 4–5 minutes.",
       "Stir in the chicken, spinach or peas and spring onions, and heat until everything is piping hot.",
       "Season, then finish with parsley and a squeeze of lemon.",
@@ -369,7 +369,7 @@ export const recipes: Recipe[] = [
     ],
     method: [
       "Soften the onion in the oil for 5 minutes, then add the ginger and garlic for 1 minute.",
-      "Add the squash and broth, bring to the boil and simmer for 20–25 minutes, until the squash is very soft.",
+      "Add the squash and stock, bring to the boil and simmer for 20–25 minutes, until the squash is very soft.",
       "Blend until smooth and season to taste.",
       "Serve with a swirl of yoghurt and a scatter of pumpkin seeds.",
     ],
@@ -397,7 +397,7 @@ export const recipes: Recipe[] = [
     ],
     method: [
       "Soften the onion, carrot and celery in the oil for 8 minutes.",
-      "Add the garlic and cumin for 1 minute, then the lentils, tomatoes and broth.",
+      "Add the garlic and cumin for 1 minute, then the lentils, tomatoes and stock.",
       "Simmer for 25 minutes, until the lentils have broken down.",
       "Stir in the greens until wilted, season, and serve with crusty bread.",
     ],
@@ -832,3 +832,75 @@ export function formatMinutes(minutes: number): string {
   const m = minutes % 60;
   return m ? `${h} hr ${m} min` : `${h} ${h === 1 ? "hr" : "hrs"}`;
 }
+
+export type Difficulty = "Easy" | "Medium" | "Takes time";
+
+export function getDifficulty(recipe: Recipe): Difficulty {
+  if (recipe.minutes >= 60) return "Takes time";
+  if (recipe.minutes <= 20 || recipe.method.length <= 3) return "Easy";
+  return "Medium";
+}
+
+export function isQuickAndEasy(recipe: Recipe): boolean {
+  return recipe.minutes <= 15;
+}
+
+/** Plain-English explanations of cooking words, for anyone new to cooking. */
+export const COOKING_WORDS: { term: string; pattern: RegExp; meaning: string }[] = [
+  { term: "Simmer", pattern: /\bsimmer/i, meaning: "Cook gently so there are small, lazy bubbles, not a big rolling boil. Turn the heat down if it's bubbling hard." },
+  { term: "Bring to the boil", pattern: /\bto the boil\b/i, meaning: "Heat until big bubbles cover the whole surface, then usually turn it down." },
+  { term: "Soften", pattern: /\bsoften/i, meaning: "Cook over a medium-low heat, stirring now and then, until soft and see-through. Don't let it go brown." },
+  { term: "Wilt", pattern: /\bwilt/i, meaning: "Stir leafy greens into something hot until they go soft and shrink right down. It takes about a minute." },
+  { term: "Season", pattern: /\bseason\b/i, meaning: "Add a little salt and pepper, taste, and add more if it needs it." },
+  { term: "Whisk", pattern: /\bwhisk/i, meaning: "Beat quickly with a whisk or a fork until smooth and well mixed." },
+  { term: "Fold in", pattern: /\bfold/i, meaning: "Mix gently by turning the mixture over with a spoon, rather than stirring hard." },
+  { term: "Blitz / blend", pattern: /\b(blitz|blend)/i, meaning: "Whizz in a blender or food processor until smooth." },
+  { term: "Drain", pattern: /\bdrain/i, meaning: "Tip into a colander or sieve over the sink to get rid of the water." },
+  { term: "Skim", pattern: /\bskim\b/i, meaning: "Use a big spoon to lift off any foam that floats to the top." },
+  { term: "Strain", pattern: /\bstrain\b/i, meaning: "Pour through a sieve to separate the liquid from the bits." },
+  { term: "Poach", pattern: /\bpoach/i, meaning: "Cook gently in hot water that's barely bubbling." },
+  { term: "Steep", pattern: /\bsteep/i, meaning: "Leave to sit in hot water so the flavour comes out." },
+  { term: "Prick", pattern: /\bprick/i, meaning: "Poke small holes all over with a fork so steam can escape." },
+  { term: "Cooked through", pattern: /cooked through|no pink/i, meaning: "Cut into the thickest part: there should be no pink left and the juices should run clear." },
+  { term: "Piping hot", pattern: /piping hot/i, meaning: "Steaming hot all the way through, not just warm on the outside." },
+  { term: "Fan oven", pattern: /°C fan/i, meaning: "If your oven has a fan setting (a fan symbol), use the lower temperature shown." },
+];
+
+export function getCookingWords(text: string): { term: string; meaning: string }[] {
+  return COOKING_WORDS.filter((w) => w.pattern.test(text)).map(({ term, meaning }) => ({ term, meaning }));
+}
+
+export interface CookMoment {
+  id: string;
+  title: string;
+  description: string;
+  recipeIds: string[];
+}
+
+/** Simple ideas for partners and supporters, grouped by moment. */
+export const COOK_FOR_THEM: CookMoment[] = [
+  {
+    id: "after-egg-collection",
+    title: "After egg collection",
+    description: "Warm, gentle and easy to eat while they rest.",
+    recipeIds: ["chicken-noodle-soup", "jacket-potato-beans-cheese", "granola-yoghurt-bowl", "ginger-lemon-tea", "golden-milk"],
+  },
+  {
+    id: "two-week-wait",
+    title: "During the two-week wait",
+    description: "Cosy favourites to make the days feel a little lighter.",
+    recipeIds: ["cheesy-veg-pasta-bake", "banana-pancakes", "flatbread-pizza", "chocolate-strawberries", "cosy-hot-chocolate"],
+  },
+  {
+    id: "hard-day",
+    title: "On a hard day",
+    description: "Little things that say “I'm here”, with no effort needed from them.",
+    recipeIds: ["tomato-soup-toastie", "cosy-hot-chocolate", "cheese-oatcakes-grapes", "apple-peanut-butter", "banana-choc-chip-muffins"],
+  },
+  {
+    id: "cook-ahead",
+    title: "Cook ahead",
+    description: "Batch-cook and freeze, so there's always something ready.",
+    recipeIds: ["lentil-veg-soup", "butternut-ginger-soup", "red-lentil-spinach-dhal", "chicken-bone-broth", "banana-choc-chip-muffins"],
+  },
+];

@@ -1,7 +1,12 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import CookMode from "./CookMode";
 import {
+  COOK_FOR_THEM,
   FOOD_SAFETY_NOTES,
   formatMinutes,
+  getCookingWords,
+  getDifficulty,
+  isQuickAndEasy,
   RECIPE_CATEGORIES,
   recipes,
   type Recipe,
@@ -167,6 +172,33 @@ const backButton: CSSProperties = {
   cursor: "pointer",
 };
 
+const DIFFICULTY_STYLE = {
+  Easy: { bg: "#e6efd8", ink: "#4f6a2f" },
+  Medium: { bg: "#f6ead9", ink: "#9f6d47" },
+  "Takes time": { bg: "#efe6ee", ink: "#7d5a78" },
+} as const;
+
+function DifficultyChip({ recipe }: { recipe: Recipe }) {
+  const d = getDifficulty(recipe);
+  const st = DIFFICULTY_STYLE[d];
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        padding: "3px 9px",
+        borderRadius: 999,
+        background: st.bg,
+        color: st.ink,
+        fontSize: "0.7rem",
+        fontWeight: 700,
+        letterSpacing: "0.02em",
+      }}
+    >
+      {d}
+    </span>
+  );
+}
+
 function HeartButton({ saved, onToggle, title }: { saved: boolean; onToggle: () => void; title: string }) {
   return (
     <button
@@ -235,6 +267,9 @@ function RecipeCard({
     >
       <div style={{ position: "relative", height: 112, background: style.bg, display: "grid", placeItems: "center" }}>
         <RecipeArt recipe={recipe} iconSize={56} />
+        <div style={{ position: "absolute", left: 8, bottom: 8 }}>
+          <DifficultyChip recipe={recipe} />
+        </div>
         <div style={{ position: "absolute", top: 8, right: 8 }}>
           <HeartButton saved={saved} onToggle={onToggleSave} title={recipe.title} />
         </div>
@@ -273,6 +308,8 @@ function RecipeDetail({
 }) {
   const style = CATEGORY_STYLE[recipe.category];
   const [ticked, setTicked] = useState<Set<number>>(new Set());
+  const [cooking, setCooking] = useState(false);
+  const words = getCookingWords(recipe.method.join(" "));
 
   const toggle = (i: number) =>
     setTicked((prev) => {
@@ -352,7 +389,7 @@ function RecipeDetail({
           {[
             { k: "Time", v: formatMinutes(recipe.minutes) },
             { k: recipe.category === "Snacks" && recipe.serves > 4 ? "Makes" : "Serves", v: String(recipe.serves) },
-            { k: "Ingredients", v: String(recipe.ingredients.length) },
+            { k: "Level", v: getDifficulty(recipe) },
           ].map((m) => (
             <div key={m.k} style={{ flex: 1, padding: "10px 8px", borderRadius: 14, background: style.soft, textAlign: "center" }}>
               <div style={{ fontSize: "1.05rem", fontWeight: 700, color: C.heading }}>{m.v}</div>
@@ -361,6 +398,32 @@ function RecipeDetail({
           ))}
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setCooking(true)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 10,
+          width: "100%",
+          padding: "16px 20px",
+          margin: "0 0 18px",
+          borderRadius: 20,
+          border: "none",
+          background: "#33291f",
+          color: "#fbf8f2",
+          fontFamily: SANS,
+          fontSize: "1.05rem",
+          fontWeight: 700,
+          cursor: "pointer",
+          boxShadow: "0 12px 26px -14px rgba(51,41,31,0.6)",
+        }}
+      >
+        <span aria-hidden="true">👩‍🍳</span> Start cooking, step by step
+      </button>
+      {cooking && <CookMode recipe={recipe} accent={style.ink} soft={style.soft} onClose={() => setCooking(false)} />}
 
       <section style={card}>
         <h2 style={label}>{recipe.comfort ? "Why we love it" : "Why it's nourishing"}</h2>
@@ -468,6 +531,21 @@ function RecipeDetail({
         </ol>
       </section>
 
+      {words.length > 0 && (
+        <section style={{ ...card, background: "rgba(255,253,249,0.9)" }}>
+          <h2 style={{ ...label, marginBottom: 4 }}>New to cooking?</h2>
+          <p style={{ margin: "0 0 12px", fontSize: "0.9rem", color: C.muted }}>Here's what the cooking words in this recipe mean.</p>
+          <dl style={{ margin: 0 }}>
+            {words.map((w, i) => (
+              <div key={w.term} style={{ padding: "10px 0", borderTop: i === 0 ? "none" : `1px solid ${C.border}` }}>
+                <dt style={{ fontWeight: 700, color: C.heading, fontSize: "0.95rem" }}>{w.term}</dt>
+                <dd style={{ margin: "2px 0 0", fontSize: "0.93rem", lineHeight: 1.6, color: C.body }}>{w.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       {recipe.tip && (
         <div
           style={{
@@ -496,7 +574,8 @@ interface RecipesPageProps {
 
 export default function RecipesPage({ onBack }: RecipesPageProps) {
   const [openId, setOpenId] = useState<string | null>(getRecipeIdFromHash);
-  const [filter, setFilter] = useState<RecipeCategory | "All" | "Comfort food" | "Saved">("All");
+  const [filter, setFilter] = useState<string>("All");
+  const gridRef = useRef<HTMLDivElement>(null);
   const [saved, setSaved] = useState<string[]>(readSaved);
 
   useEffect(() => {
@@ -514,14 +593,24 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
 
   const open = openId ? recipes.find((r) => r.id === openId) : undefined;
 
-  const shown =
-    filter === "All"
+  const moment = filter.startsWith("moment:") ? COOK_FOR_THEM.find((m) => `moment:${m.id}` === filter) : undefined;
+
+  const shown = moment
+    ? moment.recipeIds.map((id) => recipes.find((r) => r.id === id)).filter((r): r is Recipe => Boolean(r))
+    : filter === "All"
       ? recipes
       : filter === "Saved"
         ? recipes.filter((r) => saved.includes(r.id))
         : filter === "Comfort food"
           ? recipes.filter((r) => r.comfort)
-          : recipes.filter((r) => r.category === filter);
+          : filter === "Quick & easy"
+            ? recipes.filter(isQuickAndEasy)
+            : recipes.filter((r) => r.category === (filter as RecipeCategory));
+
+  const pickMoment = (id: string) => {
+    setFilter(`moment:${id}`);
+    requestAnimationFrame(() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   return (
     <div
@@ -583,18 +672,93 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
               </span>
             </div>
 
+            <section
+              style={{
+                padding: "20px 18px 18px",
+                borderRadius: 24,
+                background: "linear-gradient(160deg, #f6e4e3 0%, #fffdf9 100%)",
+                border: `1px solid ${C.border}`,
+                marginBottom: 24,
+              }}
+            >
+              <p style={{ margin: "0 0 6px", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "#9a5560" }}>
+                For partners &amp; supporters
+              </p>
+              <h2 style={{ fontFamily: DISPLAY, fontSize: "1.3rem", fontWeight: 600, margin: "0 0 6px", color: C.heading }}>
+                Cook for them
+              </h2>
+              <p style={{ margin: "0 0 14px", fontSize: "0.92rem", lineHeight: 1.6, color: C.muted }}>
+                Cooking for someone is a lovely way to help. Every recipe here is simple, and &ldquo;Start cooking&rdquo; walks you
+                through it one step at a time.
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                {COOK_FOR_THEM.map((m) => {
+                  const active = filter === `moment:${m.id}`;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => pickMoment(m.id)}
+                      aria-pressed={active}
+                      style={{
+                        textAlign: "left",
+                        padding: "12px 12px 13px",
+                        borderRadius: 16,
+                        border: `1px solid ${active ? "#9a5560" : "rgba(154,85,96,0.18)"}`,
+                        background: active ? "#fbeff0" : "rgba(255,255,255,0.8)",
+                        cursor: "pointer",
+                        fontFamily: SANS,
+                      }}
+                    >
+                      <span style={{ display: "block", fontFamily: DISPLAY, fontSize: "0.95rem", fontWeight: 600, color: C.heading, marginBottom: 3 }}>
+                        {m.title}
+                      </span>
+                      <span style={{ display: "block", fontSize: "0.8rem", lineHeight: 1.45, color: C.muted }}>{m.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
             <div
               role="group"
               aria-label="Filter recipes"
               style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px", scrollbarWidth: "none" }}
             >
-              {(["All", "Comfort food", ...RECIPE_CATEGORIES, "Saved"] as const).map((f) => (
+              {(["All", "Quick & easy", "Comfort food", ...RECIPE_CATEGORIES, "Saved"] as const).map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f} style={pill(filter === f)}>
                   {f === "Saved" ? `♡ Saved${saved.length ? ` (${saved.length})` : ""}` : f}
                 </button>
               ))}
             </div>
 
+            <div ref={gridRef} style={{ scrollMarginTop: 16 }} />
+            {moment && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "12px 14px",
+                  borderRadius: 16,
+                  background: "#fbeff0",
+                  border: "1px solid rgba(154,85,96,0.2)",
+                  marginBottom: 14,
+                }}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ margin: 0, fontFamily: DISPLAY, fontWeight: 600, color: C.heading }}>{moment.title}</p>
+                  <p style={{ margin: "2px 0 0", fontSize: "0.82rem", color: C.muted }}>{moment.description}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFilter("All")}
+                  style={{ ...pill(false), padding: "6px 12px", fontSize: "0.8rem" }}
+                >
+                  Show all
+                </button>
+              </div>
+            )}
             {shown.length === 0 ? (
               <div
                 style={{
