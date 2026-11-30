@@ -6,6 +6,8 @@ import MedicationTracker from "./components/MedicationTracker";
 import CalendarPage from "./components/CalendarPage";
 import AppointmentTracker from "./components/AppointmentTracker";
 import HomeWeekCalendar from './components/HomeWeekCalendar';
+import HomeMedicationSummary from "./components/HomeMedicationSummary";
+import HomeAppointmentSummary from "./components/HomeAppointmentSummary";
 import CommunityPage from "./components/CommunityPage"; 
 import IvfGuidePage from "./components/IvfGuidePage";
 import EmbryoBank from "./components/EmbryoBank";
@@ -17,7 +19,6 @@ import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
-import HomeTodayPlan from './components/HomeTodayPlan';
 import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
@@ -1592,10 +1593,109 @@ export default function App() {
       <h2 className="home-section-title">Today</h2>
 
 
-      <HomeTodayPlan
-        onOpenMedication={() => navigate("medication")}
-        onOpenAppointments={() => navigate("appointments")}
-      />
+      <div className="home-grid">
+        <div className="home-card">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "13px",
+              marginBottom: "20px",
+            }}
+          >
+            <span
+              className="card-icon sage"
+              aria-hidden="true"
+              style={{ marginBottom: 0 }}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M8.2 4.5a4 4 0 0 1 5.6 0l5.7 5.7a4 4 0 0 1-5.7 5.6l-5.6-5.6a4 4 0 0 1 0-5.7Z" />
+                <path d="m10.8 12.8 5.7-5.7" />
+              </svg>
+            </span>
+            <h3 style={{ margin: 0, lineHeight: 1.2 }}>Upcoming Medication</h3>
+          </div>
+
+          <HomeMedicationSummary />
+
+          <button
+            type="button"
+            className="card-link"
+            onClick={() => navigate("medication")}
+            style={{
+              appearance: "none",
+              WebkitAppearance: "none",
+              background: "none",
+              border: 0,
+              padding: 0,
+              font: "inherit",
+              color: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            {medicationCount > 0 ? "View schedule →" : "Get started →"}
+          </button>
+        </div>
+
+        <div className="home-card">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "13px",
+              marginBottom: "20px",
+            }}
+          >
+            <span
+              className="card-icon"
+              aria-hidden="true"
+              style={{ marginBottom: 0, color: "#9f6d47" }}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="3.5" y="5.5" width="17" height="15" rx="2" />
+                <path d="M8 3v5M16 3v5M3.5 10h17" />
+              </svg>
+            </span>
+            <h3 style={{ margin: 0, lineHeight: 1.2 }}>
+              Upcoming Appointments
+            </h3>
+          </div>
+
+          <HomeAppointmentSummary />
+
+          <button
+            type="button"
+            className="card-link"
+            onClick={() => navigate("appointments")}
+            style={{
+              appearance: "none",
+              WebkitAppearance: "none",
+              background: "none",
+              border: 0,
+              padding: 0,
+              font: "inherit",
+              color: "inherit",
+              cursor: "pointer",
+            }}
+          >
+            View appointments →
+          </button>
+        </div>
+      </div>
 
       <HomeWeekCalendar
         onSelectDate={(dateKey) => {
