@@ -11,7 +11,8 @@ export type Page =
   | "injection-tips"
   | "two-week-wait"
   | "family-friends"
-  | "clinic-questions";
+  | "clinic-questions"
+  | "recipes";
 
 interface BottomNavProps {
   currentPage: Page;

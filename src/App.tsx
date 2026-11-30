@@ -19,6 +19,7 @@ import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
 import ArticlePage from "./components/ArticlePage";
+import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
 
 type Page =
@@ -32,7 +33,8 @@ type Page =
   | "injection-tips"
   | "two-week-wait"
   | "family-friends"
-  | "clinic-questions";
+  | "clinic-questions"
+  | "recipes";
 
   const activePages: Page[] = [
     "home",
@@ -46,6 +48,7 @@ type Page =
     "two-week-wait",
     "family-friends",
     "clinic-questions",
+    "recipes",
   ];
   
   interface Profile {
@@ -190,6 +193,7 @@ function isPage(value: string): value is Page {
     "two-week-wait",
     "family-friends",
     "clinic-questions",
+    "recipes",
   ].includes(value);
 }
 
@@ -1874,6 +1878,8 @@ export default function App() {
 )}
 
 {currentPage === "community" && <CommunityPage onNavigate={(page) => navigate(page as Page)} />}
+
+{currentPage === "recipes" && <RecipesPage onBack={() => navigate("community")} />}
 
 {currentPage === "ivf-guide" && (
   <IvfGuidePage onBack={() => navigate("community")} />

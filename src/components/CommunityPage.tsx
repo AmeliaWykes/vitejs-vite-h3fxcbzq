@@ -1,5 +1,7 @@
 import React from "react";
 import { communityArticles, getReadingMinutes } from "../data/communityArticles";
+import { recipes } from "../data/recipes";
+import { CATEGORY_STYLE, MealIcon, openRecipe } from "./RecipesPage";
 
 interface CommunityPageProps {
   onNavigate: (page: string) => void;
@@ -246,6 +248,111 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
               </span>
             </div>
           ))}
+        </div>
+
+        {/* Recipes */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            margin: "36px 0 4px",
+          }}
+        >
+          <h2 style={{ fontFamily: DISPLAY, fontSize: "1.25rem", fontWeight: 600, margin: 0, color: "#33291f" }}>
+            Fertility-Friendly Recipes
+          </h2>
+          <button
+            type="button"
+            onClick={() => open("recipes")}
+            style={{
+              border: "none",
+              background: "none",
+              padding: 0,
+              color: "#9f6d47",
+              fontFamily: SANS,
+              fontSize: "0.85rem",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            See all →
+          </button>
+        </div>
+        <p style={{ fontSize: "0.9rem", color: "#766858", margin: "0 0 14px", lineHeight: 1.5 }}>
+          Simple, nourishing meals for every part of your day.
+        </p>
+
+        <div
+          style={{
+            display: "flex",
+            gap: 12,
+            overflowX: "auto",
+            margin: "0 -20px",
+            padding: "4px 20px 16px",
+            scrollSnapType: "x mandatory",
+            scrollPaddingLeft: 20,
+            scrollbarWidth: "none",
+          }}
+        >
+          {recipes.map((recipe) => {
+            const style = CATEGORY_STYLE[recipe.category];
+            return (
+              <div
+                key={recipe.id}
+                role="button"
+                tabIndex={0}
+                className="community-card"
+                onClick={() => openRecipe(recipe.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openRecipe(recipe.id);
+                  }
+                }}
+                style={{
+                  flex: "0 0 160px",
+                  scrollSnapAlign: "start",
+                  borderRadius: 20,
+                  overflow: "hidden",
+                  background: "rgba(255,255,255,0.8)",
+                  border: "1px solid rgba(125,129,93,0.14)",
+                  boxShadow: "0 8px 22px -16px rgba(51,41,31,0.35)",
+                  cursor: "pointer",
+                }}
+              >
+                <div style={{ height: 96, background: style.bg, display: "grid", placeItems: "center" }}>
+                  <MealIcon category={recipe.category} size={44} />
+                </div>
+                <div style={{ padding: "10px 12px 12px" }}>
+                  <p
+                    style={{
+                      margin: "0 0 3px",
+                      fontSize: "0.66rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase",
+                      color: style.ink,
+                    }}
+                  >
+                    {recipe.category} · {recipe.minutes} min
+                  </p>
+                  <h3
+                    style={{
+                      fontFamily: DISPLAY,
+                      fontSize: "0.92rem",
+                      lineHeight: 1.3,
+                      fontWeight: 600,
+                      margin: 0,
+                      color: "#33291f",
+                    }}
+                  >
+                    {recipe.title}
+                  </h3>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
