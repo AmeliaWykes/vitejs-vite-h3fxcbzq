@@ -45,9 +45,9 @@ const DEFAULT_ITEMS: Record<string, string[]> = {
   ],
   Fertilisation: [
     'Received fertilisation update from clinic',
-    'Recieve Day 3 update',
-    'Recieve Day 5 update'
-,   'Discussed next steps with clinic',
+    'Received Day 3 update',
+    'Received Day 5 update',
+    'Discussed next steps with clinic',
   ],
   'Fresh embryo transfer': [
     'Taken any prescribed pre-transfer medication',

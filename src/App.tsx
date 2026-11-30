@@ -1535,6 +1535,8 @@ export default function App() {
 
     <div className="home-stack">
 
+      <HomeKeyDate banner />
+
       <article className="journey-card">
         <svg className="journey-art" viewBox="0 0 160 140" aria-hidden="true">
           <circle cx="104" cy="56" r="46" fill="#f3dcd2" opacity="0.75" />
@@ -1570,8 +1572,6 @@ export default function App() {
           );
         })()}
 
-        {profile.cycleStage && <HomeKeyDate inline />}
-
         <HomeStageTracker
           cycleStage={profile.cycleStage}
           onAdvanceStage={advanceCycleStage}
@@ -1587,8 +1587,6 @@ export default function App() {
           </button>
         )}
       </article>
-
-      {!profile.cycleStage && <HomeKeyDate />}
 
       <h2 className="home-section-title">Today</h2>
 

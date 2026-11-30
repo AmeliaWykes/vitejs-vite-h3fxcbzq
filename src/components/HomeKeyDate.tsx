@@ -57,7 +57,7 @@ const input: CSSProperties = {
   color: "#33291f",
 };
 
-export default function HomeKeyDate({ inline = false }: { inline?: boolean }) {
+export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
   const [keyDate, setKeyDate] = useState<KeyDate | null>(readKeyDate);
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState(
@@ -84,15 +84,14 @@ export default function HomeKeyDate({ inline = false }: { inline?: boolean }) {
     setEditing(false);
   };
 
-  const card: CSSProperties = inline
+  const card: CSSProperties = banner
     ? {
         position: "relative",
-        zIndex: 1,
-        marginTop: 16,
-        padding: "14px 16px",
-        borderRadius: 18,
-        background: "#fdf2f2",
-        border: "1px solid rgba(154,85,96,0.14)",
+        padding: "12px 14px",
+        borderRadius: 20,
+        background: "rgba(255,253,249,0.85)",
+        border: "1px solid rgba(154,85,96,0.16)",
+        boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
         fontFamily: SANS,
       }
     : {
@@ -190,7 +189,7 @@ export default function HomeKeyDate({ inline = false }: { inline?: boolean }) {
     );
   }
 
-  if (!keyDate && inline) {
+  if (!keyDate && banner) {
     return (
       <button
         type="button"
@@ -247,12 +246,54 @@ export default function HomeKeyDate({ inline = false }: { inline?: boolean }) {
   const big = days > 1 ? String(days) : days === 1 ? "1" : days === 0 ? "Today" : "";
   const unit = days > 1 ? "days to go" : days === 1 ? "day to go" : "";
 
+  if (banner) {
+    return (
+      <section style={{ ...card, display: "flex", alignItems: "center", gap: 14 }} aria-label={`Countdown to ${keyDate.label}`}>
+        <div
+          style={{
+            flex: "0 0 auto",
+            minWidth: 56,
+            height: 56,
+            padding: "0 8px",
+            boxSizing: "border-box",
+            borderRadius: 18,
+            background: "#fbeff0",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {days >= 0 ? (
+            <>
+              <span style={{ fontFamily: DISPLAY, fontSize: days === 0 ? "1rem" : "1.5rem", fontWeight: 600, lineHeight: 1, color: "#9a5560" }}>
+                {big}
+              </span>
+              {unit && <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "#9a5560", marginTop: 3 }}>{days === 1 ? "day" : "days"}</span>}
+            </>
+          ) : (
+            <span aria-hidden="true" style={{ color: "#c98fa0", fontSize: "1.2rem" }}>♥</span>
+          )}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p style={{ margin: 0, fontSize: "0.98rem", fontWeight: 700, color: "#33291f" }}>
+            {days > 0 ? `to ${keyDate.label.charAt(0).toLowerCase()}${keyDate.label.slice(1)}` : days === 0 ? `${keyDate.label} is today 💛` : `${keyDate.label} has passed`}
+          </p>
+          <p style={{ margin: "2px 0 0", fontSize: "0.85rem", color: "#766858" }}>{formatDate(keyDate.date)}</p>
+        </div>
+        <button type="button" onClick={() => setEditing(true)} style={{ ...linkButton, fontSize: "0.85rem" }}>
+          Change
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section style={card} aria-label={`Countdown to ${keyDate.label}`}>
       <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 16 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={eyebrow}>Counting down to</p>
-          <h3 style={{ fontFamily: DISPLAY, fontSize: inline ? "1.1rem" : "1.25rem", fontWeight: 600, margin: "0 0 2px", color: "#33291f" }}>
+          <h3 style={{ fontFamily: DISPLAY, fontSize: "1.25rem", fontWeight: 600, margin: "0 0 2px", color: "#33291f" }}>
             {keyDate.label}
           </h3>
           <p style={{ margin: 0, fontSize: "0.9rem", color: "#766858" }}>{formatDate(keyDate.date)}</p>
@@ -280,7 +321,7 @@ export default function HomeKeyDate({ inline = false }: { inline?: boolean }) {
           </p>
         )}
       </div>
-      <div style={{ position: "relative", marginTop: inline ? 8 : 14 }}>
+      <div style={{ position: "relative", marginTop: 14 }}>
         <button type="button" onClick={() => setEditing(true)} style={linkButton}>
           Change date
         </button>
