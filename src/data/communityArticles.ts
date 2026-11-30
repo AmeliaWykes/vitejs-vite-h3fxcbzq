@@ -1,3 +1,8 @@
+import injectionTipsArt from "../assets/illustrations/injection-tips.svg";
+import twoWeekWaitArt from "../assets/illustrations/two-week-wait.svg";
+import familyFriendsArt from "../assets/illustrations/family-friends.svg";
+import clinicQuestionsArt from "../assets/illustrations/clinic-questions.svg";
+
 export interface ArticleSection {
   heading?: string;
   paragraphs?: string[];
@@ -17,7 +22,7 @@ export const communityArticles: Article[] = [
     id: "injection-tips",
     title: "Injection Tips",
     subtitle: "Simple guidance to make injections feel a little easier.",
-    image: "https://images.pexels.com/photos/4046950/pexels-photo-4046950.jpeg",
+    image: injectionTipsArt,
     sections: [
       {
         heading: "Before You Begin",
@@ -54,7 +59,7 @@ export const communityArticles: Article[] = [
     id: "two-week-wait",
     title: "Coping with the Two-Week Wait",
     subtitle: "Gentle ways to move through one of the hardest parts of the process.",
-    image: "https://images.pexels.com/photos/14426300/pexels-photo-14426300.jpeg",
+    image: twoWeekWaitArt,
     sections: [
       {
         heading: "Why It Feels So Hard",
@@ -84,7 +89,7 @@ export const communityArticles: Article[] = [
     id: "family-friends",
     title: "Talking to Family & Friends",
     subtitle: "How to share (or not share) your journey, on your terms.",
-    image: "https://images.pexels.com/photos/6764091/pexels-photo-6764091.jpeg",
+    image: familyFriendsArt,
     sections: [
       {
         heading: "There's No Right Way to Share",
@@ -123,7 +128,7 @@ export const communityArticles: Article[] = [
     id: "clinic-questions",
     title: "Questions to Ask Your Clinic",
     subtitle: "A helpful list to bring to your next appointment.",
-    image: "https://images.pexels.com/photos/8442534/pexels-photo-8442534.jpeg",
+    image: clinicQuestionsArt,
     sections: [
       {
         heading: "About Your Protocol",

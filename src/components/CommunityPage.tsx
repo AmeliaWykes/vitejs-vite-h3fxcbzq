@@ -84,25 +84,26 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
               position: "relative",
               borderRadius: 28,
               overflow: "hidden",
-              height: 300,
+              height: 330,
               marginBottom: 32,
               cursor: "pointer",
-              background: "linear-gradient(135deg, #a4a883 0%, #7d815d 100%)",
-              boxShadow: "0 18px 40px -18px rgba(51, 41, 31, 0.45)",
+              background: "#f6efe3",
+              border: "1px solid rgba(125,129,93,0.16)",
+              boxShadow: "0 18px 40px -22px rgba(51, 41, 31, 0.45)",
             }}
           >
             <img
               src={featured.image}
               alt=""
               onError={hideBrokenImage}
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "72%", objectFit: "cover" }}
             />
             <div
               style={{
                 position: "absolute",
                 inset: 0,
                 background:
-                  "linear-gradient(180deg, rgba(30,24,17,0) 30%, rgba(30,24,17,0.78) 100%)",
+                  "linear-gradient(180deg, rgba(251,248,242,0) 38%, rgba(251,248,242,0.92) 66%, #fbf8f2 100%)",
               }}
             />
             <span
@@ -112,11 +113,11 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
                 left: 16,
                 padding: "6px 12px",
                 borderRadius: 999,
-                background: "rgba(255,255,255,0.22)",
+                background: "rgba(255,253,249,0.85)",
                 backdropFilter: "blur(10px)",
                 WebkitBackdropFilter: "blur(10px)",
-                border: "1px solid rgba(255,255,255,0.35)",
-                color: "#fff",
+                border: "1px solid rgba(159,109,71,0.2)",
+                color: "#9f6d47",
                 fontSize: "0.7rem",
                 fontWeight: 700,
                 letterSpacing: "0.12em",
@@ -125,8 +126,8 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
             >
               Featured
             </span>
-            <div style={{ position: "absolute", left: 22, right: 22, bottom: 22, color: "#fff" }}>
-              <p style={{ margin: "0 0 6px", fontSize: "0.78rem", opacity: 0.85, letterSpacing: "0.04em" }}>
+            <div style={{ position: "absolute", left: 22, right: 22, bottom: 20, color: "#33291f" }}>
+              <p style={{ margin: "0 0 6px", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9f6d47" }}>
                 {getReadingMinutes(featured)} min read
               </p>
               <h2
@@ -136,12 +137,12 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
                   lineHeight: 1.2,
                   margin: "0 0 6px",
                   fontWeight: 600,
-                  color: "#fff",
+                  color: "#33291f",
                 }}
               >
                 {featured.title}
               </h2>
-              <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: 1.5, opacity: 0.92 }}>
+              <p style={{ margin: 0, fontSize: "0.95rem", lineHeight: 1.5, color: "#766858" }}>
                 {featured.subtitle}
               </p>
             </div>
