@@ -1,4 +1,4 @@
-import { useEffect, useState, FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { readEggCollectionAppointments } from "../utils/treatmentRounds";
 import "./Results.css";
 

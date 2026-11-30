@@ -1873,7 +1873,7 @@ export default function App() {
   </section>
 )}
 
-{currentPage === "community" && <CommunityPage onNavigate={navigate} />}
+{currentPage === "community" && <CommunityPage onNavigate={(page) => navigate(page as Page)} />}
 
 {currentPage === "ivf-guide" && (
   <IvfGuidePage onBack={() => navigate("community")} />

@@ -7,7 +7,11 @@ export type Page =
   | "calendar"
   | "appointments"
   | "community"
-  | "ivf-guide";
+  | "ivf-guide"
+  | "injection-tips"
+  | "two-week-wait"
+  | "family-friends"
+  | "clinic-questions";
 
 interface BottomNavProps {
   currentPage: Page;
