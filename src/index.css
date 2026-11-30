@@ -1,0 +1,107 @@
+@import url("https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Nunito+Sans:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Lora", Georgia, serif;
+
+  /* Warm backgrounds */
+  --color-cream: #f3efe5;
+  --color-cream-dark: #e5ddcf;
+
+  /* Plant and growth tones */
+  --color-sage: #7d815d;
+  --color-sage-dark: #8f9b5d;
+  --color-sage-light: #a4a883;
+  --color-sage-soft: #dfe1d2;
+
+  /* Earth and clay tones */
+  --color-clay: #9f6d47;
+  --color-clay-light: #e8d3c0;
+
+  /* Text tones */
+  --color-earth: #766858;
+  --color-text-dark: #443725;
+  --color-walnut: #623d20;
+  --color-seed-brown: #33291f;
+}
+
+/* General reset */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
+  background-color: #f3efe5;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: #f3efe5;
+  color: #443725;
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Warm display font for headings */
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: #443725;
+  font-family: "Lora", Georgia, serif;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/*
+  Improve contrast on the lighter sage background.
+  This overrides white text inside sage-green cards and buttons.
+*/
+.bg-sage-dark {
+  color: #33291f !important;
+}
+
+.bg-sage-dark * {
+  color: #33291f !important;
+}
+/* Your existing styles remain above this line */
+
+
+/* Keeps page content above the fixed bottom navigation */
+#root {
+  padding-bottom: 9rem;
+}

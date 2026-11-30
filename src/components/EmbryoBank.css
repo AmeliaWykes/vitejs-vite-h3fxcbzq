@@ -1,0 +1,469 @@
+.embryo-bank {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid #ded4c5;
+  border-radius: 22px;
+  background: #fbf8f1;
+  color: #443725;
+}
+
+.embryo-bank__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.embryo-bank__header h2 {
+  margin: 3px 0 7px;
+  font-size: 1.45rem;
+}
+
+.embryo-bank__header p {
+  margin: 0;
+  color: #746958;
+  line-height: 1.5;
+}
+
+.embryo-bank__eyebrow {
+  color: #876f52 !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.embryo-bank__add-button,
+.embryo-form__save {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 17px;
+  background: #675944;
+  color: #fffaf1;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.embryo-bank__empty {
+  margin-top: 20px;
+  padding: 24px 18px;
+  border: 1px dashed #d3c6b3;
+  border-radius: 17px;
+  background: #f6f0e5;
+  text-align: center;
+}
+
+.embryo-bank__empty p {
+  margin: 0 0 5px;
+  font-weight: 700;
+}
+
+.embryo-bank__empty span {
+  color: #786c5b;
+  font-size: 0.92rem;
+}
+
+.embryo-form {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #d9cebd;
+  border-radius: 18px;
+  background: #f6f0e5;
+}
+
+.embryo-form__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+.embryo-form__heading h3 {
+  margin: 0;
+}
+
+.embryo-form__close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #e9dfcf;
+  color: #554936;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.embryo-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.embryo-form__field {
+  margin-bottom: 15px;
+}
+
+.embryo-form__field label,
+.embryo-status-fieldset legend {
+  display: block;
+  margin-bottom: 7px;
+  color: #4b3e2d;
+  font-size: 0.91rem;
+  font-weight: 700;
+}
+
+.embryo-form__field input,
+.embryo-form__field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #d1c5b4;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fffdf8;
+  color: #443725;
+  font: inherit;
+}
+
+.embryo-status-fieldset {
+  margin: 2px 0 17px;
+  padding: 0;
+  border: 0;
+}
+
+.embryo-status-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.embryo-status-button {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 9px 13px;
+  color: #514838;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  opacity: 0.68;
+  cursor: pointer;
+}
+
+.embryo-status-button.is-selected {
+  border-color: currentColor;
+  opacity: 1;
+  box-shadow: 0 0 0 2px rgba(68, 55, 37, 0.08);
+}
+
+.embryo-status-button--in-storage {
+  background: #dce8df;
+  color: #3f684c;
+}
+
+.embryo-status-button--transferred {
+  background: #e6dfef;
+  color: #67517e;
+}
+
+.embryo-status-button--not-viable {
+  background: #eadedb;
+  color: #80564e;
+}
+
+.embryo-status-button--pregnancy {
+  background: #eadfca;
+  color: #775d31;
+}
+
+.embryo-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.embryo-form__cancel {
+  border: 1px solid #cfc2af;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: transparent;
+  color: #554936;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.embryo-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.embryo-card {
+  padding: 18px;
+  border: 1px solid #ddd2c2;
+  border-radius: 18px;
+  background: #fffdf8;
+}
+
+.embryo-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.embryo-card__number {
+  margin: 0 0 4px;
+  color: #85745e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.embryo-card__heading h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.embryo-card__status {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  
+}
+
+.embryo-card__status--in-storage {
+  background: #dce8df;
+  color: #3f684c;
+}
+
+.embryo-card__status--transferred {
+  background: #e6dfef;
+  color: #67517e;
+}
+
+.embryo-card__status--not-viable {
+  background: #eadedb;
+  color: #80564e;
+}
+
+.embryo-card__status--pregnancy {
+  background: #eadfca;
+  color: #775d31;
+}
+
+.embryo-card__status-area {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+.embryo-card__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  margin: 18px 0;
+}
+
+.embryo-card__details div {
+  min-width: 0;
+}
+
+.embryo-card__details dt {
+  margin-bottom: 3px;
+  color: #857765;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.embryo-card__details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #443725;
+}
+
+.embryo-card__actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1px solid #eee5d8;
+}
+
+.embryo-card__actions button {
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: #63533e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.embryo-card__actions .embryo-card__remove {
+  color: #8a5a52;
+}
+
+.results-view-all-button,
+.embryo-bank__view-all-button,
+.expenses-view-all-button {
+  display: block;
+  margin: 1.5rem auto 0;
+  padding: 0.65rem 1.75rem;
+  background-color: #FAF7F0;
+  color: #5C6E4C;
+  border: 1px solid #9CAF88;
+  border-radius: 999px;
+  font-family: "EB Garamond", serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.results-view-all-button:hover,
+.embryo-bank__view-all-button:hover,
+.expenses-view-all-button:hover {
+  background-color: #9CAF88;
+  color: #FAF7F0;
+  box-shadow: 0 2px 8px rgba(92, 110, 76, 0.25);
+}
+
+.results-view-all-button:focus-visible,
+.embryo-bank__view-all-button:focus-visible,
+.expenses-view-all-button:focus-visible {
+  outline: 2px solid #D4A857;
+  outline-offset: 2px;
+}
+.embryo-round-group {
+  margin-bottom: 20px;
+  border: 1px solid #ddd2c2;
+  border-radius: 18px;
+  background: #fffdf8;
+  overflow: hidden;
+}
+
+.embryo-round-group:last-child {
+  margin-bottom: 0;
+}
+
+.embryo-round-group__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #ddd2c2;
+  padding: 13px 16px;
+  background: #f6f0e5;
+  color: #443725;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.embryo-round-group__header[aria-expanded="false"] {
+  border-bottom: 0;
+}
+
+.embryo-round-group__header:hover {
+  background: #efe6d4;
+}
+
+.embryo-round-group__header:focus-visible {
+  outline: 2px solid #D4A857;
+  outline-offset: -2px;
+}
+
+.embryo-round-group__title {
+  margin: 0;
+  color: #4b3e2d;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.embryo-round-group__count {
+  margin-left: auto;
+  color: #85745e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.embryo-round-group__chevron {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e9dfcf;
+  color: #554936;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.embryo-round-group__cards {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+}
+
+.embryo-round-group__cards .embryo-card {
+  border-color: #e4dac8;
+}
+.embryo-card__view-button {
+  flex-shrink: 0;
+  border: 1px solid #d1c5b4;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #675944;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.embryo-card__view-button:hover {
+  background: #f6f0e5;
+  border-color: #ddd2c2;
+}
+
+.embryo-card__view-button:focus-visible {
+  outline: 2px solid #D4A857;
+  outline-offset: 1px;
+}
+
+.embryo-card__view-button[aria-expanded="true"] {
+  background: #675944;
+  color: #fffaf1;
+  border-color: #675944;
+}
+@media (max-width: 600px) {
+  .embryo-card__heading {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .embryo-card__status-area {
+    align-items: center;
+  }
+
+  .embryo-card__status {
+    text-align: center;
+  }
+}
