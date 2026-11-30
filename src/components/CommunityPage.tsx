@@ -74,6 +74,64 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
           A quiet space with support, guidance, and comfort for your journey.
         </p>
 
+        {/* Start here: the beginner's guide */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => open("ivf-guide")}
+          onKeyDown={keyOpen("ivf-guide")}
+          className="community-card"
+          style={{
+            position: "relative",
+            overflow: "hidden",
+            padding: "20px 20px 18px",
+            marginBottom: 22,
+            borderRadius: 24,
+            background: "linear-gradient(155deg, #eef0e3 0%, #fffdf9 70%)",
+            border: "1px solid rgba(125,129,93,0.18)",
+            boxShadow: "0 10px 26px -18px rgba(51,41,31,0.4)",
+            cursor: "pointer",
+          }}
+        >
+          <p
+            style={{
+              margin: "0 0 6px",
+              fontSize: "0.72rem",
+              fontWeight: 700,
+              letterSpacing: "0.16em",
+              textTransform: "uppercase",
+              color: "#7d815d",
+            }}
+          >
+            New to IVF? Start here
+          </p>
+          <h2 style={{ fontFamily: DISPLAY, fontSize: "1.35rem", fontWeight: 600, margin: "0 0 6px", color: "#33291f" }}>
+            IVF, explained simply
+          </h2>
+          <p style={{ margin: "0 0 14px", fontSize: "0.92rem", lineHeight: 1.55, color: "#766858" }}>
+            Every step from first tests to test day, plus a jargon buster, in plain English.
+          </p>
+          <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 0, marginBottom: 14 }}>
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <span key={i} style={{ display: "flex", alignItems: "center", flex: i < 5 ? 1 : "0 0 auto" }}>
+                <span
+                  style={{
+                    width: i === 0 ? 14 : 9,
+                    height: i === 0 ? 14 : 9,
+                    borderRadius: "50%",
+                    background: i === 0 ? "#7d815d" : "#fffdf9",
+                    border: i === 0 ? "none" : "2px solid #c9cdb0",
+                    boxShadow: i === 0 ? "0 0 0 4px rgba(125,129,93,0.18)" : "none",
+                    flexShrink: 0,
+                  }}
+                />
+                {i < 5 && <span style={{ flex: 1, height: 2, background: "rgba(125,129,93,0.2)" }} />}
+              </span>
+            ))}
+          </div>
+          <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "#5f6544" }}>Read the guide →</span>
+        </div>
+
         {/* Featured article */}
         {featured && (
           <div

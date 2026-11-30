@@ -2047,7 +2047,10 @@ export default function App() {
 {currentPage === "recipes" && <RecipesPage onBack={() => navigate("community")} />}
 
 {currentPage === "ivf-guide" && (
-  <IvfGuidePage onBack={() => navigate("community")} />
+  <IvfGuidePage
+    onBack={() => navigate("community")}
+    onOpenArticle={(id) => navigate(id as Page)}
+  />
 )}
 
 {communityArticles.map(
