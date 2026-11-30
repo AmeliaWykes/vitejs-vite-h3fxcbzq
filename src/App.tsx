@@ -19,6 +19,7 @@ import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
+import JourneyMap from './components/JourneyMap';
 import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
@@ -264,17 +265,13 @@ const HOME_STYLES = `
     color: #33291f;
   }
   .home-v2 .journey-card::after { display: none; }
-  .home-v2 .journey-art {
-    position: absolute; top: -6px; right: -8px;
-    width: 150px; height: 132px; pointer-events: none;
-  }
   .home-v2 .journey-card-label {
     margin: 0 0 8px; color: #7d815d;
     font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
   }
-  .home-v2 .journey-stage { font-size: 1.65rem; max-width: 70%; color: #33291f; }
-  .home-v2 .journey-meta { color: #766858; font-weight: 600; max-width: 70%; }
-  .home-v2 .journey-tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-width: 72%; }
+  .home-v2 .journey-stage { font-size: 1.65rem; color: #33291f; }
+  .home-v2 .journey-meta { color: #766858; font-weight: 600; }
+  .home-v2 .journey-tags { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .home-v2 .journey-tag {
     padding: 4px 10px; border-radius: 999px;
     background: #e7ead9; color: #4f5a2f;
@@ -1538,15 +1535,6 @@ export default function App() {
       <HomeKeyDate banner />
 
       <article className="journey-card">
-        <svg className="journey-art" viewBox="0 0 160 140" aria-hidden="true">
-          <circle cx="104" cy="56" r="46" fill="#f3dcd2" opacity="0.75" />
-          <path d="M44 132 C 54 100, 70 72, 96 48" fill="none" stroke="#7d815d" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M60 104 C 40 104, 30 90, 32 76 C 50 78, 62 90, 60 104 Z" fill="#a4a883" />
-          <path d="M70 86 C 82 70, 98 68, 108 74 C 98 88, 82 92, 70 86 Z" fill="#8f9b5d" />
-          <path d="M82 66 C 78 50, 86 38, 98 34 C 102 48, 96 62, 82 66 Z" fill="#b8bd97" />
-          <path d="M136 22 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z" fill="#c99a74" />
-          <circle cx="146" cy="70" r="2.6" fill="#c99a74" />
-        </svg>
         <p className="journey-card-label">Your current stage</p>
 
         <h2 className="journey-stage">
@@ -1571,6 +1559,8 @@ export default function App() {
             </div>
           );
         })()}
+
+        <JourneyMap stage={profile.cycleStage} />
 
         <HomeStageTracker
           cycleStage={profile.cycleStage}
