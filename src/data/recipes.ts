@@ -1,4 +1,4 @@
-export type RecipeCategory = "Breakfast" | "Lunch" | "Dinner" | "Snacks" | "Drinks";
+export type RecipeCategory = "Breakfast" | "Lunch" | "Soups" | "Dinner" | "Snacks" | "Drinks";
 
 export interface Recipe {
   id: string;
@@ -16,7 +16,7 @@ export interface Recipe {
   comfort?: boolean;
 }
 
-export const RECIPE_CATEGORIES: RecipeCategory[] = ["Breakfast", "Lunch", "Dinner", "Snacks", "Drinks"];
+export const RECIPE_CATEGORIES: RecipeCategory[] = ["Breakfast", "Lunch", "Soups", "Dinner", "Snacks", "Drinks"];
 
 export const recipes: Recipe[] = [
   {
@@ -196,35 +196,6 @@ export const recipes: Recipe[] = [
     tip: "Keeps well in the fridge for up to 3 days.",
   },
   {
-    id: "tomato-soup-toastie",
-    title: "Roasted Tomato Soup & Cheese Toastie",
-    description: "A cosy classic for grey days and long waits.",
-    category: "Lunch",
-    comfort: true,
-    minutes: 40,
-    serves: 2,
-    nutrients: ["Vitamin C", "Calcium", "Fibre"],
-    why: "Roasting tomatoes makes them sweet and rich, and a crispy cheese toastie on the side makes it a properly comforting meal.",
-    ingredients: [
-      "600g ripe tomatoes, halved",
-      "1 red onion, quartered",
-      "2 garlic cloves",
-      "1 tbsp olive oil",
-      "300ml vegetable stock",
-      "4 slices of bread",
-      "60g grated cheddar",
-      "A little butter",
-    ],
-    method: [
-      "Heat the oven to 200°C (180°C fan). Roast the tomatoes, onion and garlic with the oil for 30 minutes.",
-      "Blend with the stock until smooth, then warm through and season.",
-      "Meanwhile, butter the outsides of the bread and fill with cheddar.",
-      "Cook the toasties in a dry pan for 3 minutes each side, until golden and melted.",
-      "Cut into triangles for dunking.",
-    ],
-    tip: "A tin of chopped tomatoes works too if fresh ones aren't in season.",
-  },
-  {
     id: "jacket-potato-beans-cheese",
     title: "Jacket Potato with Beans & Cheese",
     description: "Proper comfort food with hardly any effort.",
@@ -322,6 +293,143 @@ export const recipes: Recipe[] = [
       "Stir half the lime juice into the yoghurt to make a quick dressing.",
       "Build your bowls with sweet potato, beans, avocado and tomatoes, then drizzle with the dressing and remaining lime.",
     ],
+  },
+  {
+    id: "chicken-bone-broth",
+    title: "Homemade Chicken Bone Broth",
+    description: "A slow-simmered, golden base for soups, or to sip from a mug.",
+    category: "Soups",
+    minutes: 240,
+    serves: 6,
+    nutrients: ["Protein", "Hydrating", "Comforting"],
+    why: "Slow-simmering bones and vegetables makes a rich, savoury broth. It's warming, gentle on the stomach and an easy way to get protein and fluids. Shop-bought bone broth works just as well.",
+    ingredients: [
+      "1 roast chicken carcass (or about 1kg chicken wings or bones)",
+      "1 onion, halved",
+      "2 carrots, roughly chopped",
+      "2 celery sticks, roughly chopped",
+      "2 garlic cloves",
+      "A thumb of ginger, sliced (optional)",
+      "1 bay leaf and a few peppercorns",
+      "1 tbsp apple cider vinegar",
+      "About 2.5 litres cold water",
+    ],
+    method: [
+      "Put everything in a large pot and cover with the cold water.",
+      "Bring to the boil, then turn down to the gentlest simmer. Skim off any foam.",
+      "Simmer with the lid slightly ajar for 3–4 hours (or up to 12 in a slow cooker), topping up with water if needed.",
+      "Strain through a sieve, season to taste, and let it cool before chilling.",
+      "Keep in the fridge for up to 3 days, or freeze in portions for up to 3 months.",
+    ],
+    tip: "Cool the broth quickly (split it into smaller tubs) and always reheat it until it's piping hot.",
+  },
+  {
+    id: "chicken-noodle-soup",
+    title: "Chicken & Vegetable Noodle Soup",
+    description: "A big, comforting bowl that feels like a hug.",
+    category: "Soups",
+    minutes: 25,
+    serves: 2,
+    nutrients: ["Protein", "Vitamin A", "Hydrating"],
+    why: "Bone broth, tender chicken and soft vegetables make a gentle, nourishing bowl, perfect when you're tired or feeling under the weather.",
+    ingredients: [
+      "800ml chicken bone broth (homemade or shop-bought)",
+      "1 carrot, sliced into coins",
+      "1 celery stick, sliced",
+      "2 spring onions, sliced",
+      "150g cooked chicken, shredded",
+      "100g egg noodles or spaghetti, broken up",
+      "A handful of spinach or frozen peas",
+      "Chopped parsley and a squeeze of lemon",
+    ],
+    method: [
+      "Bring the broth to a simmer and add the carrot and celery. Cook for 8 minutes.",
+      "Add the noodles and cook according to the packet, usually 4–5 minutes.",
+      "Stir in the chicken, spinach or peas and spring onions, and heat until everything is piping hot.",
+      "Season, then finish with parsley and a squeeze of lemon.",
+    ],
+  },
+  {
+    id: "butternut-ginger-soup",
+    title: "Butternut Squash & Ginger Soup",
+    description: "Silky, golden and gently warming.",
+    category: "Soups",
+    minutes: 40,
+    serves: 4,
+    nutrients: ["Vitamin A", "Fibre", "Vitamin C"],
+    why: "Butternut squash is rich in beta-carotene (which your body turns into vitamin A), and simmering it in bone broth with a little ginger gives a velvety, comforting soup.",
+    ingredients: [
+      "1 butternut squash, peeled and cubed",
+      "1 onion, chopped",
+      "1 tbsp olive oil",
+      "A thumb of ginger, grated",
+      "1 garlic clove, crushed",
+      "1 litre chicken bone broth (or vegetable stock)",
+      "A swirl of Greek yoghurt and toasted pumpkin seeds, to serve",
+    ],
+    method: [
+      "Soften the onion in the oil for 5 minutes, then add the ginger and garlic for 1 minute.",
+      "Add the squash and broth, bring to the boil and simmer for 20–25 minutes, until the squash is very soft.",
+      "Blend until smooth and season to taste.",
+      "Serve with a swirl of yoghurt and a scatter of pumpkin seeds.",
+    ],
+    tip: "Freezes really well, so it's perfect for batch cooking before a busy week.",
+  },
+  {
+    id: "lentil-veg-soup",
+    title: "Hearty Lentil & Vegetable Soup",
+    description: "Thick, filling and full of goodness.",
+    category: "Soups",
+    minutes: 40,
+    serves: 4,
+    nutrients: ["Iron", "Folate", "Fibre"],
+    why: "Red lentils thicken the soup and bring iron, folate and fibre, while bone broth adds depth and a little extra protein.",
+    ingredients: [
+      "1 tbsp olive oil",
+      "1 onion, 2 carrots and 2 celery sticks, chopped",
+      "2 garlic cloves, crushed",
+      "1 tsp ground cumin",
+      "150g red lentils, rinsed",
+      "1 tin chopped tomatoes",
+      "1.2 litres chicken bone broth (or vegetable stock)",
+      "2 large handfuls of spinach or kale",
+      "Crusty bread, to serve",
+    ],
+    method: [
+      "Soften the onion, carrot and celery in the oil for 8 minutes.",
+      "Add the garlic and cumin for 1 minute, then the lentils, tomatoes and broth.",
+      "Simmer for 25 minutes, until the lentils have broken down.",
+      "Stir in the greens until wilted, season, and serve with crusty bread.",
+    ],
+  },
+  {
+    id: "tomato-soup-toastie",
+    title: "Roasted Tomato Soup & Cheese Toastie",
+    description: "A cosy classic for grey days and long waits.",
+    category: "Soups",
+    comfort: true,
+    minutes: 40,
+    serves: 2,
+    nutrients: ["Vitamin C", "Calcium", "Fibre"],
+    why: "Roasting tomatoes makes them sweet and rich, and a crispy cheese toastie on the side makes it a properly comforting meal.",
+    ingredients: [
+      "600g ripe tomatoes, halved",
+      "1 red onion, quartered",
+      "2 garlic cloves",
+      "1 tbsp olive oil",
+      "300ml vegetable stock",
+      "4 slices of bread",
+      "60g grated cheddar",
+      "A little butter",
+    ],
+    method: [
+      "Heat the oven to 200°C (180°C fan). Roast the tomatoes, onion and garlic with the oil for 30 minutes.",
+      "Blend with the stock until smooth, then warm through and season.",
+      "Meanwhile, butter the outsides of the bread and fill with cheddar.",
+      "Cook the toasties in a dry pan for 3 minutes each side, until golden and melted.",
+      "Cut into triangles for dunking.",
+    ],
+    tip: "A tin of chopped tomatoes works too if fresh ones aren't in season.",
   },
   {
     id: "cheesy-veg-pasta-bake",
@@ -717,3 +825,10 @@ export const FOOD_SAFETY_NOTES: string[] = [
   "Avoid shark, swordfish and marlin, and limit tuna. Have no more than two portions of oily fish a week.",
   "Keep caffeine to under 200mg a day, which is roughly two mugs of instant coffee.",
 ];
+
+export function formatMinutes(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m ? `${h} hr ${m} min` : `${h} ${h === 1 ? "hr" : "hrs"}`;
+}

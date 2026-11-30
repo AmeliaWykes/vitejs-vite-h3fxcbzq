@@ -1,6 +1,6 @@
 import React from "react";
 import { communityArticles, getReadingMinutes } from "../data/communityArticles";
-import { recipes } from "../data/recipes";
+import { formatMinutes, recipes } from "../data/recipes";
 import { CATEGORY_STYLE, RecipeArt, openRecipe } from "./RecipesPage";
 
 interface CommunityPageProps {
@@ -335,7 +335,7 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
                       color: style.ink,
                     }}
                   >
-                    {recipe.comfort ? "Comfort" : recipe.category} · {recipe.minutes} min
+                    {recipe.comfort ? "Comfort" : recipe.category} · {formatMinutes(recipe.minutes)}
                   </p>
                   <h3
                     style={{

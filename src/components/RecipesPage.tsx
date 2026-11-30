@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import {
   FOOD_SAFETY_NOTES,
+  formatMinutes,
   RECIPE_CATEGORIES,
   recipes,
   type Recipe,
@@ -31,6 +32,7 @@ const CATEGORY_STYLE: Record<RecipeCategory, { bg: string; ink: string; soft: st
   Lunch: { bg: "linear-gradient(135deg, #e6e8d6 0%, #c4c9a3 100%)", ink: "#6c7150", soft: "#eceee0" },
   Dinner: { bg: "linear-gradient(135deg, #f3d9d6 0%, #dba9a8 100%)", ink: "#9a5560", soft: "#f6e4e3" },
   Snacks: { bg: "linear-gradient(135deg, #efe3d3 0%, #d9c3a6 100%)", ink: "#86684a", soft: "#f2e9de" },
+  Soups: { bg: "linear-gradient(135deg, #f7e7df 0%, #e3b6a2 100%)", ink: "#a0553a", soft: "#f6e6de" },
   Drinks: { bg: "linear-gradient(135deg, #f0e8ee 0%, #d9c6d6 100%)", ink: "#7d5a78", soft: "#f3ebf1" },
 };
 
@@ -80,6 +82,13 @@ function MealIcon({ category, size = 56 }: { category: RecipeCategory; size?: nu
           <circle {...common} cx="32" cy="34" r="12" />
           <path {...common} d="M6 14v12a4 4 0 0 0 4 4v26M10 14v10M14 14v12a4 4 0 0 1-4 4" />
           <path {...common} d="M58 14c-4 2-6 8-6 14h6v28" />
+        </>
+      )}
+      {category === "Soups" && (
+        <>
+          <path {...common} d="M10 28h44v6a22 22 0 0 1-44 0z" />
+          <path {...common} d="M6 28h52M24 20c-2 3 2 4 0 7M32 18c-2 3 2 4 0 7M40 20c-2 3 2 4 0 7" />
+          <path {...common} d="M20 58h24" />
         </>
       )}
       {category === "Drinks" && (
@@ -241,7 +250,7 @@ function RecipeCard({
             color: style.ink,
           }}
         >
-          {recipe.comfort ? "Comfort" : recipe.category} · {recipe.minutes} min
+          {recipe.comfort ? "Comfort" : recipe.category} · {formatMinutes(recipe.minutes)}
         </p>
         <h3 style={{ fontFamily: DISPLAY, fontSize: "0.98rem", lineHeight: 1.3, fontWeight: 600, margin: 0, color: C.heading }}>
           {recipe.title}
@@ -341,7 +350,7 @@ function RecipeDetail({
         <p style={{ margin: "0 0 16px", fontSize: "0.98rem", lineHeight: 1.6, color: C.muted }}>{recipe.description}</p>
         <div style={{ display: "flex", gap: 10 }}>
           {[
-            { k: "Time", v: `${recipe.minutes} min` },
+            { k: "Time", v: formatMinutes(recipe.minutes) },
             { k: recipe.category === "Snacks" && recipe.serves > 4 ? "Makes" : "Serves", v: String(recipe.serves) },
             { k: "Ingredients", v: String(recipe.ingredients.length) },
           ].map((m) => (
