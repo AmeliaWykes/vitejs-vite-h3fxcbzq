@@ -17,7 +17,7 @@ import {
 } from "../lib/sync";
 
 const STYLES = `
-  .share-v2 { display: grid; gap: 16px; }
+  .share-v2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .share-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; text-transform: uppercase; margin: 0; }
   .share-v2 .page-title { font-family: "DM Serif Text", Georgia, serif; font-size: 2rem; line-height: 1.15; color: #33291f; margin: 6px 0 6px; font-weight: 400; }
   .share-v2 .page-intro { margin: 0; color: #766858; font-size: 0.98rem; line-height: 1.55; }
@@ -74,6 +74,8 @@ const STYLES = `
   .share-switch[aria-checked="true"]::after { transform: translateX(20px); }
   .share-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .share-chip { padding: 6px 12px; border-radius: 999px; background: #eceee2; color: #4f543a; font-size: 0.83rem; font-weight: 700; }
+  .share-chip--link { border: none; font-family: inherit; cursor: pointer; }
+  .share-chip--link:active { transform: scale(0.97); }
   .share-heart { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #f6e6e2; margin-bottom: 10px; }
 `;
 
@@ -405,7 +407,7 @@ function LinkedPartnerCard({ link }: { link: Link }) {
   );
 }
 
-function JoinedCard({ link }: { link: Link }) {
+function JoinedCard({ link, onOpenSection }: { link: Link; onOpenSection?: (section: SectionId) => void }) {
   const s = useSync();
   const pending = link.status === "pending";
   const shared = SHARE_SECTIONS.filter((x) => s.sections.includes(x.id));
@@ -417,10 +419,12 @@ function JoinedCard({ link }: { link: Link }) {
         <p>We've sent {link.name} your request. Once they accept, their shared information will appear in the app.</p>
       ) : shared.length ? (
         <>
-          <p>{link.name} is sharing these with you. You can add things to them too.</p>
+          <p>{link.name} is sharing these with you. Tap one to open it. You can add things to them too.</p>
           <div className="share-chips">
             {shared.map((x) => (
-              <span key={x.id} className="share-chip">{x.label}</span>
+              <button key={x.id} type="button" className="share-chip share-chip--link" onClick={() => onOpenSection?.(x.id)}>
+                {x.label} ›
+              </button>
             ))}
             <span className="share-chip" style={{ background: "#f6e6e2", color: "#a65d68" }}>Support notes</span>
           </div>
@@ -444,7 +448,7 @@ function JoinedCard({ link }: { link: Link }) {
   );
 }
 
-export default function SharingPage() {
+export default function SharingPage({ onOpenSection }: { onOpenSection?: (section: SectionId) => void }) {
   const s = useSync();
   const requests = s.partners.filter((l) => l.status === "pending");
   const linked = s.partners.filter((l) => l.status === "accepted");
@@ -470,7 +474,7 @@ export default function SharingPage() {
         <>
           <AccountCard />
           {s.joined ? (
-            <JoinedCard link={s.joined} />
+            <JoinedCard link={s.joined} onOpenSection={onOpenSection} />
           ) : (
             <>
               {requests.map((l) => (

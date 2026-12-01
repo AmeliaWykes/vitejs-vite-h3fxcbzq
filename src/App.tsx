@@ -1756,7 +1756,7 @@ export default function App() {
       <button
         type="button"
         className="me-button"
-        onClick={() => navigate(partnerView ? "sharing" : "about")}
+        onClick={() => navigate("about")}
         aria-label="Go to About me"
       >
         <span className="me-avatar" aria-hidden="true">
@@ -2266,7 +2266,32 @@ export default function App() {
 
 {currentPage === "recipes" && <RecipesPage onBack={() => navigate("community")} />}
 
-{currentPage === "sharing" && <SharingPage />}
+{currentPage === "sharing" && (
+  <SharingPage
+    onOpenSection={(section) => {
+      const aboutTabs: Partial<Record<typeof section, AboutTab>> = {
+        journey: "profile",
+        results: "results",
+        embryos: "embryos",
+        expenses: "expenses",
+      };
+      const pages: Partial<Record<typeof section, Page>> = {
+        countdown: "home",
+        appointments: "appointments",
+        medication: "medication",
+        cycle: "calendar",
+        recipes: "recipes",
+      };
+      const tab = aboutTabs[section];
+      if (tab) {
+        setAboutTab(tab);
+        navigate("about");
+      } else {
+        navigate(pages[section] ?? "home");
+      }
+    }}
+  />
+)}
 
 {currentPage === "ivf-guide" && (
   <IvfGuidePage
