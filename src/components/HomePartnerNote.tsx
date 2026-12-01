@@ -54,8 +54,10 @@ const HomePartnerNote: React.FC = () => {
   return (
     <div className="partner-note-card">
       <div className="partner-note-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20">
-          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#c98fa0" />
+        <svg viewBox="0 0 32 32" width="26" height="26">
+          <rect x="3.5" y="8" width="25" height="17" rx="3.5" fill="#fffdf9" stroke="#c98fa0" strokeWidth="1.6" />
+          <path d="M4.5 9.5 16 18l11.5-8.5" fill="none" stroke="#c98fa0" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M16 23.2s-3.6-2.2-3.6-4.8a2 2 0 0 1 3.6-1.2 2 2 0 0 1 3.6 1.2c0 2.6-3.6 4.8-3.6 4.8z" fill="#d77b8f" />
         </svg>
       </div>
       <h3 className="partner-note-title">A note from your support person</h3>
@@ -92,14 +94,14 @@ const HomePartnerNote: React.FC = () => {
           border: 1px solid rgba(125, 129, 93, 0.16);
           border-radius: 24px;
           box-shadow: 0 8px 24px -18px rgba(51, 41, 31, 0.35);
-          text-align: left;
+          text-align: center;
         }
         .partner-note-icon {
-          width: 36px;
-          height: 36px;
+          width: 48px;
+          height: 48px;
           display: grid;
           place-items: center;
-          margin-bottom: 10px;
+          margin: 0 auto 10px;
           border-radius: 50%;
           background: #fbeff0;
           border: none;
@@ -132,6 +134,7 @@ const HomePartnerNote: React.FC = () => {
           resize: vertical;
           box-sizing: border-box;
           margin-bottom: 12px;
+          text-align: left;
         }
         .partner-note-input:focus {
           outline: none;
