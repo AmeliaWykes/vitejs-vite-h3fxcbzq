@@ -2674,7 +2674,6 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
               setPeriodStartDDMM(m ? `${m[3]}-${m[2]}-${m[1]}` : '');
             }}
-            max={format(new Date(), 'yyyy-MM-dd')}
             quick={['today', 'yesterday']}
           />
           <div
