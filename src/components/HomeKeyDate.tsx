@@ -1,5 +1,5 @@
 import { DateField } from "./Pickers";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 const STORAGE_KEY = "ivf-key-date";
 const DISPLAY = "'Lora', Georgia, serif";
@@ -58,6 +58,60 @@ const input: CSSProperties = {
   color: "#33291f",
 };
 
+interface ShownDate extends KeyDate {
+  fromAppointment?: { type: string; time: string };
+}
+
+/** Appointment types that are worth counting down to, and what to call them. */
+const MILESTONES: { match: RegExp; label: string }[] = [
+  { match: /embryo transfer|\bfet\b/i, label: "Transfer day" },
+  { match: /egg collection|oocyte aspiration/i, label: "Egg collection" },
+  { match: /\bhcg\b|pregnancy test|beta/i, label: "Test day" },
+  { match: /baseline/i, label: "Baseline scan" },
+];
+
+function todayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** The next upcoming milestone appointment, e.g. an embryo transfer. */
+function readNextMilestone(): ShownDate | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem("ivf-appointments") || "[]");
+    const list: { type?: unknown; date?: unknown; time?: unknown }[] = Array.isArray(raw) ? raw : [];
+    const today = todayKey();
+    const found = list
+      .map((a) => {
+        const type = typeof a.type === "string" ? a.type : "";
+        const date = typeof a.date === "string" ? a.date : "";
+        const time = typeof a.time === "string" ? a.time : "";
+        const m = MILESTONES.find((x) => x.match.test(type));
+        return m && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today ? { label: m.label, date, fromAppointment: { type, time } } : null;
+      })
+      .filter((x): x is ShownDate & { fromAppointment: { type: string; time: string } } => Boolean(x))
+      .sort((a, b) => (a.date + a.fromAppointment.time).localeCompare(b.date + b.fromAppointment.time));
+    return found[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Shows whichever comes first: the date you set, or your next milestone appointment. */
+function pickShown(manual: KeyDate | null, milestone: ShownDate | null): ShownDate | null {
+  const today = todayKey();
+  const manualUpcoming = manual && manual.date >= today ? manual : null;
+  if (manualUpcoming && milestone) return manualUpcoming.date <= milestone.date ? manualUpcoming : milestone;
+  return manualUpcoming ?? milestone ?? manual;
+}
+
+function formatTime12(t: string): string {
+  const m = /^(\d{1,2}):(\d{2})/.exec(t);
+  if (!m) return "";
+  const h = Number(m[1]);
+  return `${h % 12 === 0 ? 12 : h % 12}:${m[2]}${h >= 12 ? "pm" : "am"}`;
+}
+
 export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
   const [keyDate, setKeyDate] = useState<KeyDate | null>(readKeyDate);
   const [editing, setEditing] = useState(false);
@@ -66,6 +120,19 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
   );
   const [customLabel, setCustomLabel] = useState(keyDate && !LABELS.includes(keyDate.label) ? keyDate.label : "");
   const [date, setDate] = useState(keyDate?.date ?? "");
+  const [milestone, setMilestone] = useState<ShownDate | null>(readNextMilestone);
+
+  useEffect(() => {
+    const refresh = () => setMilestone(readNextMilestone());
+    window.addEventListener("ivf-appointments-updated", refresh);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener("ivf-appointments-updated", refresh);
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
 
   const isOther = label === "Other";
 
@@ -190,7 +257,9 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
     );
   }
 
-  if (!keyDate && banner) {
+  const shown = pickShown(keyDate, milestone);
+
+  if (!shown && banner) {
     return (
       <button
         type="button"
@@ -212,7 +281,7 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
     );
   }
 
-  if (!keyDate) {
+  if (!shown) {
     return (
       <section style={card} aria-label="Key date">
         <p style={eyebrow}>Counting down</p>
@@ -243,13 +312,13 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
     );
   }
 
-  const days = daysUntil(keyDate.date);
+  const days = daysUntil(shown.date);
   const big = days > 1 ? String(days) : days === 1 ? "1" : days === 0 ? "Today" : "";
   const unit = days > 1 ? "days to go" : days === 1 ? "day to go" : "";
 
   if (banner) {
     return (
-      <section style={{ ...card, display: "flex", alignItems: "center", gap: 14 }} aria-label={`Countdown to ${keyDate.label}`}>
+      <section style={{ ...card, display: "flex", alignItems: "center", gap: 14 }} aria-label={`Countdown to ${shown.label}`}>
         <div
           style={{
             flex: "0 0 auto",
@@ -278,9 +347,15 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: "0.98rem", fontWeight: 700, color: "#33291f" }}>
-            {days > 0 ? `to ${keyDate.label.charAt(0).toLowerCase()}${keyDate.label.slice(1)}` : days === 0 ? `${keyDate.label} is today 💛` : `${keyDate.label} has passed`}
+            {days > 0 ? `to ${shown.label.charAt(0).toLowerCase()}${shown.label.slice(1)}` : days === 0 ? `${shown.label} is today 💛` : `${shown.label} has passed`}
           </p>
-          <p style={{ margin: "2px 0 0", fontSize: "0.85rem", color: "#766858" }}>{formatDate(keyDate.date)}</p>
+          <p style={{ margin: "2px 0 0", fontSize: "0.85rem", color: "#766858" }}>
+            {formatDate(shown.date)}
+            {shown.fromAppointment?.time ? ` · ${formatTime12(shown.fromAppointment.time)}` : ""}
+          </p>
+          {shown.fromAppointment && (
+            <p style={{ margin: "2px 0 0", fontSize: "0.75rem", fontWeight: 700, color: "#7d815d" }}>From your appointments</p>
+          )}
         </div>
         <button type="button" onClick={() => setEditing(true)} style={{ ...linkButton, fontSize: "0.85rem" }}>
           Change
@@ -290,14 +365,14 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
   }
 
   return (
-    <section style={card} aria-label={`Countdown to ${keyDate.label}`}>
+    <section style={card} aria-label={`Countdown to ${shown.label}`}>
       <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 16 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={eyebrow}>Counting down to</p>
           <h3 style={{ fontFamily: DISPLAY, fontSize: "1.25rem", fontWeight: 600, margin: "0 0 2px", color: "#33291f" }}>
-            {keyDate.label}
+            {shown.label}
           </h3>
-          <p style={{ margin: 0, fontSize: "0.9rem", color: "#766858" }}>{formatDate(keyDate.date)}</p>
+          <p style={{ margin: 0, fontSize: "0.9rem", color: "#766858" }}>{formatDate(shown.date)}</p>
         </div>
         {days >= 0 ? (
           <div
