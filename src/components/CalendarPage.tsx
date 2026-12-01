@@ -32,6 +32,8 @@ type Frequency =
   | 'Twice daily'
   | 'Three times daily'
   | 'Every other day'
+  | 'Every third day'
+  | 'Every fourth day'
   | 'Weekly'
   | 'One-time dose'
   | 'As directed by my clinic';
