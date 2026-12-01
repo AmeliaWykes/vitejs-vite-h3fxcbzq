@@ -159,7 +159,7 @@ export default function HomeWeekCalendar({
           margin: '0 4px 10px',
         }}
       >
-        <span style={{ color: '#33291f', fontFamily: '"Lora", Georgia, serif', fontSize: 16, fontWeight: 600 }}>
+        <span style={{ color: '#33291f', fontFamily: '"DM Serif Text", Georgia, serif', fontSize: 16, fontWeight: 600 }}>
           This week
         </span>
         <span style={{ color: '#a09382', fontSize: 12 }}>Tap a day to open it</span>

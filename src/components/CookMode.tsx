@@ -2,8 +2,8 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { getCookingWords, type Recipe } from "../data/recipes";
 
-const DISPLAY = "'Lora', Georgia, serif";
-const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'DM Serif Text', Georgia, serif";
+const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 
 interface WakeLockLike {
   release: () => Promise<void>;

@@ -243,7 +243,7 @@ export default function HomeAppointmentSummary() {
 const summaryStyles = `
   .home-appointment-summary { width: 100%; color: #33291f; text-align: left; }
   .home-appointment-summary__title {
-    margin: 0; color: #33291f; font-family: "Lora", Georgia, serif;
+    margin: 0; color: #33291f; font-family: "DM Serif Text", Georgia, serif;
     font-size: 1.3rem; font-weight: 600; line-height: 1.25;
   }
   .home-appointment-summary__clinic { margin: 3px 0 0; color: #766858; font-size: 0.9rem; }

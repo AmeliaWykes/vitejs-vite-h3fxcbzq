@@ -19,8 +19,8 @@ export function getRecipeArt(id: string): string | undefined {
   return RECIPE_ART[`../assets/recipes/${id}.svg`];
 }
 
-const DISPLAY = "'Lora', Georgia, serif";
-const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'DM Serif Text', Georgia, serif";
+const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 const SAVED_KEY = "ivf-saved-recipes";
 
 const C = {

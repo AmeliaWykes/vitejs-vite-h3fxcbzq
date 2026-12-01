@@ -221,8 +221,8 @@ export default function SymptomLogModal({
   return createPortal(modalContent, document.body);
 }
 
-const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
-const DISPLAY = "'Lora', Georgia, serif";
+const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'DM Serif Text', Georgia, serif";
 
 const styles = {
   backdrop: {

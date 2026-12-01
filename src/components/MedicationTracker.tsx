@@ -1996,7 +1996,7 @@ stockUsedPerDose:
     max-width: 640px;
     margin: 0 auto;
     padding: 24px 18px 40px;
-    font-family: "Nunito Sans", sans-serif;
+    font-family: "DM Sans", sans-serif;
     color: #443725;
   }
 
@@ -2014,7 +2014,7 @@ stockUsedPerDose:
   }
 
   .tracker__header h1 {
-    font-family: "Lora", serif;
+    font-family: "DM Serif Text", serif;
     font-size: 2rem;
     font-weight: 600;
     line-height: 1.15;
@@ -2061,7 +2061,7 @@ stockUsedPerDose:
   }
 
   .tracker__empty h2 {
-    font-family: "Lora", serif;
+    font-family: "DM Serif Text", serif;
     font-size: 1.2rem;
     font-weight: 600;
     color: #33291f;
@@ -2115,7 +2115,7 @@ stockUsedPerDose:
 
   .tracker__today-main {
     margin: 0 0 2px;
-    font-family: "Lora", serif;
+    font-family: "DM Serif Text", serif;
     font-size: 1.3rem;
     font-weight: 600;
     color: #33291f;
@@ -2169,7 +2169,7 @@ stockUsedPerDose:
   }
 
   .tracker__form legend {
-    font-family: "Lora", serif;
+    font-family: "DM Serif Text", serif;
     font-weight: 600;
     color: #623d20;
     font-size: 1rem;
@@ -2283,7 +2283,7 @@ stockUsedPerDose:
   }
 
   .tracker__stage-heading {
-    font-family: "Lora", serif;
+    font-family: "DM Serif Text", serif;
     font-weight: 700;
     font-size: 1.1rem;
     color: #623d20;
@@ -2315,7 +2315,7 @@ stockUsedPerDose:
   }
 
   .tracker__card-name {
-    font-family: "Lora", serif;
+    font-family: "DM Serif Text", serif;
     font-weight: 700;
     font-size: 1.05rem;
     color: #623d20;

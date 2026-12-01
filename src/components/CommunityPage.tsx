@@ -7,8 +7,8 @@ interface CommunityPageProps {
   onNavigate: (page: string) => void;
 }
 
-const DISPLAY = "'Lora', Georgia, serif";
-const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'DM Serif Text', Georgia, serif";
+const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 
 function hideBrokenImage(e: React.SyntheticEvent<HTMLImageElement>) {
   e.currentTarget.style.visibility = "hidden";

@@ -2,8 +2,8 @@ import { DateField } from "./Pickers";
 import { useEffect, useState, type CSSProperties } from "react";
 
 const STORAGE_KEY = "ivf-key-date";
-const DISPLAY = "'Lora', Georgia, serif";
-const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'DM Serif Text', Georgia, serif";
+const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 
 const LABELS = ["Transfer day", "Egg collection", "Test day", "Baseline scan", "Start of treatment"];
 

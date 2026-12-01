@@ -1,10 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Nunito+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap");
 @import "tailwindcss";
 
 @theme {
   /* Fonts */
-  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Lora", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Serif Text", Georgia, serif;
 
   /* Warm backgrounds */
   --color-cream: #f3efe5;
@@ -46,7 +46,7 @@ body {
   overflow-x: hidden;
   background-color: #f3efe5;
   color: #443725;
-  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -63,7 +63,7 @@ h2,
 h3 {
   margin: 0;
   color: #443725;
-  font-family: "Lora", Georgia, serif;
+  font-family: "DM Serif Text", Georgia, serif;
   font-weight: 600;
 }
 
@@ -121,3 +121,6 @@ a {
   .community-card { transition: none; }
   .community-card:hover { transform: none; }
 }
+
+/* DM Serif Text has a single weight; never fake a bold version of it. */
+html { font-synthesis-weight: none; }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 
-const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
-const DISPLAY = "'Lora', Georgia, serif";
+const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'DM Serif Text', Georgia, serif";
 
 /** Width : height of the saved strip that holds the test's result window. */
 export const STRIP_RATIO = 4;

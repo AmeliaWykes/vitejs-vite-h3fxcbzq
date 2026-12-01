@@ -236,7 +236,7 @@ const styles: Record<string, CSSProperties> = {
     outline: 0,
     appearance: "none",
     background: "transparent",
-    fontFamily: '"Nunito Sans", system-ui, sans-serif',
+    fontFamily: '"DM Sans", system-ui, sans-serif',
     WebkitTapHighlightColor: "transparent",
     touchAction: "manipulation",
   },

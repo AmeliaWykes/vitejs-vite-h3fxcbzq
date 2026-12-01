@@ -108,14 +108,14 @@ const HomePartnerNote: React.FC = () => {
         }
         .partner-note-title {
           margin: 0 0 12px;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-weight: 600;
           font-size: 1.05rem;
           color: #33291f;
         }
         .partner-note-text {
           margin: 0 0 10px;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 1rem;
           line-height: 1.6;
           color: #4a3f33;

@@ -212,7 +212,7 @@ function SiteRotationTracker() {
     >
       <div
         style={{
-          fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
+          fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
           fontSize: "0.95rem",
           fontWeight: 600,
           color: "#8a6a2f",
@@ -255,7 +255,7 @@ function SiteRotationTracker() {
                 border: isLast ? "2px solid #d4a857" : "1px solid #e3cfa0",
                 background: isLast ? "#fbead0" : "#fffdf8",
                 color: "#4a4232",
-                fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
+                fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
                 fontSize: "0.88rem",
                 cursor: "pointer",
                 boxShadow: isLast
@@ -280,7 +280,7 @@ function VideoLibrary() {
     <div style={{ margin: "24px 0" }}>
       <div
         style={{
-          fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
+          fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
           fontSize: "0.95rem",
           fontWeight: 600,
           color: "#5c6e4c",
@@ -349,7 +349,7 @@ function VideoLibrary() {
                 padding: "8px 10px",
                 fontSize: "0.82rem",
                 color: "#4a4232",
-                fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
+                fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
               }}
             >
               {video.label}
@@ -739,7 +739,7 @@ function TwwChecklist() {
                 cursor: "pointer",
                 textAlign: "left",
                 width: "100%",
-                fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
+                fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
               }}
             >
               <span
@@ -793,8 +793,8 @@ function TwwChecklist() {
   );
 }
 
-const DISPLAY = "'Lora', Georgia, serif";
-const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'DM Serif Text', Georgia, serif";
+const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 
 interface ArticleTheme {
   accent: string;

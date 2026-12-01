@@ -133,7 +133,7 @@ const styles = {
   heading: {
     margin: 0,
     color: '#33291f',
-    fontFamily: "'Lora', serif",
+    fontFamily: "'DM Serif Text', serif",
     fontSize: 32,
     fontWeight: 600,
     lineHeight: 1.15,
@@ -158,7 +158,7 @@ const styles = {
     minWidth: 0,
     flex: 1,
     color: '#443725',
-    fontFamily: "'Lora', serif",
+    fontFamily: "'DM Serif Text', serif",
     fontSize: 16,
     fontWeight: 700,
     textAlign: 'center',
@@ -1213,7 +1213,7 @@ function ComingUp({ appointments, onOpenDate }: { appointments: Appointment[]; o
         boxShadow: '0 8px 24px -18px rgba(51,41,31,0.35)',
       }}
     >
-      <h3 style={{ margin: '0 0 6px', fontFamily: "'Lora', serif", fontSize: 19, fontWeight: 600, color: '#33291f' }}>Coming up</h3>
+      <h3 style={{ margin: '0 0 6px', fontFamily: "'DM Serif Text', serif", fontSize: 19, fontWeight: 600, color: '#33291f' }}>Coming up</h3>
       {items.length === 0 ? (
         <p style={{ margin: '4px 0 10px', fontSize: 14, lineHeight: 1.55, color: '#766858' }}>
           Nothing coming up yet. Your next appointments and key dates will show here.
@@ -1326,7 +1326,7 @@ function DaySummary({
           <p style={{ margin: '0 0 3px', fontSize: 11.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#9f6d47' }}>
             Your log
           </p>
-          <h3 style={{ margin: 0, fontFamily: "'Lora', serif", fontSize: 19, fontWeight: 600, color: '#33291f' }}>
+          <h3 style={{ margin: 0, fontFamily: "'DM Serif Text', serif", fontSize: 19, fontWeight: 600, color: '#33291f' }}>
             {isSameDay(date, new Date()) ? 'Today' : format(date, 'EEEE d MMMM')}
           </h3>
         </div>
@@ -1372,7 +1372,7 @@ function DaySummary({
       ))}
 
       {note && (
-        <p style={{ margin: '12px 0 0', padding: '10px 12px', borderRadius: 14, background: '#f8f4ec', fontFamily: "'Lora', serif", fontStyle: 'italic', fontSize: 14, lineHeight: 1.55, color: '#4a3f33' }}>
+        <p style={{ margin: '12px 0 0', padding: '10px 12px', borderRadius: 14, background: '#f8f4ec', fontFamily: "'DM Serif Text', serif", fontStyle: 'italic', fontSize: 14, lineHeight: 1.55, color: '#4a3f33' }}>
           {note}
         </p>
       )}
@@ -2308,7 +2308,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               <p style={{ margin: '0 0 4px', fontSize: 11.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#7d815d' }}>
                 {isSameDay(selectedDate, new Date()) ? 'Today' : format(selectedDate, 'EEEE')}
               </p>
-              <h3 style={{ margin: 0, fontFamily: "'Lora', serif", fontSize: 20, fontWeight: 600, color: '#33291f' }}>
+              <h3 style={{ margin: 0, fontFamily: "'DM Serif Text', serif", fontSize: 20, fontWeight: 600, color: '#33291f' }}>
                 {format(selectedDate, 'd MMMM yyyy')}
               </h3>
             </div>
@@ -2489,7 +2489,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         style={{
           margin: 0,
           color: '#443725',
-          fontFamily: "'Lora', serif",
+          fontFamily: "'DM Serif Text', serif",
           fontSize: 22,
           flex: 1,
           textAlign: 'center',
@@ -2611,7 +2611,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           <h4
             style={{
               margin: 0,
-              fontFamily: "'Lora', serif",
+              fontFamily: "'DM Serif Text', serif",
               fontSize: 17,
             }}
           >
@@ -2834,7 +2834,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                   <h4
                     style={{
                       margin: 0,
-                      fontFamily: "'Lora', serif",
+                      fontFamily: "'DM Serif Text', serif",
                       fontSize: 17,
                     }}
                   >
@@ -3723,7 +3723,7 @@ trackingObservations.sustainedTemperatureRise ? (
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, color: '#443725' }}>
           <span style={{ fontSize: 16 }} aria-hidden="true">⏳</span>
-          <h4 style={{ margin: 0, fontFamily: "'Lora', serif", fontSize: 17 }}>
+          <h4 style={{ margin: 0, fontFamily: "'DM Serif Text', serif", fontSize: 17 }}>
             Official Test Date
           </h4>
         </div>
@@ -3991,7 +3991,7 @@ trackingObservations.sustainedTemperatureRise ? (
                 <h4
                   style={{
                     margin: 0,
-                    fontFamily: "'Lora', serif",
+                    fontFamily: "'DM Serif Text', serif",
                     fontSize: 17,
                   }}
                 >
@@ -4069,7 +4069,7 @@ trackingObservations.sustainedTemperatureRise ? (
     <h4
       style={{
         margin: 0,
-        fontFamily: "'Lora', serif",
+        fontFamily: "'DM Serif Text', serif",
         fontSize: 17,
       }}
     >

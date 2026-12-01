@@ -49,7 +49,7 @@ const HomeAffirmation: React.FC = () => {
         .affirmation-icon { font-size: 22px; flex-shrink: 0; }
         .affirmation-text {
           margin: 0;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 15px;
           font-style: italic;
           line-height: 1.5;

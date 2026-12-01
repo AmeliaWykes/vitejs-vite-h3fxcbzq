@@ -875,7 +875,7 @@ export default function AppointmentTracker({
           padding: 24px 18px 120px;
           color: #33291f;
           background: #f3efe5;
-          font-family: "Nunito Sans", sans-serif;
+          font-family: "DM Sans", sans-serif;
         }
 
         .appointments__inner {
@@ -904,7 +904,7 @@ export default function AppointmentTracker({
         .appointments__header h1 {
           margin: 0;
           color: #443725;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: clamp(2rem, 8vw, 2.7rem);
           font-weight: 600;
           line-height: 1.05;
@@ -965,7 +965,7 @@ export default function AppointmentTracker({
         .appointments__form-card h2 {
           margin: 0 0 20px;
           color: #443725;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 1.45rem;
           font-weight: 600;
         }
@@ -1040,7 +1040,7 @@ export default function AppointmentTracker({
           grid-column: 1 / -1;
           margin: 0 0 2px;
           color: #443725;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 1rem;
         }
 
@@ -1135,7 +1135,7 @@ export default function AppointmentTracker({
         .appointments__section-title {
           margin: 0;
           color: #443725;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 1.35rem;
           font-weight: 600;
         }
@@ -1176,7 +1176,7 @@ export default function AppointmentTracker({
         .appointments__card h3 {
           margin: 5px 0 0;
           color: #443725;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 1.2rem;
           font-weight: 600;
         }
@@ -1411,7 +1411,7 @@ export default function AppointmentTracker({
         .appointments__empty h3 {
           margin: 0;
           color: #4a3d2f;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 1.05rem;
           font-weight: 600;
         }

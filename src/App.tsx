@@ -242,7 +242,7 @@ const HOME_STYLES = `
 
   .home-v2 .home-section-title {
     margin: 14px 2px 0;
-    font-family: "Lora", Georgia, serif;
+    font-family: "DM Serif Text", Georgia, serif;
     font-size: 1.25rem;
     font-weight: 600;
     color: #33291f;
@@ -305,7 +305,7 @@ const HOME_STYLES = `
 
   .home-v2 .mood-checkin-card { padding: 18px 16px; }
   .home-v2 .mood-checkin-title {
-    margin: 0 0 4px; font-family: "Lora", Georgia, serif;
+    margin: 0 0 4px; font-family: "DM Serif Text", Georgia, serif;
     font-size: 1.05rem; font-weight: 600; color: #33291f;
   }
   .home-v2 .mood-option {
@@ -449,7 +449,7 @@ const ABOUT_STYLES = `
   .about-v2 .embryo-bank__header h2,
   .about-v2 .results-section__header h2,
   .about-v2 .expenses-heading-row h2 {
-    margin: 0 !important; font-family: "Lora", Georgia, serif !important; font-size: 1.15rem !important;
+    margin: 0 !important; font-family: "DM Serif Text", Georgia, serif !important; font-size: 1.15rem !important;
     font-weight: 600 !important; color: #33291f !important;
   }
   .about-v2 .embryo-bank__header p,
@@ -479,7 +479,7 @@ const ABOUT_STYLES = `
   .about-v2 .embryo-bank__empty * , .about-v2 .results-section__empty *, .about-v2 .expenses-empty-state * { color: inherit; }
   .about-v2 .embryo-bank__empty strong, .about-v2 .embryo-bank__empty h3, .about-v2 .results-section__empty strong,
   .about-v2 .results-section__empty h3, .about-v2 .results-section__empty p:first-child, .about-v2 .embryo-bank__empty p:first-child {
-    font-family: "Lora", Georgia, serif; color: #33291f !important; font-weight: 600;
+    font-family: "DM Serif Text", Georgia, serif; color: #33291f !important; font-weight: 600;
   }
   .about-v2 .embryo-bank__empty {
     background-image: ${EMPTY_ART("#eef0e3", "<circle cx='40' cy='32' r='13' fill='#fffdf9' stroke='#a4a883' stroke-width='2'/><circle cx='36' cy='29' r='3.2' fill='#e3b9c3'/><circle cx='44' cy='29' r='3.2' fill='#e3b9c3'/><circle cx='40' cy='36' r='3.2' fill='#e3b9c3'/>")} !important;
@@ -497,7 +497,7 @@ const ABOUT_STYLES = `
     background: #fbf8f2 !important; border: 1px solid rgba(125, 129, 93, 0.16) !important; box-shadow: none !important;
   }
   .about-v2 .embryo-form__heading h3, .about-v2 .results-form__heading h3, .about-v2 .expenses-form-heading h3 {
-    font-family: "Lora", Georgia, serif !important; font-size: 1.1rem !important; font-weight: 600 !important; color: #33291f !important; margin: 0 !important;
+    font-family: "DM Serif Text", Georgia, serif !important; font-size: 1.1rem !important; font-weight: 600 !important; color: #33291f !important; margin: 0 !important;
   }
   .about-v2 .embryo-form__close, .about-v2 .results-form__close, .about-v2 .expenses-close-button {
     width: 34px !important; height: 34px !important; border-radius: 50% !important; border: 1px solid rgba(125, 129, 93, 0.25) !important;
@@ -553,13 +553,13 @@ const ABOUT_STYLES = `
     border: 1px solid rgba(125, 129, 93, 0.16) !important; border-radius: 20px !important; background: #fbf8f2 !important; overflow: hidden;
   }
   .about-v2 .embryo-round-group__header {
-    background: transparent !important; border: none !important; font-family: "Lora", Georgia, serif !important; color: #33291f !important;
+    background: transparent !important; border: none !important; font-family: "DM Serif Text", Georgia, serif !important; color: #33291f !important;
   }
   .about-v2 .embryo-round-group__count { color: #7d815d !important; }
   .about-v2 .embryo-card__summary { flex-wrap: wrap !important; row-gap: 10px !important; }
   .about-v2 .embryo-card__heading { flex: 1 1 140px !important; min-width: 0 !important; }
   .about-v2 .embryo-card__heading h3, .about-v2 .result-card__heading h3, .about-v2 .expense-card-title {
-    font-family: "Lora", Georgia, serif !important; color: #33291f !important;
+    font-family: "DM Serif Text", Georgia, serif !important; color: #33291f !important;
   }
   .about-v2 .expenses-saved-message { background: #eef0e3 !important; border-radius: 14px !important; }
   .about-v2 .saved-message, .about-v2 .expenses-saved-message { color: #5f6544 !important; font-weight: 700; }
@@ -817,7 +817,7 @@ export default function App() {
         :root {
           color: #33291f;
           background: #f3efe5;
-          font-family: "Nunito Sans", system-ui, -apple-system, BlinkMacSystemFont,
+          font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont,
             "Segoe UI", sans-serif;
           font-synthesis: none;
           text-rendering: optimizeLegibility;
@@ -896,7 +896,7 @@ export default function App() {
         .page-title {
           margin: 0;
           color: #443725;
-          font-family: "Lora", Georgia, serif;
+          font-family: "DM Serif Text", Georgia, serif;
           font-weight: 600;
           line-height: 1.12;
         }
@@ -951,7 +951,7 @@ export default function App() {
         
         .home-support-title {
           margin: 0 0 14px 0;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 1.05rem;
           color: #5c5346;
         }
@@ -1006,7 +1006,7 @@ export default function App() {
           position: relative;
           z-index: 1;
           margin: 0;
-          font-family: "Lora", Georgia, serif;
+          font-family: "DM Serif Text", Georgia, serif;
           font-size: 1.75rem;
           font-weight: 600;
           line-height: 1.2;
@@ -1059,7 +1059,7 @@ export default function App() {
         
         .stage-tracker-title {
           margin: 0 0 14px;
-          font-family: "Lora", serif;
+          font-family: "DM Serif Text", serif;
           font-size: 1.4rem;
           color: #4a3f35;
         }
@@ -1102,7 +1102,7 @@ export default function App() {
         .section-heading {
           margin: 31px 0 15px;
           color: #443725;
-          font-family: "Lora", Georgia, serif;
+          font-family: "DM Serif Text", Georgia, serif;
           font-size: 1.42rem;
           font-weight: 600;
         }
@@ -1158,7 +1158,7 @@ export default function App() {
         .home-card h3 {
           margin: 0;
           color: #443725;
-          font-family: "Lora", Georgia, serif;
+          font-family: "DM Serif Text", Georgia, serif;
           font-size: 1.06rem;
           font-weight: 600;
         }
@@ -1201,7 +1201,7 @@ export default function App() {
         .support-note h3 {
           margin: 0;
           color: #443725;
-          font-family: "Lora", Georgia, serif;
+          font-family: "DM Serif Text", Georgia, serif;
           font-size: 1rem;
         }
 
@@ -1301,7 +1301,7 @@ export default function App() {
         .soon-card h2 {
           margin: 0;
           color: #443725;
-          font-family: "Lora", Georgia, serif;
+          font-family: "DM Serif Text", Georgia, serif;
         }
 
         .soon-card p {
@@ -1415,7 +1415,7 @@ export default function App() {
           
           .reasons-category-label {
             margin: 4px 6px 5px;
-            font-family: "Lora", serif;
+            font-family: "DM Serif Text", serif;
             font-size: 12px;
             font-weight: 600;
             line-height: 1.3;

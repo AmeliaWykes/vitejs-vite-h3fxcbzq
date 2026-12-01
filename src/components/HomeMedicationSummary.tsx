@@ -720,7 +720,7 @@ export default function HomeMedicationSummary({
     <div style={{ width: "100%", color: "#33291f" }}>
       {nextDose && timeParts ? (
         <>
-          <p style={{ margin: 0, fontFamily: "'Lora', Georgia, serif", fontSize: "1.3rem", fontWeight: 600, lineHeight: 1.25, color: "#33291f" }}>
+          <p style={{ margin: 0, fontFamily: "'DM Serif Text', Georgia, serif", fontSize: "1.3rem", fontWeight: 600, lineHeight: 1.25, color: "#33291f" }}>
             {nextDose.name}
           </p>
           {(nextDose.dose || nextDose.route) && (
@@ -787,7 +787,7 @@ export default function HomeMedicationSummary({
         </>
       ) : (
         <div>
-          <p style={{ margin: 0, fontFamily: "'Lora', Georgia, serif", fontSize: "1.1rem", fontWeight: 600 }}>No doses scheduled</p>
+          <p style={{ margin: 0, fontFamily: "'DM Serif Text', Georgia, serif", fontSize: "1.1rem", fontWeight: 600 }}>No doses scheduled</p>
           <p style={{ margin: "6px 0 0", fontSize: "0.9rem", lineHeight: 1.5, color: "#766858" }}>
             Add your medication schedule and your next dose will show here.
           </p>

@@ -6,8 +6,8 @@ type IvfGuidePageProps = {
   onOpenArticle?: (id: string) => void;
 };
 
-const DISPLAY = "'Lora', Georgia, serif";
-const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'DM Serif Text', Georgia, serif";
+const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 const C = {
   heading: "#33291f",
   body: "#4a3f33",
