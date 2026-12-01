@@ -1,0 +1,513 @@
+import { useState, type FormEvent, type ReactNode } from "react";
+import {
+  DEFAULT_SHARED,
+  SHARE_SECTIONS,
+  acceptRequest,
+  isPartnerMode,
+  joinWithCode,
+  logIn,
+  logOut,
+  makeInviteCode,
+  removeLink,
+  setSharedSections,
+  signUp,
+  useSync,
+  type Link,
+  type SectionId,
+} from "../lib/sync";
+
+const STYLES = `
+  .share-v2 { display: grid; gap: 16px; }
+  .share-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; text-transform: uppercase; margin: 0; }
+  .share-v2 .page-title { font-family: "DM Serif Text", Georgia, serif; font-size: 2rem; line-height: 1.15; color: #33291f; margin: 6px 0 6px; font-weight: 400; }
+  .share-v2 .page-intro { margin: 0; color: #766858; font-size: 0.98rem; line-height: 1.55; }
+  .share-card {
+    background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.16); border-radius: 24px;
+    padding: 20px; box-shadow: 0 12px 28px -24px rgba(51, 41, 31, 0.45);
+  }
+  .share-card h2 { font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.3rem; color: #33291f; margin: 0 0 6px; }
+  .share-card p { margin: 0; color: #766858; font-size: 0.93rem; line-height: 1.55; }
+  .share-card--blush { background: #fbf1ee; border-color: rgba(181, 99, 111, 0.18); }
+  .share-card--sage { background: #f2f3ea; }
+  .share-switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: #f3efe5; margin-bottom: 18px; }
+  .share-switcher button { min-height: 38px; border: none; border-radius: 999px; background: transparent; font: inherit; font-weight: 700; font-size: 0.9rem; color: #766858; cursor: pointer; }
+  .share-switcher button[aria-pressed="true"] { background: #33291f; color: #fbf8f2; }
+  .share-field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .share-field span { font-size: 0.86rem; font-weight: 700; color: #33291f; }
+  .share-field input {
+    min-height: 48px; padding: 0 16px; border-radius: 16px; border: 1px solid rgba(125, 129, 93, 0.28);
+    background: #fffdf9; font: inherit; font-size: 1rem; color: #33291f; box-sizing: border-box; width: 100%;
+  }
+  .share-field input:focus { outline: 2px solid rgba(125, 129, 93, 0.45); outline-offset: 1px; }
+  .share-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
+    border-radius: 999px; border: none; background: #33291f; color: #fbf8f2; font: inherit; font-weight: 700; font-size: 0.98rem; cursor: pointer;
+  }
+  .share-btn:disabled { opacity: 0.55; cursor: default; }
+  .share-btn--full { width: 100%; }
+  .share-btn--sage { background: #6c7150; }
+  .share-btn--ghost { background: #fffdf9; color: #33291f; border: 1px solid rgba(125, 129, 93, 0.3); }
+  .share-btn--text { background: none; color: #a65d68; padding: 0 6px; min-height: 40px; }
+  .share-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .share-error { margin-top: 12px !important; padding: 10px 14px; border-radius: 14px; background: #fbeeee; color: #9a3d4a !important; font-weight: 600; }
+  .share-note { margin-top: 12px !important; font-size: 0.82rem !important; color: #a09382 !important; }
+  .share-code {
+    margin: 16px 0 6px; padding: 18px 12px; border-radius: 20px; background: #f3efe5; text-align: center;
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: 0.14em; color: #33291f;
+  }
+  .share-account { display: flex; align-items: center; gap: 14px; }
+  .share-avatar { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #f6e6e2; color: #a65d68; font-family: "DM Serif Text", Georgia, serif; font-size: 1.25rem; }
+  .share-account-text { flex: 1; min-width: 0; }
+  .share-account-text strong { display: block; color: #33291f; font-size: 1rem; }
+  .share-account-text span { display: block; color: #766858; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .share-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 0.78rem !important; color: #6c7150 !important; }
+  .share-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .share-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; }
+  .share-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(125, 129, 93, 0.14); }
+  .share-item:first-child { border-top: none; }
+  .share-item-text { flex: 1; min-width: 0; }
+  .share-item-text strong { display: block; font-size: 0.95rem; color: #33291f; }
+  .share-item-text span { display: block; font-size: 0.82rem; color: #8a7c6b; }
+  .share-switch { position: relative; flex: 0 0 auto; width: 50px; height: 30px; border-radius: 999px; border: none; background: #ddd6c9; cursor: pointer; transition: background 0.2s; padding: 0; }
+  .share-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fffdf9; box-shadow: 0 2px 6px rgba(51, 41, 31, 0.25); transition: transform 0.2s; }
+  .share-switch[aria-checked="true"] { background: #6c7150; }
+  .share-switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .share-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .share-chip { padding: 6px 12px; border-radius: 999px; background: #eceee2; color: #4f543a; font-size: 0.83rem; font-weight: 700; }
+  .share-heart { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #f6e6e2; margin-bottom: 10px; }
+`;
+
+function Heart() {
+  return (
+    <span className="share-heart" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#d77b8f" />
+      </svg>
+    </span>
+  );
+}
+
+function prettyCode(code: string) {
+  return `${code.slice(0, 4)}-${code.slice(4)}`;
+}
+
+function SectionToggles({ value, onChange }: { value: SectionId[]; onChange: (next: SectionId[]) => void }) {
+  return (
+    <ul className="share-list">
+      {SHARE_SECTIONS.map((s) => {
+        const on = value.includes(s.id);
+        return (
+          <li key={s.id} className="share-item">
+            <div className="share-item-text">
+              <strong>{s.label}</strong>
+              <span>{s.detail}</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={on}
+              aria-label={`Share ${s.label}`}
+              className="share-switch"
+              onClick={() => onChange(on ? value.filter((x) => x !== s.id) : [...value, s.id])}
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function AuthForms() {
+  const [mode, setMode] = useState<"signup" | "login">("signup");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (mode === "signup" && !name.trim()) return setError("Please add your first name, so your partner knows it's you.");
+    if (password.length < 8) return setError("Please use a password with at least 8 characters.");
+    setBusy(true);
+    const err = mode === "signup" ? await signUp(name, email, password) : await logIn(email, password);
+    setBusy(false);
+    if (err) setError(err);
+  };
+
+  return (
+    <div className="share-card">
+      <div className="share-switcher" role="group" aria-label="Create an account or log in">
+        <button type="button" aria-pressed={mode === "signup"} onClick={() => setMode("signup")}>
+          Create account
+        </button>
+        <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")}>
+          Log in
+        </button>
+      </div>
+      <form onSubmit={submit} noValidate>
+        {mode === "signup" && (
+          <label className="share-field">
+            <span>Your first name</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} />
+          </label>
+        )}
+        <label className="share-field">
+          <span>Email</span>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" />
+        </label>
+        <label className="share-field">
+          <span>Password</span>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            placeholder={mode === "signup" ? "At least 8 characters" : ""}
+          />
+        </label>
+        <button type="submit" className="share-btn share-btn--full" disabled={busy}>
+          {busy ? "One moment…" : mode === "signup" ? "Create account" : "Log in"}
+        </button>
+        {error && <p className="share-error" role="alert">{error}</p>}
+        <p className="share-note">
+          {mode === "signup"
+            ? "Anything you've already added on this phone is kept and backed up to your account. It's stored securely in the EU."
+            : "Your saved information will load onto this phone."}
+        </p>
+      </form>
+    </div>
+  );
+}
+
+function AccountCard() {
+  const s = useSync();
+  const email = s.session?.user.email ?? "";
+  const name = s.myName || email.split("@")[0];
+  const status =
+    s.status === "offline"
+      ? "Offline: changes will sync when you're back online"
+      : s.status === "error"
+        ? "Couldn't sync just now. We'll keep trying."
+        : s.status === "syncing"
+          ? "Syncing…"
+          : "Backed up and in sync";
+  return (
+    <div className="share-card">
+      <div className="share-account">
+        <span className="share-avatar" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
+        <div className="share-account-text">
+          <strong>{name}</strong>
+          <span>{email}</span>
+          <p className="share-status">{status}</p>
+        </div>
+        <button
+          type="button"
+          className="share-btn share-btn--text"
+          onClick={() => {
+            if (window.confirm("Log out on this phone?")) void logOut();
+          }}
+        >
+          Log out
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Busy({ children }: { children: (run: (fn: () => Promise<string | null>) => void, busy: boolean, error: string | null) => ReactNode }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = (fn: () => Promise<string | null>) => {
+    setBusy(true);
+    setError(null);
+    void fn().then((err) => {
+      setBusy(false);
+      setError(err);
+    });
+  };
+  return <>{children(run, busy, error)}</>;
+}
+
+function InviteCard() {
+  const s = useSync();
+  const [copied, setCopied] = useState(false);
+  const code = s.inviteCode;
+  const share = async () => {
+    if (!code) return;
+    const text = `Join me on IVF Support 💛 Open the app, go to Partner sharing, and enter this code: ${prettyCode(code)}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // share sheet closed
+    }
+  };
+  return (
+    <Busy>
+      {(run, busy, error) => (
+        <div className="share-card share-card--blush">
+          <Heart />
+          <h2>Invite your partner</h2>
+          <p>Send them a code to type into the app on their phone. You'll get a request to accept before they can see anything.</p>
+          {code ? (
+            <>
+              <div className="share-code" aria-label={`Your code is ${code.split("").join(" ")}`}>{prettyCode(code)}</div>
+              <p className="share-note" style={{ textAlign: "center", marginTop: 0 }}>
+                Works for 7 days, until {new Date(s.inviteExpires!).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}
+              </p>
+              <div className="share-row">
+                <button type="button" className="share-btn" style={{ flex: 1 }} onClick={() => void share()}>
+                  {copied ? "Copied ✓" : "Send code"}
+                </button>
+                <button
+                  type="button"
+                  className="share-btn share-btn--ghost"
+                  disabled={busy}
+                  onClick={() => run(async () => (await makeInviteCode()).error ?? null)}
+                >
+                  New code
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="share-row">
+              <button
+                type="button"
+                className="share-btn share-btn--full"
+                disabled={busy}
+                onClick={() => run(async () => (await makeInviteCode()).error ?? null)}
+              >
+                {busy ? "One moment…" : "Get a code"}
+              </button>
+            </div>
+          )}
+          {error && <p className="share-error" role="alert">{error}</p>}
+        </div>
+      )}
+    </Busy>
+  );
+}
+
+function JoinCard() {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (code.replace(/[^a-z0-9]/gi, "").length < 8) return setError("The code has 8 letters and numbers, like ABCD-2345.");
+    const ok = window.confirm(
+      "Once your partner accepts, this phone will show the information they choose to share with you, instead of anything you've added yourself. Carry on?",
+    );
+    if (!ok) return;
+    setBusy(true);
+    setError(null);
+    const res = await joinWithCode(code);
+    setBusy(false);
+    if (res.error) setError(res.error);
+  };
+  return (
+    <div className="share-card share-card--sage">
+      <h2>Got a code?</h2>
+      <p>If your partner has sent you a code, type it in here to ask to join them.</p>
+      <form onSubmit={submit} style={{ marginTop: 14 }}>
+        <label className="share-field">
+          <span>Code</span>
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            placeholder="ABCD-2345"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={12}
+            style={{ letterSpacing: "0.12em", fontWeight: 700 }}
+          />
+        </label>
+        <button type="submit" className="share-btn share-btn--sage share-btn--full" disabled={busy}>
+          {busy ? "One moment…" : "Ask to join"}
+        </button>
+        {error && <p className="share-error" role="alert">{error}</p>}
+      </form>
+    </div>
+  );
+}
+
+function RequestCard({ link }: { link: Link }) {
+  const [sections, setSections] = useState<SectionId[]>(DEFAULT_SHARED);
+  return (
+    <Busy>
+      {(run, busy, error) => (
+        <div className="share-card share-card--blush">
+          <Heart />
+          <h2>{link.name} wants to join you</h2>
+          <p>Choose what {link.name} can see. They can also add things in these sections. You can change this at any time.</p>
+          <SectionToggles value={sections} onChange={setSections} />
+          <div className="share-row">
+            <button type="button" className="share-btn" style={{ flex: 2 }} disabled={busy} onClick={() => run(() => acceptRequest(link, sections))}>
+              Accept
+            </button>
+            <button
+              type="button"
+              className="share-btn share-btn--ghost"
+              style={{ flex: 1 }}
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm(`Decline ${link.name}'s request?`)) run(() => removeLink(link));
+              }}
+            >
+              Decline
+            </button>
+          </div>
+          {error && <p className="share-error" role="alert">{error}</p>}
+        </div>
+      )}
+    </Busy>
+  );
+}
+
+function LinkedPartnerCard({ link }: { link: Link }) {
+  const s = useSync();
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="share-card">
+      <Heart />
+      <h2>Sharing with {link.name}</h2>
+      <p>{link.name} can see and add to the sections switched on below, and leave you notes on your home page.</p>
+      <SectionToggles
+        value={s.sections}
+        onChange={(next) => {
+          setError(null);
+          void setSharedSections(next).then(setError);
+        }}
+      />
+      {error && <p className="share-error" role="alert">{error}</p>}
+      <div className="share-row">
+        <button
+          type="button"
+          className="share-btn share-btn--text"
+          onClick={() => {
+            if (window.confirm(`Stop sharing with ${link.name}? They won't see any of your information.`)) {
+              void removeLink(link).then(setError);
+            }
+          }}
+        >
+          Stop sharing with {link.name}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function JoinedCard({ link }: { link: Link }) {
+  const s = useSync();
+  const pending = link.status === "pending";
+  const shared = SHARE_SECTIONS.filter((x) => s.sections.includes(x.id));
+  return (
+    <div className={`share-card ${pending ? "share-card--sage" : "share-card--blush"}`}>
+      <Heart />
+      <h2>{pending ? `Waiting for ${link.name}` : `You're supporting ${link.name}`}</h2>
+      {pending ? (
+        <p>We've sent {link.name} your request. Once they accept, their shared information will appear in the app.</p>
+      ) : shared.length ? (
+        <>
+          <p>{link.name} is sharing these with you. You can add things to them too.</p>
+          <div className="share-chips">
+            {shared.map((x) => (
+              <span key={x.id} className="share-chip">{x.label}</span>
+            ))}
+            <span className="share-chip" style={{ background: "#f6e6e2", color: "#a65d68" }}>Support notes</span>
+          </div>
+        </>
+      ) : (
+        <p>{link.name} hasn't switched on any sections yet. You can still leave them a note on the home page.</p>
+      )}
+      <div className="share-row">
+        <button
+          type="button"
+          className="share-btn share-btn--text"
+          onClick={() => {
+            const msg = pending ? "Cancel your request?" : `Unlink from ${link.name}? Their information will be removed from this phone.`;
+            if (window.confirm(msg)) void removeLink(link);
+          }}
+        >
+          {pending ? "Cancel request" : `Unlink from ${link.name}`}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function SharingPage() {
+  const s = useSync();
+  const requests = s.partners.filter((l) => l.status === "pending");
+  const linked = s.partners.filter((l) => l.status === "accepted");
+
+  return (
+    <section className="share-v2" aria-labelledby="share-title">
+      <style>{STYLES}</style>
+      <header>
+        <p className="eyebrow">Partner sharing</p>
+        <h1 id="share-title" className="page-title">
+          {isPartnerMode(s) ? "Your link" : "Share with your partner"}
+        </h1>
+        <p className="page-intro">
+          {s.session
+            ? "Keep each other up to date. You choose exactly what's shared."
+            : "Create an account to back up your information and invite your partner. You choose exactly what they can see."}
+        </p>
+      </header>
+
+      {!s.ready ? null : !s.session ? (
+        <AuthForms />
+      ) : (
+        <>
+          <AccountCard />
+          {s.joined ? (
+            <JoinedCard link={s.joined} />
+          ) : (
+            <>
+              {requests.map((l) => (
+                <RequestCard key={l.id} link={l} />
+              ))}
+              {linked.map((l) => (
+                <LinkedPartnerCard key={l.id} link={l} />
+              ))}
+              {!linked.length && !requests.length && (
+                <>
+                  <InviteCard />
+                  <JoinCard />
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Shown on a partner's phone in place of a section that hasn't been shared. */
+export function NotShared({ what, name }: { what: string; name: string }) {
+  return (
+    <div className="share-v2">
+      <style>{STYLES}</style>
+      <div className="share-card" style={{ textAlign: "center", padding: "32px 22px" }}>
+        <span className="share-heart" aria-hidden="true" style={{ background: "#f3efe5" }}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8a7c6b" strokeWidth="1.8" strokeLinecap="round">
+            <rect x="5" y="11" width="14" height="9" rx="2.5" />
+            <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+          </svg>
+        </span>
+        <h2>Not shared yet</h2>
+        <p>{name} hasn't shared {what} with you. They can switch it on in Partner sharing.</p>
+      </div>
+    </div>
+  );
+}

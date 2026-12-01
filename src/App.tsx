@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormEvent } from "react";
 
 import BottomNav from "./components/BottomNav";
@@ -24,6 +24,8 @@ import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
 import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
+import SharingPage, { NotShared } from "./components/SharingPage";
+import { canSee, isPartnerMode, onRemoteChange, useSync } from "./lib/sync";
 
 type Page =
   | "home"
@@ -37,7 +39,8 @@ type Page =
   | "two-week-wait"
   | "family-friends"
   | "clinic-questions"
-  | "recipes";
+  | "recipes"
+  | "sharing";
 
   const activePages: Page[] = [
     "home",
@@ -52,6 +55,7 @@ type Page =
     "family-friends",
     "clinic-questions",
     "recipes",
+    "sharing",
   ];
   
   interface Profile {
@@ -200,6 +204,7 @@ function isPage(value: string): value is Page {
     "family-friends",
     "clinic-questions",
     "recipes",
+    "sharing",
   ].includes(value);
 }
 
@@ -236,6 +241,12 @@ const HOME_STYLES = `
     box-shadow: 0 6px 16px -10px rgba(51, 41, 31, 0.4);
   }
   .home-v2 .header-mark svg { width: 22px; height: 22px; }
+  .home-v2 .partner-banner {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 999px;
+    background: #fbf1ee; border: 1px solid rgba(181, 99, 111, 0.18); color: #8a4a55;
+    font: inherit; font-size: 0.9rem; font-weight: 700; text-align: left; cursor: pointer;
+  }
+  .home-v2 .partner-banner-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fffdf9; flex: 0 0 auto; }
   .home-v2 .me-button {
     flex: 0 0 auto; margin-top: 2px; padding: 0; background: none; border: none; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -428,6 +439,16 @@ const ABOUT_STYLES = `
   .about-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; }
   .about-v2 .page-title { color: #33291f; }
 
+  .about-v2 .about-share-link {
+    display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 14px; padding: 12px 16px 12px 12px;
+    border-radius: 20px; border: 1px solid rgba(181, 99, 111, 0.18); background: #fbf1ee;
+    font: inherit; text-align: left; cursor: pointer;
+  }
+  .about-v2 .about-share-icon { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #fffdf9; }
+  .about-v2 .about-share-text { flex: 1; min-width: 0; }
+  .about-v2 .about-share-text strong { display: block; font-size: 0.95rem; color: #33291f; }
+  .about-v2 .about-share-text span { display: block; font-size: 0.82rem; color: #8a7c6b; }
+  .about-v2 .about-share-arrow { font-size: 1.5rem; color: #a65d68; line-height: 1; }
   .about-v2 .about-tabs {
     position: sticky; top: 8px; z-index: 5;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
@@ -668,6 +689,21 @@ export default function App() {
     setProfile(readProfile());
     setMedicationCount(readMedicationCount());
   }, []);
+
+  const sync = useSync();
+  const partnerView = isPartnerMode(sync);
+  const sharerName = sync.joined?.name || "Your partner";
+  const [dataVersion, setDataVersion] = useState(0);
+  useEffect(
+    () =>
+      onRemoteChange(() => {
+        refreshSavedData();
+        setProfileDraft(readProfile());
+        setDataVersion((v) => v + 1);
+      }),
+    [refreshSavedData],
+  );
+  const show = (section: Parameters<typeof canSee>[0]) => canSee(section, sync);
 
   const advanceCycleStage = (nextStage: string) => {
     const updatedProfile = { ...profile, cycleStage: nextStage };
@@ -1700,6 +1736,7 @@ export default function App() {
                   `}</style>
 
       <main className="app-main">
+      <Fragment key={dataVersion}>
        
       {currentPage === "home" && (
   <section aria-labelledby="home-title" className="home-v2">
@@ -1712,14 +1749,14 @@ export default function App() {
         </p>
         <h1 id="home-title" className="home-title">
           {getGreeting()}
-          {profile.preferredName ? `, ${profile.preferredName}` : ""}
+          {(partnerView ? sync.myName : profile.preferredName) ? `, ${partnerView ? sync.myName : profile.preferredName}` : ""}
         </h1>
         <HomeAffirmation />
       </div>
       <button
         type="button"
         className="me-button"
-        onClick={() => navigate("about")}
+        onClick={() => navigate(partnerView ? "sharing" : "about")}
         aria-label="Go to About me"
       >
         <span className="me-avatar" aria-hidden="true">
@@ -1733,8 +1770,20 @@ export default function App() {
 
     <div className="home-stack">
 
-      <HomeKeyDate banner />
+      {sync.joined && (
+        <button type="button" className="partner-banner" onClick={() => navigate("sharing")}>
+          <span className="partner-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#d77b8f" /></svg>
+          </span>
+          <span>
+            {sync.joined.status === "pending" ? `Waiting for ${sharerName} to accept` : `You're supporting ${sharerName}`}
+          </span>
+        </button>
+      )}
 
+      {show("countdown") && <HomeKeyDate banner />}
+
+      {show("journey") && (
       <article className="journey-card">
         <p className="journey-card-label">Your current stage</p>
 
@@ -1778,11 +1827,14 @@ export default function App() {
           </button>
         )}
       </article>
+      )}
 
+      {(show("medication") || show("appointments")) && (
       <h2 className="home-section-title">Today</h2>
-
+      )}
 
       <div className="home-grid">
+        {show("medication") && (
         <UpcomingCard
           art={<CapsuleArt />}
           tint="#eef0e3"
@@ -1792,7 +1844,9 @@ export default function App() {
         >
           <HomeMedicationSummary />
         </UpcomingCard>
+        )}
 
+        {show("appointments") && (
         <UpcomingCard
           art={<CalendarHeartArt />}
           tint="#fbeff0"
@@ -1802,15 +1856,19 @@ export default function App() {
         >
           <HomeAppointmentSummary />
         </UpcomingCard>
+        )}
       </div>
 
+      {show("cycle") && (
       <HomeWeekCalendar
         onSelectDate={(dateKey) => {
           setCalendarSelectedDateKey(dateKey);
           navigate("calendar");
         }}
       />
+      )}
 
+      {show("expenses") && (
       <HomePaymentsDue
         onOpenExpenses={() => {
           setAboutTab("expenses");
@@ -1823,14 +1881,15 @@ export default function App() {
           }, 0);
         }}
       />
+      )}
 
       <section className="home-support-section" aria-labelledby="home-support-title">
         <h2 id="home-support-title" className="home-section-title">
-          A little space for you
+          {partnerView ? `A little love for ${sharerName}` : "A little space for you"}
         </h2>
         <div className="home-support-grid">
-          <HomeMoodCheckin />
-          <HomePartnerNote />
+          {!partnerView && <HomeMoodCheckin />}
+          <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
         </div>
       </section>
 
@@ -1849,7 +1908,7 @@ export default function App() {
           <section aria-labelledby="about-title" className="about-v2">
             <style>{ABOUT_STYLES}</style>
             <header className="page-header">
-              <p className="eyebrow">About me</p>
+              <p className="eyebrow">{partnerView ? `About ${sharerName}` : "About me"}</p>
 
               <h1 id="about-title" className="page-title">
                 {ABOUT_TABS.find((t) => t.id === aboutTab)?.title}
@@ -1857,6 +1916,24 @@ export default function App() {
 
               <p className="page-intro">{ABOUT_TABS.find((t) => t.id === aboutTab)?.intro}</p>
             </header>
+
+            <button type="button" className="about-share-link" onClick={() => navigate("sharing")}>
+              <span className="about-share-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#d77b8f" /></svg>
+              </span>
+              <span className="about-share-text">
+                {(() => {
+                  const request = sync.partners.find((l) => l.status === "pending");
+                  const linked = sync.partners.find((l) => l.status === "accepted");
+                  if (!sync.session) return <><strong>Share with your partner</strong><span>Back up your information and invite them</span></>;
+                  if (sync.joined) return <><strong>{sync.joined.status === "pending" ? `Waiting for ${sharerName}` : `Supporting ${sharerName}`}</strong><span>Your link and what's shared</span></>;
+                  if (request) return <><strong>{request.name} wants to join you</strong><span>Tap to accept or decline</span></>;
+                  if (linked) return <><strong>Sharing with {linked.name}</strong><span>Choose what {linked.name} can see</span></>;
+                  return <><strong>Partner sharing</strong><span>Invite your partner with a code</span></>;
+                })()}
+              </span>
+              <span className="about-share-arrow" aria-hidden="true">›</span>
+            </button>
 
             <div className="about-tabs" role="tablist" aria-label="About me sections">
               {ABOUT_TABS.map((t) => (
@@ -1873,7 +1950,8 @@ export default function App() {
               ))}
             </div>
 
-            {aboutTab === "profile" && (
+            {aboutTab === "profile" && !show("journey") && <NotShared what="their details" name={sharerName} />}
+            {aboutTab === "profile" && show("journey") && (
             <div className="profile-card">
               <form className="profile-form" onSubmit={saveProfile}>
                 <div className="form-field">
@@ -2140,8 +2218,9 @@ export default function App() {
               </form>
             </div>
             )}
-            {aboutTab === "embryos" && <EmbryoBank savedClinic={profile.clinic} />}
-            {aboutTab === "results" && (
+            {aboutTab === "embryos" && (show("embryos") ? <EmbryoBank savedClinic={profile.clinic} /> : <NotShared what="their embryo bank" name={sharerName} />)}
+            {aboutTab === "results" && !show("results") && <NotShared what="their results" name={sharerName} />}
+            {aboutTab === "results" && show("results") && (
               <Results
                 onEditAppointment={(appointmentId) => {
                   setAppointmentToEditId(appointmentId);
@@ -2149,20 +2228,22 @@ export default function App() {
                 }}
               />
             )}
-            {aboutTab === "expenses" && <Expenses />}
+            {aboutTab === "expenses" && (show("expenses") ? <Expenses /> : <NotShared what="their expenses" name={sharerName} />)}
           </section>
         )}
 
         {currentPage === "medication" && (
           <section className="medication-page" aria-label="Medication">
-            <MedicationTracker />
+            {show("medication") ? <MedicationTracker /> : <NotShared what="their medication" name={sharerName} />}
           </section>
         )}
         {currentPage === "calendar" && (
           <section className="calendar-page" aria-label="Calendar">
+           {show("cycle") ? (
            <CalendarPage
   initialSelectedDateKey={calendarSelectedDateKey}
 />
+           ) : <NotShared what="their calendar" name={sharerName} />}
              </section>
         )}
 
@@ -2171,17 +2252,21 @@ export default function App() {
     className="appointments-page"
     aria-label="Appointments"
   >
+    {show("appointments") ? (
     <AppointmentTracker
   appointmentToEditId={appointmentToEditId}
   onAppointmentEditOpened={() => {setAppointmentToEditId(null);
   }}
 />
+    ) : <NotShared what="their appointments" name={sharerName} />}
   </section>
 )}
 
 {currentPage === "community" && <CommunityPage onNavigate={(page) => navigate(page as Page)} />}
 
 {currentPage === "recipes" && <RecipesPage onBack={() => navigate("community")} />}
+
+{currentPage === "sharing" && <SharingPage />}
 
 {currentPage === "ivf-guide" && (
   <IvfGuidePage
@@ -2200,6 +2285,7 @@ export default function App() {
       />
     )
 )}
+      </Fragment>
       </main>
 
       <BottomNav

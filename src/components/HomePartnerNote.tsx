@@ -30,7 +30,7 @@ function loadNote(): string {
   }
 }
 
-const HomePartnerNote: React.FC = () => {
+const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
   const [note, setNote] = useState<string>(loadNote);
   const [draft, setDraft] = useState<string>(note);
   const [isEditing, setIsEditing] = useState<boolean>(!note);
@@ -60,7 +60,7 @@ const HomePartnerNote: React.FC = () => {
           <path d="M16 23.2s-3.6-2.2-3.6-4.8a2 2 0 0 1 3.6-1.2 2 2 0 0 1 3.6 1.2c0 2.6-3.6 4.8-3.6 4.8z" fill="#d77b8f" />
         </svg>
       </div>
-      <h3 className="partner-note-title">A note from your support person</h3>
+      <h3 className="partner-note-title">{title ?? 'A note from your support person'}</h3>
       {isEditing ? (
         <>
           <textarea

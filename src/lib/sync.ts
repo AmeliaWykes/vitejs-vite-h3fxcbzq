@@ -1,0 +1,538 @@
+import { useSyncExternalStore } from "react";
+import { createClient, type RealtimeChannel, type Session } from "@supabase/supabase-js";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig";
+
+/**
+ * Accounts, partner linking and online sync.
+ *
+ * The app keeps saving everything to localStorage exactly as before. This module
+ * watches writes to "ivf-*" keys and copies them to Supabase, and copies changes
+ * made on the other phone back into localStorage.
+ *
+ * - Someone going through treatment ("owner") syncs all of their keys.
+ * - A linked partner's phone mirrors the owner's data, but only the sections the
+ *   owner has shared (plus the support note, which is always shared). Their own
+ *   earlier local data is put aside and restored if they unlink.
+ */
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, storageKey: "sb-ivf-auth" },
+});
+
+export type SectionId =
+  | "journey"
+  | "countdown"
+  | "appointments"
+  | "medication"
+  | "cycle"
+  | "results"
+  | "embryos"
+  | "expenses"
+  | "recipes";
+
+export const SHARE_SECTIONS: { id: SectionId; label: string; detail: string }[] = [
+  { id: "journey", label: "Your journey", detail: "Stage, cycle day and checklist" },
+  { id: "countdown", label: "Countdown", detail: "Transfer and test dates" },
+  { id: "appointments", label: "Appointments", detail: "Clinic visits and scans" },
+  { id: "medication", label: "Medication", detail: "Schedule and doses taken" },
+  { id: "cycle", label: "Calendar & symptoms", detail: "Daily logs, period and symptoms" },
+  { id: "results", label: "Results", detail: "Blood, scan and test results" },
+  { id: "embryos", label: "Embryo bank", detail: "Embryo details and status" },
+  { id: "expenses", label: "Expenses", detail: "Treatment costs and payments" },
+  { id: "recipes", label: "Saved recipes", detail: "Recipes you've saved" },
+];
+
+export const DEFAULT_SHARED: SectionId[] = ["journey", "countdown", "appointments", "medication", "recipes"];
+
+/** Must match public.key_section() in supabase/schema.sql. */
+export function keySection(key: string): SectionId | "notes" | "private" {
+  switch (key) {
+    case "ivf-appointments":
+      return "appointments";
+    case "ivf-medications":
+    case "ivf-dose-history":
+      return "medication";
+    case "ivf-key-date":
+    case "ivf-test-date":
+      return "countdown";
+    case "ivf-cycle-logs":
+    case "ivf-period-ranges":
+    case "ivf-symptom-logs":
+      return "cycle";
+    case "ivf-results":
+      return "results";
+    case "ivf-embryo-bank":
+      return "embryos";
+    case "ivf-expenses":
+      return "expenses";
+    case "ivf-profile":
+    case "ivf-stage-checklist":
+      return "journey";
+    case "ivf-saved-recipes":
+      return "recipes";
+    case "ivf-partner-note":
+    case "ivf-partner-note-date":
+      return "notes";
+    default:
+      return "private";
+  }
+}
+
+const KEY_PATTERN = /^ivf-[a-z0-9-]+$/;
+// Names used for window events, never stored.
+const EVENT_NAMES = new Set(["ivf-appointments-updated", "ivf-dose-history-updated", "ivf-expenses-updated"]);
+const PENDING_KEY = "sync:pending";
+const STASH_KEY = "sync:own-data";
+const CHANGED_EVENT = "ivf-sync-changed";
+
+export interface Link {
+  id: string;
+  owner_id: string;
+  partner_id: string;
+  status: "pending" | "accepted";
+  created_at: string;
+  name: string; // the other person's name
+}
+
+export interface SyncState {
+  ready: boolean;
+  session: Session | null;
+  myName: string;
+  /** Link where I'm the partner (I joined someone), if any. */
+  joined: Link | null;
+  /** Links where I'm the owner: pending requests and accepted partners. */
+  partners: Link[];
+  /** Sections the owner shares (mine if owner, theirs if I'm a partner). */
+  sections: SectionId[];
+  inviteCode: string | null;
+  inviteExpires: string | null;
+  status: "idle" | "syncing" | "offline" | "error";
+  lastSynced: string | null;
+}
+
+let state: SyncState = {
+  ready: false,
+  session: null,
+  myName: "",
+  joined: null,
+  partners: [],
+  sections: [],
+  inviteCode: null,
+  inviteExpires: null,
+  status: "idle",
+  lastSynced: null,
+};
+const listeners = new Set<() => void>();
+
+function setState(patch: Partial<SyncState>) {
+  state = { ...state, ...patch };
+  listeners.forEach((l) => l());
+}
+export function getSyncState() {
+  return state;
+}
+export function subscribeSync(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** True when this phone is showing a partner's shared data (link accepted). */
+export function isPartnerMode(s: SyncState = state) {
+  return !!s.session && s.joined?.status === "accepted";
+}
+
+/** Whether a section should be shown on this phone. Owners see everything. */
+export function canSee(section: SectionId, s: SyncState = state) {
+  return !isPartnerMode(s) || s.sections.includes(section);
+}
+
+function myId() {
+  return state.session?.user.id ?? null;
+}
+/** Whose data this phone mirrors. */
+function dataOwnerId() {
+  if (!state.session) return null;
+  return isPartnerMode() ? state.joined!.owner_id : state.session.user.id;
+}
+function isSyncedKey(key: string) {
+  if (!KEY_PATTERN.test(key) || EVENT_NAMES.has(key) || key.endsWith("-updated")) return false;
+  if (!dataOwnerId()) return false;
+  if (!isPartnerMode()) return true;
+  const section = keySection(key);
+  return section === "notes" || (section !== "private" && state.sections.includes(section));
+}
+
+// ---------- localStorage hooks ----------
+
+const rawSet = Storage.prototype.setItem;
+const rawRemove = Storage.prototype.removeItem;
+let applyingRemote = false;
+
+function readPending(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(PENDING_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+function writePending(keys: string[]) {
+  rawSet.call(localStorage, PENDING_KEY, JSON.stringify([...new Set(keys)]));
+}
+
+let pushTimer: number | undefined;
+function queuePush(key: string) {
+  writePending([...readPending(), key]);
+  window.clearTimeout(pushTimer);
+  pushTimer = window.setTimeout(() => void pushPending(), 700);
+}
+
+function installStorageHooks() {
+  Storage.prototype.setItem = function (key: string, value: string) {
+    rawSet.call(this, key, value);
+    if (this === localStorage && !applyingRemote && isSyncedKey(key)) queuePush(key);
+  };
+  Storage.prototype.removeItem = function (key: string) {
+    rawRemove.call(this, key);
+    if (this === localStorage && !applyingRemote && isSyncedKey(key)) queuePush(key);
+  };
+}
+
+function encode(raw: string | null): unknown {
+  if (raw === null) return null;
+  try {
+    return { json: JSON.parse(raw) };
+  } catch {
+    return { text: raw };
+  }
+}
+function decode(data: unknown): string | null {
+  if (data === null || data === undefined || typeof data !== "object") return null;
+  const d = data as { json?: unknown; text?: string };
+  if ("text" in d && typeof d.text === "string") return d.text;
+  if ("json" in d) return JSON.stringify(d.json);
+  return null;
+}
+
+async function pushPending() {
+  const owner = dataOwnerId();
+  if (!owner) return;
+  const keys = readPending().filter(isSyncedKey);
+  if (!keys.length) {
+    writePending([]);
+    return;
+  }
+  setState({ status: "syncing" });
+  const rows = keys.map((key) => ({ owner_id: owner, key, data: encode(localStorage.getItem(key)) }));
+  const { error } = await supabase.from("user_data").upsert(rows);
+  if (error) {
+    setState({ status: navigator.onLine ? "error" : "offline" });
+    return;
+  }
+  writePending(readPending().filter((k) => !keys.includes(k)));
+  setState({ status: "idle", lastSynced: new Date().toISOString() });
+}
+
+// ---------- pulling ----------
+
+let remountTimer: number | undefined;
+function announceChanges() {
+  // Tell open screens to re-read. Wait if someone is typing so nothing is lost.
+  const fire = () => {
+    const el = document.activeElement as HTMLElement | null;
+    if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
+      remountTimer = window.setTimeout(fire, 1500);
+      return;
+    }
+    EVENT_NAMES.forEach((name) => window.dispatchEvent(new Event(name)));
+    window.dispatchEvent(new Event(CHANGED_EVENT));
+  };
+  window.clearTimeout(remountTimer);
+  fire();
+}
+export function onRemoteChange(listener: () => void) {
+  window.addEventListener(CHANGED_EVENT, listener);
+  return () => window.removeEventListener(CHANGED_EVENT, listener);
+}
+
+function applyRemote(key: string, data: unknown) {
+  if (!isSyncedKey(key) || readPending().includes(key)) return false;
+  const value = decode(data);
+  if (localStorage.getItem(key) === value) return false;
+  applyingRemote = true;
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } finally {
+    applyingRemote = false;
+  }
+  return true;
+}
+
+async function pull() {
+  const owner = dataOwnerId();
+  if (!owner) return;
+  setState({ status: "syncing" });
+  const { data, error } = await supabase.from("user_data").select("key,data").eq("owner_id", owner);
+  if (error || !data) {
+    setState({ status: navigator.onLine ? "error" : "offline" });
+    return;
+  }
+  let changed = false;
+  const remoteKeys = new Set<string>();
+  for (const row of data) {
+    remoteKeys.add(row.key);
+    if (applyRemote(row.key, row.data)) changed = true;
+  }
+  if (!isPartnerMode()) {
+    // Owner: anything saved on this phone but not online yet gets uploaded.
+    const missing: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!;
+      if (isSyncedKey(k) && !remoteKeys.has(k)) missing.push(k);
+    }
+    if (missing.length) writePending([...readPending(), ...missing]);
+  } else {
+    // Partner: drop anything no longer shared, and keys the owner has removed.
+    const pending = readPending();
+    for (const k of allIvfKeys()) {
+      if (pending.includes(k) && isSyncedKey(k)) continue;
+      if (!remoteKeys.has(k) || !isSyncedKey(k)) {
+        applyingRemote = true;
+        localStorage.removeItem(k);
+        applyingRemote = false;
+        changed = true;
+      }
+    }
+  }
+  await pushPending();
+  setState({ status: "idle", lastSynced: new Date().toISOString() });
+  if (changed) announceChanges();
+}
+
+function allIvfKeys() {
+  const keys: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)!;
+    if (KEY_PATTERN.test(k)) keys.push(k);
+  }
+  return keys;
+}
+
+// ---------- partner mode: put own data aside / bring it back ----------
+
+function stashOwnData() {
+  if (localStorage.getItem(STASH_KEY)) return;
+  const saved: Record<string, string> = {};
+  applyingRemote = true;
+  for (const k of allIvfKeys()) {
+    saved[k] = localStorage.getItem(k)!;
+    localStorage.removeItem(k);
+  }
+  applyingRemote = false;
+  rawSet.call(localStorage, STASH_KEY, JSON.stringify(saved));
+  writePending([]);
+}
+function restoreOwnData() {
+  const raw = localStorage.getItem(STASH_KEY);
+  applyingRemote = true;
+  for (const k of allIvfKeys()) localStorage.removeItem(k);
+  if (raw) {
+    try {
+      const saved = JSON.parse(raw) as Record<string, string>;
+      Object.entries(saved).forEach(([k, v]) => localStorage.setItem(k, v));
+    } catch {
+      // ignore a damaged backup
+    }
+  }
+  applyingRemote = false;
+  rawRemove.call(localStorage, STASH_KEY);
+  writePending([]);
+}
+
+// ---------- links and sharing ----------
+
+async function loadLinks() {
+  const me = myId();
+  if (!me) return;
+  const [{ data: links }, { data: profiles }, { data: invite }] = await Promise.all([
+    supabase.from("partner_links").select("id,owner_id,partner_id,status,created_at"),
+    supabase.from("profiles").select("id,display_name"),
+    supabase.from("invite_codes").select("code,expires_at").eq("owner_id", me).maybeSingle(),
+  ]);
+  const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name as string]));
+  const all = (links ?? []).map((l) => ({
+    ...l,
+    name: names.get(l.owner_id === me ? l.partner_id : l.owner_id) || "Your partner",
+  })) as Link[];
+  const joined = all.find((l) => l.partner_id === me) ?? null;
+  const partners = all.filter((l) => l.owner_id === me);
+  const sharingOwner = joined?.status === "accepted" ? joined.owner_id : me;
+  const { data: share } = await supabase
+    .from("share_settings")
+    .select("sections")
+    .eq("owner_id", sharingOwner)
+    .maybeSingle();
+
+  const wasPartner = isPartnerMode();
+  const prevSections = state.sections.join();
+  const valid = invite && new Date(invite.expires_at) > new Date();
+  setState({
+    myName: names.get(me) || "",
+    joined,
+    partners,
+    sections: ((share?.sections as SectionId[]) ?? []).filter((s) => SHARE_SECTIONS.some((x) => x.id === s)),
+    inviteCode: valid ? invite.code : null,
+    inviteExpires: valid ? invite.expires_at : null,
+  });
+  const nowPartner = isPartnerMode();
+  if (nowPartner && !wasPartner) stashOwnData();
+  if (!nowPartner && wasPartner) {
+    restoreOwnData();
+    announceChanges();
+  }
+  if (nowPartner !== wasPartner || state.sections.join() !== prevSections) {
+    resubscribe();
+    await pull();
+    announceChanges();
+  }
+}
+
+let channel: RealtimeChannel | null = null;
+function resubscribe() {
+  if (channel) void supabase.removeChannel(channel);
+  channel = null;
+  const owner = dataOwnerId();
+  const me = myId();
+  if (!owner || !me) return;
+  channel = supabase
+    .channel(`sync-${me}`)
+    .on("postgres_changes", { event: "*", schema: "public", table: "user_data", filter: `owner_id=eq.${owner}` }, (p) => {
+      const row = (p.new && "key" in p.new ? p.new : p.old) as { key?: string; data?: unknown };
+      if (!row?.key) return;
+      if (applyRemote(row.key, p.eventType === "DELETE" ? null : row.data)) announceChanges();
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "partner_links" }, () => void loadLinks())
+    .on("postgres_changes", { event: "*", schema: "public", table: "share_settings" }, () => void loadLinks())
+    .subscribe();
+}
+
+// ---------- public actions ----------
+
+function friendly(message: string) {
+  if (/invalid login credentials/i.test(message)) return "That email and password don't match. Please try again.";
+  if (/already registered|already exists/i.test(message)) return "There's already an account with that email. Try logging in instead.";
+  if (/password should be at least|at least 8/i.test(message)) return "Please use a password with at least 8 characters.";
+  if (/valid email|invalid email/i.test(message)) return "Please check your email address.";
+  if (/fetch|network/i.test(message)) return "You seem to be offline. Please try again when you're connected.";
+  return message;
+}
+
+export async function signUp(name: string, email: string, password: string) {
+  const { error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { data: { display_name: name.trim() } },
+  });
+  return error ? friendly(error.message) : null;
+}
+
+export async function logIn(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+  return error ? friendly(error.message) : null;
+}
+
+export async function logOut() {
+  await pushPending();
+  if (isPartnerMode()) restoreOwnData();
+  await supabase.auth.signOut();
+}
+
+export async function makeInviteCode() {
+  const { data, error } = await supabase.rpc("create_invite_code");
+  if (error) return { error: friendly(error.message) };
+  await loadLinks();
+  return { code: data as string };
+}
+
+export async function joinWithCode(code: string) {
+  const { data, error } = await supabase.rpc("request_link", { invite: code });
+  if (error) return { error: friendly(error.message) };
+  await loadLinks();
+  return { name: (data as string) || "your partner" };
+}
+
+export async function acceptRequest(link: Link, sections: SectionId[]) {
+  const me = myId()!;
+  const { error: e1 } = await supabase.from("share_settings").upsert({ owner_id: me, sections });
+  if (e1) return friendly(e1.message);
+  const { error } = await supabase.from("partner_links").update({ status: "accepted" }).eq("id", link.id);
+  if (error) return friendly(error.message);
+  await loadLinks();
+  return null;
+}
+
+export async function removeLink(link: Link) {
+  const { error } = await supabase.from("partner_links").delete().eq("id", link.id);
+  if (error) return friendly(error.message);
+  await loadLinks();
+  return null;
+}
+
+export async function setSharedSections(sections: SectionId[]) {
+  const me = myId();
+  if (!me) return "Please log in first.";
+  setState({ sections });
+  const { error } = await supabase.from("share_settings").upsert({ owner_id: me, sections });
+  if (error) {
+    await loadLinks();
+    return friendly(error.message);
+  }
+  return null;
+}
+
+export function refreshSync() {
+  void loadLinks().then(pull);
+}
+
+// ---------- start ----------
+
+let started = false;
+export function startSync() {
+  if (started) return;
+  started = true;
+  installStorageHooks();
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    const changedUser = session?.user.id !== state.session?.user.id;
+    setState({ session, ready: true });
+    if (!session) {
+      if (channel) void supabase.removeChannel(channel);
+      channel = null;
+      setState({ joined: null, partners: [], sections: [], inviteCode: null, myName: "" });
+      return;
+    }
+    if (changedUser || event === "SIGNED_IN") {
+      // Run outside the auth callback, as Supabase recommends.
+      window.setTimeout(() => {
+        void loadLinks().then(() => {
+          resubscribe();
+          return pull();
+        });
+      }, 0);
+    }
+  });
+
+  const refresh = () => {
+    if (state.session && document.visibilityState === "visible") refreshSync();
+  };
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("online", refresh);
+  window.setInterval(refresh, 60_000);
+}
+
+/** React hook: the current account, link and sharing state. */
+export function useSync() {
+  return useSyncExternalStore(subscribeSync, getSyncState);
+}
