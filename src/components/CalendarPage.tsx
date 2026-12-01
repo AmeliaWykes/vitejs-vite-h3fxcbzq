@@ -119,16 +119,19 @@ const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
 
 const styles = {
   page: {
-    padding: 16,
-    paddingBottom: 110,
+    maxWidth: 600,
+    margin: '0 auto',
+    padding: '24px 20px 120px',
     color: '#443725',
   } satisfies CSSProperties,
 
   heading: {
     margin: 0,
-    color: '#443725',
+    color: '#33291f',
     fontFamily: "'Lora', serif",
-    fontSize: 28,
+    fontSize: 32,
+    fontWeight: 600,
+    lineHeight: 1.15,
   } satisfies CSSProperties,
 
   intro: {
@@ -162,12 +165,13 @@ const styles = {
     flexShrink: 0,
     display: 'grid',
     placeItems: 'center',
-    border: '1px solid #d8cebf',
-    borderRadius: 14,
-    background: '#efe6d4',
-    color: '#443725',
+    border: '1px solid rgba(125,129,93,0.18)',
+    borderRadius: '50%',
+    background: 'rgba(255,253,249,0.9)',
+    color: '#33291f',
     cursor: 'pointer',
     fontFamily: 'inherit',
+    boxShadow: '0 6px 16px -10px rgba(51,41,31,0.4)',
   } satisfies CSSProperties,
 
   toolbar: {
@@ -176,26 +180,24 @@ const styles = {
     gap: 6,
     marginTop: 14,
     padding: 4,
-    borderRadius: 16,
-    background: '#e5ddcf',
+    borderRadius: 999,
+    background: 'rgba(125,129,93,0.1)',
   } satisfies CSSProperties,
 
   card: {
     marginTop: 14,
-    overflow: 'hidden',
-    border: '1px solid #ddd3c4',
-    borderRadius: 22,
-    background: '#efe6d4',
-    boxShadow: '0 10px 30px rgba(68, 55, 37, 0.06)',
+    padding: '10px 8px 12px',
+    border: '1px solid rgba(125,129,93,0.16)',
+    borderRadius: 24,
+    background: 'rgba(255,253,249,0.9)',
+    boxShadow: '0 8px 24px -18px rgba(51,41,31,0.35)',
   } satisfies CSSProperties,
 
   gridHeader: {
     display: 'grid',
     gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-    padding: '11px 6px',
-    borderBottom: '1px solid #e5ddcf',
-    background: '#e9ddc8 ',
-    color: '#766858',
+    padding: '4px 0 8px',
+    color: '#a09382',
     fontSize: 11,
     fontWeight: 800,
     textAlign: 'center',
@@ -235,7 +237,7 @@ const styles = {
     overflowY: 'auto',
     padding: '10px 18px calc(28px + env(safe-area-inset-bottom))',
     borderRadius: '28px 28px 0 0',
-    background: '#e9ddc8 ',
+    background: '#fbf8f2',
     boxShadow: '0 -16px 50px rgba(51, 41, 31, 0.18)',
   } satisfies CSSProperties,
 
@@ -257,9 +259,9 @@ const styles = {
   sectionCard: {
     marginTop: 14,
     padding: 16,
-    border: '1px solid #ddd3c4',
+    border: '1px solid rgba(125,129,93,0.16)',
     borderRadius: 20,
-    background: '#efe6d4',
+    background: 'rgba(255,253,249,0.95)',
   } satisfies CSSProperties,
 
   item: {
@@ -332,22 +334,14 @@ function readProfile(): Profile {
 
     const today = format(new Date(), 'yyyy-MM-dd');
 
+    // The profile page saves the date the cycle day was correct on as
+    // cycleDaySetOn (older versions used cycleDaySetDate).
     const cycleDaySetDate =
-      typeof parsed.cycleDaySetDate === 'string' &&
-      parsed.cycleDaySetDate
-        ? parsed.cycleDaySetDate
-        : today;
-
-    // Add the reference date to older saved profiles.
-    if (!parsed.cycleDaySetDate) {
-      localStorage.setItem(
-        PROFILE_STORAGE_KEY,
-        JSON.stringify({
-          ...parsed,
-          cycleDaySetDate,
-        }),
-      );
-    }
+      typeof parsed.cycleDaySetOn === 'string' && parsed.cycleDaySetOn
+        ? parsed.cycleDaySetOn
+        : typeof parsed.cycleDaySetDate === 'string' && parsed.cycleDaySetDate
+          ? parsed.cycleDaySetDate
+          : today;
 
     return {
       cycleDay,
@@ -1653,6 +1647,7 @@ const toggleSupplement = (opt: string) => {
     }
 
     setCursorDate((date) => addDays(date, -1));
+    setSelectedDate((date) => addDays(date, -1));
   }
 
   function goNext() {
@@ -1667,12 +1662,14 @@ const toggleSupplement = (opt: string) => {
     }
 
     setCursorDate((date) => addDays(date, 1));
+    setSelectedDate((date) => addDays(date, 1));
   }
 
   function selectDay(date: Date) {
     setSelectedDate(date);
-    setCursorDate(date);
-    setIsSheetOpen(true);
+    if (view === 'month' && format(date, 'yyyy-MM') !== format(cursorDate, 'yyyy-MM')) {
+      setCursorDate(date);
+    }
   }
 
   const headerLabels = [
@@ -1933,6 +1930,9 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
     <section className="calendar-page" aria-label="Calendar">
       <div style={styles.page}>
         <header>
+          <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#9f6d47' }}>
+            Your plan
+          </p>
           <h2 style={styles.heading}>Calendar</h2>
           <p style={styles.intro}>
             Your medications and appointments, all in one place.
@@ -1974,11 +1974,11 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                   setCursorDate(selectedDate);
                 }}
                 style={{
-                  minHeight: 38,
+                  minHeight: 36,
                   border: 'none',
-                  borderRadius: 12,
-                  background: active ? '#efe6d4' : 'transparent',
-                  color: active ? '#443725' : '#766858',
+                  borderRadius: 999,
+                  background: active ? '#fffdf9' : 'transparent',
+                  color: active ? '#33291f' : '#766858',
                   cursor: 'pointer',
                   fontFamily: 'inherit',
                   fontSize: 13,
@@ -1994,129 +1994,217 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           })}
         </div>
 
+        {view !== 'day' && (
         <div style={styles.card}>
-          {view !== 'day' && (
-            <div style={styles.gridHeader}>
-              {headerLabels.map((label) => (
-                <div key={label}>{label}</div>
-              ))}
-            </div>
-          )}
+          <div style={styles.gridHeader}>
+            {headerLabels.map((label) => (
+              <div key={label}>{label.slice(0, 1)}</div>
+            ))}
+          </div>
 
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns:
-                view === 'day'
-                  ? 'minmax(0, 1fr)'
-                  : 'repeat(7, minmax(0, 1fr))',
+              gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+              rowGap: 4,
             }}
           >
-            {daysForGrid.map((date, index) => {
-  const dateKey = getDateKey(date);
-  const inCurrentMonth =
-    format(date, 'yyyy-MM') === format(cursorDate, 'yyyy-MM');
-  const selected = isSameDay(date, selectedDate);
-  const today = isSameDay(date, new Date());
+            {daysForGrid.map((date) => {
+              const dateKey = getDateKey(date);
+              const inCurrentMonth = format(date, 'yyyy-MM') === format(cursorDate, 'yyyy-MM');
+              const selected = isSameDay(date, selectedDate);
+              const today = isSameDay(date, new Date());
+              const hasMedication = medications.some((medication) => medicationOccursOnDate(medication, date));
+              const hasAppointment = appointments.some((appointment) => appointment.date === dateKey);
+              const hasPeriodMarker = periodDateCovered(periodRanges, date);
+              const dailyLog = dailyLogs[dateKey];
+              const hasLog = Boolean(dailyLog && (dailyLog.sexualActivity || dailyLog.ovulationTest || dailyLog.pregnancyTest || dailyLog.notes));
 
-  const hasMedication = medications.some((medication) =>
-    medicationOccursOnDate(medication, date),
-  );
-
-  const hasAppointment = appointments.some(
-    (appointment) => appointment.date === dateKey,
-  );
-
-  const hasPeriodMarker = periodDateCovered(periodRanges, date);
-
-  const dailyLog = dailyLogs[dateKey];
-  const sexualActivity = dailyLog?.sexualActivity;
-
-  return (
-    <button
-      key={dateKey}
-      type="button"
-      onClick={() => selectDay(date)}
-      aria-label={`Open ${format(date, 'EEEE, d MMMM yyyy')}`}
-      style={{
-        minWidth: 0,
-        minHeight: view === 'month' ? 76 : 94,
-        padding: '9px 4px',
-        border: 'none',
-        borderRight:
-          view !== 'day' && index % 7 !== 6
-            ? '1px solid #eee6da'
-            : 'none',
-        borderBottom: '1px solid #eee6da',
-        background: selected ? '#e5ddcf' : '#efe6d4',
-        color: '#443725',
-        cursor: 'pointer',
-        fontFamily: 'inherit',
-        textAlign: 'center',
-        opacity: view === 'month' && !inCurrentMonth ? 0.42 : 1,
-      }}
-    >
+              return (
+                <button
+                  key={dateKey}
+                  type="button"
+                  onClick={() => selectDay(date)}
+                  aria-pressed={selected}
+                  aria-label={`${format(date, 'EEEE d MMMM')}${hasMedication ? ', medication' : ''}${hasAppointment ? ', appointment' : ''}${hasPeriodMarker ? ', period' : ''}`}
+                  style={{
+                    minWidth: 0,
+                    minHeight: view === 'month' ? 52 : 64,
+                    margin: '0 2px',
+                    padding: '6px 0 5px',
+                    border: selected && !today ? '1.5px solid #7d815d' : '1.5px solid transparent',
+                    borderRadius: 16,
+                    background: selected ? '#eef0e3' : 'transparent',
+                    color: '#33291f',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 4,
+                    opacity: view === 'month' && !inCurrentMonth ? 0.35 : 1,
+                  }}
+                >
                   <span
                     style={{
-                      ...styles.dayNumber,
-                      display: 'inline-grid',
-                      width: 28,
-                      height: 28,
+                      display: 'grid',
+                      width: 30,
+                      height: 30,
                       placeItems: 'center',
-                      borderRadius: 999,
-                      background: today ? '#8f9b5d' : 'transparent',
-                      color: today ? '#33291f' : '#443725',
+                      borderRadius: '50%',
+                      background: today ? '#7d815d' : hasPeriodMarker ? '#f6dde3' : 'transparent',
+                      color: today ? '#fffdf9' : hasPeriodMarker ? '#9a5560' : '#33291f',
+                      fontSize: 14,
+                      fontWeight: today || selected ? 800 : 600,
                     }}
                   >
                     {format(date, 'd')}
                   </span>
-
-                  <span style={styles.iconRow}>
-  {hasPeriodMarker && (
-    <span title="Period day">
-      <PeriodMarkerIcon />
-    </span>
-  )}
-
-  {hasMedication && (
-    <span title="Medication due">
-      <CapsuleIcon />
-    </span>
-  )}
-
-  {hasAppointment && (
-    <span title="Appointment">
-      <AppointmentIcon />
-    </span>
-  )}
-
-  {sexualActivity === 'Unprotected' && (
-    <span title="Unprotected" style={{ color: '#e88ca3', fontSize: 13 }}>
-      ❤️
-    </span>
-  )}
-  {sexualActivity === 'Protected' && (
-    <span title="Protected" style={{ color: '#e88ca3', fontSize: 13 }}>
-      🛡️
-    </span>
-  )}
-  {dailyLog?.pregnancyTest === 'Positive' && (
-  <span title="Positive pregnancy test" style={{ color: '#e88a9b', fontWeight: 700, fontSize: 14 }}>
-    +
-  </span>
-)}
-
-{dailyLog?.ovulationTest === 'Positive' && (
-  <span title="Positive ovulation test" style={{ color: '#6f93b3', fontWeight: 700, fontSize: 14 }}>
-    +
-  </span>
-)}
-</span>
+                  <span style={{ display: 'flex', gap: 3, height: 6, alignItems: 'center' }}>
+                    {hasMedication && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} />}
+                    {hasAppointment && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} />}
+                    {hasLog && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#d9b26a' }} />}
+                  </span>
                 </button>
               );
             })}
           </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '12px 8px 0', paddingTop: 10, borderTop: '1px solid rgba(125,129,93,0.12)', fontSize: 11.5, color: '#766858' }}>
+            {[
+              { label: 'Medication', dot: '#7d815d' },
+              { label: 'Appointment', dot: '#c98fa0' },
+              { label: 'Daily log', dot: '#d9b26a' },
+            ].map((k) => (
+              <span key={k.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: k.dot }} /> {k.label}
+              </span>
+            ))}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ width: 12, height: 12, borderRadius: '50%', background: '#f6dde3' }} /> Period
+            </span>
+          </div>
         </div>
+        )}
+
+        {/* Agenda for the selected day */}
+        <section
+          aria-label={`Plan for ${format(selectedDate, 'EEEE d MMMM')}`}
+          style={{
+            marginTop: 16,
+            padding: '18px 18px 16px',
+            border: '1px solid rgba(125,129,93,0.16)',
+            borderRadius: 24,
+            background: 'rgba(255,253,249,0.9)',
+            boxShadow: '0 8px 24px -18px rgba(51,41,31,0.35)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ minWidth: 0 }}>
+              <p style={{ margin: '0 0 4px', fontSize: 11.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#7d815d' }}>
+                {isSameDay(selectedDate, new Date()) ? 'Today' : format(selectedDate, 'EEEE')}
+              </p>
+              <h3 style={{ margin: 0, fontFamily: "'Lora', serif", fontSize: 20, fontWeight: 600, color: '#33291f' }}>
+                {format(selectedDate, 'd MMMM yyyy')}
+              </h3>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6 }}>
+              {getCycleDayForDate(profile, selectedDate) !== null && (
+                <span style={{ padding: '4px 10px', borderRadius: 999, background: '#e7ead9', color: '#4f5a2f', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  Cycle day {getCycleDayForDate(profile, selectedDate)}
+                </span>
+              )}
+              {periodMarkerForSelected && (
+                <span style={{ padding: '4px 10px', borderRadius: 999, background: '#f6dde3', color: '#9a5560', fontSize: 12, fontWeight: 700 }}>
+                  Period
+                </span>
+              )}
+            </div>
+          </div>
+
+          {selectedMedications.length === 0 && selectedAppointments.length === 0 ? (
+            <p style={{ margin: '14px 0 4px', fontSize: 14.5, color: '#766858' }}>Nothing planned for this day.</p>
+          ) : (
+            <ul style={{ listStyle: 'none', margin: '12px 0 0', padding: 0 }}>
+              {[
+                ...selectedAppointments.map((a) => ({
+                  key: `a-${a.id}`,
+                  time: a.time,
+                  title: a.type,
+                  sub: [a.clinic, a.location].filter(Boolean).join(' · '),
+                  kind: 'appointment' as const,
+                })),
+                ...selectedMedications.flatMap((m) =>
+                  (m.times?.length ? m.times : ['']).map((t) => ({
+                    key: `m-${m.id}-${t}`,
+                    time: t,
+                    title: m.name,
+                    sub: [m.dose, m.route].filter(Boolean).join(' · '),
+                    kind: 'medication' as const,
+                  })),
+                ),
+              ]
+                .sort((x, y) => (x.time || '99').localeCompare(y.time || '99'))
+                .map((item, i) => (
+                  <li
+                    key={item.key}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      padding: '10px 0',
+                      borderTop: i === 0 ? 'none' : '1px solid rgba(125,129,93,0.12)',
+                    }}
+                  >
+                    <span style={{ flex: '0 0 62px', fontSize: 13, fontWeight: 700, color: '#4a3f33' }}>
+                      {item.time ? formatTime(item.time) : 'Any time'}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        flex: '0 0 32px',
+                        height: 32,
+                        borderRadius: '50%',
+                        display: 'grid',
+                        placeItems: 'center',
+                        background: item.kind === 'medication' ? '#eef0e3' : '#fbeff0',
+                        color: item.kind === 'medication' ? '#5f6544' : '#9a5560',
+                      }}
+                    >
+                      {item.kind === 'medication' ? <CapsuleIcon size={15} /> : <AppointmentIcon size={15} />}
+                    </span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontWeight: 700, color: '#33291f', fontSize: 14.5 }}>{item.title}</span>
+                      {item.sub && <span style={{ display: 'block', fontSize: 12.5, color: '#766858' }}>{item.sub}</span>}
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsSheetOpen(true)}
+            style={{
+              width: '100%',
+              marginTop: 14,
+              padding: '12px 16px',
+              borderRadius: 999,
+              border: 'none',
+              background: '#33291f',
+              color: '#fbf8f2',
+              fontFamily: 'inherit',
+              fontSize: 14.5,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            Open daily log
+          </button>
+          <p style={{ margin: '8px 0 0', textAlign: 'center', fontSize: 12, color: '#a09382' }}>
+            Log symptoms, tests, period and notes for this day.
+          </p>
+        </section>
       </div>
 
       {isSheetOpen && (
@@ -2138,7 +2226,6 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             aria-labelledby="calendar-day-title"
             onClick={(event) => event.stopPropagation()}
           >
-            <div style={styles.sheetHandle} />
             <div style={styles.sheetHandle} />
 
             <div style={styles.sheetHeader}>
@@ -2181,7 +2268,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           justifyContent: 'center',
           border: '1px solid #d8cebf',
           borderRadius: 999,
-          background: '#efe6d4',
+          background: '#fffdf9',
           color: '#443725',
           cursor: 'pointer',
           fontFamily: 'inherit',
@@ -2222,7 +2309,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           justifyContent: 'center',
           border: '1px solid #d8cebf',
           borderRadius: 999,
-          background: '#efe6d4',
+          background: '#fffdf9',
           color: '#443725',
           cursor: 'pointer',
           fontFamily: 'inherit',
@@ -2252,7 +2339,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       flexShrink: 0,
       border: '1px solid #d8cebf',
       borderRadius: 999,
-      background: '#efe6d4',
+      background: '#fffdf9',
       color: '#443725',
       cursor: 'pointer',
       fontFamily: 'inherit',
@@ -2275,7 +2362,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         height: 48,
         border: '1px solid #d8cebf',
         borderRadius: 16,
-        background: '#efe6d4',
+        background: '#fffdf9',
         color: '#443725',
         fontFamily: 'inherit',
         fontSize: 14,
@@ -2371,7 +2458,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               border: '1px solid #d8cebf',
               borderRadius: 14,
               padding: '0 12px',
-              background: '#efe6d4',
+              background: '#fffdf9',
               color: '#443725',
               fontFamily: 'inherit',
               fontSize: 14,
@@ -2417,7 +2504,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               border: '1px solid #d8cebf',
               borderRadius: 14,
               padding: '0 12px',
-              background: '#efe6d4',
+              background: '#fffdf9',
               color: '#443725',
               fontFamily: 'inherit',
               fontSize: 14,
@@ -2472,7 +2559,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             height: 44,
             border: '1px solid #d8cebf',
             borderRadius: 16,
-            background: '#efe6d4',
+            background: '#fffdf9',
             color: '#443725',
             fontFamily: 'inherit',
             fontSize: 14,
@@ -2493,7 +2580,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               height: 44,
               border: '1px solid #d8cebf',
               borderRadius: 16,
-              background: '#efe6d4',
+              background: '#fffdf9',
               color: '#443725',
               fontFamily: 'inherit',
               fontSize: 14,
@@ -2946,7 +3033,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         border: '1px solid #d8cebf',
         borderRadius: 12,
         padding: '0 10px',
-        background: '#efe6d4',
+        background: '#fffdf9',
         color: '#443725',
         fontFamily: 'inherit',
         fontSize: 13,
@@ -3363,7 +3450,7 @@ trackingObservations.sustainedTemperatureRise ? (
         height: 48,
         border: '1px solid #d8cebf',
         borderRadius: 16,
-        background: '#efe6d4',
+        background: '#fffdf9',
         color: '#443725',
         fontFamily: 'inherit',
         fontSize: 14,
@@ -3424,7 +3511,7 @@ trackingObservations.sustainedTemperatureRise ? (
             border: '1px solid #d8cebf',
             borderRadius: 14,
             padding: '0 12px',
-            background: '#efe6d4',
+            background: '#fffdf9',
             color: '#443725',
             fontFamily: 'inherit',
             fontSize: 14,
@@ -3464,7 +3551,7 @@ trackingObservations.sustainedTemperatureRise ? (
               height: 44,
               border: '1px solid #d8cebf',
               borderRadius: 16,
-              background: '#efe6d4',
+              background: '#fffdf9',
               color: '#443725',
               fontFamily: 'inherit',
               fontSize: 14,
@@ -3624,7 +3711,7 @@ trackingObservations.sustainedTemperatureRise ? (
                       border: '1px solid #d8cebf',
                       borderRadius: 14,
                       padding: '10px 12px',
-                      background: '#efe6d4',
+                      background: '#fffdf9',
                       color: '#443725',
                       fontFamily: 'inherit',
                       fontSize: 14,
