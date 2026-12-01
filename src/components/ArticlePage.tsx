@@ -1347,6 +1347,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                       );
                     }
                     const isReply = isFamily && section.heading === "Handling Questions (and Comments)";
+                    const isNumbered = article.id === "injection-tips" && section.heading === "Step by Step";
                     return (
                       <li
                         key={i}
@@ -1361,7 +1362,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                           color: t.body,
                         }}
                       >
-                        {isQuestions ? (
+                        {isQuestions || isNumbered ? (
                           <span
                             aria-hidden="true"
                             style={{
@@ -1377,7 +1378,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                               marginTop: 1,
                             }}
                           >
-                            {questionNumber}
+                            {isNumbered ? i + 1 : questionNumber}
                           </span>
                         ) : (
                           <span
