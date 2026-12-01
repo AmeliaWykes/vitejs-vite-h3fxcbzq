@@ -396,6 +396,174 @@ function UpcomingCard({
   );
 }
 
+
+type AboutTab = "profile" | "embryos" | "results" | "expenses";
+
+const ABOUT_TABS: { id: AboutTab; label: string; title: string; intro: string }[] = [
+  { id: "profile", label: "Profile", title: "Your details", intro: "The name the app uses and where you are in your cycle." },
+  { id: "embryos", label: "Embryos", title: "Embryo bank", intro: "Keep the details and status of each embryo together." },
+  { id: "results", label: "Results", title: "Results", intro: "Your blood, scan and treatment results in one place." },
+  { id: "expenses", label: "Expenses", title: "Expenses", intro: "Keep track of what treatment costs, and what's due." },
+];
+
+const EMPTY_ART = (color: string, body: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64'><circle cx='40' cy='32' r='28' fill='${color}'/>${body}<path d='M64 12l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z' fill='%23c99a74'/></svg>`,
+  ).replace(/%2523/g, "%23")}")`;
+
+const ABOUT_STYLES = `
+  .about-v2 .page-header { margin-bottom: 16px; }
+  .about-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; }
+  .about-v2 .page-title { color: #33291f; }
+
+  .about-v2 .about-tabs {
+    position: sticky; top: 8px; z-index: 5;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    padding: 4px; margin-bottom: 16px; border-radius: 999px;
+    background: rgba(238, 240, 227, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .about-v2 .about-tab {
+    min-height: 38px; border: none; border-radius: 999px; background: transparent;
+    font: inherit; font-size: 0.86rem; font-weight: 700; color: #766858; cursor: pointer;
+  }
+  .about-v2 .about-tab--active { background: #fffdf9; color: #33291f; box-shadow: 0 2px 8px rgba(68, 55, 37, 0.1); }
+
+  /* One card style for every section */
+  .about-v2 .profile-card,
+  .about-v2 .embryo-bank,
+  .about-v2 .results-section,
+  .about-v2 .expenses-section {
+    margin: 0 !important; padding: 20px 18px !important;
+    border: 1px solid rgba(125, 129, 93, 0.16) !important; border-radius: 24px !important;
+    background: rgba(255, 253, 249, 0.9) !important; box-shadow: 0 8px 24px -18px rgba(51, 41, 31, 0.35) !important;
+  }
+
+  /* Section headers: the tab already names the section, so keep these quiet */
+  .about-v2 .embryo-bank__header,
+  .about-v2 .results-section__header,
+  .about-v2 .expenses-heading-row {
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    gap: 12px !important; margin: 0 0 14px !important;
+  }
+  .about-v2 .embryo-bank__header h2,
+  .about-v2 .results-section__header h2,
+  .about-v2 .expenses-heading-row h2 {
+    margin: 0 !important; font-family: "Lora", Georgia, serif !important; font-size: 1.15rem !important;
+    font-weight: 600 !important; color: #33291f !important;
+  }
+  .about-v2 .embryo-bank__header p,
+  .about-v2 .results-section__header p,
+  .about-v2 .expenses-heading-row p,
+  .about-v2 .embryo-bank__eyebrow { display: none !important; }
+
+  /* Add buttons */
+  .about-v2 .embryo-bank__add-button,
+  .about-v2 .results-section__add-button,
+  .about-v2 .expenses-add-button {
+    flex-shrink: 0; padding: 9px 16px !important; min-height: 0 !important; border: none !important;
+    border-radius: 999px !important; background: #33291f !important; color: #fbf8f2 !important;
+    font: inherit !important; font-size: 0.88rem !important; font-weight: 700 !important; cursor: pointer;
+    box-shadow: none !important;
+  }
+
+  /* Empty states with a little drawing */
+  .about-v2 .embryo-bank__empty,
+  .about-v2 .results-section__empty,
+  .about-v2 .expenses-empty-state {
+    margin: 0 !important; padding: 86px 16px 18px !important; border: 1px dashed rgba(125, 129, 93, 0.3) !important;
+    border-radius: 20px !important; background-color: #fbf8f2 !important; background-repeat: no-repeat !important;
+    background-position: center 16px !important; background-size: 80px 64px !important;
+    text-align: center !important; color: #766858 !important; font-size: 0.92rem !important;
+  }
+  .about-v2 .embryo-bank__empty * , .about-v2 .results-section__empty *, .about-v2 .expenses-empty-state * { color: inherit; }
+  .about-v2 .embryo-bank__empty strong, .about-v2 .embryo-bank__empty h3, .about-v2 .results-section__empty strong,
+  .about-v2 .results-section__empty h3, .about-v2 .results-section__empty p:first-child, .about-v2 .embryo-bank__empty p:first-child {
+    font-family: "Lora", Georgia, serif; color: #33291f !important; font-weight: 600;
+  }
+  .about-v2 .embryo-bank__empty {
+    background-image: ${EMPTY_ART("#eef0e3", "<circle cx='40' cy='32' r='13' fill='#fffdf9' stroke='#a4a883' stroke-width='2'/><circle cx='36' cy='29' r='3.2' fill='#e3b9c3'/><circle cx='44' cy='29' r='3.2' fill='#e3b9c3'/><circle cx='40' cy='36' r='3.2' fill='#e3b9c3'/>")} !important;
+  }
+  .about-v2 .results-section__empty {
+    background-image: ${EMPTY_ART("#f6ead9", "<rect x='28' y='16' width='24' height='32' rx='4' fill='#fffdf9' stroke='#c99a74' stroke-width='2'/><path d='M33 26h14M33 32h14M33 38h9' stroke='#c99a74' stroke-width='2' stroke-linecap='round'/>")} !important;
+  }
+  .about-v2 .expenses-empty-state {
+    background-image: ${EMPTY_ART("#fbeff0", "<rect x='24' y='22' width='32' height='22' rx='5' fill='#fffdf9' stroke='#c98fa0' stroke-width='2'/><path d='M24 29h32' stroke='#c98fa0' stroke-width='2'/><circle cx='49' cy='37' r='3' fill='#d77b8f'/>")} !important;
+  }
+
+  /* Forms */
+  .about-v2 .embryo-form, .about-v2 .results-form, .about-v2 .expenses-form {
+    margin: 0 0 14px !important; padding: 16px !important; border-radius: 20px !important;
+    background: #fbf8f2 !important; border: 1px solid rgba(125, 129, 93, 0.16) !important; box-shadow: none !important;
+  }
+  .about-v2 .embryo-form__heading h3, .about-v2 .results-form__heading h3, .about-v2 .expenses-form-heading h3 {
+    font-family: "Lora", Georgia, serif !important; font-size: 1.1rem !important; font-weight: 600 !important; color: #33291f !important; margin: 0 !important;
+  }
+  .about-v2 .embryo-form__close, .about-v2 .results-form__close, .about-v2 .expenses-close-button {
+    width: 34px !important; height: 34px !important; border-radius: 50% !important; border: 1px solid rgba(125, 129, 93, 0.25) !important;
+    background: #fffdf9 !important; color: #33291f !important; font-size: 18px !important; line-height: 1 !important; cursor: pointer;
+  }
+  .about-v2 label { color: #33291f; font-weight: 700; }
+  .about-v2 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .about-v2 select,
+  .about-v2 textarea {
+    border: 1px solid rgba(125, 129, 93, 0.3) !important; border-radius: 14px !important;
+    background-color: #fffdf9 !important; color: #33291f !important; font-family: inherit !important; font-size: 1rem !important;
+    box-shadow: none !important;
+  }
+  .about-v2 input:focus, .about-v2 select:focus, .about-v2 textarea:focus {
+    outline: none !important; border-color: #7d815d !important; box-shadow: 0 0 0 3px rgba(125, 129, 93, 0.18) !important;
+  }
+
+  .about-v2 .expenses-money-input {
+    display: flex !important; align-items: center !important; gap: 4px !important; padding: 0 0 0 14px !important;
+    border: 1px solid rgba(125, 129, 93, 0.3) !important; border-radius: 14px !important; background: #fffdf9 !important;
+  }
+  .about-v2 .expenses-money-input input {
+    border: none !important; background: transparent !important; flex: 1 !important; min-width: 0 !important;
+  }
+  .about-v2 .expenses-money-input input:focus { box-shadow: none !important; }
+  .about-v2 .expenses-money-input:focus-within { border-color: #7d815d !important; box-shadow: 0 0 0 3px rgba(125, 129, 93, 0.18) !important; }
+
+  /* Save / cancel */
+  .about-v2 .save-button, .about-v2 .embryo-form__save, .about-v2 .results-form__save, .about-v2 .expenses-save-button {
+    min-height: 48px !important; padding: 0 20px !important; border: none !important; border-radius: 999px !important;
+    background: #33291f !important; color: #fbf8f2 !important; font: inherit !important; font-weight: 700 !important;
+    box-shadow: none !important; cursor: pointer;
+  }
+  .about-v2 .embryo-form__cancel, .about-v2 .results-form__cancel, .about-v2 .expenses-secondary-button {
+    min-height: 48px !important; padding: 0 20px !important; border: 1px solid rgba(125, 129, 93, 0.3) !important;
+    border-radius: 999px !important; background: #fffdf9 !important; color: #33291f !important; font: inherit !important; font-weight: 700 !important; cursor: pointer;
+  }
+
+  /* Saved items */
+  .about-v2 .embryo-card, .about-v2 .result-card, .about-v2 .expense-card {
+    border: 1px solid rgba(125, 129, 93, 0.16) !important; border-radius: 18px !important;
+    background: #fffdf9 !important; box-shadow: none !important;
+  }
+  .about-v2 .embryo-card__view-button, .about-v2 .result-card__view-button, .about-v2 .expense-view-button,
+  .about-v2 .embryo-bank__view-all-button, .about-v2 .results-list__toggle-all, .about-v2 .expenses-view-all-button {
+    border: 1px solid rgba(125, 129, 93, 0.3) !important; border-radius: 999px !important; background: #fffdf9 !important;
+    color: #4f5a2f !important; font: inherit !important; font-size: 0.85rem !important; font-weight: 700 !important; padding: 6px 14px !important;
+  }
+  .about-v2 .embryo-card__remove, .about-v2 .result-card__remove, .about-v2 .expense-remove-button {
+    border: none !important; background: none !important; color: #a0553a !important; font: inherit !important; font-size: 0.85rem !important; font-weight: 700 !important;
+  }
+  .about-v2 .embryo-round-group {
+    border: 1px solid rgba(125, 129, 93, 0.16) !important; border-radius: 20px !important; background: #fbf8f2 !important; overflow: hidden;
+  }
+  .about-v2 .embryo-round-group__header {
+    background: transparent !important; border: none !important; font-family: "Lora", Georgia, serif !important; color: #33291f !important;
+  }
+  .about-v2 .embryo-round-group__count { color: #7d815d !important; }
+  .about-v2 .embryo-card__summary { flex-wrap: wrap !important; row-gap: 10px !important; }
+  .about-v2 .embryo-card__heading { flex: 1 1 140px !important; min-width: 0 !important; }
+  .about-v2 .embryo-card__heading h3, .about-v2 .result-card__heading h3, .about-v2 .expense-card-title {
+    font-family: "Lora", Georgia, serif !important; color: #33291f !important;
+  }
+  .about-v2 .expenses-saved-message { background: #eef0e3 !important; border-radius: 14px !important; }
+  .about-v2 .saved-message, .about-v2 .expenses-saved-message { color: #5f6544 !important; font-weight: 700; }
+`;
+
 function getGreeting(): string {
   const hour = new Date().getHours();
   if (hour < 12) return "Good morning";
@@ -478,6 +646,7 @@ export default function App() {
   const [profile, setProfile] = useState<Profile>(readProfile);
   const [profileDraft, setProfileDraft] = useState<Profile>(readProfile);
   const [profileSaved, setProfileSaved] = useState(false);
+  const [aboutTab, setAboutTab] = useState<AboutTab>("profile");
   const [reasonsDropdownOpen, setReasonsDropdownOpen] = useState(false);
   const [medicationCount, setMedicationCount] = useState(
     readMedicationCount,
@@ -1642,6 +1811,7 @@ export default function App() {
 
       <HomePaymentsDue
         onOpenExpenses={() => {
+          setAboutTab("expenses");
           navigate("about");
           window.setTimeout(() => {
             document.getElementById("expenses")?.scrollIntoView({
@@ -1674,20 +1844,34 @@ export default function App() {
 )}
 
         {currentPage === "about" && (
-          <section aria-labelledby="about-title">
+          <section aria-labelledby="about-title" className="about-v2">
+            <style>{ABOUT_STYLES}</style>
             <header className="page-header">
               <p className="eyebrow">About me</p>
 
               <h1 id="about-title" className="page-title">
-                Your details
+                {ABOUT_TABS.find((t) => t.id === aboutTab)?.title}
               </h1>
 
-              <p className="page-intro">
-                Add the name you would like the app to use and, if helpful,
-                where you are in your cycle.
-              </p>
+              <p className="page-intro">{ABOUT_TABS.find((t) => t.id === aboutTab)?.intro}</p>
             </header>
 
+            <div className="about-tabs" role="tablist" aria-label="About me sections">
+              {ABOUT_TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={aboutTab === t.id}
+                  className={`about-tab${aboutTab === t.id ? " about-tab--active" : ""}`}
+                  onClick={() => setAboutTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {aboutTab === "profile" && (
             <div className="profile-card">
               <form className="profile-form" onSubmit={saveProfile}>
                 <div className="form-field">
@@ -1953,14 +2137,17 @@ export default function App() {
                 )}
               </form>
             </div>
-            <EmbryoBank savedClinic={profile.clinic} />
-            <Results
-  onEditAppointment={(appointmentId) => {
-    setAppointmentToEditId(appointmentId);
-    navigate("appointments");
-  }}
-/>
-            <Expenses />
+            )}
+            {aboutTab === "embryos" && <EmbryoBank savedClinic={profile.clinic} />}
+            {aboutTab === "results" && (
+              <Results
+                onEditAppointment={(appointmentId) => {
+                  setAppointmentToEditId(appointmentId);
+                  navigate("appointments");
+                }}
+              />
+            )}
+            {aboutTab === "expenses" && <Expenses />}
           </section>
         )}
 
