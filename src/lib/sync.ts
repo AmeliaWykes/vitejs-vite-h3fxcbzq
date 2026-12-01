@@ -164,6 +164,11 @@ function isSyncedKey(key: string) {
   return section === "notes" || (section !== "private" && state.sections.includes(section));
 }
 
+/** Partners can read the owner's journey but not change it (enforced in the database too). */
+function canPushKey(key: string) {
+  return isSyncedKey(key) && !(isPartnerMode() && keySection(key) === "journey");
+}
+
 // ---------- localStorage hooks ----------
 
 const rawSet = Storage.prototype.setItem;
@@ -191,11 +196,11 @@ function queuePush(key: string) {
 function installStorageHooks() {
   Storage.prototype.setItem = function (key: string, value: string) {
     rawSet.call(this, key, value);
-    if (this === localStorage && !applyingRemote && isSyncedKey(key)) queuePush(key);
+    if (this === localStorage && !applyingRemote && canPushKey(key)) queuePush(key);
   };
   Storage.prototype.removeItem = function (key: string) {
     rawRemove.call(this, key);
-    if (this === localStorage && !applyingRemote && isSyncedKey(key)) queuePush(key);
+    if (this === localStorage && !applyingRemote && canPushKey(key)) queuePush(key);
   };
 }
 
@@ -218,7 +223,7 @@ function decode(data: unknown): string | null {
 async function pushPending() {
   const owner = dataOwnerId();
   if (!owner) return;
-  const keys = readPending().filter(isSyncedKey);
+  const keys = readPending().filter(canPushKey);
   if (!keys.length) {
     writePending([]);
     return;

@@ -1818,6 +1818,7 @@ export default function App() {
         <HomeStageTracker
           cycleStage={profile.cycleStage}
           onAdvanceStage={advanceCycleStage}
+          readOnly={partnerView}
         />
 
         {partnerView ? null : profile.preferredName ? (

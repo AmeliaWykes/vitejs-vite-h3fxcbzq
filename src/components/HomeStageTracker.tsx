@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 interface Props {
   cycleStage: string;
   onAdvanceStage: (nextStage: string) => void;
+  /** Partner's view: show progress but allow no changes. */
+  readOnly?: boolean;
 }
 
 interface ChecklistItem {
@@ -104,7 +106,7 @@ function getItemsForStage(
   return defaults.map((text) => ({ text, checked: false }));
 }
 
-export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) {
+export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly = false }: Props) {
   const [allStages, setAllStages] = useState<Record<string, ChecklistItem[]>>(() =>
     loadAllStages()
   );
@@ -270,8 +272,11 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
                     <>
                       <button
                         type="button"
-                        onClick={() => toggleChecked(index)}
+                        onClick={() => {
+                          if (!readOnly) toggleChecked(index);
+                        }}
                         aria-pressed={item.checked}
+                        aria-disabled={readOnly || undefined}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -282,7 +287,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
                           border: 'none',
                           background: 'none',
                           textAlign: 'left',
-                          cursor: 'pointer',
+                          cursor: readOnly ? 'default' : 'pointer',
                           fontFamily: 'inherit',
                           fontSize: 14.5,
                           lineHeight: 1.4,
@@ -325,6 +330,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
             })}
           </ul>
 
+          {!readOnly && (
           <div style={{ display: 'flex', gap: 16, marginTop: 6 }}>
             <button
               type="button"
@@ -343,6 +349,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
               </button>
             )}
           </div>
+          )}
           {manage && (
             <p style={{ margin: '6px 0 0', fontSize: 12, color: '#a99c89', lineHeight: 1.4 }}>
               These steps are for your own tracking, not medical advice. Edit them to match your clinic's plan.
@@ -351,7 +358,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
         </>
       )}
 
-      {cycleStage && items.length === 0 && !isAdding && (
+      {!readOnly && cycleStage && items.length === 0 && !isAdding && (
         <button
           type="button"
           onClick={openAddForm}
@@ -462,7 +469,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage }: Props) 
         </div>
       )}
 
-      {cycleStage === 'Fresh embryo transfer' && (
+      {!readOnly && cycleStage === 'Fresh embryo transfer' && (
         <button
           type="button"
           onClick={() => onAdvanceStage('Frozen embryo transfer')}
