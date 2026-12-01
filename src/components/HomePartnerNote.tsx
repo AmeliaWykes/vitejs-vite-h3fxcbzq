@@ -88,8 +88,8 @@ const HomePartnerNote: React.FC = () => {
       <style>{`
         .partner-note-card {
           padding: 18px 18px 16px;
-          background: linear-gradient(155deg, #f8e6e8 0%, #fffdf9 70%);
-          border: 1px solid rgba(154, 85, 96, 0.16);
+          background: rgba(255, 253, 249, 0.85);
+          border: 1px solid rgba(125, 129, 93, 0.16);
           border-radius: 24px;
           box-shadow: 0 8px 24px -18px rgba(51, 41, 31, 0.35);
           text-align: left;
@@ -101,8 +101,8 @@ const HomePartnerNote: React.FC = () => {
           place-items: center;
           margin-bottom: 10px;
           border-radius: 50%;
-          background: #fffdf9;
-          border: 1px solid rgba(154, 85, 96, 0.16);
+          background: #fbeff0;
+          border: none;
         }
         .partner-note-title {
           margin: 0 0 12px;
@@ -123,7 +123,7 @@ const HomePartnerNote: React.FC = () => {
         .partner-note-input {
           width: 100%;
           padding: 12px 14px;
-          border: 1px solid rgba(154, 85, 96, 0.22);
+          border: 1px solid rgba(125, 129, 93, 0.3);
           border-radius: 14px;
           background: #fffdf9;
           font-family: inherit;
@@ -135,8 +135,8 @@ const HomePartnerNote: React.FC = () => {
         }
         .partner-note-input:focus {
           outline: none;
-          border-color: #c98fa0;
-          box-shadow: 0 0 0 3px rgba(201, 143, 160, 0.2);
+          border-color: #7d815d;
+          box-shadow: 0 0 0 3px rgba(125, 129, 93, 0.18);
         }
         .partner-note-save {
           padding: 10px 20px;
@@ -158,7 +158,7 @@ const HomePartnerNote: React.FC = () => {
           padding: 4px 0;
           border: none;
           background: transparent;
-          color: #9a5560;
+          color: #6c7150;
           font-family: inherit;
           font-size: 0.88rem;
           font-weight: 700;

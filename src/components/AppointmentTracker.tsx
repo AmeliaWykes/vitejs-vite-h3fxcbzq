@@ -46,10 +46,10 @@ type StoredProfile = {
 const appointmentTypes = [
   "Consultation",
   "Ultrasound (Baseline)",
-  "Ultrasound (Lining Scan",
+  "Ultrasound (Lining Scan)",
   "Ultrasound (Monitoring Scan)",
   "Blood test (Labs)",
-  "Blood test (Screeing)",
+  "Blood test (Screening)",
   "Blood test (HCG)",
   "Blood test (Blood Clotting test)",
   "Blood test (Immune testing)",
@@ -150,6 +150,16 @@ function readDocuments(value: unknown): AppointmentDocument[] {
     });
 }
 
+/** Corrects spellings that older versions of the app saved. */
+const TYPE_SPELLING_FIXES: Record<string, string> = {
+  "Ultrasound (Lining Scan": "Ultrasound (Lining Scan)",
+  "Blood test (Screeing)": "Blood test (Screening)",
+};
+
+function fixTypeSpelling(type: string): string {
+  return TYPE_SPELLING_FIXES[type] ?? type;
+}
+
 function readAppointments(): Appointment[] {
   try {
     const storedAppointments = localStorage.getItem(
@@ -179,7 +189,7 @@ function readAppointments(): Appointment[] {
           id: appointment.id,
           type:
             typeof appointment.type === "string"
-              ? appointment.type
+              ? fixTypeSpelling(appointment.type)
               : "",
           roundNumber:
             typeof appointment.roundNumber === "number" &&
