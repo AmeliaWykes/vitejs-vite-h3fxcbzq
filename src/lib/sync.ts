@@ -472,8 +472,17 @@ export async function logIn(email: string, password: string) {
   return error ? friendly(error.message) : null;
 }
 
-export async function logOut() {
+/**
+ * Logs out and removes this account's information from the phone (it's all
+ * backed up online and comes back on the next log in), so nobody else who logs
+ * in on this phone can see it or have it copied into their account.
+ * Returns a message instead if some changes haven't reached the server yet.
+ */
+export async function logOut(): Promise<string | null> {
   await pushPending();
+  if (readPending().filter(canPushKey).length) {
+    return "Some of your changes haven't saved online yet. Please connect to the internet, then log out.";
+  }
   // Stop reminders reaching this phone for the account that's logging out.
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
@@ -485,8 +494,14 @@ export async function logOut() {
   } catch {
     // reminders not set up on this phone
   }
-  if (isPartnerMode()) restoreOwnData();
-  await supabase.auth.signOut();
+  // Remove saved information without telling the server (rawRemove), so nothing online is deleted.
+  for (const k of allIvfKeys()) rawRemove.call(localStorage, k);
+  rawRemove.call(localStorage, STASH_KEY);
+  rawRemove.call(localStorage, PENDING_KEY);
+  await supabase.auth.signOut().catch(() => {});
+  window.location.hash = "#/home"; // next log in starts on the home page
+  announceChanges();
+  return null;
 }
 
 export async function makeInviteCode() {
@@ -543,6 +558,10 @@ export function startSync() {
   if (started) return;
   started = true;
   installStorageHooks();
+  // Never leave the app on a blank screen if the login check is slow.
+  window.setTimeout(() => {
+    if (!state.ready) setState({ ready: true });
+  }, 4000);
 
   supabase.auth.onAuthStateChange((event, session) => {
     const changedUser = session?.user.id !== state.session?.user.id;

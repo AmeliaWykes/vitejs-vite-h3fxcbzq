@@ -119,8 +119,8 @@ function SectionToggles({ value, onChange }: { value: SectionId[]; onChange: (ne
   );
 }
 
-function AuthForms() {
-  const [mode, setMode] = useState<"signup" | "login">("signup");
+function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login" }) {
+  const [mode, setMode] = useState<"signup" | "login">(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -140,13 +140,12 @@ function AuthForms() {
 
   return (
     <div className="share-card">
-      <div className="share-switcher" role="group" aria-label="Create an account or log in">
-        <button type="button" aria-pressed={mode === "signup"} onClick={() => setMode("signup")}>
-          Create account
-        </button>
-        <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")}>
-          Log in
-        </button>
+      <div className="share-switcher" role="group" aria-label="Log in or create an account">
+        {(initialMode === "login" ? (["login", "signup"] as const) : (["signup", "login"] as const)).map((m) => (
+          <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+            {m === "login" ? "Log in" : "Create account"}
+          </button>
+        ))}
       </div>
       <form onSubmit={submit} noValidate>
         {mode === "signup" && (
@@ -175,7 +174,7 @@ function AuthForms() {
         {error && <p className="share-error" role="alert">{error}</p>}
         <p className="share-note">
           {mode === "signup"
-            ? "Anything you've already added on this phone is kept and backed up to your account. It's stored securely in the EU."
+            ? "Your information is backed up to your account and stored securely in the EU."
             : "Your saved information will load onto this phone."}
         </p>
       </form>
@@ -208,7 +207,11 @@ function AccountCard() {
           type="button"
           className="share-btn share-btn--text"
           onClick={() => {
-            if (window.confirm("Log out on this phone?")) void logOut();
+            if (window.confirm("Log out on this phone? Your information is backed up and will come back when you log in again.")) {
+              void logOut().then((err) => {
+                if (err) window.alert(err);
+              });
+            }
           }}
         >
           Log out
@@ -513,5 +516,37 @@ export function NotShared({ what, name }: { what: string; name: string }) {
         <p>{name} hasn't shared {what} with you. They can switch it on in Partner sharing.</p>
       </div>
     </div>
+  );
+}
+
+const WELCOME_STYLES = `
+  .welcome {
+    min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
+    display: grid; align-content: center; justify-items: center;
+    padding: calc(32px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+    background: radial-gradient(120% 70% at 50% 0%, #f8efe6 0%, #f3efe5 55%, #eee9dc 100%);
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+  .welcome-inner { width: 100%; max-width: 420px; }
+  .welcome-logo {
+    width: 76px; height: 76px; margin: 0 auto 18px; display: block; border-radius: 22px;
+    box-shadow: 0 16px 32px -20px rgba(51, 41, 31, 0.55);
+  }
+  .welcome h1 { margin: 0; text-align: center; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2.1rem; color: #33291f; }
+  .welcome-tagline { margin: 8px auto 26px; max-width: 300px; text-align: center; color: #766858; font-size: 0.98rem; line-height: 1.5; }
+`;
+
+/** Shown instead of the app when nobody is logged in on this phone. */
+export function WelcomeScreen() {
+  return (
+    <main className="welcome share-v2">
+      <style>{STYLES + WELCOME_STYLES}</style>
+      <div className="welcome-inner">
+        <img className="welcome-logo" src={`${import.meta.env.BASE_URL}pwa-192x192.png`} alt="" />
+        <h1>IVF Support</h1>
+        <p className="welcome-tagline">Your treatment, medication and appointments, in one calm place.</p>
+        <AuthForms initialMode="login" />
+      </div>
+    </main>
   );
 }

@@ -24,7 +24,7 @@ import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
 import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
-import SharingPage, { NotShared } from "./components/SharingPage";
+import SharingPage, { NotShared, WelcomeScreen } from "./components/SharingPage";
 import ReminderCard from "./components/ReminderCard";
 import { canSee, isPartnerMode, onRemoteChange, useSync } from "./lib/sync";
 
@@ -862,6 +862,10 @@ export default function App() {
   };
    
   
+
+  // Nobody logged in on this phone: show the welcome screen with Log in first.
+  if (!sync.ready) return <div style={{ minHeight: "100vh", background: "#f3efe5" }} />;
+  if (!sync.session) return <WelcomeScreen />;
 
   return (
     <div className="ivf-app">
