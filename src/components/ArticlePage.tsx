@@ -1296,17 +1296,6 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                 boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
               }}
             >
-              <p
-                style={{
-                  margin: "0 0 6px",
-                  fontSize: "0.72rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.16em",
-                  color: t.accent,
-                }}
-              >
-                {String(article.sections.slice(0, index + 1).filter((sec) => !sec.summary).length).padStart(2, "0")}
-              </p>
               {section.heading && (
                 <h2
                   style={{
