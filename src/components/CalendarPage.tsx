@@ -222,7 +222,7 @@ const styles = {
   backdrop: {
     position: 'fixed',
     inset: 0,
-    zIndex: 80,
+    zIndex: 1500,
     display: 'flex',
     alignItems: 'flex-end',
     justifyContent: 'center',
@@ -1409,6 +1409,7 @@ const [cursorDate, setCursorDate] = useState(
 );
 
 const [isSheetOpen, setIsSheetOpen] = useState(false);
+const [showKey, setShowKey] = useState(false);
 useEffect(() => {
   const requestedDate = parseInitialCalendarDate(initialSelectedDateKey);
   if (!requestedDate) return;
@@ -1697,6 +1698,7 @@ const toggleSupplement = (opt: string) => {
     if (view === 'month' && format(date, 'yyyy-MM') !== format(cursorDate, 'yyyy-MM')) {
       setCursorDate(date);
     }
+    setIsSheetOpen(true);
   }
 
   const headerLabels = [
@@ -2106,7 +2108,18 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             })}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '12px 8px 0', paddingTop: 10, borderTop: '1px solid rgba(125,129,93,0.12)', fontSize: 11.5, color: '#766858' }}>
+          <div style={{ margin: '10px 8px 0', paddingTop: 8, borderTop: '1px solid rgba(125,129,93,0.12)', textAlign: 'center' }}>
+            <button
+              type="button"
+              onClick={() => setShowKey((v) => !v)}
+              aria-expanded={showKey}
+              style={{ border: 'none', background: 'none', padding: '4px 8px', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, color: '#6c7150', cursor: 'pointer' }}
+            >
+              {showKey ? 'Hide key' : 'What do the icons mean?'}
+            </button>
+          </div>
+          {showKey && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '6px 8px 0', fontSize: 11.5, color: '#766858' }}>
             {[
               { label: 'Medication', dot: '#7d815d' },
               { label: 'Appointment', dot: '#c98fa0' },
@@ -2123,6 +2136,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               <span style={{ width: 12, height: 12, borderRadius: '50%', background: '#f6dde3' }} /> Period
             </span>
           </div>
+          )}
         </div>
         )}
 
@@ -2258,7 +2272,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               overflowY: 'auto',
               overscrollBehavior: 'contain',
               WebkitOverflowScrolling: 'touch',
-              paddingBottom: 'calc(110px + env(safe-area-inset-bottom))',
+              paddingBottom: 'calc(20px + env(safe-area-inset-bottom))',
             }}
             role="dialog"
             aria-modal="true"
@@ -2405,7 +2419,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         color: '#443725',
         fontFamily: 'inherit',
         fontSize: 14,
-        fontWeight: 900,
+        fontWeight: 700,
         cursor: 'pointer',
         width: '100%',
       }}
@@ -2578,7 +2592,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             color: '#efe6d4',
             fontFamily: 'inherit',
             fontSize: 14,
-            fontWeight: 900,
+            fontWeight: 700,
             cursor:
               periodLengthDays === '' ? 'not-allowed' : 'pointer',
             opacity: periodLengthDays === '' ? 0.75 : 1,
@@ -2602,7 +2616,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             color: '#443725',
             fontFamily: 'inherit',
             fontSize: 14,
-            fontWeight: 900,
+            fontWeight: 700,
             cursor: 'pointer',
           }}
         >
@@ -2623,7 +2637,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               color: '#443725',
               fontFamily: 'inherit',
               fontSize: 14,
-              fontWeight: 900,
+              fontWeight: 700,
               cursor: 'pointer',
             }}
           >
@@ -2723,16 +2737,22 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       style={{
         flex: 1,
         padding: '12px',
-        background: sexualActivity === 'Unprotected' ? '#e88a9b' : '#efe6d4',
-        color: sexualActivity === 'Unprotected' ? '#efe6d4' : '#443725',
-        border: '1px solid #e88a9b',
-        borderRadius: 12,
+        background: sexualActivity === 'Unprotected' ? '#fbeff0' : '#fffdf9',
+        color: '#33291f',
+        border: sexualActivity === 'Unprotected' ? '1.5px solid #e58aa3' : '1px solid rgba(125,129,93,0.25)',
+        borderRadius: 999,
         fontSize: 14,
-        fontWeight: 600,
+        fontWeight: 700,
         cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        fontFamily: 'inherit',
       }}
+      aria-pressed={sexualActivity === 'Unprotected'}
     >
-      💗 Unprotected
+      <MiniHeart size={15} /> Unprotected
     </button>
 
     {/* Protected */}
@@ -2743,16 +2763,22 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       style={{
         flex: 1,
         padding: '12px',
-        background: sexualActivity === 'Protected' ? '#e88a9b' : '#efe6d4',
-        color: sexualActivity === 'Protected' ? '#efe6d4' : '#443725',
-        border: '1px solid #e88a9b',
-        borderRadius: 12,
+        background: sexualActivity === 'Protected' ? '#eef3f8' : '#fffdf9',
+        color: '#33291f',
+        border: sexualActivity === 'Protected' ? '1.5px solid #8fa9c4' : '1px solid rgba(125,129,93,0.25)',
+        borderRadius: 999,
         fontSize: 14,
-        fontWeight: 600,
+        fontWeight: 700,
         cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        fontFamily: 'inherit',
       }}
+      aria-pressed={sexualActivity === 'Protected'}
     >
-      🛡️ Protected
+      <MiniShield size={15} /> Protected
     </button>
   </div>
   </div>
@@ -2780,9 +2806,9 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       type="button"
       onClick={() => setIsSymptomsOpen((prev) => !prev)}
       style={{
-        background: isSymptomsOpen ? '#e5ddcf' : '#8f9b5d',
-        color: isSymptomsOpen ? '#443725' : '#fffdf8',
-        border: '1px solid #8f9b5d',
+        background: '#fffdf9',
+        color: '#4f5a2f',
+        border: '1px solid rgba(125,129,93,0.35)',
         borderRadius: 900,
         padding: '6px 12px',
         fontSize: 12,
@@ -2816,7 +2842,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         <span
           key={opt}
           style={{
-            background: '#e5ddcf',
+            background: '#f3efe5',
             color: '#443725',
             borderRadius: 999,
             padding: '8px 10px',
@@ -2872,13 +2898,13 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                   onClick={() => openSymptom(opt)}
                   aria-pressed={active}
                   style={{
-                    border: '1px solid #d8cebf',
+                    border: active ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
                     borderRadius: 999,
-                    padding: '8px 10px',
-                    background: active ? '#e5ddcf' : '#efe6d4',
+                    padding: '8px 14px',
+                    background: active ? '#eef0e3' : '#fffdf9',
                     color: '#443725',
                     fontSize: 13,
-                    fontWeight: 900,
+                    fontWeight: 700,
                   }}
                 >
                   {opt}
@@ -2934,11 +2960,11 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       type="button"
       onClick={() => setIsSupplementsOpen((prev) => !prev)}
       style={{
-        border: '1px solid #8f9b5d',
+        border: '1px solid rgba(125,129,93,0.35)',
         borderRadius: 999,
         padding: '6px 12px',
-        background: isSupplementsOpen ? '#e5ddcf' : '#8f9b5d',
-        color: isSupplementsOpen ? '#443725' : '#fffdf8',
+        background: '#fffdf9',
+        color: '#4f5a2f',
         fontSize: 12,
         fontWeight: 800,
         cursor: 'pointer',
@@ -2977,10 +3003,10 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                   border: '1px solid #d8cebf',
                   borderRadius: 999,
                   padding: '8px 10px',
-                  background: supplements.includes(opt) ? '#e5ddcf' : '#efe6d4',
+                  background: supplements.includes(opt) ? '#f3efe5' : '#efe6d4',
                   color: '#443725',
                   fontSize: 13,
-                  fontWeight: 900,
+                  fontWeight: 700,
                   cursor: 'pointer',
                 }}
               >
@@ -3002,7 +3028,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             border: '1px solid #d8cebf',
             borderRadius: 999,
             padding: '6px 10px',
-            background: '#e5ddcf',
+            background: '#f3efe5',
             color: '#443725',
             fontSize: 12,
             fontWeight: 800,
@@ -3037,15 +3063,15 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                           type="button"
                           onClick={() => setCervicalMucus(active ? '' : opt)}
                           style={{
-                            border: '1px solid #d8cebf',
+                            border: active ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
                             borderRadius: 999,
-                            padding: '8px 10px',
-                            background: active ? '#e5ddcf' : '#efe6d4',
+                            padding: '8px 14px',
+                            background: active ? '#eef0e3' : '#fffdf9',
                             color: '#443725',
                             cursor: 'pointer',
                             fontFamily: 'inherit',
                             fontSize: 13,
-                            fontWeight: 900,
+                            fontWeight: 700,
                           }}
                           aria-pressed={active}
                         >
@@ -3085,12 +3111,12 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       style={{
         height: 32,
         padding: '0 10px',
-        border: bbtUnit === 'C' ? '2px solid #443725' : '1px solid #d8cebf',
+        border: bbtUnit === 'C' ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
         borderRadius: 12,
-        background: bbtUnit === 'C' ? '#e9ddc8 ' : '#efe6d4',
+        background: bbtUnit === 'C' ? '#eef0e3' : '#fffdf9',
         color: '#443725',
         fontSize: 12,
-        fontWeight: 900,
+        fontWeight: 700,
         cursor: 'pointer',
       }}
     >
@@ -3102,12 +3128,12 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       style={{
         height: 32,
         padding: '0 10px',
-        border: bbtUnit === 'F' ? '2px solid #443725' : '1px solid #d8cebf',
+        border: bbtUnit === 'F' ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
         borderRadius: 12,
-        background: bbtUnit === 'F' ? '#e9ddc8 ' : '#efe6d4',
+        background: bbtUnit === 'F' ? '#eef0e3' : '#fffdf9',
         color: '#443725',
         fontSize: 12,
-        fontWeight: 900,
+        fontWeight: 700,
         cursor: 'pointer',
       }}
     >
@@ -3162,7 +3188,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           style={{
             color: '#443725',
             fontSize: 15,
-            fontWeight: 900,
+            fontWeight: 700,
           }}
         >
           Your BBT trend
@@ -3206,7 +3232,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               color: '#443725',
               fontFamily: 'inherit',
               fontSize: 12,
-              fontWeight: 900,
+              fontWeight: 700,
               cursor: 'pointer',
             }}
           >
@@ -3233,7 +3259,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       <div
         style={{
           fontSize: 14,
-          fontWeight: 900,
+          fontWeight: 700,
           marginBottom: 8,
         }}
       >
@@ -3330,15 +3356,15 @@ trackingObservations.sustainedTemperatureRise ? (
                             setFlowSpotting((current) => (current === opt ? '' : opt))
                           }
                           style={{
-                            border: '1px solid #d8cebf',
+                            border: active ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
                             borderRadius: 999,
-                            padding: '8px 10px',
-                            background: active ? '#e5ddcf' : '#efe6d4',
+                            padding: '8px 14px',
+                            background: active ? '#eef0e3' : '#fffdf9',
                             color: '#443725',
                             cursor: 'pointer',
                             fontFamily: 'inherit',
                             fontSize: 13,
-                            fontWeight: 900,
+                            fontWeight: 700,
                           }}
                           aria-pressed={active}
                         >
@@ -3372,15 +3398,15 @@ trackingObservations.sustainedTemperatureRise ? (
                               setFlowColor((current) => (current === opt ? '' : opt))
                             }
                             style={{
-                              border: '1px solid #d8cebf',
+                              border: active ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
                               borderRadius: 999,
-                              padding: '8px 10px',
-                              background: active ? '#e5ddcf' : '#efe6d4',
+                              padding: '8px 14px',
+                              background: active ? '#eef0e3' : '#fffdf9',
                               color: '#443725',
                               cursor: 'pointer',
                               fontFamily: 'inherit',
                               fontSize: 13,
-                              fontWeight: 900,
+                              fontWeight: 700,
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 8,
@@ -3410,7 +3436,7 @@ trackingObservations.sustainedTemperatureRise ? (
                   </div>
                 </div>
 {/* Ovulation & Pregnancy Tests */}
-<div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #d4c9b8' }}>
+<div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid rgba(125,129,93,0.18)' }}>
   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
     <span style={{ fontSize: '18px' }}>🧪</span>
     <strong style={{ color: '#443725' }}>Test Results</strong>
@@ -3430,9 +3456,11 @@ trackingObservations.sustainedTemperatureRise ? (
           style={{
             flex: 1,
             padding: '8px',
-            borderRadius: '8px',
-            border: ovulationTest === val ? '2px solid #443725' : '1px solid #d4c9b8',
-            background: ovulationTest === val ? '#e9ddc8 ' : '#efe6d4',
+            borderRadius: '999px',
+            border: ovulationTest === val ? '1.5px solid #8fa9c4' : '1px solid rgba(125,129,93,0.25)',
+            background: ovulationTest === val ? '#eef3f8' : '#fffdf9',
+            fontWeight: 700,
+            fontFamily: 'inherit',
             color: '#443725',
             fontSize: '14px',
           }}
@@ -3442,7 +3470,11 @@ trackingObservations.sustainedTemperatureRise ? (
       ))}
     </div>
 
-    <input
+    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 8, padding: '8px 14px', borderRadius: 999, border: '1px dashed rgba(125,129,93,0.45)', background: '#fffdf9', color: '#4f5a2f', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+
+      <span aria-hidden="true">📷</span> Add a photo of the test
+
+      <input
       type="file"
       accept="image/*"
       onChange={(e) => {
@@ -3452,8 +3484,11 @@ trackingObservations.sustainedTemperatureRise ? (
           reader.readAsDataURL(e.target.files[0]);
         }
       }}
-      style={{ marginBottom: '8px', fontSize: '13px' }}
-    />
+      style={{ display: 'none' }}
+
+      />
+
+    </label>
 
     {ovulationTestPhoto && (
       <div style={{ marginBottom: '8px' }}>
@@ -3493,7 +3528,7 @@ trackingObservations.sustainedTemperatureRise ? (
         color: '#443725',
         fontFamily: 'inherit',
         fontSize: 14,
-        fontWeight: 900,
+        fontWeight: 700,
         cursor: 'pointer',
         width: '100%',
       }}
@@ -3573,7 +3608,7 @@ trackingObservations.sustainedTemperatureRise ? (
             color: '#fffaf1',
             fontFamily: 'inherit',
             fontSize: 14,
-            fontWeight: 900,
+            fontWeight: 700,
             cursor: !testDate ? 'not-allowed' : 'pointer',
             opacity: !testDate ? 0.75 : 1,
           }}
@@ -3594,7 +3629,7 @@ trackingObservations.sustainedTemperatureRise ? (
               color: '#443725',
               fontFamily: 'inherit',
               fontSize: 14,
-              fontWeight: 900,
+              fontWeight: 700,
               cursor: 'pointer',
             }}
           >
@@ -3620,9 +3655,11 @@ trackingObservations.sustainedTemperatureRise ? (
           style={{
             flex: 1,
             padding: '8px',
-            borderRadius: '8px',
-            border: pregnancyTest === val ? '2px solid #443725' : '1px solid #d4c9b8',
-            background: pregnancyTest === val ? '#e9ddc8 ' : '#efe6d4',
+            borderRadius: '999px',
+            border: pregnancyTest === val ? '1.5px solid #e58aa3' : '1px solid rgba(125,129,93,0.25)',
+            background: pregnancyTest === val ? '#fbeff0' : '#fffdf9',
+            fontWeight: 700,
+            fontFamily: 'inherit',
             color: '#443725',
             fontSize: '14px',
           }}
@@ -3632,7 +3669,11 @@ trackingObservations.sustainedTemperatureRise ? (
       ))}
     </div>
 
-    <input
+    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 8, padding: '8px 14px', borderRadius: 999, border: '1px dashed rgba(125,129,93,0.45)', background: '#fffdf9', color: '#4f5a2f', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+
+      <span aria-hidden="true">📷</span> Add a photo of the test
+
+      <input
       type="file"
       accept="image/*"
       onChange={(e) => {
@@ -3642,8 +3683,11 @@ trackingObservations.sustainedTemperatureRise ? (
           reader.readAsDataURL(e.target.files[0]);
         }
       }}
-      style={{ marginBottom: '8px', fontSize: '13px' }}
-    />
+      style={{ display: 'none' }}
+
+      />
+
+    </label>
 
     {pregnancyTestPhoto && (
       <div style={{ marginBottom: '8px' }}>
@@ -4131,19 +4175,23 @@ trackingObservations.sustainedTemperatureRise ? (
     }
   }}
   style={{
+    position: 'sticky',
+    bottom: 0,
     marginTop: 20,
     width: '100%',
-    padding: '12px',
-    background: '#443725',
-    color: '#efe6d4',
+    padding: '14px',
+    background: '#33291f',
+    color: '#fbf8f2',
     border: 'none',
-    borderRadius: 12,
+    borderRadius: 999,
     fontSize: 15,
     fontWeight: 700,
+    fontFamily: 'inherit',
     cursor: 'pointer',
+    boxShadow: '0 -10px 20px -6px #fbf8f2, 0 10px 24px -12px rgba(51,41,31,0.6)',
   }}
 >
-  Save Changes
+  Save
 </button>
           </div>
           
