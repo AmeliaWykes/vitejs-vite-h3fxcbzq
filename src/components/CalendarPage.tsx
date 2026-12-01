@@ -1200,6 +1200,120 @@ function getTrackingObservations(): TrackingObservations {
     };
   }
 };
+
+type ComingUpItem = { date: string; time?: string; title: string; sub?: string; tone: 'appointment' | 'key' | 'test' };
+
+function readComingUpExtras(): ComingUpItem[] {
+  const out: ComingUpItem[] = [];
+  try {
+    const kd = JSON.parse(localStorage.getItem('ivf-key-date') || 'null');
+    if (kd && typeof kd.label === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(kd.date)) {
+      out.push({ date: kd.date, title: kd.label, sub: 'Your countdown date', tone: 'key' });
+    }
+  } catch {
+    /* ignore */
+  }
+  try {
+    const td = localStorage.getItem('ivf-test-date');
+    if (td && /^\d{4}-\d{2}-\d{2}$/.test(td)) out.push({ date: td, title: 'Official test day', sub: 'From your clinic', tone: 'test' });
+  } catch {
+    /* ignore */
+  }
+  return out;
+}
+
+function ComingUp({ appointments, onOpenDate }: { appointments: Appointment[]; onOpenDate: (d: Date) => void }) {
+  const todayKey = format(new Date(), 'yyyy-MM-dd');
+  const items: ComingUpItem[] = [
+    ...appointments.map((a) => ({
+      date: a.date,
+      time: a.time,
+      title: a.type,
+      sub: [a.time ? formatTime(a.time) : '', a.clinic].filter(Boolean).join(' · '),
+      tone: 'appointment' as const,
+    })),
+    ...readComingUpExtras(),
+  ]
+    .filter((it) => it.date >= todayKey)
+    .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
+    .slice(0, 4);
+
+  const tones = {
+    appointment: { bg: '#fbeff0', ink: '#9a5560' },
+    key: { bg: '#eef0e3', ink: '#5f6544' },
+    test: { bg: '#f6ead9', ink: '#9f6d47' },
+  } as const;
+
+  const when = (date: string) => {
+    const days = differenceInCalendarDays(parseLocalDate(date) ?? new Date(), new Date());
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Tomorrow';
+    return `In ${days} days`;
+  };
+
+  return (
+    <section
+      aria-label="Coming up"
+      style={{
+        marginTop: 16,
+        padding: '18px 18px 10px',
+        border: '1px solid rgba(125,129,93,0.16)',
+        borderRadius: 24,
+        background: 'rgba(255,253,249,0.9)',
+        boxShadow: '0 8px 24px -18px rgba(51,41,31,0.35)',
+      }}
+    >
+      <h3 style={{ margin: '0 0 6px', fontFamily: "'Lora', serif", fontSize: 19, fontWeight: 600, color: '#33291f' }}>Coming up</h3>
+      {items.length === 0 ? (
+        <p style={{ margin: '4px 0 10px', fontSize: 14, lineHeight: 1.55, color: '#766858' }}>
+          Nothing coming up yet. Your next appointments and key dates will show here.
+        </p>
+      ) : (
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {items.map((it, i) => {
+            const d = parseLocalDate(it.date) ?? new Date();
+            const tone = tones[it.tone];
+            return (
+              <li key={`${it.tone}-${it.date}-${it.time ?? ''}-${i}`} style={{ borderTop: i === 0 ? 'none' : '1px solid rgba(125,129,93,0.12)' }}>
+                <button
+                  type="button"
+                  onClick={() => onOpenDate(d)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%', padding: '10px 0', border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}
+                >
+                  <span
+                    style={{
+                      flex: '0 0 46px',
+                      height: 50,
+                      borderRadius: 14,
+                      background: tone.bg,
+                      color: tone.ink,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      lineHeight: 1.05,
+                    }}
+                  >
+                    <span style={{ fontSize: 18, fontWeight: 800 }}>{format(d, 'd')}</span>
+                    <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase' }}>{format(d, 'MMM')}</span>
+                  </span>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700, color: '#33291f' }}>{it.title}</span>
+                    {it.sub && <span style={{ display: 'block', fontSize: 12.5, color: '#766858' }}>{it.sub}</span>}
+                  </span>
+                  <span style={{ flex: '0 0 auto', padding: '4px 10px', borderRadius: 999, background: '#f8f4ec', color: '#766858', fontSize: 11.5, fontWeight: 700 }}>
+                    {when(it.date)}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 type CalendarPageProps = {
   initialSelectedDateKey?: string;
 };
@@ -2032,18 +2146,28 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             })}
           </div>
 
+          {!showKey && (
           <div style={{ margin: '10px 8px 0', paddingTop: 8, borderTop: '1px solid rgba(125,129,93,0.12)', textAlign: 'center' }}>
             <button
               type="button"
-              onClick={() => setShowKey((v) => !v)}
-              aria-expanded={showKey}
+              onClick={() => setShowKey(true)}
+              aria-expanded={false}
               style={{ border: 'none', background: 'none', padding: '4px 8px', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, color: '#6c7150', cursor: 'pointer' }}
             >
-              {showKey ? 'Hide key' : 'What do the icons mean?'}
+              What do the icons mean?
             </button>
           </div>
+          )}
           {showKey && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '6px 8px 0', fontSize: 11.5, color: '#766858' }}>
+          <div style={{ position: 'relative', margin: '10px 4px 0', padding: '12px 40px 12px 14px', borderRadius: 16, background: '#f8f4ec', display: 'flex', flexWrap: 'wrap', gap: '8px 14px', fontSize: 11.5, color: '#766858' }}>
+            <button
+              type="button"
+              onClick={() => setShowKey(false)}
+              aria-label="Close icon key"
+              style={{ position: 'absolute', top: 8, right: 8, width: 26, height: 26, borderRadius: '50%', border: '1px solid rgba(125,129,93,0.25)', background: '#fffdf9', color: '#33291f', fontSize: 12, lineHeight: 1, cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+            >
+              ✕
+            </button>
             {[
               { label: 'Medication', dot: '#7d815d' },
               { label: 'Appointment', dot: '#c98fa0' },
@@ -2064,7 +2188,10 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         </div>
         )}
 
-        {/* Agenda for the selected day */}
+        {view !== 'day' && <ComingUp appointments={appointments} onOpenDate={(d) => selectDay(d)} />}
+
+        {/* Agenda for the selected day (Day view) */}
+        {view === 'day' && (
         <section
           aria-label={`Plan for ${format(selectedDate, 'EEEE d MMMM')}`}
           style={{
@@ -2182,6 +2309,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             Log symptoms, tests, period and notes for this day.
           </p>
         </section>
+        )}
       </div>
 
       {isSheetOpen && (
