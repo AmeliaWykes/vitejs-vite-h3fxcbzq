@@ -90,6 +90,19 @@ const MOODS = [
   { label: 'Struggling', fill: '#efc9cb', short: 'Hard day' },
 ];
 
+const MOOD_WEEK_STYLES = `
+  .mood-week {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(125, 129, 93, 0.12);
+  }
+  .mood-week__label { font-size: 0.8rem; font-weight: 700; color: #766858; }
+  .mood-week__days { display: flex; justify-content: space-between; gap: 2px; }
+  .mood-week__day { min-width: 30px; }
+  .mood-week__day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .mood-week__dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px dashed #d8cfbf; box-sizing: border-box; }
+  .mood-week__letter { font-size: 9.5px; font-weight: 700; color: #a09382; }
+`;
+
 function moodFill(label: string | undefined): string | null {
   return MOODS.find((m) => m.label === label)?.fill ?? null;
 }
@@ -185,7 +198,7 @@ export default function HomeMoodCheckin() {
             <span className="mood-option__emoji" aria-hidden="true">
               <MoodFace mood={item.label} fill={item.fill} />
             </span>
-            <span className="mood-option__label">{'short' in item ? item.short : item.label}</span>
+            <span className="mood-option__label" style={{ fontSize: 11, whiteSpace: 'normal', textOverflow: 'clip', lineHeight: 1.15 }}>{'short' in item ? item.short : item.label}</span>
           </button>
         ))}
       </div>
@@ -197,6 +210,7 @@ export default function HomeMoodCheckin() {
         if (logged === 0 && !mood) return null;
         return (
           <div className="mood-week" aria-label="Your moods over the last 7 days">
+            <style>{MOOD_WEEK_STYLES}</style>
             <span className="mood-week__label">Last 7 days</span>
             <div className="mood-week__days">
               {days.map((d) => {
@@ -209,7 +223,7 @@ export default function HomeMoodCheckin() {
                       className="mood-week__dot"
                       style={{ background: fill ?? 'transparent', borderColor: fill ? 'transparent' : '#d8cfbf' }}
                     />
-                    <span className="mood-week__letter">{format(d, 'EEEEE')}</span>
+                    <span className="mood-week__letter">{key === todayKey ? 'Today' : format(d, 'EEE')}</span>
                   </span>
                 );
               })}

@@ -318,15 +318,6 @@ const HOME_STYLES = `
   }
 
   .home-v2 .mood-option__label { font-size: 11.5px; }
-  .home-v2 .mood-week {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(125, 129, 93, 0.12);
-  }
-  .home-v2 .mood-week__label { font-size: 0.8rem; font-weight: 700; color: #766858; }
-  .home-v2 .mood-week__days { display: flex; gap: 8px; }
-  .home-v2 .mood-week__day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .home-v2 .mood-week__dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px dashed #d8cfbf; box-sizing: border-box; }
-  .home-v2 .mood-week__letter { font-size: 10px; font-weight: 700; color: #a09382; }
 
   .home-v2 .mood-write-box__save {
     background: #33291f !important; color: #fbf8f2 !important;

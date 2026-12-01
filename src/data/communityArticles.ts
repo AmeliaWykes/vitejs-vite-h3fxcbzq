@@ -145,18 +145,6 @@ export const communityArticles: Article[] = [
         ],
       },
       {
-        heading: "What's Happening in Your Body",
-        paragraphs: [
-          "If the embryo implants, it usually does so within a few days of transfer. It then starts making hCG, the pregnancy hormone. hCG takes time to build up to a level a test can pick up, which is why your clinic gives you a specific test date.",
-        ],
-        list: [
-          "Keep taking your medication (usually progesterone) exactly as prescribed until your clinic tells you to stop, even if you have some bleeding.",
-          "Progesterone itself can cause sore breasts, bloating, tiredness and mood changes. So these can't tell you whether it has worked.",
-          "Light spotting or cramping is common and doesn't mean it hasn't worked. Some people have no symptoms at all and get a positive result.",
-          "Call your clinic if you have heavy bleeding, severe pain, a high temperature, or severe bloating or breathlessness.",
-        ],
-      },
-      {
         heading: "Things That Might Help",
         list: [
           "Keep gently busy. Light distractions like a favourite show, a book or a slow walk won't change the outcome, but they can soften the waiting.",
@@ -168,7 +156,21 @@ export const communityArticles: Article[] = [
         ],
       },
       {
+        heading: "What's Happening in Your Body",
+        summary: "Why symptoms can't tell you either way, and when to call your clinic.",
+        paragraphs: [
+          "If the embryo implants, it usually does so within a few days of transfer. It then starts making hCG, the pregnancy hormone. hCG takes time to build up to a level a test can pick up, which is why your clinic gives you a specific test date.",
+        ],
+        list: [
+          "Keep taking your medication (usually progesterone) exactly as prescribed until your clinic tells you to stop, even if you have some bleeding.",
+          "Progesterone itself can cause sore breasts, bloating, tiredness and mood changes. So these can't tell you whether it has worked.",
+          "Light spotting or cramping is common and doesn't mean it hasn't worked. Some people have no symptoms at all and get a positive result.",
+          "Call your clinic if you have heavy bleeding, severe pain, a high temperature, or severe bloating or breathlessness.",
+        ],
+      },
+      {
         heading: "Day-to-Day Life",
+        summary: "Work, exercise, caffeine and rest.",
         paragraphs: [
           "For most people, normal daily life is fine during the wait. Bed rest isn't needed and doesn't improve the chances of success. Your clinic may give you its own advice, so follow that first.",
         ],
@@ -181,6 +183,7 @@ export const communityArticles: Article[] = [
       },
       {
         heading: "Planning for Test Day",
+        summary: "When to test, who to have with you, and what happens next.",
         list: [
           "Decide in advance when and where you'll test, and who you'd like with you.",
           "Test on the day your clinic gives you, first thing in the morning, using the type of test they recommend.",
@@ -195,7 +198,7 @@ export const communityArticles: Article[] = [
           "Hope and fear can sit side by side during this wait, and you don't need to choose one. Whatever you're feeling on any given day, it doesn't mean you're doing this wrong.",
           "If you have support, such as a partner, friend, counsellor or online community, lean on it. Every licensed UK fertility clinic must offer you access to counselling, so it's always okay to ask. You don't have to carry these two weeks alone.",
         ],
-      },
+      }
     ],
   },
   {
@@ -209,24 +212,6 @@ export const communityArticles: Article[] = [
         paragraphs: [
           "Some people find comfort in telling loved ones everything, step by step. Others prefer to keep it private, share only a little, or tell nobody at all. All of these are completely valid. This is your story to tell however feels right for you.",
           "You can also change your mind. Many people share more, or less, as treatment goes on.",
-        ],
-      },
-      {
-        heading: "Deciding Who to Tell",
-        list: [
-          "Think about who makes you feel better after you've spoken to them, and who leaves you drained. That's often a good guide.",
-          "It can help to have at least one person outside your relationship you can be honest with.",
-          "Telling a few people means you'll have support on hard days, but it also means more people asking for updates.",
-          "Agree a shared approach with your partner, so neither of you is caught off guard by the other's answers.",
-        ],
-      },
-      {
-        heading: "Deciding What to Share",
-        list: [
-          "You might share that you're having treatment, but keep the dates private, so nobody is waiting on test day.",
-          "Some people only share news once there's something to share, good or bad.",
-          "You don't owe anyone details about diagnoses, results or why you're having IVF, even people who are close to you or mean well.",
-          "If it's easier, you can tell one trusted person and ask them to pass on updates.",
         ],
       },
       {
@@ -256,7 +241,28 @@ export const communityArticles: Article[] = [
         ],
       },
       {
+        heading: "Deciding Who to Tell",
+        summary: "Finding the people who leave you feeling better.",
+        list: [
+          "Think about who makes you feel better after you've spoken to them, and who leaves you drained. That's often a good guide.",
+          "It can help to have at least one person outside your relationship you can be honest with.",
+          "Telling a few people means you'll have support on hard days, but it also means more people asking for updates.",
+          "Agree a shared approach with your partner, so neither of you is caught off guard by the other's answers.",
+        ],
+      },
+      {
+        heading: "Deciding What to Share",
+        summary: "Keeping dates private, and sharing on your terms.",
+        list: [
+          "You might share that you're having treatment, but keep the dates private, so nobody is waiting on test day.",
+          "Some people only share news once there's something to share, good or bad.",
+          "You don't owe anyone details about diagnoses, results or why you're having IVF, even people who are close to you or mean well.",
+          "If it's easier, you can tell one trusted person and ask them to pass on updates.",
+        ],
+      },
+      {
         heading: "Pregnancy News and Baby Events",
+        summary: "It's okay to feel happy for them and sad for you.",
         list: [
           "It's normal to feel happy for someone and sad for yourself at the same time.",
           "It's okay to ask friends to tell you their pregnancy news by message, so you can react in your own time.",
@@ -266,6 +272,7 @@ export const communityArticles: Article[] = [
       },
       {
         heading: "Telling Work",
+        summary: "What you need to tell them, and your rights in the UK.",
         paragraphs: [
           "You don't have to tell your employer you're having IVF. If you choose to, you may only need to tell your manager or HR. In the UK there's no automatic right to time off for IVF appointments, but many employers have a fertility policy, so it's worth checking. Once an embryo has been transferred, you're protected against pregnancy discrimination from the transfer date.",
         ],
@@ -275,7 +282,7 @@ export const communityArticles: Article[] = [
         paragraphs: [
           "It's okay to step back from conversations, events, or even relationships that feel too heavy right now. Protecting your peace during this time isn't selfish. It's necessary.",
         ],
-      },
+      }
     ],
   },
   {
