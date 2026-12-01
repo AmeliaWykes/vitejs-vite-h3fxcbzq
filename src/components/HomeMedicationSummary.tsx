@@ -2,6 +2,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  type CSSProperties,
   type MouseEvent,
   type PointerEvent,
 } from 'react';
@@ -575,7 +576,8 @@ function getDateLabel(dateString: string, now: Date): string {
   if (dateString === getLocalDateString(today)) return 'Today';
   if (dateString === getLocalDateString(tomorrow)) return 'Tomorrow';
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
     day: 'numeric',
     month: 'short',
   }).format(date);
@@ -686,69 +688,108 @@ export default function HomeMedicationSummary({
     setRevision((current) => current + 1);
   }
 
+  const timing = nextDose ? getTimingLabel(nextDose, now) : "";
+  const timingTone =
+    timing === "Overdue"
+      ? { bg: "#fbeff0", ink: "#9a5560" }
+      : timing === "Due now" || timing === "Due soon"
+        ? { bg: "#fbf1dc", ink: "#9f6d47" }
+        : { bg: "#eef0e3", ink: "#4f5a2f" };
+  const timeParts = nextDose
+    ? (() => {
+        const h = nextDose.scheduledAt.getHours();
+        const mi = String(nextDose.scheduledAt.getMinutes()).padStart(2, "0");
+        return { main: `${h % 12 === 0 ? 12 : h % 12}:${mi}`, ampm: h >= 12 ? "pm" : "am" };
+      })()
+    : null;
+
+  const pill = (primary: boolean): CSSProperties => ({
+    flex: 1,
+    padding: "9px 12px",
+    borderRadius: 999,
+    border: primary ? "none" : "1px solid rgba(125,129,93,0.3)",
+    background: primary ? "#33291f" : "#fffdf9",
+    color: primary ? "#fbf8f2" : "#33291f",
+    fontFamily: "inherit",
+    fontSize: 13.5,
+    fontWeight: 700,
+    cursor: "pointer",
+  });
+
   return (
-    <div className="mt-4 rounded-2xl bg-[#f5f2e9] p-4 text-[#443725]">
-      {nextDose ? (
+    <div style={{ width: "100%", color: "#33291f" }}>
+      {nextDose && timeParts ? (
         <>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="rounded-full bg-[#8f9b5d] px-3 py-1 text-xs font-bold text-[#33291f]">
-              {getTimingLabel(nextDose, now)}
-            </span>
-            <span className="font-semibold text-[#766858]">
-              {getDateLabel(nextDose.date, now)} {"\u00B7"}{" "}
-              {nextDose.scheduledAt.toLocaleTimeString([], {
-                hour: "numeric",
-                minute: "2-digit",
-              })}
-            </span>
-          </div>
-
-          <div className="mt-3">
-            <p className="font-['Lora'] text-base font-bold text-[#443725]">
-              {nextDose.name}
-            </p>
-
-            {(nextDose.dose || nextDose.route) && (
-              <p className="mt-1 text-sm text-[#9f6d47]">
-                {[nextDose.dose, nextDose.route].filter(Boolean).join(" \u00B7 ")}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onPointerDown={stopPointerEvent}
-              onClick={(event) => updateDoseStatus(event, "taken")}
-              className="flex-1 rounded-full bg-[#8f9b5d] px-3 py-1 text-xs font-bold text-[#33291f] transition hover:bg-[#7d815d]"
-              style={{ fontFamily: "var(--font-sans)" }}
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div
+              aria-hidden="true"
+              style={{
+                flex: "0 0 54px",
+                height: 58,
+                borderRadius: 16,
+                background: "#eef0e3",
+                color: "#4f5a2f",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                lineHeight: 1.05,
+              }}
             >
+              <span style={{ fontSize: "1.1rem", fontWeight: 800 }}>{timeParts.main}</span>
+              <span style={{ fontSize: "0.68rem", fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase" }}>{timeParts.ampm}</span>
+            </div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <p style={{ margin: 0, fontFamily: "'Lora', Georgia, serif", fontSize: "1.05rem", fontWeight: 600, lineHeight: 1.3 }}>
+                {nextDose.name}
+              </p>
+              {(nextDose.dose || nextDose.route) && (
+                <p style={{ margin: "3px 0 0", fontSize: "0.85rem", color: "#766858" }}>
+                  {[nextDose.dose, nextDose.route].filter(Boolean).join(" · ")}
+                </p>
+              )}
+              <p style={{ margin: "2px 0 0", fontSize: "0.82rem", fontWeight: 700, color: "#6c7150" }}>
+                {getDateLabel(nextDose.date, now)}
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, paddingTop: 12, borderTop: "1px solid rgba(125,129,93,0.12)" }}>
+            <span style={{ padding: "4px 11px", borderRadius: 999, background: timingTone.bg, color: timingTone.ink, fontSize: "0.78rem", fontWeight: 800, whiteSpace: "nowrap" }}>
+              {timing}
+            </span>
+          </div>
+
+          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+            <button type="button" onPointerDown={stopPointerEvent} onClick={(event) => updateDoseStatus(event, "taken")} style={pill(true)}>
               Taken
             </button>
-            <button
-              type="button"
-              onPointerDown={stopPointerEvent}
-              onClick={(event) => updateDoseStatus(event, "skipped")}
-              className="flex-1 rounded-full border border-[#cdbda9] bg-[#fffdf8] px-3 py-1.5 text-xs font-bold text-[#623d20] transition hover:bg-[#f3efe5]"
-              style={{ fontFamily: "var(--font-sans)" }}
-            >
+            <button type="button" onPointerDown={stopPointerEvent} onClick={(event) => updateDoseStatus(event, "skipped")} style={pill(false)}>
               Skip
             </button>
           </div>
 
           {lastAction && (
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#e5ddcf] pt-3">
-              <p className="text-sm text-[#443725]">
-                {lastAction.status === "taken"
-                  ? "Previous dose marked as taken"
-                  : "Previous dose skipped"}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+                marginTop: 10,
+                padding: "8px 12px",
+                borderRadius: 14,
+                background: "#f8f4ec",
+              }}
+            >
+              <p style={{ margin: 0, fontSize: "0.82rem", color: "#4a3f33" }}>
+                {lastAction.status === "taken" ? `${lastAction.medicationName} taken ✓` : `${lastAction.medicationName} skipped`}
               </p>
               <button
                 type="button"
                 onPointerDown={stopPointerEvent}
                 onClick={undoLastAction}
-                className="shrink-0 rounded-full border border-[#cdbda9] bg-[#fffdf8] px-3 py-1.5 text-xs font-semibold text-[#623d20] transition hover:bg-[#f3efe5]"
-                style={{ fontFamily: "var(--font-sans)" }}
+                style={{ border: "none", background: "none", padding: 0, fontFamily: "inherit", fontSize: "0.82rem", fontWeight: 800, color: "#6c7150", cursor: "pointer" }}
               >
                 Undo
               </button>
@@ -757,14 +798,13 @@ export default function HomeMedicationSummary({
         </>
       ) : (
         <div>
-          <p className="font-['Lora'] font-bold text-[#443725]">
-            No upcoming dose
-          </p>
-          <p className="mt-1 text-sm text-[#766858]">
-            Add a schedule on the Medication page.
+          <p style={{ margin: 0, fontFamily: "'Lora', Georgia, serif", fontSize: "1.05rem", fontWeight: 600 }}>No upcoming dose</p>
+          <p style={{ margin: "6px 0 0", fontSize: "0.9rem", lineHeight: 1.5, color: "#766858" }}>
+            Add your medication schedule and your next dose will show here.
           </p>
         </div>
       )}
     </div>
   );
+
 }

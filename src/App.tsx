@@ -954,7 +954,7 @@ export default function App() {
           font-weight: 600;
         }
 
-        .home-card p {
+        .home-card > p {
           margin: 8px 0 0;
           color: #766858;
           font-size: 0.87rem;
@@ -1615,7 +1615,8 @@ export default function App() {
               border: 0,
               padding: 0,
               font: "inherit",
-              color: "inherit",
+              color: "#6c7150",
+              fontWeight: 700,
               cursor: "pointer",
             }}
           >
@@ -1667,7 +1668,8 @@ export default function App() {
               border: 0,
               padding: 0,
               font: "inherit",
-              color: "inherit",
+              color: "#6c7150",
+              fontWeight: 700,
               cursor: "pointer",
             }}
           >

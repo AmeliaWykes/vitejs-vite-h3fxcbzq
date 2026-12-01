@@ -124,10 +124,10 @@ function formatDate(dateValue: string): string {
 
   const date = new Date(year, month - 1, day);
 
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
     day: "numeric",
-    month: "short",
+    month: "long",
   }).format(date);
 }
 
@@ -138,13 +138,7 @@ function formatTime(timeValue: string): string {
     return timeValue;
   }
 
-  const date = new Date();
-  date.setHours(hours, minutes, 0, 0);
-
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
+  return `${hours % 12 === 0 ? 12 : hours % 12}:${String(minutes).padStart(2, "0")}${hours >= 12 ? "pm" : "am"}`;
 }
 
 export default function HomeAppointmentSummary() {
@@ -227,115 +221,72 @@ export default function HomeAppointmentSummary() {
     );
   }
 
+  const [y, m, d] = nextAppointment.date.split("-").map(Number);
+  const apptDate = new Date(y, (m || 1) - 1, d || 1);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysAway = Math.round((apptDate.getTime() - today.getTime()) / 86400000);
+  const when = daysAway <= 0 ? "Today" : daysAway === 1 ? "Tomorrow" : `In ${daysAway} days`;
+
   return (
     <div className="home-appointment-summary">
       <style>{summaryStyles}</style>
 
-      <p className="home-appointment-summary__title">
-        {nextAppointment.type}
-      </p>
-
-      <div className="home-appointment-summary__details">
-        <div className="home-appointment-summary__detail">
-          <span className="home-appointment-summary__detail-label">
-            Date
+      <div className="home-appointment-summary__row">
+        <div className="home-appointment-summary__badge" aria-hidden="true">
+          <span className="home-appointment-summary__badge-day">{d}</span>
+          <span className="home-appointment-summary__badge-month">
+            {apptDate.toLocaleDateString("en-GB", { month: "short" })}
           </span>
-
-          <strong>{formatDate(nextAppointment.date)}</strong>
         </div>
-
-        <div className="home-appointment-summary__detail">
-          <span className="home-appointment-summary__detail-label">
-            Time
-          </span>
-
-          <strong>{formatTime(nextAppointment.time)}</strong>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <p className="home-appointment-summary__title">{nextAppointment.type}</p>
+          <p className="home-appointment-summary__meta">
+            {formatDate(nextAppointment.date)}
+            {nextAppointment.time ? ` · ${formatTime(nextAppointment.time)}` : ""}
+          </p>
+          {nextAppointment.clinic && (
+            <p className="home-appointment-summary__clinic">{nextAppointment.clinic}</p>
+          )}
         </div>
       </div>
 
-      {nextAppointment.clinic && (
-        <p className="home-appointment-summary__clinic">
-          {nextAppointment.clinic}
-        </p>
-      )}
-
-      {additionalCount > 0 && (
-        <p className="home-appointment-summary__additional">
-          +{additionalCount} more upcoming{" "}
-          {additionalCount === 1
-            ? "appointment"
-            : "appointments"}
-        </p>
-      )}
+      <div className="home-appointment-summary__footer">
+        <span className="home-appointment-summary__when">{when}</span>
+        {additionalCount > 0 && (
+          <span className="home-appointment-summary__additional">
+            +{additionalCount} more {additionalCount === 1 ? "appointment" : "appointments"}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
 
 const summaryStyles = `
-  .home-appointment-summary {
-    width: 100%;
-    color: #33291f;
-    text-align: left;
+  .home-appointment-summary { width: 100%; color: #33291f; text-align: left; }
+  .home-appointment-summary__row { display: flex; align-items: center; gap: 14px; }
+  .home-appointment-summary__badge {
+    flex: 0 0 54px; height: 58px; border-radius: 16px;
+    background: #fbeff0; color: #9a5560;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
   }
-
+  .home-appointment-summary__badge-day { font-size: 1.35rem; font-weight: 800; }
+  .home-appointment-summary__badge-month { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
   .home-appointment-summary__title {
-    margin: 0;
-    color: #443725;
-    font-family: "Lora", Georgia, serif;
-    font-size: 1.08rem;
-    font-weight: 600;
-    line-height: 1.35;
+    margin: 0; color: #33291f; font-family: "Lora", Georgia, serif;
+    font-size: 1.05rem; font-weight: 600; line-height: 1.3;
   }
-
-  .home-appointment-summary__details {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 16px;
+  .home-appointment-summary__meta { margin: 3px 0 0; color: #766858; font-size: 0.85rem; line-height: 1.4; }
+  .home-appointment-summary__clinic { margin: 2px 0 0; color: #9a5560; font-size: 0.82rem; font-weight: 700; }
+  .home-appointment-summary__footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(125, 129, 93, 0.12);
   }
-
-  .home-appointment-summary__detail {
-    padding: 11px 12px;
-    border-radius: 14px;
-    background: rgba(223, 225, 210, 0.68);
+  .home-appointment-summary__when {
+    padding: 4px 11px; border-radius: 999px; background: #f8f4ec;
+    color: #766858; font-size: 0.78rem; font-weight: 800;
   }
-
-  .home-appointment-summary__detail-label {
-    display: block;
-    margin-bottom: 2px;
-    color: #766858;
-    font-size: 0.67rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .home-appointment-summary__detail strong {
-    display: block;
-    color: #443725;
-    font-size: 0.85rem;
-    line-height: 1.35;
-  }
-
-  .home-appointment-summary__clinic {
-    margin: 12px 0 0;
-    color: #623d20;
-    font-size: 0.84rem;
-    font-weight: 800;
-    line-height: 1.4;
-  }
-
-  .home-appointment-summary__additional {
-    margin: 8px 0 0;
-    color: #766858;
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .home-appointment-summary__empty {
-    margin: 8px 0 0;
-    color: #766858;
-    font-size: 0.86rem;
-    line-height: 1.5;
-  }
+  .home-appointment-summary__additional { color: #a09382; font-size: 0.78rem; font-weight: 700; }
+  .home-appointment-summary__empty { margin: 6px 0 0; color: #766858; font-size: 0.9rem; line-height: 1.5; }
 `;
