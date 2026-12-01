@@ -455,6 +455,10 @@ function friendly(message: string) {
   if (/password should be at least|at least 8/i.test(message)) return "Please use a password with at least 8 characters.";
   if (/valid email|invalid email/i.test(message)) return "Please check your email address.";
   if (/fetch|network/i.test(message)) return "You seem to be offline. Please try again when you're connected.";
+  if (/token has expired|invalid.*token|otp.*(expired|invalid)/i.test(message)) return "That code isn't right or has expired. Please check it, or send a new one.";
+  if (/rate limit|too many/i.test(message)) return "Too many emails have been sent just now. Please wait a little while and try again.";
+  if (/only request this after (\d+) seconds?/i.test(message)) return `Please wait ${message.match(/after (\d+) seconds?/i)![1]} seconds before asking for another code.`;
+  if (/should be different/i.test(message)) return "Please choose a password you haven't used before.";
   return message;
 }
 
@@ -464,6 +468,25 @@ export async function signUp(name: string, email: string, password: string) {
     password,
     options: { data: { display_name: name.trim() } },
   });
+  return error ? friendly(error.message) : null;
+}
+
+/** Emails a 6-digit code for resetting a forgotten password. */
+export async function sendResetCode(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+  return error ? friendly(error.message) : null;
+}
+
+/** Checks the emailed code, logs in and sets the new password. */
+export async function resetWithCode(email: string, code: string, password: string) {
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.replace(/\s/g, ""), type: "recovery" });
+  if (error) return friendly(error.message);
+  const { error: updateError } = await supabase.auth.updateUser({ password });
+  return updateError ? friendly(updateError.message) : null;
+}
+
+export async function changePassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
   return error ? friendly(error.message) : null;
 }
 

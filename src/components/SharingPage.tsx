@@ -3,12 +3,15 @@ import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
   acceptRequest,
+  changePassword,
   isPartnerMode,
   joinWithCode,
   logIn,
   logOut,
   makeInviteCode,
   removeLink,
+  resetWithCode,
+  sendResetCode,
   setSharedSections,
   signUp,
   useSync,
@@ -119,34 +122,76 @@ function SectionToggles({ value, onChange }: { value: SectionId[]; onChange: (ne
   );
 }
 
+type AuthMode = "signup" | "login" | "forgot" | "reset";
+
 function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login" }) {
-  const [mode, setMode] = useState<"signup" | "login">(initialMode);
+  const [mode, setModeRaw] = useState<AuthMode>(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const [info, setInfo] = useState<string | null>(null);
+  const setMode = (m: AuthMode) => {
+    setModeRaw(m);
     setError(null);
-    if (mode === "signup" && !name.trim()) return setError("Please add your first name, so your partner knows it's you.");
-    if (password.length < 8) return setError("Please use a password with at least 8 characters.");
+    setInfo(null);
+  };
+
+  const run = async (fn: () => Promise<string | null>, onOk?: () => void) => {
     setBusy(true);
-    const err = mode === "signup" ? await signUp(name, email, password) : await logIn(email, password);
+    setError(null);
+    setInfo(null);
+    const err = await fn();
     setBusy(false);
     if (err) setError(err);
+    else onOk?.();
   };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (mode === "forgot") {
+      if (!email.includes("@")) return setError("Please enter the email you log in with.");
+      return void run(() => sendResetCode(email), () => {
+        setPassword("");
+        setCode("");
+        setModeRaw("reset");
+      });
+    }
+    if (mode === "reset") {
+      if (code.replace(/\s/g, "").length < 6) return setError("Please enter the 6-digit code from the email.");
+      if (password.length < 8) return setError("Please choose a new password with at least 8 characters.");
+      return void run(() => resetWithCode(email, code, password));
+    }
+    if (mode === "signup" && !name.trim()) return setError("Please add your first name, so your partner knows it's you.");
+    if (password.length < 8) return setError("Please use a password with at least 8 characters.");
+    void run(() => (mode === "signup" ? signUp(name, email, password) : logIn(email, password)));
+  };
+
+  const recovering = mode === "forgot" || mode === "reset";
 
   return (
     <div className="share-card">
-      <div className="share-switcher" role="group" aria-label="Log in or create an account">
-        {(initialMode === "login" ? (["login", "signup"] as const) : (["signup", "login"] as const)).map((m) => (
-          <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
-            {m === "login" ? "Log in" : "Create account"}
-          </button>
-        ))}
-      </div>
+      {recovering ? (
+        <div style={{ marginBottom: 16 }}>
+          <h2>{mode === "forgot" ? "Forgotten your password?" : "Check your email"}</h2>
+          <p>
+            {mode === "forgot"
+              ? "Enter the email you log in with and we'll send you a 6-digit code to set a new password."
+              : `We've sent a 6-digit code to ${email.trim()}. It can take a minute to arrive, so check your spam folder too.`}
+          </p>
+        </div>
+      ) : (
+        <div className="share-switcher" role="group" aria-label="Log in or create an account">
+          {(initialMode === "login" ? (["login", "signup"] as const) : (["signup", "login"] as const)).map((m) => (
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+              {m === "login" ? "Log in" : "Create account"}
+            </button>
+          ))}
+        </div>
+      )}
       <form onSubmit={submit} noValidate>
         {mode === "signup" && (
           <label className="share-field">
@@ -154,31 +199,121 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
             <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} />
           </label>
         )}
-        <label className="share-field">
-          <span>Email</span>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" />
-        </label>
-        <label className="share-field">
-          <span>Password</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === "signup" ? "new-password" : "current-password"}
-            placeholder={mode === "signup" ? "At least 8 characters" : ""}
-          />
-        </label>
+        {mode !== "reset" && (
+          <label className="share-field">
+            <span>Email</span>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" />
+          </label>
+        )}
+        {mode === "reset" && (
+          <label className="share-field">
+            <span>Code from the email</span>
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/[^0-9 ]/g, ""))}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={8}
+              placeholder="123456"
+              style={{ letterSpacing: "0.3em", fontWeight: 700 }}
+            />
+          </label>
+        )}
+        {mode !== "forgot" && (
+          <label className="share-field">
+            <span>{mode === "reset" ? "New password" : "Password"}</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              placeholder={mode === "login" ? "" : "At least 8 characters"}
+            />
+          </label>
+        )}
         <button type="submit" className="share-btn share-btn--full" disabled={busy}>
-          {busy ? "One moment…" : mode === "signup" ? "Create account" : "Log in"}
+          {busy
+            ? "One moment…"
+            : { signup: "Create account", login: "Log in", forgot: "Email me a code", reset: "Set new password" }[mode]}
         </button>
         {error && <p className="share-error" role="alert">{error}</p>}
-        <p className="share-note">
-          {mode === "signup"
-            ? "Your information is backed up to your account and stored securely in the EU."
-            : "Your saved information will load onto this phone."}
-        </p>
+        {info && <p className="share-note" role="status">{info}</p>}
+
+        {mode === "login" && (
+          <button type="button" className="share-btn share-btn--text share-btn--full" style={{ marginTop: 8 }} onClick={() => setMode("forgot")}>
+            Forgotten your password?
+          </button>
+        )}
+        {mode === "reset" && (
+          <button
+            type="button"
+            className="share-btn share-btn--text share-btn--full"
+            style={{ marginTop: 8 }}
+            disabled={busy}
+            onClick={() => void run(() => sendResetCode(email), () => setInfo("We've sent a new code."))}
+          >
+            Send a new code
+          </button>
+        )}
+        {recovering && (
+          <button type="button" className="share-btn share-btn--text share-btn--full" onClick={() => setMode("login")}>
+            Back to log in
+          </button>
+        )}
+        {(mode === "signup" || mode === "login") && (
+          <p className="share-note">
+            {mode === "signup"
+              ? "Your information is backed up to your account and stored securely in the EU."
+              : "Your saved information will load onto this phone."}
+          </p>
+        )}
       </form>
     </div>
+  );
+}
+
+function ChangePassword() {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  if (!open) {
+    return (
+      <>
+        <button type="button" className="share-btn share-btn--text" style={{ padding: 0, minHeight: 32, color: "#6c7150" }} onClick={() => { setOpen(true); setMsg(null); }}>
+          Change password
+        </button>
+        {msg && <p className="share-note" role="status" style={{ marginTop: 4 }}>{msg.text}</p>}
+      </>
+    );
+  }
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (password.length < 8) return setMsg({ text: "Please use at least 8 characters.", error: true });
+    setBusy(true);
+    const err = await changePassword(password);
+    setBusy(false);
+    if (err) return setMsg({ text: err, error: true });
+    setPassword("");
+    setOpen(false);
+    setMsg({ text: "Password changed." });
+  };
+  return (
+    <form onSubmit={save} noValidate style={{ marginTop: 14 }}>
+      <label className="share-field">
+        <span>New password</span>
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="At least 8 characters" />
+      </label>
+      <div className="share-row" style={{ marginTop: 0 }}>
+        <button type="submit" className="share-btn" disabled={busy} style={{ flex: 1 }}>
+          {busy ? "One moment…" : "Save password"}
+        </button>
+        <button type="button" className="share-btn share-btn--ghost" onClick={() => { setOpen(false); setPassword(""); setMsg(null); }}>
+          Cancel
+        </button>
+      </div>
+      {msg?.error && <p className="share-error" role="alert">{msg.text}</p>}
+    </form>
   );
 }
 
@@ -216,6 +351,9 @@ function AccountCard() {
         >
           Log out
         </button>
+      </div>
+      <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid rgba(125, 129, 93, 0.14)" }}>
+        <ChangePassword />
       </div>
     </div>
   );
