@@ -420,13 +420,14 @@ const ABOUT_STYLES = `
     position: sticky; top: 8px; z-index: 5;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
     padding: 4px; margin-bottom: 16px; border-radius: 999px;
-    background: rgba(238, 240, 227, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    background: rgba(255, 253, 249, 0.95); border: 1px solid rgba(125, 129, 93, 0.16);
+    box-shadow: 0 8px 20px -16px rgba(51, 41, 31, 0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .about-v2 .about-tab {
     min-height: 38px; border: none; border-radius: 999px; background: transparent;
     font: inherit; font-size: 0.86rem; font-weight: 700; color: #766858; cursor: pointer;
   }
-  .about-v2 .about-tab--active { background: #fffdf9; color: #33291f; box-shadow: 0 2px 8px rgba(68, 55, 37, 0.1); }
+  .about-v2 .about-tab--active { background: #33291f; color: #fbf8f2; }
 
   /* One card style for every section */
   .about-v2 .profile-card,
