@@ -1001,6 +1001,33 @@ function writeDailyLogs(logs: Record<string, DailyLog>) {
   );
 }
 
+
+function MiniHeart({ size = 9 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 21s-8-5-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 16 12 21 12 21z" fill="#e58aa3" />
+    </svg>
+  );
+}
+
+function MiniShield({ size = 9 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.5 4 5.5v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10v-6z" fill="#8fa9c4" />
+      <path d="M8.5 12l2.4 2.4 4.6-4.6" fill="none" stroke="#fffdf9" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function MiniTest({ result, color, size = 9 }: { result: 'Positive' | 'Negative'; color: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill={color} />
+      <path d={result === 'Positive' ? 'M12 7v10M7 12h10' : 'M7 12h10'} stroke="#fffdf9" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function CapsuleIcon({ size = 15 }: { size?: number }) {
   return (
     <svg
@@ -2018,7 +2045,9 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               const hasAppointment = appointments.some((appointment) => appointment.date === dateKey);
               const hasPeriodMarker = periodDateCovered(periodRanges, date);
               const dailyLog = dailyLogs[dateKey];
-              const hasLog = Boolean(dailyLog && (dailyLog.sexualActivity || dailyLog.ovulationTest || dailyLog.pregnancyTest || dailyLog.notes));
+              const sex = dailyLog?.sexualActivity;
+              const ovu = dailyLog?.ovulationTest;
+              const preg = dailyLog?.pregnancyTest;
 
               return (
                 <button
@@ -2060,10 +2089,17 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                   >
                     {format(date, 'd')}
                   </span>
-                  <span style={{ display: 'flex', gap: 3, height: 6, alignItems: 'center' }}>
-                    {hasMedication && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} />}
-                    {hasAppointment && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} />}
-                    {hasLog && <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#d9b26a' }} />}
+                  <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2, minHeight: 12, maxWidth: 44, alignItems: 'center' }}>
+                    {hasMedication && <span title="Medication" style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} />}
+                    {hasAppointment && <span title="Appointment" style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} />}
+                    {sex === 'Unprotected' && <span title="Unprotected sex" style={{ display: "flex" }}><MiniHeart size={12} /></span>}
+                    {sex === 'Protected' && <span title="Protected sex" style={{ display: "flex" }}><MiniShield size={12} /></span>}
+                    {(ovu === 'Positive' || ovu === 'Negative') && (
+                      <span title={`${ovu} ovulation test`}><MiniTest result={ovu} color="#8fa9c4" size={11} /></span>
+                    )}
+                    {(preg === 'Positive' || preg === 'Negative') && (
+                      <span title={`${preg} pregnancy test`}><MiniTest result={preg} color="#e58aa3" size={11} /></span>
+                    )}
                   </span>
                 </button>
               );
@@ -2074,12 +2110,15 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             {[
               { label: 'Medication', dot: '#7d815d' },
               { label: 'Appointment', dot: '#c98fa0' },
-              { label: 'Daily log', dot: '#d9b26a' },
             ].map((k) => (
               <span key={k.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <span style={{ width: 7, height: 7, borderRadius: '50%', background: k.dot }} /> {k.label}
               </span>
             ))}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniHeart size={11} /> Unprotected</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniShield size={11} /> Protected</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#8fa9c4" size={11} /> Ovulation test</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#e58aa3" size={11} /> Pregnancy test</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <span style={{ width: 12, height: 12, borderRadius: '50%', background: '#f6dde3' }} /> Period
             </span>
