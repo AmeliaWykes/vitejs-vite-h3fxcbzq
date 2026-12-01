@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getPushStatus, sendTestNotification, turnOffPush, turnOnPush, type PushStatus } from "../lib/push";
 import { isPartnerMode, useSync } from "../lib/sync";
+import { REMINDER_TIMINGS, readReminderSettings, saveReminderSettings, type ReminderSettings } from "../lib/reminderSettings";
 
 const STYLES = `
   .remind-card {
@@ -24,6 +25,17 @@ const STYLES = `
   .remind-link { padding: 0; border: none; background: none; font: inherit; font-size: 0.88rem; font-weight: 700; color: #6c7150; cursor: pointer; }
   .remind-msg { margin: 0; font-size: 0.85rem; color: #6c7150; font-weight: 600; }
   .remind-msg--error { color: #9a3d4a; }
+  .remind-settings { display: grid; gap: 14px; padding-top: 14px; border-top: 1px solid rgba(125, 129, 93, 0.14); }
+  .remind-label { margin: 0 0 8px; font-size: 0.88rem; font-weight: 700; color: #33291f; }
+  .remind-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .remind-chip {
+    min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.28);
+    background: #fffdf9; color: #5c4f40; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+  }
+  .remind-chip[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
+  .remind-row { display: flex; align-items: center; gap: 14px; }
+  .remind-row .remind-text strong { display: block; font-size: 0.88rem; color: #33291f; }
+  .remind-row .remind-text span { display: block; font-size: 0.8rem; line-height: 1.4; color: #8a7c6b; }
 `;
 
 function BellIcon() {
@@ -43,6 +55,12 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
   const [status, setStatus] = useState<PushStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const [settings, setSettings] = useState<ReminderSettings>(readReminderSettings);
+  const updateSettings = (patch: Partial<ReminderSettings>) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    saveReminderSettings(next);
+  };
 
   useEffect(() => {
     if (!sync.session) return;
@@ -139,12 +157,39 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
         </div>
       )}
       {message && <p className={`remind-msg${message.error ? " remind-msg--error" : ""}`} role="status">{message.text}</p>}
-      {sync.session && status === "on" && !partner && (
-        <p className="remind-text" style={{ margin: 0 }}>
-          <span style={{ fontSize: "0.8rem", color: "#a09382" }}>
-            Each medication's own reminder setting (and "private notification") is used for its alerts.
-          </span>
-        </p>
+      {sync.session && !partner && (
+        <div className="remind-settings">
+          <div>
+            <p className="remind-label" id="remind-timing">Remind me before each dose</p>
+            <div className="remind-chips" role="group" aria-labelledby="remind-timing">
+              {REMINDER_TIMINGS.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  className="remind-chip"
+                  aria-pressed={settings.minutesBefore === t.value}
+                  onClick={() => updateSettings({ minutesBefore: t.value })}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="remind-row">
+            <div className="remind-text">
+              <strong>Hide medication names</strong>
+              <span>Shows "Time for your medication" instead, if others can see your phone.</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.hideNames}
+              aria-label="Hide medication names"
+              className="remind-switch"
+              onClick={() => updateSettings({ hideNames: !settings.hideNames })}
+            />
+          </div>
+        </div>
       )}
     </div>
   );

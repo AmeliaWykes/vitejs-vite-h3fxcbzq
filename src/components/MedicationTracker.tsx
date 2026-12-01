@@ -1334,52 +1334,6 @@ stockUsedPerDose:
           </fieldset>
 
           <fieldset>
-            <legend>Reminders</legend>
-            <label>
-              <input
-                type="checkbox"
-                checked={form.remindersEnabled}
-                onChange={(e) =>
-                  handleField('remindersEnabled', e.target.checked)
-                }
-              />
-              Enable reminders
-            </label>
-
-            {form.remindersEnabled && (
-              <label>
-                Remind me
-                <select
-                  value={form.reminderOffset}
-                  onChange={(e) =>
-                    handleField(
-                      'reminderOffset',
-                      e.target.value as ReminderOffset
-                    )
-                  }
-                >
-                  {REMINDER_OFFSETS.map((offset) => (
-                    <option key={offset} value={offset}>
-                      {offset}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            <label>
-              <input
-                type="checkbox"
-                checked={form.privateNotification}
-                onChange={(e) =>
-                  handleField('privateNotification', e.target.checked)
-                }
-              />
-              Keep notification private
-            </label>
-          </fieldset>
-
-          <fieldset>
             <legend>Notes</legend>
             <label>
               Notes (optional)

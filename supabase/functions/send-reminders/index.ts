@@ -108,17 +108,18 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(APP_URL, Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
 
   const [{ data: rows }, { data: links }, { data: shares }, { data: profiles }, { data: subs }] = await Promise.all([
-    db.from("user_data").select("owner_id,key,data").in("key", ["ivf-medications", "ivf-dose-history"]),
+    db.from("user_data").select("owner_id,key,data").in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings"]),
     db.from("partner_links").select("owner_id,partner_id").eq("status", "accepted"),
     db.from("share_settings").select("owner_id,sections"),
     db.from("profiles").select("id,display_name"),
     db.from("push_subscriptions").select("id,user_id,endpoint,p256dh,auth"),
   ]);
 
-  const owners = new Map<string, { meds: unknown; history: unknown }>();
+  const owners = new Map<string, { meds: unknown; history: unknown; settings: unknown }>();
   for (const r of rows ?? []) {
-    const o = owners.get(r.owner_id) ?? { meds: null, history: null };
+    const o = owners.get(r.owner_id) ?? { meds: null, history: null, settings: null };
     if (r.key === "ivf-medications") o.meds = decode(r.data);
+    else if (r.key === "ivf-reminder-settings") o.settings = decode(r.data);
     else o.history = decode(r.data);
     owners.set(r.owner_id, o);
   }
@@ -128,9 +129,13 @@ Deno.serve(async (req) => {
   const report: unknown[] = [];
   let sent = 0;
 
-  for (const [ownerId, { meds, history }] of owners) {
+  for (const [ownerId, { meds, history, settings }] of owners) {
     const medications = readMedicationArray(meds);
     if (!medications.length) continue;
+    // One setting for every medication (Medication page → Phone reminders).
+    const prefs = (settings && typeof settings === "object" ? settings : {}) as { minutesBefore?: unknown; hideNames?: unknown };
+    const minutesBefore = [0, 5, 10, 15, 30, 60].includes(prefs.minutesBefore as number) ? (prefs.minutesBefore as number) : 15;
+    const hideNames = prefs.hideNames === true;
     const statuses = parseDoseHistory(history);
     const partnerIds = sharesMed.has(ownerId)
       ? (links ?? []).filter((l) => l.owner_id === ownerId).map((l) => l.partner_id)
@@ -139,8 +144,9 @@ Deno.serve(async (req) => {
     const dates = new Set([-1, 0, 1].map((d) => dateInZone(new Date(now.getTime() + d * 86_400_000), "Europe/London")));
     const doses = [...dates].flatMap((date) => dosesOn(date, medications));
 
-    for (const dose of doses) {
-      if (!dose.remindersEnabled || statuses[dose.occurrenceKey]) continue;
+    for (const found of doses) {
+      const dose = { ...found, offsetMinutes: minutesBefore, privateNotification: hideNames };
+      if (statuses[dose.occurrenceKey]) continue;
       const doseAt = zonedInstant(dose.date, dose.time, dose.timezone).getTime();
       const events: Kind[] = [];
       const remindAt = doseAt - dose.offsetMinutes * 60_000;
