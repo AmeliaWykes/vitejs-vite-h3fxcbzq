@@ -443,11 +443,6 @@ const ABOUT_STYLES = `
   .about-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; }
   .about-v2 .page-title { color: #33291f; }
 
-  .about-v2 .about-account-btn {
-    position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; gap: 6px;
-    min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.25);
-    background: rgba(255, 253, 249, 0.9); color: #5f6447; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-  }
   .about-v2 .about-share-link {
     display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 14px; padding: 12px 16px 12px 12px;
     border-radius: 20px; border: 1px solid rgba(181, 99, 111, 0.18); background: #fbf1ee;
@@ -458,6 +453,9 @@ const ABOUT_STYLES = `
   .about-v2 .about-share-text strong { display: block; font-size: 0.95rem; color: #33291f; }
   .about-v2 .about-share-text span { display: block; font-size: 0.82rem; color: #8a7c6b; }
   .about-v2 .about-share-arrow { font-size: 1.5rem; color: #a65d68; line-height: 1; }
+  .about-v2 .about-share-link + .about-share-link { margin-top: -6px; }
+  .about-v2 .about-share-link--account { background: #f2f3ea; border-color: rgba(125, 129, 93, 0.22); }
+  .about-v2 .about-share-link--account .about-share-arrow { color: #6c7150; }
   .about-v2 .about-tabs {
     position: sticky; top: 8px; z-index: 5;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
@@ -1924,14 +1922,7 @@ export default function App() {
         {currentPage === "about" && (
           <section aria-labelledby="about-title" className="about-v2">
             <style>{ABOUT_STYLES}</style>
-            <header className="page-header" style={{ position: "relative" }}>
-              <button type="button" className="about-account-btn" onClick={() => navigate("account")}>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="12" cy="8" r="3.2" />
-                  <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
-                </svg>
-                Account
-              </button>
+            <header className="page-header">
               <p className="eyebrow">{partnerView ? `About ${sharerName}` : "About me"}</p>
 
               <h1 id="about-title" className="page-title">
@@ -1955,6 +1946,20 @@ export default function App() {
                   if (linked) return <><strong>Sharing with {linked.name}</strong><span>Choose what {linked.name} can see</span></>;
                   return <><strong>Partner sharing</strong><span>Invite your partner with a code</span></>;
                 })()}
+              </span>
+              <span className="about-share-arrow" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" className="about-share-link about-share-link--account" onClick={() => navigate("account")}>
+              <span className="about-share-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round">
+                  <circle cx="12" cy="8" r="3.2" />
+                  <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+                </svg>
+              </span>
+              <span className="about-share-text">
+                <strong>Your account</strong>
+                <span>Password and log out</span>
               </span>
               <span className="about-share-arrow" aria-hidden="true">›</span>
             </button>
