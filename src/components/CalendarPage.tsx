@@ -18,6 +18,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 
+import { MiniDrop, MiniHeart, MiniShield, MiniTest } from './LogIcons';
 import TestPhotoCropper, { STRIP_RATIO } from './TestPhotoCropper';
 import TestLineProgression from './TestLineProgression';
 // @ts-ignore
@@ -924,32 +925,6 @@ function writeDailyLogs(logs: Record<string, DailyLog>) {
   );
 }
 
-
-function MiniHeart({ size = 9 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 21s-8-5-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 16 12 21 12 21z" fill="#e58aa3" />
-    </svg>
-  );
-}
-
-function MiniShield({ size = 9 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2.5 4 5.5v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10v-6z" fill="#8fa9c4" />
-      <path d="M8.5 12l2.4 2.4 4.6-4.6" fill="none" stroke="#fffdf9" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function MiniTest({ result, color, size = 9 }: { result: 'Positive' | 'Negative'; color: string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11" fill={color} />
-      <path d={result === 'Positive' ? 'M12 7v10M7 12h10' : 'M7 12h10'} stroke="#fffdf9" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function CapsuleIcon({ size = 15 }: { size?: number }) {
   return (
@@ -2260,8 +2235,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                       height: 30,
                       placeItems: 'center',
                       borderRadius: '50%',
-                      background: today ? '#7d815d' : hasPeriodMarker ? '#f6dde3' : 'transparent',
-                      color: today ? '#fffdf9' : hasPeriodMarker ? '#9a5560' : '#33291f',
+                      background: today ? '#7d815d' : 'transparent',
+                      color: today ? '#fffdf9' : '#33291f',
                       fontSize: 14,
                       fontWeight: today || selected ? 800 : 600,
                     }}
@@ -2269,6 +2244,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                     {format(date, 'd')}
                   </span>
                   <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2, minHeight: 12, maxWidth: 44, alignItems: 'center' }}>
+                    {hasPeriodMarker && <span title="Period" style={{ display: 'flex' }}><MiniDrop size={12} /></span>}
                     {hasMedication && <span title="Medication" style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} />}
                     {hasAppointment && <span title="Appointment" style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} />}
                     {sex === 'Unprotected' && <span title="Unprotected sex" style={{ display: "flex" }}><MiniHeart size={12} /></span>}
@@ -2320,7 +2296,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#8fa9c4" size={11} /> Ovulation test</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#e58aa3" size={11} /> Pregnancy test</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <span style={{ width: 12, height: 12, borderRadius: '50%', background: '#f6dde3' }} /> Period
+              <MiniDrop size={12} /> Period
             </span>
           </div>
           )}
@@ -2608,25 +2584,36 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
 
             {/* Added: Period + Daily log sections (above Medication/Appts) */}
             {/* Added: Period + Daily log sections (above Medication/Appts) */}
-<section style={styles.sectionCard}>
+<section style={showPeriodSection ? styles.sectionCard : { marginTop: 14 }}>
   {!showPeriodSection ? (
     <button
       type="button"
       onClick={() => setShowPeriodSection(true)}
       style={{
-        height: 48,
-        border: '1px solid #d8cebf',
-        borderRadius: 16,
-        background: '#fffdf9',
-        color: '#443725',
-        fontFamily: 'inherit',
-        fontSize: 14,
-        fontWeight: 700,
-        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
         width: '100%',
+        padding: '14px 16px',
+        border: '1px solid rgba(201,100,121,0.22)',
+        borderRadius: 20,
+        background: '#fdf4f5',
+        color: '#33291f',
+        fontFamily: 'inherit',
+        textAlign: 'left',
+        cursor: 'pointer',
       }}
     >
-      Your Period - Add or Edit
+      <span aria-hidden="true" style={{ flex: '0 0 40px', height: 40, borderRadius: '50%', background: '#fbe6eb', display: 'grid', placeItems: 'center' }}>
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.6 6.5 8.4 6.5 12A6.5 6.5 0 0 1 5.5 14.5C5.5 10.9 8.4 7.1 12 2.5z" fill="#d77b8f" /><ellipse cx="9.6" cy="14" rx="1.6" ry="2.4" fill="#f6d3dc" /></svg>
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 15, fontWeight: 800 }}>Period</span>
+        <span style={{ display: 'block', marginTop: 2, fontSize: 12.5, color: '#766858' }}>{periodMarkerForSelected ? 'This day is part of a saved period' : 'Log when your period started and how long it lasted'}</span>
+      </span>
+      <span style={{ flex: '0 0 auto', padding: '6px 12px', borderRadius: 999, background: '#fffdf9', border: '1px solid rgba(201,100,121,0.22)', color: '#9a5560', fontSize: 12.5, fontWeight: 800 }}>
+        Add / edit
+      </span>
     </button>
   ) : (
     <>
@@ -3727,25 +3714,36 @@ trackingObservations.sustainedTemperatureRise ? (
       ▤ Compare lines over time
     </button>
   </div>
-  <section style={styles.sectionCard}>
+  <section style={showTestDateSection ? styles.sectionCard : { marginTop: 14 }}>
   {!showTestDateSection ? (
     <button
       type="button"
       onClick={() => setShowTestDateSection(true)}
       style={{
-        height: 48,
-        border: '1px solid #d8cebf',
-        borderRadius: 16,
-        background: '#fffdf9',
-        color: '#443725',
-        fontFamily: 'inherit',
-        fontSize: 14,
-        fontWeight: 700,
-        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
         width: '100%',
+        padding: '14px 16px',
+        border: '1px solid rgba(159,109,71,0.22)',
+        borderRadius: 20,
+        background: '#fdf8f0',
+        color: '#33291f',
+        fontFamily: 'inherit',
+        textAlign: 'left',
+        cursor: 'pointer',
       }}
     >
-      🤍 Official Test Date - Add or Edit
+      <span aria-hidden="true" style={{ flex: '0 0 40px', height: 40, borderRadius: '50%', background: '#f6ead9', display: 'grid', placeItems: 'center' }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9f6d47" strokeWidth="2" strokeLinecap="round"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /><path d="M12 13.5v3M10.5 15h3" /></svg>
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 15, fontWeight: 800 }}>Official test date</span>
+        <span style={{ display: 'block', marginTop: 2, fontSize: 12.5, color: '#766858' }}>{testDate ? `Saved: ${format(parseLocalDate(testDate) ?? new Date(), 'EEEE d MMMM')}` : 'The pregnancy test date your clinic gives you'}</span>
+      </span>
+      <span style={{ flex: '0 0 auto', padding: '6px 12px', borderRadius: 999, background: '#fffdf9', border: '1px solid rgba(159,109,71,0.22)', color: '#9f6d47', fontSize: 12.5, fontWeight: 800 }}>
+        Add / edit
+      </span>
     </button>
   ) : (
     <>

@@ -1,6 +1,7 @@
 import { addDays, format, startOfWeek } from 'date-fns';
 import { getDosesForDate } from './HomeMedicationSummary';
 import { readAppointments } from './HomeAppointmentSummary';
+import { MiniDrop, MiniHeart, MiniShield, MiniTest } from './LogIcons';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
@@ -116,25 +117,6 @@ function periodDateCovered(
   }
 
   return false;
-}
-
-function PeriodMarkerIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 22s7-6.1 7-13a7 7 0 1 0-14 0c0 6.9 7 13 7 13Z"
-        fill="#eaa4b8"
-        stroke="#d7849f"
-        strokeWidth="1.4"
-      />
-      <circle cx="12" cy="9" r="2.6" fill="#f4c1d2" />
-    </svg>
-  );
 }
 
 export default function HomeWeekCalendar({
@@ -264,84 +246,28 @@ export default function HomeWeekCalendar({
                   <span title="Appointment" style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} />
                 )}
                 {hasPeriod && (
-                  <span title="Period day">
-                    <PeriodMarkerIcon />
+                  <span title="Period day" style={{ display: 'flex' }}>
+                    <MiniDrop size={12} />
                   </span>
                 )}
-
                 {sexualActivity === 'Unprotected' && (
-                  <span
-                    title="Unprotected"
-                    style={{
-                      color: '#e88ca3',
-                      fontSize: 13,
-                    }}
-                  >
-                    ❤️
+                  <span title="Unprotected" style={{ display: 'flex' }}>
+                    <MiniHeart size={12} />
                   </span>
                 )}
-
                 {sexualActivity === 'Protected' && (
-                  <span
-                    title="Protected"
-                    style={{
-                      color: '#e88ca3',
-                      fontSize: 13,
-                    }}
-                  >
-                    🛡️
+                  <span title="Protected" style={{ display: 'flex' }}>
+                    <MiniShield size={12} />
                   </span>
                 )}
-
-                {dailyLog?.pregnancyTest === 'Positive' && (
-                  <span
-                    title="Positive pregnancy test"
-                    style={{
-                      color: '#e88a9b',
-                      fontSize: 14,
-                      fontWeight: 700,
-                    }}
-                  >
-                    +
+                {(dailyLog?.ovulationTest === 'Positive' || dailyLog?.ovulationTest === 'Negative') && (
+                  <span title={`${dailyLog.ovulationTest} ovulation test`} style={{ display: 'flex' }}>
+                    <MiniTest result={dailyLog.ovulationTest} color="#8fa9c4" size={11} />
                   </span>
                 )}
-
-                {dailyLog?.pregnancyTest === 'Negative' && (
-                  <span
-                    title="Negative pregnancy test"
-                    style={{
-                      color: '#e88a9b',
-                      fontSize: 14,
-                      fontWeight: 700,
-                    }}
-                  >
-                    −
-                  </span>
-                )}
-
-                {dailyLog?.ovulationTest === 'Positive' && (
-                  <span
-                    title="Positive ovulation test"
-                    style={{
-                      color: '#6f93b3',
-                      fontSize: 14,
-                      fontWeight: 700,
-                    }}
-                  >
-                    +
-                  </span>
-                )}
-
-                {dailyLog?.ovulationTest === 'Negative' && (
-                  <span
-                    title="Negative ovulation test"
-                    style={{
-                      color: '#6f93b3',
-                      fontSize: 14,
-                      fontWeight: 700,
-                    }}
-                  >
-                    −
+                {(dailyLog?.pregnancyTest === 'Positive' || dailyLog?.pregnancyTest === 'Negative') && (
+                  <span title={`${dailyLog.pregnancyTest} pregnancy test`} style={{ display: 'flex' }}>
+                    <MiniTest result={dailyLog.pregnancyTest} color="#e58aa3" size={11} />
                   </span>
                 )}
               </span>
@@ -356,6 +282,9 @@ export default function HomeWeekCalendar({
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} /> Appointment
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <MiniDrop size={10} /> Period
           </span>
         </div>
       )}
