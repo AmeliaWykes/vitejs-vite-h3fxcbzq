@@ -1,3 +1,4 @@
+import { DateField, TimeField } from "./Pickers";
 import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
@@ -67,14 +68,6 @@ const appointmentTypes = [
 
   "Other",
 ];
-
-const hourOptions = Array.from({ length: 24 }, (_, index) =>
-  String(index).padStart(2, "0")
-);
-
-const minuteOptions = Array.from({ length: 12 }, (_, index) =>
-  String(index * 5).padStart(2, "0")
-);
 
 function createId() {
   if (
@@ -414,21 +407,6 @@ export default function AppointmentTracker({
         ),
     [appointments]
   );
-
-  const selectedHour = draft.time
-    ? draft.time.split(":")[0] || ""
-    : "";
-
-  const selectedMinute = draft.time
-    ? draft.time.split(":")[1] || ""
-    : "";
-
-    const updateTime = (hour: string, minute: string) => {
-      setDraft((current) => ({
-        ...current,
-        time: `${hour}:${minute}`,
-      }));
-    };
 
   const openNewAppointmentForm = () => {
     const latestClinic = readProfileClinic();
@@ -1581,16 +1559,12 @@ export default function AppointmentTracker({
                 <div className="appointments__field">
                   <label htmlFor="appointment-date">Date</label>
 
-                  <input
+                  <DateField
                     id="appointment-date"
-                    type="date"
+                    label="Appointment date"
                     value={draft.date}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        date: event.target.value,
-                      }))
-                    }
+                    onChange={(v) => setDraft((current) => ({ ...current, date: v }))}
+                    quick={["today", "tomorrow", "nextWeek"]}
                     required
                   />
                 </div>
@@ -1598,47 +1572,12 @@ export default function AppointmentTracker({
                 <div className="appointments__field">
                   <label>Time</label>
 
-                  <div className="appointments__time-selects">
-                    <select
-                      aria-label="Appointment hour"
-                      value={selectedHour}
-                      onChange={(event) =>
-                        updateTime(
-                          event.target.value,
-                          selectedMinute
-                        )
-                      }
-                      required
-                    >
-                      <option value="">Hour</option>
-
-                      {hourOptions.map((hour) => (
-                        <option key={hour} value={hour}>
-                          {hour}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Appointment minute"
-                      value={selectedMinute}
-                      onChange={(event) =>
-                        updateTime(
-                          selectedHour,
-                          event.target.value
-                        )
-                      }
-                      required
-                    >
-                      <option value="">Minute</option>
-
-                      {minuteOptions.map((minute) => (
-                        <option key={minute} value={minute}>
-                          {minute}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <TimeField
+                    value={draft.time}
+                    label="Appointment time"
+                    quick={["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"]}
+                    onChange={(v) => setDraft((current) => ({ ...current, time: v }))}
+                  />
                 </div>
               </div>
 

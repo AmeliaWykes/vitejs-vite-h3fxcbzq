@@ -19,6 +19,7 @@ import {
 } from 'date-fns';
 
 import { MiniDrop, MiniHeart, MiniShield, MiniTest } from './LogIcons';
+import { DateField } from './Pickers';
 import TestPhotoCropper, { STRIP_RATIO } from './TestPhotoCropper';
 import TestLineProgression from './TestLineProgression';
 // @ts-ignore
@@ -1027,33 +1028,6 @@ function ChevronRightIcon() {
 }
 
 /** Added: marker icon */
-function PeriodMarkerIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 2C8.134 2 5 5.134 5 9c0 6.5 7 13 7 13s7-6.5 7-13c0-3.866-3.134-7-7-7Z"
-        fill="#eaa4b8"
-        stroke="#d7849f"
-        strokeWidth="1"
-        opacity="0.95"
-      />
-      <circle
-        cx="12"
-        cy="9"
-        r="2.2"
-        fill="#f4c1d2"
-        stroke="#d7849f"
-        strokeWidth="1"
-      />
-    </svg>
-  );
-}
 const trackingObservations = getTrackingObservations();
 type TrackingLog = {
   bbt?: string;
@@ -2633,7 +2607,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             color: '#443725',
           }}
         >
-          <PeriodMarkerIcon size={18} />
+          <MiniDrop size={18} />
           <h4
             style={{
               margin: 0,
@@ -2674,9 +2648,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         style={{
           marginTop: 12,
           display: 'grid',
-          gridTemplateColumns: '1fr 160px',
-          gap: 10,
-          alignItems: 'end',
+          gridTemplateColumns: '1fr',
+          gap: 12,
         }}
       >
         <div>
@@ -2689,23 +2662,20 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               marginBottom: 6,
             }}
           >
-            Start date (DD-MM-YYYY)
+            Start date
           </label>
-          <input
-            value={periodStartDDMM}
-            onChange={(e) => setPeriodStartDDMM(e.target.value)}
-            style={{
-              width: '100%',
-              height: 40,
-              border: '1px solid #d8cebf',
-              borderRadius: 14,
-              padding: '0 12px',
-              background: '#fffdf9',
-              color: '#443725',
-              fontFamily: 'inherit',
-              fontSize: 14,
-              outline: 'none',
+          <DateField
+            label="Period start date"
+            value={(() => {
+              const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(periodStartDDMM);
+              return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+            })()}
+            onChange={(v) => {
+              const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+              setPeriodStartDDMM(m ? `${m[3]}-${m[2]}-${m[1]}` : '');
             }}
+            max={format(new Date(), 'yyyy-MM-dd')}
+            quick={['today', 'yesterday']}
           />
           <div
             style={{
@@ -2773,12 +2743,9 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             flex: 1,
             height: 44,
             border: 'none',
-            borderRadius: 16,
-            background:
-              periodLengthDays === ''
-                ? '#e9e2cf'
-                : '#e5a4b8',
-            color: '#efe6d4',
+            borderRadius: 999,
+            background: '#33291f',
+            color: '#fbf8f2',
             fontFamily: 'inherit',
             fontSize: 14,
             fontWeight: 700,
@@ -3785,23 +3752,7 @@ trackingObservations.sustainedTemperatureRise ? (
         >
           Test date
         </label>
-        <input
-          type="date"
-          value={testDate}
-          onChange={(e) => setTestDate(e.target.value)}
-          style={{
-            width: '100%',
-            height: 40,
-            border: '1px solid #d8cebf',
-            borderRadius: 14,
-            padding: '0 12px',
-            background: '#fffdf9',
-            color: '#443725',
-            fontFamily: 'inherit',
-            fontSize: 14,
-            outline: 'none',
-          }}
-        />
+        <DateField value={testDate} onChange={setTestDate} label="Test date" quick={['nextWeek']} />
       </div>
 
       <div style={{ marginTop: 12, display: 'flex', gap: 10 }}>

@@ -1,3 +1,4 @@
+import { DateField, TimeField } from './Pickers';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -120,8 +121,6 @@ const STOCK_UNITS: StockUnit[] = [
 const STORAGE_KEY = 'ivf-medications';
 const DOSE_HISTORY_KEY = 'ivf-dose-history';
 const DOSE_HISTORY_EVENT = 'ivf-dose-history-updated';
-const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
-const MINUTE_OPTIONS = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
 const FREQUENCIES: Frequency[] = [
   'Once daily',
   'Twice daily',
@@ -1305,57 +1304,34 @@ stockUsedPerDose:
               </select>
             </label>
 
-            {form.times.map((time, index) => {
-  const [hourStr, minuteStr] = time ? time.split(':') : ['00', '00'];
-  const hour = hourStr || '00';
-  const minute = minuteStr || '00';
+            {form.times.map((time, index) => (
+              <div key={index} className="tracker__picker-field">
+                <span>{form.times.length > 1 ? `Time ${index + 1}` : 'Time'}</span>
+                <TimeField
+                  value={time}
+                  label={form.times.length > 1 ? `Dose ${index + 1} time` : 'Dose time'}
+                  quick={['07:00', '08:00', '09:00', '12:00', '18:00', '20:00', '21:00', '22:00']}
+                  onChange={(v) => handleTimeChange(index, v)}
+                />
+              </div>
+            ))}
 
-  return (
-    <label key={index}>
-      {`Time ${index + 1}`}
-      <span style={{ display: 'inline-flex', gap: '4px', alignItems: 'center' }}>
-        <select
-          aria-label={`Time ${index + 1} hour`}
-          value={hour}
-          onChange={(e) => handleTimeChange(index, `${e.target.value}:${minute}`)}
-        >
-          {HOUR_OPTIONS.map((h) => (
-            <option key={h} value={h}>{h}</option>
-          ))}
-        </select>
-        :
-        <select
-          aria-label={`Time ${index + 1} minute`}
-          value={minute}
-          onChange={(e) => handleTimeChange(index, `${hour}:${e.target.value}`)}
-        >
-          {MINUTE_OPTIONS.map((m) => (
-            <option key={m} value={m}>{m}</option>
-          ))}
-        </select>
-      </span>
-    </label>
-  );
-})}
+            <div className="tracker__picker-field">
+              <span>Start date</span>
+              <DateField value={form.startDate} onChange={(v) => handleField('startDate', v)} label="Start date" required />
+            </div>
 
-            <label>
-              Start date
-              <input
-                type="date"
-                value={form.startDate}
-                onChange={(e) => handleField('startDate', e.target.value)}
-              />
-            </label>
-
-            <label>
-              End date (optional)
-              <input
-                type="date"
+            <div className="tracker__picker-field">
+              <span>End date (optional)</span>
+              <DateField
                 value={form.endDate}
                 min={form.startDate}
-                onChange={(e) => handleField('endDate', e.target.value)}
+                onChange={(v) => handleField('endDate', v)}
+                label="End date"
+                placeholder="No end date"
+                quick={['nextWeek']}
               />
-            </label>
+            </div>
           </fieldset>
 
           <fieldset>
@@ -2170,6 +2146,16 @@ stockUsedPerDose:
     border-radius: 16px;
     padding: 20px;
     margin-bottom: 28px;
+  }
+
+  .tracker__picker-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #443725;
   }
 
   .tracker__form fieldset {

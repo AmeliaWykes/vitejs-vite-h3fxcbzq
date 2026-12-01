@@ -1,3 +1,4 @@
+import { DateField } from "./Pickers";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import "./EmbryoBank.css";
 
@@ -574,13 +575,12 @@ export default function EmbryoBank({
                 Date collected
               </label>
 
-              <input
+              <DateField
                 id="embryo-date-collected"
-                type="date"
+                label="Date collected"
                 value={draft.dateCollected}
-                onChange={(event) =>
-                  updateDraft("dateCollected", event.target.value)
-                }
+                onChange={(v) => updateDraft("dateCollected", v)}
+                quick={["today", "yesterday"]}
               />
             </div>
 
@@ -589,13 +589,12 @@ export default function EmbryoBank({
                 Date fertilised
               </label>
 
-              <input
+              <DateField
                 id="embryo-date-fertilised"
-                type="date"
+                label="Date fertilised"
                 value={draft.dateFertilised}
-                onChange={(event) =>
-                  updateDraft("dateFertilised", event.target.value)
-                }
+                onChange={(v) => updateDraft("dateFertilised", v)}
+                quick={["today", "yesterday"]}
               />
             </div>
 
@@ -792,14 +791,12 @@ export default function EmbryoBank({
                 <span aria-hidden="true"> *</span>
               </label>
 
-              <input
+              <DateField
                 id="embryo-transfer-date"
-                type="date"
+                label="Transfer date"
                 required
                 value={draft.transferDate}
-                onChange={(event) =>
-                  updateDraft("transferDate", event.target.value)
-                }
+                onChange={(v) => updateDraft("transferDate", v)}
               />
             </div>
           )}

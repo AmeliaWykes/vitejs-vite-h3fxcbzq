@@ -1,3 +1,4 @@
+import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
 import { getReadingMinutes, type Article } from "../data/communityArticles";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
@@ -490,19 +491,9 @@ function TestDateCountdown() {
         <p style={{ margin: "0 0 14px", fontSize: "0.9rem", color: "#6b6354" }}>
           This stays private, saved only on your device.
         </p>
-        <input
-          type="date"
-          value={draftDate}
-          onChange={(e) => setDraftDate(e.target.value)}
-          style={{
-            padding: "8px 12px",
-            borderRadius: "10px",
-            border: "1px solid #d1c5b4",
-            fontFamily: "inherit",
-            fontSize: "0.95rem",
-            marginRight: "10px",
-          }}
-        />
+        <div style={{ marginBottom: 12 }}>
+          <DateField value={draftDate} onChange={setDraftDate} label="Test date" quick={["nextWeek"]} />
+        </div>
         <button
           onClick={() => {
             setTestDate(draftDate);

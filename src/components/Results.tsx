@@ -1,3 +1,4 @@
+import { DateField } from "./Pickers";
 import { useEffect, useState, type FormEvent } from "react";
 import { readEggCollectionAppointments } from "../utils/treatmentRounds";
 import "./Results.css";
@@ -806,11 +807,12 @@ export default function Results({ onEditAppointment }: ResultsProps) {
           <div className="results-form__grid">
             <div className="results-form__field">
               <label htmlFor="result-date">Date</label>
-              <input
+              <DateField
                 id="result-date"
-                type="date"
+                label="Result date"
                 value={draft.date}
-                onChange={(event) => updateDraft("date", event.target.value)}
+                onChange={(v) => updateDraft("date", v)}
+                quick={["today", "yesterday"]}
               />
             </div>
 

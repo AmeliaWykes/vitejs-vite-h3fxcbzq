@@ -1,3 +1,4 @@
+import { DateField, toDateKey } from "./Pickers";
 import { useState, type CSSProperties } from "react";
 
 const STORAGE_KEY = "ivf-key-date";
@@ -152,7 +153,7 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
           )}
           <label style={{ display: "grid", gap: 6, fontSize: "0.88rem", fontWeight: 600, color: "#4a3f33" }}>
             Date
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={input} />
+            <DateField value={date} onChange={setDate} label="Date" quick={[]} min={toDateKey(new Date())} />
           </label>
           <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 4 }}>
             <button

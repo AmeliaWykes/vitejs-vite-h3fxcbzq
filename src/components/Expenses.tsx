@@ -1,3 +1,4 @@
+import { DateField } from "./Pickers";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
@@ -266,12 +267,11 @@ export default function Expenses() {
 
             <label className="expenses-field">
               <span>Due by</span>
-              <input
-                type="date"
+              <DateField
+                label="Due by"
                 value={draft.dueDate}
-                onChange={(event) =>
-                  updateDraft("dueDate", event.target.value)
-                }
+                onChange={(v) => updateDraft("dueDate", v)}
+                quick={["today", "nextWeek"]}
               />
             </label>
           </div>
