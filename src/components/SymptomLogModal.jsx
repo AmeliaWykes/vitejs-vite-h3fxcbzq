@@ -2,9 +2,9 @@ import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
 const SEVERITY = [
-  { id: "MILD", label: "Mild" },
-  { id: "MODERATE", label: "Moderate" },
-  { id: "SEVERE", label: "Severe" },
+  { id: "MILD", label: "Mild", dot: "#a4a883", bg: "#eef0e3", border: "#7d815d" },
+  { id: "MODERATE", label: "Moderate", dot: "#e0b25c", bg: "#fbf1dc", border: "#d39a3e" },
+  { id: "SEVERE", label: "Severe", dot: "#d77b8f", bg: "#fbeff0", border: "#c96479" },
 ];
 
 const DURATION = [
@@ -29,6 +29,7 @@ const TRIGGERS = [
 
 export default function SymptomLogModal({
   open,
+  dateLabel = "Today",
   symptomName,
   loggedEntry,
   onCancel,
@@ -101,32 +102,39 @@ export default function SymptomLogModal({
   const modalContent = (
     <div style={styles.backdrop}>
       <div style={styles.sheet}>
+        <div style={styles.handle} />
         <div style={styles.header}>
-          <div>
-            <div style={styles.title}>Symptoms</div>
-            <div style={styles.subtitle}>Logging for: Today</div>
+          <div style={{ minWidth: 0 }}>
+            <div style={styles.eyebrow}>Symptom · {dateLabel}</div>
+            <div style={styles.title}>{symptomName}</div>
           </div>
-          <button onClick={onCancel} style={styles.closeBtn}>✕</button>
+          <button type="button" onClick={onCancel} style={styles.closeBtn} aria-label="Close">✕</button>
         </div>
 
         <div style={styles.body}>
           <div style={styles.section}>
-            <div style={styles.label}>Symptom</div>
-            <div style={styles.value}>{symptomName}</div>
-          </div>
-
-          <div style={styles.section}>
             <div style={styles.label}>Severity</div>
             <div style={styles.pills}>
-              {SEVERITY.map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => setSeverity(s.id)}
-                  style={severity === s.id ? styles.pillActive : styles.pill}
-                >
-                  {s.label}
-                </button>
-              ))}
+              {SEVERITY.map((s) => {
+                const active = severity === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSeverity(active ? "" : s.id)}
+                    aria-pressed={active}
+                    style={{
+                      ...styles.pill,
+                      flex: 1,
+                      justifyContent: "center",
+                      ...(active ? { background: s.bg, border: `1.5px solid ${s.border}` } : {}),
+                    }}
+                  >
+                    <span style={{ width: 9, height: 9, borderRadius: "50%", background: s.dot }} aria-hidden="true" />
+                    {s.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -136,7 +144,9 @@ export default function SymptomLogModal({
               {DURATION.map((d) => (
                 <button
                   key={d.id}
-                  onClick={() => setDurationPreset(d.id)}
+                  type="button"
+                  onClick={() => setDurationPreset(durationPreset === d.id ? "" : d.id)}
+                  aria-pressed={durationPreset === d.id}
                   style={durationPreset === d.id ? styles.pillActive : styles.pill}
                 >
                   {d.label}
@@ -157,14 +167,18 @@ export default function SymptomLogModal({
           </div>
 
           <div style={styles.section}>
-            <div style={styles.label}>Triggers (multi-select)</div>
+            <div style={styles.label}>
+              What might have triggered it? <span style={{ fontWeight: 600, color: "#a09382" }}>Pick any</span>
+            </div>
             <div style={styles.pills}>
               {TRIGGERS.map((t) => {
                 const active = triggerPresetIds.includes(t.id);
                 return (
                   <button
                     key={t.id}
+                    type="button"
                     onClick={() => toggleTrigger(t.id)}
+                    aria-pressed={active}
                     style={active ? styles.pillActive : styles.pill}
                   >
                     {t.label}
@@ -193,11 +207,11 @@ export default function SymptomLogModal({
         </div>
 
         <div style={styles.footer}>
-          <button onClick={onCancel} style={styles.secondaryBtn}>
+          <button type="button" onClick={onCancel} style={styles.secondaryBtn}>
             Cancel
           </button>
-          <button onClick={handleSave} style={styles.primaryBtn}>
-            Save
+          <button type="button" onClick={handleSave} style={styles.primaryBtn}>
+            Save symptom
           </button>
         </div>
       </div>
@@ -207,103 +221,147 @@ export default function SymptomLogModal({
   return createPortal(modalContent, document.body);
 }
 
+const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'Lora', Georgia, serif";
+
 const styles = {
   backdrop: {
     position: "fixed",
     inset: 0,
-    background: "rgba(0,0,0,0.35)",
+    background: "rgba(51, 41, 31, 0.38)",
     display: "flex",
     alignItems: "flex-end",
     justifyContent: "center",
-    padding: 12,
     zIndex: 9999,
+    fontFamily: SANS,
   },
   sheet: {
     width: "100%",
-    maxWidth: 520,
+    maxWidth: 560,
     overflow: "hidden",
-    maxHeight: "90vh",
+    maxHeight: "88vh",
     display: "flex",
     flexDirection: "column",
-    background: "white",
-    borderRadius: 16,
-    boxShadow: "0 10px 30px rgba(0,0,0,0.25)",
+    background: "#fbf8f2",
+    borderRadius: "28px 28px 0 0",
+    boxShadow: "0 -16px 50px rgba(51, 41, 31, 0.18)",
+    paddingBottom: "env(safe-area-inset-bottom)",
   },
+  handle: { width: 42, height: 5, margin: "10px auto 2px", borderRadius: 999, background: "#d8cfbf", flexShrink: 0 },
   header: {
-    padding: 14,
-    borderBottom: "1px solid #eee",
+    padding: "12px 20px 8px",
     display: "flex",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "flex-start",
+    gap: 12,
     flexShrink: 0,
   },
-  title: { fontWeight: 700, fontSize: 16 },
-  subtitle: { color: "#666", fontSize: 12, marginTop: 2 },
-  closeBtn: { border: "none", background: "transparent", fontSize: 20, cursor: "pointer" },
+  eyebrow: { fontSize: 11.5, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9f6d47" },
+  title: { fontFamily: DISPLAY, fontWeight: 600, fontSize: 24, color: "#33291f", marginTop: 4, lineHeight: 1.2 },
+  closeBtn: {
+    flexShrink: 0,
+    width: 36,
+    height: 36,
+    borderRadius: "50%",
+    border: "1px solid rgba(125,129,93,0.25)",
+    background: "#fffdf9",
+    color: "#33291f",
+    fontSize: 15,
+    cursor: "pointer",
+  },
   body: {
-    padding: 14,
+    padding: "4px 20px 12px",
     flex: 1,
     minHeight: 0,
     overflow: "auto",
   },
   footer: {
-    padding: 14,
-    borderTop: "1px solid #eee",
+    padding: "12px 20px 18px",
+    borderTop: "1px solid rgba(125,129,93,0.14)",
     display: "flex",
     gap: 10,
-    justifyContent: "flex-end",
     flexShrink: 0,
+    background: "#fbf8f2",
   },
-  section: { marginTop: 14 },
-  label: { color: "#444", fontSize: 12, marginBottom: 8 },
-  value: { fontWeight: 600 },
+  section: {
+    marginTop: 14,
+    padding: 16,
+    borderRadius: 20,
+    background: "rgba(255,253,249,0.95)",
+    border: "1px solid rgba(125,129,93,0.16)",
+  },
+  label: { color: "#33291f", fontSize: 14, fontWeight: 800, marginBottom: 10 },
   pills: { display: "flex", flexWrap: "wrap", gap: 8 },
   pill: {
-    padding: "8px 10px",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 7,
+    padding: "8px 14px",
     borderRadius: 999,
-    border: "1px solid #ddd",
-    background: "white",
+    border: "1px solid rgba(125,129,93,0.25)",
+    background: "#fffdf9",
+    color: "#33291f",
     cursor: "pointer",
-    fontSize: 13,
+    fontFamily: SANS,
+    fontSize: 13.5,
+    fontWeight: 700,
   },
   pillActive: {
-    padding: "8px 10px",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 7,
+    padding: "8px 14px",
     borderRadius: 999,
-    border: "1px solid #2f7df6",
-    background: "#e8f2ff",
+    border: "1.5px solid #7d815d",
+    background: "#eef0e3",
+    color: "#33291f",
     cursor: "pointer",
-    fontSize: 13,
+    fontFamily: SANS,
+    fontSize: 13.5,
+    fontWeight: 700,
   },
   input: {
     width: "100%",
-    padding: 10,
-    borderRadius: 10,
-    border: "1px solid #ddd",
+    boxSizing: "border-box",
+    padding: "11px 14px",
+    borderRadius: 14,
+    border: "1px solid rgba(125,129,93,0.3)",
+    background: "#fffdf9",
+    fontFamily: SANS,
+    fontSize: 15,
+    color: "#33291f",
   },
   primaryBtn: {
-    padding: "10px 16px",
-    borderRadius: 10,
+    flex: 2,
+    padding: "13px 16px",
+    borderRadius: 999,
     border: "none",
-    background: "#2f7df6",
-    color: "white",
+    background: "#33291f",
+    color: "#fbf8f2",
     cursor: "pointer",
-    fontWeight: 600,
+    fontFamily: SANS,
+    fontSize: 15,
+    fontWeight: 700,
   },
   secondaryBtn: {
-    padding: "10px 16px",
-    borderRadius: 10,
-    border: "1px solid #ddd",
-    background: "white",
+    flex: 1,
+    padding: "13px 16px",
+    borderRadius: 999,
+    border: "1px solid rgba(125,129,93,0.3)",
+    background: "#fffdf9",
+    color: "#33291f",
     cursor: "pointer",
-    fontWeight: 600,
+    fontFamily: SANS,
+    fontSize: 15,
+    fontWeight: 700,
   },
   error: {
     marginTop: 12,
-    padding: 10,
-    borderRadius: 10,
-    background: "#fff3f3",
-    border: "1px solid #ffd0d0",
-    color: "#b00000",
-    fontSize: 13,
+    padding: "10px 14px",
+    borderRadius: 14,
+    background: "#fbeff0",
+    border: "1px solid rgba(201,100,121,0.3)",
+    color: "#9a3f52",
+    fontSize: 13.5,
   },
 };

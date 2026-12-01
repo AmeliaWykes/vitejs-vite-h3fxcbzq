@@ -17,6 +17,8 @@ import {
   startOfWeek,
 } from 'date-fns';
 
+import TestPhotoCropper, { STRIP_RATIO } from './TestPhotoCropper';
+import TestLineProgression from './TestLineProgression';
 // @ts-ignore
 import SymptomLogModal from './SymptomLogModal';
 
@@ -696,9 +698,9 @@ function BbtTrendChart({
         style={{
           marginTop: 14,
           padding: '18px 16px',
-          border: '1px solid #d8cebf',
-          borderRadius: 16,
-          background: '#f5efe3',
+          border: '1px dashed rgba(125,129,93,0.3)',
+          borderRadius: 20,
+          background: '#fffdf9',
           color: '#766858',
           fontSize: 13,
           lineHeight: 1.5,
@@ -712,61 +714,59 @@ function BbtTrendChart({
   }
 
   const width = 340;
-  const height = 190;
-  const paddingLeft = 42;
-  const paddingRight = 14;
-  const paddingTop = 26;
-  const paddingBottom = 34;
+  const height = 220;
+  const paddingLeft = 40;
+  const paddingRight = 16;
+  const paddingTop = 22;
+  const paddingBottom = 36;
 
   const values = readings.map((reading) => reading.value);
   const lowestValue = Math.min(...values);
   const highestValue = Math.max(...values);
-  const valueRange = highestValue - lowestValue;
 
-  const chartPadding =
-    valueRange === 0
-      ? unit === 'C'
-        ? 0.2
-        : 0.4
-      : valueRange * 0.2;
-
-  const chartMinimum = lowestValue - chartPadding;
-  const chartMaximum = highestValue + chartPadding;
+  // Pick a tidy step so there are plenty of numbers up the side (about 5–9).
+  const minSpan = unit === 'C' ? 0.6 : 1.2;
+  const rawSpan = Math.max(highestValue - lowestValue, minSpan);
+  const steps = unit === 'C' ? [0.1, 0.2, 0.25, 0.5, 1] : [0.2, 0.25, 0.5, 1, 2];
+  const step = steps.find((st) => rawSpan / st <= 8) ?? steps[steps.length - 1];
+  const middle = (highestValue + lowestValue) / 2;
+  let chartMinimum = Math.floor((middle - rawSpan / 2 - step / 2) / step) * step;
+  let chartMaximum = Math.ceil((middle + rawSpan / 2 + step / 2) / step) * step;
+  if (chartMaximum - chartMinimum < step * 4) {
+    chartMinimum -= step;
+    chartMaximum += step;
+  }
   const chartRange = chartMaximum - chartMinimum;
+  const tickCount = Math.round(chartRange / step);
+  const ticks = Array.from({ length: tickCount + 1 }, (_, i) => Number((chartMinimum + i * step).toFixed(2)));
+  const decimals = step < 0.1 ? 2 : step < 1 ? (step === 0.25 ? 2 : 1) : 0;
 
   const chartWidth = width - paddingLeft - paddingRight;
   const chartHeight = height - paddingTop - paddingBottom;
+  const yFor = (v: number) => paddingTop + ((chartMaximum - v) / chartRange) * chartHeight;
 
   const points = readings.map((reading, index) => {
     const x =
       readings.length === 1
         ? paddingLeft + chartWidth / 2
-        : paddingLeft +
-          (index / (readings.length - 1)) * chartWidth;
-
-    const y =
-      paddingTop +
-      ((chartMaximum - reading.value) / chartRange) * chartHeight;
-
-    return {
-      ...reading,
-      x,
-      y,
-    };
+        : paddingLeft + 10 + (index / (readings.length - 1)) * (chartWidth - 20);
+    return { ...reading, x, y: yFor(reading.value) };
   });
 
-  const polylinePoints = points
-    .map((point) => `${point.x},${point.y}`)
-    .join(' ');
+  const linePath = points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x},${pt.y}`).join(' ');
+  const areaPath =
+    points.length > 1
+      ? `${linePath} L${points[points.length - 1].x},${height - paddingBottom} L${points[0].x},${height - paddingBottom} Z`
+      : '';
 
   const arrowButtonStyle = (enabled: boolean): React.CSSProperties => ({
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: '50%',
-    border: '1px solid #d8cebf',
-    background: enabled ? '#f5efe3' : '#ebe4d6',
-    color: enabled ? '#443725' : '#b8ab98',
-    fontSize: 16,
+    border: '1px solid rgba(125,129,93,0.25)',
+    background: '#fffdf9',
+    color: enabled ? '#33291f' : '#cfc6b8',
+    fontSize: 18,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -777,159 +777,81 @@ function BbtTrendChart({
     <div style={{ marginTop: 14 }}>
       <div
         style={{
-          border: '1px solid #d8cebf',
-          borderRadius: 16,
-          background: '#f5efe3',
-          padding: '10px 8px 6px',
+          border: '1px solid rgba(125,129,93,0.16)',
+          borderRadius: 20,
+          background: '#fffdf9',
+          padding: '12px 8px 6px',
           overflow: 'hidden',
+          boxShadow: '0 8px 24px -18px rgba(51,41,31,0.35)',
         }}
       >
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={`Chronological BBT trend in degrees ${unit}`}
-          style={{
-            display: 'block',
-            width: '100%',
-            height: 'auto',
-          }}
+          aria-label={`BBT trend in degrees ${unit}`}
+          style={{ display: 'block', width: '100%', height: 'auto' }}
         >
-          <line
-            x1={paddingLeft}
-            y1={paddingTop}
-            x2={paddingLeft}
-            y2={height - paddingBottom}
-            stroke="#c9bcaa"
-            strokeWidth="1"
-          />
+          <defs>
+            <linearGradient id="bbtArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#a4a883" stopOpacity="0.35" />
+              <stop offset="1" stopColor="#a4a883" stopOpacity="0" />
+            </linearGradient>
+          </defs>
 
-          <line
-            x1={paddingLeft}
-            y1={height - paddingBottom}
-            x2={width - paddingRight}
-            y2={height - paddingBottom}
-            stroke="#c9bcaa"
-            strokeWidth="1"
-          />
+          {ticks.map((tick) => (
+            <g key={tick}>
+              <line
+                x1={paddingLeft}
+                y1={yFor(tick)}
+                x2={width - paddingRight}
+                y2={yFor(tick)}
+                stroke="#efe8dc"
+                strokeWidth="1"
+              />
+              <text x={paddingLeft - 8} y={yFor(tick) + 3.5} textAnchor="end" fill="#a09382" fontSize="9.5" fontWeight="600">
+                {tick.toFixed(decimals)}
+              </text>
+            </g>
+          ))}
 
-          <line
-            x1={paddingLeft}
-            y1={paddingTop}
-            x2={width - paddingRight}
-            y2={paddingTop}
-            stroke="#ded4c5"
-            strokeWidth="1"
-            strokeDasharray="4 4"
-          />
-
-          <line
-            x1={paddingLeft}
-            y1={paddingTop + chartHeight / 2}
-            x2={width - paddingRight}
-            y2={paddingTop + chartHeight / 2}
-            stroke="#ded4c5"
-            strokeWidth="1"
-            strokeDasharray="4 4"
-          />
-
-          <text
-            x={paddingLeft - 7}
-            y={paddingTop + 4}
-            textAnchor="end"
-            fill="#766858"
-            fontSize="10"
-          >
-            {chartMaximum.toFixed(1)}
+          <text x={paddingLeft - 8} y={paddingTop - 10} textAnchor="end" fill="#a09382" fontSize="9" fontWeight="700">
+            °{unit}
           </text>
 
-          <text
-            x={paddingLeft - 7}
-            y={height - paddingBottom + 4}
-            textAnchor="end"
-            fill="#766858"
-            fontSize="10"
-          >
-            {chartMinimum.toFixed(1)}
-          </text>
-
+          {areaPath && <path d={areaPath} fill="url(#bbtArea)" />}
           {points.length > 1 && (
-            <polyline
-              points={polylinePoints}
-              fill="none"
-              stroke="#766858"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            <path d={linePath} fill="none" stroke="#7d815d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
           )}
 
           {points.map((point, index) => {
-            const canPlaceBelow =
-              index % 2 === 1 &&
-              point.y < height - paddingBottom - 22;
-
-            const labelY = canPlaceBelow
-              ? point.y + 16
-              : point.y - 10;
-
+            const above = index % 2 === 0 || point.y > height - paddingBottom - 22;
             return (
               <g key={point.date}>
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="4.5"
-                  fill="#443725"
-                  stroke="#f5efe3"
-                  strokeWidth="2"
-                >
+                <circle cx={point.x} cy={point.y} r="5" fill="#fffdf9" stroke="#7d815d" strokeWidth="2.5">
                   <title>
                     {formatBbtTrendDate(point.date)}: {point.value}°{unit}
                   </title>
                 </circle>
-
                 <text
                   x={point.x}
-                  y={labelY}
+                  y={above ? point.y - 10 : point.y + 17}
                   textAnchor="middle"
-                  fill="#443725"
-                  fontSize="8.5"
+                  fill="#33291f"
+                  fontSize="9"
                   fontWeight="700"
-                  style={{
-                    paintOrder: 'stroke',
-                    stroke: '#f5efe3',
-                    strokeWidth: 3,
-                    strokeLinejoin: 'round',
-                  }}
+                  style={{ paintOrder: 'stroke', stroke: '#fffdf9', strokeWidth: 3, strokeLinejoin: 'round' }}
                 >
-                  {point.value}°
+                  {point.value}
+                </text>
+                <text x={point.x} y={height - 20} textAnchor="middle" fill="#766858" fontSize="9" fontWeight="700">
+                  {Number(point.date.slice(8, 10))}
+                </text>
+                <text x={point.x} y={height - 9} textAnchor="middle" fill="#a09382" fontSize="8">
+                  {new Date(`${point.date}T12:00:00`).toLocaleDateString('en-GB', { month: 'short' })}
                 </text>
               </g>
             );
           })}
-
-          <text
-            x={paddingLeft}
-            y={height - 10}
-            textAnchor="start"
-            fill="#766858"
-            fontSize="10"
-          >
-            {formatBbtTrendDate(readings[0].date)}
-          </text>
-
-          {readings.length > 1 && (
-            <text
-              x={width - paddingRight}
-              y={height - 10}
-              textAnchor="end"
-              fill="#766858"
-              fontSize="10"
-            >
-              {formatBbtTrendDate(
-                readings[readings.length - 1].date,
-              )}
-            </text>
-          )}
         </svg>
       </div>
 
@@ -1409,6 +1331,8 @@ const [cursorDate, setCursorDate] = useState(
 );
 
 const [isSheetOpen, setIsSheetOpen] = useState(false);
+const [cropRequest, setCropRequest] = useState<{ kind: 'ovulation' | 'pregnancy'; src: string } | null>(null);
+const [progressionKind, setProgressionKind] = useState<'ovulation' | 'pregnancy' | null>(null);
 const [showKey, setShowKey] = useState(false);
 useEffect(() => {
   const requestedDate = parseInitialCalendarDate(initialSelectedDateKey);
@@ -2920,6 +2844,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
 {modalOpen && activeSymptom && (
   <SymptomLogModal
     open={modalOpen}
+    dateLabel={isSameDay(selectedDate, new Date()) ? 'Today' : format(selectedDate, 'EEEE d MMMM')}
     symptomName={activeSymptom.name}
     loggedEntry={activeLoggedEntry}
     onCancel={() => setModalOpen(false)}
@@ -3480,8 +3405,9 @@ trackingObservations.sustainedTemperatureRise ? (
       onChange={(e) => {
         if (e.target.files && e.target.files[0]) {
           const reader = new FileReader();
-          reader.onload = (ev) => setOvulationTestPhoto((ev.target?.result as string) || null);
+          reader.onload = (ev) => { const src = (ev.target?.result as string) || ''; if (src) setCropRequest({ kind: 'ovulation', src }); };
           reader.readAsDataURL(e.target.files[0]);
+          e.target.value = '';
         }
       }}
       style={{ display: 'none' }}
@@ -3491,29 +3417,37 @@ trackingObservations.sustainedTemperatureRise ? (
     </label>
 
     {ovulationTestPhoto && (
-      <div style={{ marginBottom: '8px' }}>
+      <div style={{ marginBottom: 8 }}>
         <img
           src={ovulationTestPhoto}
-          alt="Ovulation test"
-          style={{ maxWidth: '120px', borderRadius: '8px', display: 'block', marginBottom: '4px' }}
+          alt="Ovulation test result lines"
+          style={{ width: '100%', aspectRatio: `${STRIP_RATIO} / 1`, objectFit: 'cover', borderRadius: 14, display: 'block', marginBottom: 6, border: '1px solid rgba(125,129,93,0.16)' }}
         />
-        <button
-          type="button"
-          onClick={() => setOvulationTestPhoto(null)}
-          style={{
-            fontSize: '12px',
-            color: '#9f6d47',
-            background: 'none',
-            border: 'none',
-            textDecoration: 'underline',
-            padding: 0,
-            cursor: 'pointer',
-          }}
-        >
-          Remove photo
-        </button>
+        <div style={{ display: 'flex', gap: 16 }}>
+          <button
+            type="button"
+            onClick={() => setCropRequest({ kind: 'ovulation', src: ovulationTestPhoto })}
+            style={{ fontSize: 12.5, fontWeight: 700, color: '#6c7150', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            Adjust zoom
+          </button>
+          <button
+            type="button"
+            onClick={() => setOvulationTestPhoto(null)}
+            style={{ fontSize: 12.5, fontWeight: 700, color: '#a09382', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            Remove photo
+          </button>
+        </div>
       </div>
     )}
+    <button
+      type="button"
+      onClick={() => setProgressionKind('ovulation')}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2, padding: '7px 12px', borderRadius: 999, border: 'none', background: '#eef3f8', color: '#5f7f9f', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+    >
+      ▤ Compare lines over time
+    </button>
   </div>
   <section style={styles.sectionCard}>
   {!showTestDateSection ? (
@@ -3679,8 +3613,9 @@ trackingObservations.sustainedTemperatureRise ? (
       onChange={(e) => {
         if (e.target.files && e.target.files[0]) {
           const reader = new FileReader();
-          reader.onload = (ev) => setPregnancyTestPhoto((ev.target?.result as string) || null);
+          reader.onload = (ev) => { const src = (ev.target?.result as string) || ''; if (src) setCropRequest({ kind: 'pregnancy', src }); };
           reader.readAsDataURL(e.target.files[0]);
+          e.target.value = '';
         }
       }}
       style={{ display: 'none' }}
@@ -3690,29 +3625,37 @@ trackingObservations.sustainedTemperatureRise ? (
     </label>
 
     {pregnancyTestPhoto && (
-      <div style={{ marginBottom: '8px' }}>
+      <div style={{ marginBottom: 8 }}>
         <img
           src={pregnancyTestPhoto}
-          alt="Pregnancy test"
-          style={{ maxWidth: '120px', borderRadius: '8px', display: 'block', marginBottom: '4px' }}
+          alt="Pregnancy test result lines"
+          style={{ width: '100%', aspectRatio: `${STRIP_RATIO} / 1`, objectFit: 'cover', borderRadius: 14, display: 'block', marginBottom: 6, border: '1px solid rgba(125,129,93,0.16)' }}
         />
-        <button
-          type="button"
-          onClick={() => setPregnancyTestPhoto(null)}
-          style={{
-            fontSize: '12px',
-            color: '#9f6d47',
-            background: 'none',
-            border: 'none',
-            textDecoration: 'underline',
-            padding: 0,
-            cursor: 'pointer',
-          }}
-        >
-          Remove photo
-        </button>
+        <div style={{ display: 'flex', gap: 16 }}>
+          <button
+            type="button"
+            onClick={() => setCropRequest({ kind: 'pregnancy', src: pregnancyTestPhoto })}
+            style={{ fontSize: 12.5, fontWeight: 700, color: '#6c7150', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            Adjust zoom
+          </button>
+          <button
+            type="button"
+            onClick={() => setPregnancyTestPhoto(null)}
+            style={{ fontSize: 12.5, fontWeight: 700, color: '#a09382', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
+          >
+            Remove photo
+          </button>
+        </div>
       </div>
     )}
+    <button
+      type="button"
+      onClick={() => setProgressionKind('pregnancy')}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2, padding: '7px 12px', borderRadius: 999, border: 'none', background: '#fbeff0', color: '#9a5560', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+    >
+      ▤ Compare lines over time
+    </button>
   </div>
 </div>
 {(() => {
@@ -4197,6 +4140,41 @@ trackingObservations.sustainedTemperatureRise ? (
           
         </div>
         
+      )}
+      {cropRequest && (
+        <TestPhotoCropper
+          src={cropRequest.src}
+          title={cropRequest.kind === 'ovulation' ? 'Ovulation test' : 'Pregnancy test'}
+          accent={cropRequest.kind === 'ovulation' ? '#5f7f9f' : '#9a5560'}
+          onCancel={() => setCropRequest(null)}
+          onDone={(strip) => {
+            if (cropRequest.kind === 'ovulation') setOvulationTestPhoto(strip);
+            else setPregnancyTestPhoto(strip);
+            setCropRequest(null);
+          }}
+        />
+      )}
+      {progressionKind && (
+        <TestLineProgression
+          title={progressionKind === 'ovulation' ? 'Ovulation tests' : 'Pregnancy tests'}
+          accent={progressionKind === 'ovulation' ? '#5f7f9f' : '#9a5560'}
+          soft={progressionKind === 'ovulation' ? '#eef3f8' : '#fbeff0'}
+          entries={(() => {
+            const byDate: Record<string, { date: string; photo: string; result?: string }> = {};
+            Object.entries(dailyLogs).forEach(([date, log]) => {
+              const photo = progressionKind === 'ovulation' ? log?.ovulationTestPhoto : log?.pregnancyTestPhoto;
+              const result = progressionKind === 'ovulation' ? log?.ovulationTest : log?.pregnancyTest;
+              if (photo) byDate[date] = { date, photo, result: result || undefined };
+            });
+            const key = getDateKey(selectedDate);
+            const current = progressionKind === 'ovulation' ? ovulationTestPhoto : pregnancyTestPhoto;
+            const currentResult = progressionKind === 'ovulation' ? ovulationTest : pregnancyTest;
+            if (current) byDate[key] = { date: key, photo: current, result: currentResult || undefined };
+            else delete byDate[key];
+            return Object.values(byDate);
+          })()}
+          onClose={() => setProgressionKind(null)}
+        />
       )}
     </section>
   );
