@@ -280,7 +280,7 @@ function ChangePassword() {
   if (!open) {
     return (
       <>
-        <button type="button" className="share-btn share-btn--text" style={{ padding: 0, minHeight: 32, color: "#6c7150" }} onClick={() => { setOpen(true); setMsg(null); }}>
+        <button type="button" className="share-btn share-btn--ghost share-btn--full" onClick={() => { setOpen(true); setMsg(null); }}>
           Change password
         </button>
         {msg && <p className="share-note" role="status" style={{ marginTop: 4 }}>{msg.text}</p>}
@@ -338,22 +338,6 @@ function AccountCard() {
           <span>{email}</span>
           <p className="share-status">{status}</p>
         </div>
-        <button
-          type="button"
-          className="share-btn share-btn--text"
-          onClick={() => {
-            if (window.confirm("Log out on this phone? Your information is backed up and will come back when you log in again.")) {
-              void logOut().then((err) => {
-                if (err) window.alert(err);
-              });
-            }
-          }}
-        >
-          Log out
-        </button>
-      </div>
-      <div style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid rgba(125, 129, 93, 0.14)" }}>
-        <ChangePassword />
       </div>
     </div>
   );
@@ -613,7 +597,6 @@ export default function SharingPage({ onOpenSection }: { onOpenSection?: (sectio
         <AuthForms />
       ) : (
         <>
-          <AccountCard />
           {s.joined ? (
             <JoinedCard link={s.joined} onOpenSection={onOpenSection} />
           ) : (
@@ -686,5 +669,49 @@ export function WelcomeScreen() {
         <AuthForms initialMode="login" />
       </div>
     </main>
+  );
+}
+
+/** Account page: who's logged in, change password, log out. */
+export function AccountPage() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="share-v2" aria-labelledby="account-title">
+      <style>{STYLES}</style>
+      <header>
+        <p className="eyebrow">Account</p>
+        <h1 id="account-title" className="page-title">Your account</h1>
+        <p className="page-intro">Everything you add is backed up to this account, so it's safe if you change phones.</p>
+      </header>
+      <AccountCard />
+      <div className="share-card">
+        <h2>Password</h2>
+        <p style={{ marginBottom: 14 }}>Change the password you use to log in.</p>
+        <ChangePassword />
+      </div>
+      <div className="share-card">
+        <h2>Log out</h2>
+        <p style={{ marginBottom: 14 }}>
+          Your information is removed from this phone and comes back when you log in again. Reminders stop on this phone
+          until you switch them back on.
+        </p>
+        <button
+          type="button"
+          className="share-btn share-btn--ghost share-btn--full"
+          style={{ color: "#a65d68" }}
+          disabled={busy}
+          onClick={() => {
+            if (!window.confirm("Log out on this phone?")) return;
+            setBusy(true);
+            void logOut().then((err) => {
+              setBusy(false);
+              if (err) window.alert(err);
+            });
+          }}
+        >
+          {busy ? "One moment…" : "Log out"}
+        </button>
+      </div>
+    </section>
   );
 }

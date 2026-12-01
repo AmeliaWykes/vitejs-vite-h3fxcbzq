@@ -13,7 +13,8 @@ export type Page =
   | "family-friends"
   | "clinic-questions"
   | "recipes"
-  | "sharing";
+  | "sharing"
+  | "account";
 
 interface BottomNavProps {
   currentPage: Page;

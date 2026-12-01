@@ -24,7 +24,7 @@ import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
 import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
-import SharingPage, { NotShared, WelcomeScreen } from "./components/SharingPage";
+import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import ReminderCard from "./components/ReminderCard";
 import { canSee, isPartnerMode, onRemoteChange, useSync } from "./lib/sync";
 
@@ -41,7 +41,8 @@ type Page =
   | "family-friends"
   | "clinic-questions"
   | "recipes"
-  | "sharing";
+  | "sharing"
+  | "account";
 
   const activePages: Page[] = [
     "home",
@@ -57,6 +58,7 @@ type Page =
     "clinic-questions",
     "recipes",
     "sharing",
+    "account",
   ];
   
   interface Profile {
@@ -206,6 +208,7 @@ function isPage(value: string): value is Page {
     "clinic-questions",
     "recipes",
     "sharing",
+    "account",
   ].includes(value);
 }
 
@@ -440,6 +443,11 @@ const ABOUT_STYLES = `
   .about-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; }
   .about-v2 .page-title { color: #33291f; }
 
+  .about-v2 .about-account-btn {
+    position: absolute; top: 0; right: 0; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.25);
+    background: rgba(255, 253, 249, 0.9); color: #5f6447; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
   .about-v2 .about-share-link {
     display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 14px; padding: 12px 16px 12px 12px;
     border-radius: 20px; border: 1px solid rgba(181, 99, 111, 0.18); background: #fbf1ee;
@@ -1916,7 +1924,14 @@ export default function App() {
         {currentPage === "about" && (
           <section aria-labelledby="about-title" className="about-v2">
             <style>{ABOUT_STYLES}</style>
-            <header className="page-header">
+            <header className="page-header" style={{ position: "relative" }}>
+              <button type="button" className="about-account-btn" onClick={() => navigate("account")}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.2" />
+                  <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+                </svg>
+                Account
+              </button>
               <p className="eyebrow">{partnerView ? `About ${sharerName}` : "About me"}</p>
 
               <h1 id="about-title" className="page-title">
@@ -2283,6 +2298,8 @@ export default function App() {
 {currentPage === "community" && <CommunityPage onNavigate={(page) => navigate(page as Page)} />}
 
 {currentPage === "recipes" && <RecipesPage onBack={() => navigate("community")} />}
+
+{currentPage === "account" && <AccountPage />}
 
 {currentPage === "sharing" && (
   <SharingPage
