@@ -1,12 +1,15 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 /*
- * Friendly date and time fields used across the app.
- * They keep the same saved formats as before (dates as YYYY-MM-DD, times as
- * HH:mm in 24-hour), so nothing already saved needs to change.
+ * Friendly date and time fields used across the app, drawn in the app's own
+ * style. They keep the same saved formats as before (dates as YYYY-MM-DD,
+ * times as HH:mm in 24-hour), so nothing already saved needs to change.
  */
 
 const SANS = "'Nunito Sans', ui-sans-serif, system-ui, sans-serif";
+const DISPLAY = "'Lora', Georgia, serif";
+const SAGE = "#7d815d";
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
@@ -28,12 +31,7 @@ export function formatDateFriendly(key: string): string {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
-  const base = d.toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    ...(d.getFullYear() !== today.getFullYear() ? { year: "numeric" } : {}),
-  });
+  const base = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   if (diff === 0) return `Today · ${base}`;
   if (diff === 1) return `Tomorrow · ${base}`;
   if (diff === -1) return `Yesterday · ${base}`;
@@ -49,43 +47,25 @@ export function formatTimeFriendly(value: string): string {
 }
 
 const fieldBox: CSSProperties = {
-  position: "relative",
   display: "flex",
   alignItems: "center",
   gap: 10,
   width: "100%",
   boxSizing: "border-box",
-  minHeight: 46,
+  minHeight: 48,
   padding: "0 14px",
   borderRadius: 14,
   border: "1px solid rgba(125,129,93,0.3)",
   background: "#fffdf9",
   color: "#33291f",
   fontFamily: SANS,
-  fontSize: 15,
-  fontWeight: 600,
+  fontSize: 15.5,
   textAlign: "left",
   cursor: "pointer",
 };
 
-const nativeInput: CSSProperties = {
-  flex: 1,
-  minWidth: 0,
-  height: 44,
-  border: "none",
-  outline: "none",
-  background: "transparent",
-  color: "#33291f",
-  fontFamily: SANS,
-  fontSize: 16,
-  fontWeight: 700,
-  padding: 0,
-  boxShadow: "none",
-  colorScheme: "light",
-};
-
 const chip: CSSProperties = {
-  padding: "5px 12px",
+  padding: "6px 13px",
   borderRadius: 999,
   border: "1px solid rgba(125,129,93,0.25)",
   background: "#fffdf9",
@@ -95,8 +75,94 @@ const chip: CSSProperties = {
   fontWeight: 700,
   cursor: "pointer",
 };
+const chipActive: CSSProperties = { ...chip, background: "#eef0e3", border: `1.5px solid ${SAGE}` };
+
+function Glyph({ kind }: { kind: "date" | "time" }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={SAGE} strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+      {kind === "date" ? (
+        <>
+          <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+          <path d="M8 3v4M16 3v4M3.5 10h17" />
+        </>
+      ) : (
+        <>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.5V12l3 2" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** A soft bottom sheet used by both pickers. */
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onClick={onClose}
+      style={{ position: "fixed", inset: 0, zIndex: 12000, background: "rgba(51,41,31,0.38)", display: "flex", alignItems: "flex-end", justifyContent: "center", fontFamily: SANS }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          width: "100%",
+          maxWidth: 460,
+          maxHeight: "92vh",
+          overflowY: "auto",
+          background: "#fbf8f2",
+          borderRadius: "28px 28px 0 0",
+          padding: "12px 20px calc(18px + env(safe-area-inset-bottom))",
+          boxSizing: "border-box",
+          boxShadow: "0 -16px 50px rgba(51,41,31,0.18)",
+        }}
+      >
+        <div style={{ width: 42, height: 5, margin: "0 auto 12px", borderRadius: 999, background: "#d8cfbf" }} />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9f6d47" }}>{title}</span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid rgba(125,129,93,0.25)", background: "#fffdf9", color: "#33291f", cursor: "pointer" }}
+          >
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Date                                                                */
+/* ------------------------------------------------------------------ */
 
 type QuickDate = "today" | "tomorrow" | "yesterday" | "nextWeek";
+const SHORTCUTS: Record<QuickDate, { label: string; offset: number }> = {
+  today: { label: "Today", offset: 0 },
+  tomorrow: { label: "Tomorrow", offset: 1 },
+  yesterday: { label: "Yesterday", offset: -1 },
+  nextWeek: { label: "In a week", offset: 7 },
+};
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 interface DateFieldProps {
   value: string;
@@ -107,20 +173,16 @@ interface DateFieldProps {
   min?: string;
   max?: string;
   required?: boolean;
-  /** Shortcut chips shown under the field. */
+  /** Shortcut chips shown under the field and in the calendar. */
   quick?: QuickDate[];
   allowClear?: boolean;
 }
 
-/**
- * Shows the date in plain UK English ("Tue 1 Dec"). Tapping it opens the
- * phone's own date picker, and shortcut chips cover the common choices.
- */
 export function DateField({
   value,
   onChange,
   id,
-  label,
+  label = "Date",
   placeholder = "Choose a date",
   min,
   max,
@@ -128,33 +190,23 @@ export function DateField({
   quick = ["today", "tomorrow"],
   allowClear = !required,
 }: DateFieldProps) {
-  const shortcuts: Record<QuickDate, { label: string; offset: number }> = {
-    today: { label: "Today", offset: 0 },
-    tomorrow: { label: "Tomorrow", offset: 1 },
-    yesterday: { label: "Yesterday", offset: -1 },
-    nextWeek: { label: "In a week", offset: 7 },
-  };
+  const [open, setOpen] = useState(false);
 
   return (
     <div style={{ width: "100%" }}>
-      <div style={{ ...fieldBox, cursor: "auto", paddingRight: allowClear && value ? 8 : 14 }}>
-        <input
-          id={id}
-          type="date"
-          value={value}
-          min={min}
-          max={max}
-          required={required}
-          aria-label={label ?? placeholder}
-          onChange={(e) => onChange(e.target.value)}
-          style={nativeInput}
-        />
+      <div style={{ position: "relative" }}>
+        <button id={id} type="button" onClick={() => setOpen(true)} style={fieldBox} aria-label={`${label}: ${value ? formatDateFriendly(value) : "not set"}`}>
+          <Glyph kind="date" />
+          <span style={{ flex: 1, color: value ? "#33291f" : "#a09382", fontWeight: value ? 700 : 600 }}>
+            {value ? formatDateFriendly(value) : placeholder}
+          </span>
+        </button>
         {value && allowClear && (
           <button
             type="button"
             onClick={() => onChange("")}
             aria-label="Clear date"
-            style={{ border: "none", background: "none", color: "#a09382", fontSize: 14, cursor: "pointer", padding: 6 }}
+            style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", border: "none", background: "none", color: "#a09382", fontSize: 14, cursor: "pointer", padding: 6 }}
           >
             ✕
           </button>
@@ -164,42 +216,337 @@ export function DateField({
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
           {quick.map((q) => {
             const d = new Date();
-            d.setDate(d.getDate() + shortcuts[q].offset);
+            d.setDate(d.getDate() + SHORTCUTS[q].offset);
             const key = toDateKey(d);
-            const active = value === key;
             return (
-              <button
-                key={q}
-                type="button"
-                onClick={() => onChange(key)}
-                aria-pressed={active}
-                style={active ? { ...chip, background: "#eef0e3", border: "1.5px solid #7d815d" } : chip}
-              >
-                {shortcuts[q].label}
+              <button key={q} type="button" onClick={() => onChange(key)} aria-pressed={value === key} style={value === key ? chipActive : chip}>
+                {SHORTCUTS[q].label}
               </button>
             );
           })}
         </div>
       )}
+      {open && (
+        <DateSheet
+          title={label}
+          value={value}
+          min={min}
+          max={max}
+          quick={quick}
+          onPick={(v) => {
+            onChange(v);
+            setOpen(false);
+          }}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }
+
+function DateSheet({
+  title,
+  value,
+  min,
+  max,
+  quick,
+  onPick,
+  onClose,
+}: {
+  title: string;
+  value: string;
+  min?: string;
+  max?: string;
+  quick: QuickDate[];
+  onPick: (v: string) => void;
+  onClose: () => void;
+}) {
+  const initial = parseKey(value) ?? new Date();
+  const [cursor, setCursor] = useState(new Date(initial.getFullYear(), initial.getMonth(), 1));
+  const [choosingMonth, setChoosingMonth] = useState(false);
+  const todayKey = toDateKey(new Date());
+
+  const year = cursor.getFullYear();
+  const month = cursor.getMonth();
+  const startOffset = (new Date(year, month, 1).getDay() + 6) % 7; // Monday first
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells: (number | null)[] = [...Array(startOffset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+
+  const allowed = (key: string) => (!min || key >= min) && (!max || key <= max);
+  const arrow: CSSProperties = {
+    width: 38,
+    height: 38,
+    borderRadius: "50%",
+    border: "1px solid rgba(125,129,93,0.25)",
+    background: "#fffdf9",
+    color: "#33291f",
+    fontSize: 18,
+    cursor: "pointer",
+  };
+
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+        <button
+          type="button"
+          aria-label={choosingMonth ? "Previous year" : "Previous month"}
+          onClick={() => setCursor(new Date(year - (choosingMonth ? 1 : 0), month - (choosingMonth ? 0 : 1), 1))}
+          style={arrow}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          onClick={() => setChoosingMonth((v) => !v)}
+          aria-label={choosingMonth ? "Back to days" : "Choose month and year"}
+          style={{ border: "none", background: "none", fontFamily: DISPLAY, fontSize: 21, fontWeight: 600, color: "#33291f", cursor: "pointer", padding: "4px 10px", borderRadius: 12 }}
+        >
+          {choosingMonth ? year : cursor.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
+          <span style={{ marginLeft: 6, fontSize: 13, color: SAGE }}>{choosingMonth ? "▴" : "▾"}</span>
+        </button>
+        <button
+          type="button"
+          aria-label={choosingMonth ? "Next year" : "Next month"}
+          onClick={() => setCursor(new Date(year + (choosingMonth ? 1 : 0), month + (choosingMonth ? 0 : 1), 1))}
+          style={arrow}
+        >
+          ›
+        </button>
+      </div>
+
+      {choosingMonth ? (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 14 }}>
+          {MONTHS.map((m, i) => {
+            const active = i === month;
+            return (
+              <button
+                key={m}
+                type="button"
+                onClick={() => {
+                  setCursor(new Date(year, i, 1));
+                  setChoosingMonth(false);
+                }}
+                style={{
+                  padding: "14px 0",
+                  borderRadius: 16,
+                  border: active ? `1.5px solid ${SAGE}` : "1px solid rgba(125,129,93,0.18)",
+                  background: active ? "#eef0e3" : "#fffdf9",
+                  color: "#33291f",
+                  fontFamily: SANS,
+                  fontSize: 15,
+                  fontWeight: active ? 800 : 600,
+                  cursor: "pointer",
+                }}
+              >
+                {m}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 4 }}>
+            {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+              <span key={i} style={{ textAlign: "center", fontSize: 11.5, fontWeight: 800, color: "#a09382", padding: "4px 0" }}>
+                {d}
+              </span>
+            ))}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", rowGap: 4, marginBottom: 14 }}>
+            {cells.map((day, i) => {
+              if (!day) return <span key={i} />;
+              const key = `${year}-${pad(month + 1)}-${pad(day)}`;
+              const selected = key === value;
+              const isToday = key === todayKey;
+              const ok = allowed(key);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  disabled={!ok}
+                  onClick={() => onPick(key)}
+                  aria-pressed={selected}
+                  aria-label={new Date(year, month, day).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                  style={{
+                    justifySelf: "center",
+                    width: 42,
+                    height: 42,
+                    borderRadius: "50%",
+                    border: isToday && !selected ? `1.5px solid ${SAGE}` : "1.5px solid transparent",
+                    background: selected ? SAGE : "transparent",
+                    color: selected ? "#fffdf9" : ok ? "#33291f" : "#cfc6b8",
+                    fontFamily: SANS,
+                    fontSize: 15,
+                    fontWeight: selected || isToday ? 800 : 600,
+                    cursor: ok ? "pointer" : "default",
+                  }}
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {quick.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, paddingTop: 12, borderTop: "1px solid rgba(125,129,93,0.14)" }}>
+          {quick.map((q) => {
+            const d = new Date();
+            d.setDate(d.getDate() + SHORTCUTS[q].offset);
+            const key = toDateKey(d);
+            return (
+              <button key={q} type="button" onClick={() => onPick(key)} style={value === key ? chipActive : chip}>
+                {SHORTCUTS[q].label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Time                                                                */
+/* ------------------------------------------------------------------ */
 
 interface TimeFieldProps {
   value: string;
   onChange: (value: string) => void;
   label?: string;
   placeholder?: string;
-  /** Common times to offer as one-tap choices (24-hour "HH:mm"). */
   quick?: string[];
   allowClear?: boolean;
 }
 
-/** Uses the phone's own time picker (scroll wheels on iPhone, clock on Android). */
-export function TimeField({ value, onChange, label = "Time" }: TimeFieldProps) {
+const ROW = 44;
+
+/** One scrolling column of a wheel picker. */
+function Wheel({ items, index, onIndex, label }: { items: string[]; index: number; onIndex: (i: number) => void; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (ref.current) ref.current.scrollTop = index * ROW;
+    // only when first shown
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <div style={{ ...fieldBox, cursor: "auto" }}>
-      <input type="time" value={value} aria-label={label} onChange={(e) => onChange(e.target.value)} style={nativeInput} />
+    <div
+      ref={ref}
+      role="listbox"
+      aria-label={label}
+      onScroll={() => {
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => {
+          const el = ref.current;
+          if (!el) return;
+          const i = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / ROW)));
+          if (i !== index) onIndex(i);
+        }, 80);
+      }}
+      style={{
+        flex: 1,
+        height: ROW * 5,
+        overflowY: "scroll",
+        scrollSnapType: "y mandatory",
+        scrollbarWidth: "none",
+        position: "relative",
+        zIndex: 1,
+        maskImage: "linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent)",
+        WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent)",
+      }}
+    >
+      <div style={{ height: ROW * 2 }} />
+      {items.map((it, i) => (
+        <div
+          key={it}
+          role="option"
+          aria-selected={i === index}
+          onClick={() => {
+            ref.current?.scrollTo({ top: i * ROW, behavior: "smooth" });
+            onIndex(i);
+          }}
+          style={{
+            height: ROW,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            scrollSnapAlign: "center",
+            fontFamily: SANS,
+            fontSize: i === index ? 22 : 18,
+            fontWeight: i === index ? 800 : 600,
+            color: i === index ? "#33291f" : "#a09382",
+            cursor: "pointer",
+            transition: "font-size 0.15s ease, color 0.15s ease",
+          }}
+        >
+          {it}
+        </div>
+      ))}
+      <div style={{ height: ROW * 2 }} />
     </div>
+  );
+}
+
+const HOURS = ["12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"];
+const MINUTES = Array.from({ length: 12 }, (_, i) => pad(i * 5));
+const PERIODS = ["am", "pm"];
+
+/** A time field with scroll wheels: hour, minutes in 5-minute steps, am/pm. */
+export function TimeField({ value, onChange, label = "Time", placeholder = "Choose a time" }: TimeFieldProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} style={fieldBox} aria-label={`${label}: ${value ? formatTimeFriendly(value) : "not set"}`}>
+        <Glyph kind="time" />
+        <span style={{ flex: 1, color: value ? "#33291f" : "#a09382", fontWeight: value ? 700 : 600 }}>
+          {value ? formatTimeFriendly(value) : placeholder}
+        </span>
+      </button>
+      {open && <TimeSheet title={label} value={value} onChange={onChange} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function TimeSheet({ title, value, onChange, onClose }: { title: string; value: string; onChange: (v: string) => void; onClose: () => void }) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(value || "");
+  const h24 = m ? Number(m[1]) : 9;
+  const mins = m ? Math.min(55, Math.round(Number(m[2]) / 5) * 5) : 0;
+  const [hourIdx, setHourIdx] = useState(h24 % 12);
+  const [minIdx, setMinIdx] = useState(mins / 5);
+  const [periodIdx, setPeriodIdx] = useState(h24 >= 12 ? 1 : 0);
+
+  const result = `${pad((hourIdx % 12) + (periodIdx ? 12 : 0))}:${MINUTES[minIdx]}`;
+
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <p style={{ margin: "0 0 10px", textAlign: "center", fontFamily: DISPLAY, fontSize: 30, fontWeight: 600, color: "#33291f" }}>
+        {formatTimeFriendly(result)}
+      </p>
+      <div style={{ position: "relative", display: "flex", gap: 6, padding: "0 6px", marginBottom: 16 }}>
+        <div
+          aria-hidden="true"
+          style={{ position: "absolute", left: 0, right: 0, top: ROW * 2, height: ROW, borderRadius: 14, background: "#eef0e3", border: "1px solid rgba(125,129,93,0.25)" }}
+        />
+        <Wheel items={HOURS} index={hourIdx} onIndex={setHourIdx} label="Hour" />
+        <div style={{ position: "relative", zIndex: 1, alignSelf: "center", fontSize: 22, fontWeight: 800, color: "#33291f" }}>:</div>
+        <Wheel items={MINUTES} index={minIdx} onIndex={setMinIdx} label="Minutes" />
+        <Wheel items={PERIODS} index={periodIdx} onIndex={setPeriodIdx} label="AM or PM" />
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          onChange(result);
+          onClose();
+        }}
+        style={{ width: "100%", padding: 14, borderRadius: 999, border: "none", background: "#33291f", color: "#fbf8f2", fontFamily: SANS, fontSize: 15, fontWeight: 700, cursor: "pointer" }}
+      >
+        Set time
+      </button>
+    </Sheet>
   );
 }
