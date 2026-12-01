@@ -261,10 +261,34 @@ export function onRemoteChange(listener: () => void) {
   return () => window.removeEventListener(CHANGED_EVENT, listener);
 }
 
+/**
+ * The database stores JSON with its keys in its own order, so compare contents
+ * rather than text. Otherwise a list saved in a different order looks "changed",
+ * the page reloads, saves again, and loops.
+ */
+function canonical(raw: string | null): string | null {
+  if (raw === null) return null;
+  const sortKeys = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map(sortKeys)
+      : v && typeof v === "object"
+        ? Object.fromEntries(
+            Object.keys(v as Record<string, unknown>)
+              .sort()
+              .map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]),
+          )
+        : v;
+  try {
+    return JSON.stringify(sortKeys(JSON.parse(raw)));
+  } catch {
+    return raw;
+  }
+}
+
 function applyRemote(key: string, data: unknown) {
   if (!isSyncedKey(key) || readPending().includes(key)) return false;
   const value = decode(data);
-  if (localStorage.getItem(key) === value) return false;
+  if (canonical(localStorage.getItem(key)) === canonical(value)) return false;
   applyingRemote = true;
   try {
     if (value === null) localStorage.removeItem(key);
