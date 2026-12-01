@@ -704,6 +704,9 @@ export default function App() {
     [refreshSavedData],
   );
   const show = (section: Parameters<typeof canSee>[0]) => canSee(section, sync);
+  // A partner never sees the Profile tab (personal details stay private).
+  const aboutTabs = partnerView ? ABOUT_TABS.filter((t) => t.id !== "profile") : ABOUT_TABS;
+  const shownAboutTab: AboutTab = partnerView && aboutTab === "profile" ? "embryos" : aboutTab;
 
   const advanceCycleStage = (nextStage: string) => {
     const updatedProfile = { ...profile, cycleStage: nextStage };
@@ -1817,7 +1820,7 @@ export default function App() {
           onAdvanceStage={advanceCycleStage}
         />
 
-        {profile.preferredName ? (
+        {partnerView ? null : profile.preferredName ? (
           <button type="button" className="journey-link" onClick={() => navigate("about")}>
             Update my details →
           </button>
@@ -1911,10 +1914,10 @@ export default function App() {
               <p className="eyebrow">{partnerView ? `About ${sharerName}` : "About me"}</p>
 
               <h1 id="about-title" className="page-title">
-                {ABOUT_TABS.find((t) => t.id === aboutTab)?.title}
+                {ABOUT_TABS.find((t) => t.id === shownAboutTab)?.title}
               </h1>
 
-              <p className="page-intro">{ABOUT_TABS.find((t) => t.id === aboutTab)?.intro}</p>
+              <p className="page-intro">{ABOUT_TABS.find((t) => t.id === shownAboutTab)?.intro}</p>
             </header>
 
             <button type="button" className="about-share-link" onClick={() => navigate("sharing")}>
@@ -1935,14 +1938,19 @@ export default function App() {
               <span className="about-share-arrow" aria-hidden="true">›</span>
             </button>
 
-            <div className="about-tabs" role="tablist" aria-label="About me sections">
-              {ABOUT_TABS.map((t) => (
+            <div
+              className="about-tabs"
+              role="tablist"
+              aria-label="About me sections"
+              style={{ gridTemplateColumns: `repeat(${aboutTabs.length}, 1fr)` }}
+            >
+              {aboutTabs.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   role="tab"
-                  aria-selected={aboutTab === t.id}
-                  className={`about-tab${aboutTab === t.id ? " about-tab--active" : ""}`}
+                  aria-selected={shownAboutTab === t.id}
+                  className={`about-tab${shownAboutTab === t.id ? " about-tab--active" : ""}`}
                   onClick={() => setAboutTab(t.id)}
                 >
                   {t.label}
@@ -1950,8 +1958,8 @@ export default function App() {
               ))}
             </div>
 
-            {aboutTab === "profile" && !show("journey") && <NotShared what="their details" name={sharerName} />}
-            {aboutTab === "profile" && show("journey") && (
+            {shownAboutTab === "profile" && !show("journey") && <NotShared what="their details" name={sharerName} />}
+            {shownAboutTab === "profile" && show("journey") && (
             <div className="profile-card">
               <form className="profile-form" onSubmit={saveProfile}>
                 <div className="form-field">
@@ -2218,9 +2226,9 @@ export default function App() {
               </form>
             </div>
             )}
-            {aboutTab === "embryos" && (show("embryos") ? <EmbryoBank savedClinic={profile.clinic} /> : <NotShared what="their embryo bank" name={sharerName} />)}
-            {aboutTab === "results" && !show("results") && <NotShared what="their results" name={sharerName} />}
-            {aboutTab === "results" && show("results") && (
+            {shownAboutTab === "embryos" && (show("embryos") ? <EmbryoBank savedClinic={profile.clinic} /> : <NotShared what="their embryo bank" name={sharerName} />)}
+            {shownAboutTab === "results" && !show("results") && <NotShared what="their results" name={sharerName} />}
+            {shownAboutTab === "results" && show("results") && (
               <Results
                 onEditAppointment={(appointmentId) => {
                   setAppointmentToEditId(appointmentId);
@@ -2228,7 +2236,7 @@ export default function App() {
                 }}
               />
             )}
-            {aboutTab === "expenses" && (show("expenses") ? <Expenses /> : <NotShared what="their expenses" name={sharerName} />)}
+            {shownAboutTab === "expenses" && (show("expenses") ? <Expenses /> : <NotShared what="their expenses" name={sharerName} />)}
           </section>
         )}
 
@@ -2270,12 +2278,12 @@ export default function App() {
   <SharingPage
     onOpenSection={(section) => {
       const aboutTabs: Partial<Record<typeof section, AboutTab>> = {
-        journey: "profile",
         results: "results",
         embryos: "embryos",
         expenses: "expenses",
       };
       const pages: Partial<Record<typeof section, Page>> = {
+        journey: "home",
         countdown: "home",
         appointments: "appointments",
         medication: "medication",
