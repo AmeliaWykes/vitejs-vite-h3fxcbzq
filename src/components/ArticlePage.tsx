@@ -876,6 +876,197 @@ const TWW_THEME: ArticleTheme = {
   cardBorder: "rgba(168,86,107,0.16)",
 };
 
+
+const CLINIC_TICKS_KEY = "ivf-clinic-questions-asked";
+const CLINIC_OWN_KEY = "ivf-clinic-questions-own";
+
+function readStringArray(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStringArray(key: string, value: string[]) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable: changes just won't be remembered */
+  }
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function CopyButton({ text, accent }: { text: string; accent: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        const ok = await copyText(text);
+        setState(ok ? "copied" : "failed");
+        window.setTimeout(() => setState("idle"), 1800);
+      }}
+      aria-label={`Copy: ${text}`}
+      style={{
+        flex: "0 0 auto",
+        alignSelf: "center",
+        padding: "5px 11px",
+        borderRadius: 999,
+        border: `1px solid ${accent}40`,
+        background: "#fffdf9",
+        color: accent,
+        fontFamily: SANS,
+        fontSize: "0.78rem",
+        fontWeight: 700,
+        cursor: "pointer",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {state === "copied" ? "Copied ✓" : state === "failed" ? "Couldn't copy" : "Copy"}
+    </button>
+  );
+}
+
+function ShareListButton({ title, items }: { title: string; items: string[] }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const text = `${title}\n\n${items.map((i) => `• ${i}`).join("\n")}`;
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        const nav = navigator as Navigator & { share?: (d: { title?: string; text?: string }) => Promise<void> };
+        if (nav.share) {
+          try {
+            await nav.share({ title, text });
+            return;
+          } catch {
+            /* cancelled or unavailable: fall back to copying */
+          }
+        }
+        const ok = await copyText(text);
+        setState(ok ? "copied" : "failed");
+        window.setTimeout(() => setState("idle"), 2000);
+      }}
+      style={{
+        marginTop: 12,
+        padding: "11px 18px",
+        borderRadius: 999,
+        border: "none",
+        background: "#33291f",
+        color: "#fbf8f2",
+        fontFamily: SANS,
+        fontSize: "0.92rem",
+        fontWeight: 700,
+        cursor: "pointer",
+      }}
+    >
+      {state === "copied" ? "Copied, ready to paste ✓" : state === "failed" ? "Couldn't copy" : "Share this list"}
+    </button>
+  );
+}
+
+function OwnQuestions({ accent, soft, border }: { accent: string; soft: string; border: string }) {
+  const [own, setOwn] = useState<string[]>(() => readStringArray(CLINIC_OWN_KEY));
+  const [draft, setDraft] = useState("");
+  const save = (next: string[]) => {
+    setOwn(next);
+    writeStringArray(CLINIC_OWN_KEY, next);
+  };
+  const add = () => {
+    const q = draft.trim();
+    if (!q) return;
+    save([...own, q]);
+    setDraft("");
+  };
+  return (
+    <section
+      style={{
+        background: "rgba(255,255,255,0.7)",
+        border: `1px solid ${border}`,
+        borderRadius: 24,
+        padding: "22px 20px",
+        marginBottom: 18,
+        boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
+      }}
+    >
+      <h2 style={{ fontFamily: DISPLAY, fontSize: "1.3rem", fontWeight: 600, margin: "0 0 6px", color: "#33291f" }}>Your own questions</h2>
+      <p style={{ margin: "0 0 12px", fontSize: "0.92rem", lineHeight: 1.6, color: "#766858" }}>
+        Jot down anything else on your mind before your appointment.
+      </p>
+      {own.length > 0 && (
+        <ul style={{ listStyle: "none", margin: "0 0 12px", padding: 0 }}>
+          {own.map((q, i) => (
+            <li key={`${q}-${i}`} style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "10px 0", borderTop: i === 0 ? "none" : `1px solid ${border}` }}>
+              <span aria-hidden="true" style={{ flex: "0 0 8px", height: 8, borderRadius: "50%", background: accent, marginTop: 9 }} />
+              <span style={{ flex: 1, fontSize: "0.98rem", lineHeight: 1.6, color: "#4a3f33" }}>{q}</span>
+              <button
+                type="button"
+                onClick={() => save(own.filter((_, j) => j !== i))}
+                aria-label={`Remove: ${q}`}
+                style={{ border: "none", background: "none", color: "#a09382", cursor: "pointer", fontSize: "0.9rem", padding: 4 }}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div style={{ display: "flex", gap: 8 }}>
+        <input
+          type="text"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") add();
+          }}
+          placeholder="Type a question…"
+          aria-label="Add your own question"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            padding: "11px 14px",
+            borderRadius: 14,
+            border: `1px solid ${border}`,
+            background: soft,
+            fontFamily: SANS,
+            fontSize: "0.98rem",
+            color: "#33291f",
+          }}
+        />
+        <button
+          type="button"
+          onClick={add}
+          disabled={!draft.trim()}
+          style={{
+            padding: "0 18px",
+            borderRadius: 999,
+            border: "none",
+            background: "#33291f",
+            color: "#fbf8f2",
+            fontFamily: SANS,
+            fontWeight: 700,
+            cursor: "pointer",
+            opacity: draft.trim() ? 1 : 0.5,
+          }}
+        >
+          Add
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export default function ArticlePage({ article, onBack }: ArticlePageProps) {
   const isTWW = article.id === "two-week-wait";
   const isQuestions = article.id === "clinic-questions";
@@ -884,6 +1075,15 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
   const lastIndex = article.sections.length - 1;
 
   let questionNumber = 0;
+  const [asked, setAsked] = useState<string[]>(() => (isQuestions ? readStringArray(CLINIC_TICKS_KEY) : []));
+  const toggleAsked = (q: string) => {
+    const next = asked.includes(q) ? asked.filter((x) => x !== q) : [...asked, q];
+    setAsked(next);
+    writeStringArray(CLINIC_TICKS_KEY, next);
+  };
+  const isFamily = article.id === "family-friends";
+  const totalQuestions = isQuestions ? article.sections.reduce((n, sec) => n + (sec.list?.length ?? 0), 0) : 0;
+  const askedCount = isQuestions ? article.sections.flatMap((sec) => sec.list ?? []).filter((q) => asked.includes(q)).length : 0;
 
   return (
     <div
@@ -998,6 +1198,9 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
 
           if (isClosing) {
             return (
+              <div key={index}>
+                {isQuestions && <OwnQuestions accent={t.accent} soft={t.accentSoft} border={t.cardBorder} />}
+
               <div
                 key={index}
                 style={{
@@ -1044,6 +1247,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                     {p}
                   </p>
                 ))}
+              </div>
               </div>
             );
           }
@@ -1096,6 +1300,53 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                 <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 0" }}>
                   {section.list.map((item, i) => {
                     if (isQuestions) questionNumber += 1;
+                    if (isQuestions) {
+                      const done = asked.includes(item);
+                      return (
+                        <li key={i} style={{ borderTop: i === 0 ? "none" : `1px solid ${t.cardBorder}` }}>
+                          <button
+                            type="button"
+                            onClick={() => toggleAsked(item)}
+                            aria-pressed={done}
+                            style={{
+                              display: "flex",
+                              alignItems: "flex-start",
+                              gap: 14,
+                              width: "100%",
+                              padding: "12px 0",
+                              border: "none",
+                              background: "none",
+                              textAlign: "left",
+                              cursor: "pointer",
+                              fontFamily: SANS,
+                              fontSize: "0.98rem",
+                              lineHeight: 1.6,
+                              color: done ? "#a09382" : t.body,
+                            }}
+                          >
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                flex: "0 0 28px",
+                                height: 28,
+                                borderRadius: "50%",
+                                display: "grid",
+                                placeItems: "center",
+                                background: done ? "#7d815d" : t.accentSoft,
+                                color: done ? "#fff" : t.accent,
+                                fontSize: "0.78rem",
+                                fontWeight: 700,
+                                marginTop: 1,
+                              }}
+                            >
+                              {done ? "✓" : questionNumber}
+                            </span>
+                            <span style={{ textDecoration: done ? "line-through" : "none" }}>{item}</span>
+                          </button>
+                        </li>
+                      );
+                    }
+                    const isReply = isFamily && section.heading === "Handling Questions (and Comments)";
                     return (
                       <li
                         key={i}
@@ -1141,11 +1392,39 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                             }}
                           />
                         )}
-                        <span>{item}</span>
+                        <span style={{ flex: 1 }}>{item}</span>
+                        {isReply && <CopyButton text={item.replace(/^\u201c|\u201d.*$/g, "")} accent={t.accent} />}
                       </li>
                     );
                   })}
                 </ul>
+              )}
+
+              {isFamily && section.heading === "What Helps (to Share With Them)" && section.list && (
+                <ShareListButton title="Ways you can help us right now" items={section.list} />
+              )}
+
+              {isQuestions && section.heading === "Before You Start" && totalQuestions > 0 && (
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4 }}>
+                  <div aria-hidden="true" style={{ flex: 1, height: 6, borderRadius: 999, background: t.accentSoft, overflow: "hidden" }}>
+                    <div style={{ width: `${(askedCount / totalQuestions) * 100}%`, height: "100%", background: "#7d815d", borderRadius: 999 }} />
+                  </div>
+                  <span style={{ fontSize: "0.82rem", fontWeight: 700, color: t.muted, whiteSpace: "nowrap" }}>
+                    {askedCount} of {totalQuestions} answered
+                  </span>
+                  {askedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAsked([]);
+                        writeStringArray(CLINIC_TICKS_KEY, []);
+                      }}
+                      style={{ border: "none", background: "none", padding: 0, color: t.accent, fontFamily: SANS, fontSize: "0.8rem", fontWeight: 700, cursor: "pointer" }}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
               )}
 
               {article.id === "injection-tips" && section.heading === "Before You Begin" && (
