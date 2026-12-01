@@ -7,6 +7,8 @@ export interface ArticleSection {
   heading?: string;
   paragraphs?: string[];
   list?: string[];
+  /** Show as a tap-to-open row with this one-line summary, to keep long articles light. */
+  summary?: string;
 }
 
 export interface Article {
@@ -25,100 +27,100 @@ export const communityArticles: Article[] = [
     image: injectionTipsArt,
     sections: [
       {
+        heading: "Today's Injection",
+        paragraphs: [
+          "Tick off each step as you go. It resets every day. This is the general process for a pen injection, so always follow your medicine leaflet and your clinic's instructions.",
+        ],
+        list: [
+          "If it's kept in the fridge, take it out 20 to 30 minutes early (if your clinic allows it)",
+          "Lay out your medication, a new needle, a wipe or cotton wool, and your sharps bin",
+          "Wash your hands and check the medication name, dose and expiry date",
+          "Attach a new needle, and prime the pen if your clinic showed you how",
+          "Dial or draw up your exact dose, and double-check it",
+          "Clean the skin if advised, and let it dry",
+          "Pinch the skin and insert the needle in one quick, smooth movement",
+          "Inject slowly, then hold for about 10 seconds",
+          "Pull the needle straight out and press gently. Don't rub",
+          "Remove the needle as your pen's instructions show, and put it in the sharps bin",
+        ],
+      },
+      {
+        heading: "Where to Inject",
+        paragraphs: [
+          "Usually the tummy, at least 5cm (two finger-widths) from your belly button, or your thighs if your clinic advises. Swap sides each time so one spot doesn't get sore. Log today's spot below to keep track.",
+        ],
+      },
+      {
         heading: "Know Your Injections",
+        summary: "Under the skin or into a muscle, and what each type is for.",
         paragraphs: [
-          "Most IVF injections go just under the skin (called subcutaneous), usually in the tummy, with a short, thin needle. Some people also have injections into a muscle (intramuscular), which use a longer needle. Your clinic will tell you which you need, and show you how.",
+          "Most IVF injections go just under the skin (subcutaneous) with a short, thin needle. Some people also have injections into a muscle (intramuscular), which use a longer needle. Your clinic will tell you which you need, and show you how.",
         ],
         list: [
-          "Stimulation injections help several eggs grow. They often come as a pre-filled pen, or as powder you mix with liquid.",
-          "Blocker injections stop you releasing eggs too early. They're usually started a few days into stimulation.",
-          "The trigger injection finishes maturing the eggs. It's a single injection at an exact time.",
-          "Progesterone supports the womb lining after transfer. It's often a pessary or gel, but sometimes an injection.",
-        ],
-      },
-      {
-        heading: "Before You Begin",
-        paragraphs: [
-          "If your medication is kept in the fridge, take it out about 20 to 30 minutes before, if your clinic allows it. Cold medication can sting more, and letting it warm up often makes things a little gentler.",
-          "Set yourself up somewhere calm: a clean, well-lit spot with everything laid out, including your medication, a fresh needle, an alcohol wipe or cotton wool, and your sharps bin within reach.",
-        ],
-      },
-      {
-        heading: "Step by Step",
-        paragraphs: [
-          "This is the general process for a pen injection under the skin. Always follow the leaflet and your clinic's instructions, as each medication is a little different.",
-        ],
-        list: [
-          "Wash your hands well and check the medication name, dose and expiry date.",
-          "Attach a new needle and remove its caps. If your pen needs priming (an “air shot”), do it the way your clinic showed you.",
-          "Dial or draw up your exact dose, and double-check it.",
-          "Choose your spot: usually the tummy, at least 5cm (two finger-widths) away from your belly button.",
-          "Clean the skin if your clinic advises it, and let it dry.",
-          "Gently pinch a fold of skin and insert the needle in one quick, smooth movement, at the angle you were shown.",
-          "Press the plunger slowly and steadily. With a pen, keep the needle in for about 10 seconds after the dose counter reaches zero.",
-          "Pull the needle straight out, let go of the skin, and press gently with cotton wool. Don't rub.",
-          "Remove the needle the way your pen's instructions show, and put it straight into your sharps bin.",
-        ],
-      },
-      {
-        heading: "During the Injection",
-        list: [
-          "Rotate injection sites (left and right sides of your tummy, or thighs if advised) to avoid soreness building up in one spot.",
-          "A quick, confident movement as the needle goes in usually hurts less than a slow one.",
-          "Breathe out slowly as you inject. It can help your body relax.",
-          "If you're nervous about needles, ask a partner, friend or family member to help, or watch your clinic's demonstration video beforehand.",
+          "Stimulation: helps several eggs grow. Often a pre-filled pen, or powder you mix with liquid.",
+          "Blocker: stops you releasing eggs too early. Usually started a few days into stimulation.",
+          "Trigger: finishes maturing the eggs. One injection at an exact time.",
+          "Progesterone: supports the womb lining after transfer. Often a pessary or gel, sometimes an injection.",
         ],
       },
       {
         heading: "Making It Hurt Less",
+        summary: "Ice, relaxing, a quick needle and a slow breath out.",
         list: [
-          "Hold an ice pack (wrapped in a cloth) on the spot for a minute beforehand to numb it.",
-          "Let any alcohol on your skin dry fully before injecting, as wet alcohol stings.",
-          "Relax the area. Sitting down, with your shoulders loose, makes a real difference.",
+          "Hold a wrapped ice pack on the spot for a minute beforehand to numb it.",
+          "Let any alcohol on your skin dry fully first, as wet alcohol stings.",
+          "Sit down and relax the area. A quick, confident needle hurts less than a slow one.",
+          "Breathe out slowly as you inject.",
           "Avoid bruised or tender spots, scars and stretch marks.",
-          "Some mixed medications sting more than others. If one stings, injecting slowly can help.",
+          "If you're nervous, ask someone to help, or watch the videos below first.",
         ],
       },
       {
         heading: "Timing & Missed Doses",
+        summary: "Same time each day, and call your clinic if you miss one.",
         list: [
-          "Try to inject at around the same time each day, and set a phone alarm.",
-          "Your trigger injection must be at the exact time your clinic gives you. Set two alarms, and double-check the dose with someone.",
+          "Inject at around the same time each day, and set a phone alarm.",
+          "Your trigger must be at the exact time your clinic gives you. Set two alarms and double-check the dose with someone.",
           "If you miss a dose, inject the wrong amount, or aren't sure, call your clinic straight away. Don't take an extra dose to make up for it.",
-          "Write down the time and dose each day, or tick them off on the Medication page, so you never have to wonder.",
+          "Tick off each dose on the Medication page so you never have to wonder.",
         ],
       },
       {
-        heading: "Storing & Travelling With Medication",
+        heading: "Storing & Travelling",
+        summary: "Fridge or room temperature, cool bags and flying.",
         list: [
-          "Check the leaflet for each medication. Some must be kept in the fridge (between 2 and 8°C) and some are fine at room temperature.",
-          "Never freeze medication, and keep it away from direct heat and sunlight.",
-          "For days out or short trips, use a cool bag with an ice pack, without letting the medication touch the ice pack directly.",
-          "If you're flying, keep medication in your hand luggage and ask your clinic for a letter explaining why you're carrying needles.",
+          "Check each leaflet. Some medication lives in the fridge (2 to 8°C), some at room temperature.",
+          "Never freeze it, and keep it out of heat and direct sunlight.",
+          "For days out, use a cool bag with an ice pack, without the medication touching the ice pack.",
+          "If you're flying, keep medication in your hand luggage and ask your clinic for a letter about carrying needles.",
         ],
       },
       {
-        heading: "Afterwards",
-        paragraphs: [
-          "A little redness, a small bruise or some stinging is normal, and usually fades within a day or two. A cool compress can ease soreness.",
-          "Your clinic or pharmacy will give you a sharps bin. When it's about three-quarters full, close it and return it to where you got it, or ask your local council about a collection. Never put needles in household rubbish.",
+        heading: "Afterwards & Sharps",
+        summary: "What's normal, and how to get rid of needles safely.",
+        list: [
+          "A little redness, a small bruise or some stinging is normal, and usually fades within a day or two.",
+          "A cool compress can ease soreness.",
+          "When your sharps bin is about three-quarters full, close it and return it to your clinic or pharmacy, or ask your council about a collection.",
+          "Never put needles in household rubbish.",
+        ],
+      },
+      {
+        heading: "For Partners",
+        summary: "Simple ways to help with injections.",
+        list: [
+          "Ask how you can help. Some people want their partner to inject, others just want company.",
+          "Learn the steps together at the clinic, or with the videos below.",
+          "Take care of the practical bits: alarms, laying out supplies, emptying the sharps bin.",
+          "Make it a small ritual: a favourite song, a hug, or a cup of tea afterwards.",
         ],
       },
       {
         heading: "When to Get Help",
         list: [
-          "Call your clinic if an injection spot becomes very red, hot, swollen or painful, or you have a high temperature. These can be signs of infection.",
-          "Call your clinic urgently if you have severe tummy pain or bloating, feel very sick, or notice you're weeing much less than usual.",
-          "Call 999 if you have difficulty breathing, swelling of your face or lips, or feel faint, as these can be signs of a serious allergic reaction.",
-        ],
-      },
-      {
-        heading: "For Partners",
-        list: [
-          "Ask how you can help. Some people want their partner to do the injection, others just want company.",
-          "Learn the steps together at the clinic's teaching session, or by watching the videos below.",
-          "Take care of the practical bits: alarms, laying out supplies, and emptying the sharps bin.",
-          "Make injection time a small ritual, like a favourite song, a hug or a cup of tea afterwards.",
+          "Call your clinic if a spot becomes very red, hot, swollen or painful, or you have a high temperature.",
+          "Call your clinic urgently if you have severe tummy pain or bloating, feel very sick, or are weeing much less than usual.",
+          "Call 999 if you have difficulty breathing, swelling of your face or lips, or feel faint.",
         ],
       },
       {

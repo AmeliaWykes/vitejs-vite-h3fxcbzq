@@ -23,14 +23,6 @@ const INJECTION_VIDEOS: VideoItem[] = [
   { label: "PIO Injection", youtubeId: "jr1Y5o7C6a4" },
 ];
 
-const CHECKLIST_ITEMS = [
-  "Wash your hands thoroughly",
-  "Gather all your supplies in one place",
-  "Check the medication name and dose",
-  "Let the medication reach room temperature",
-  "Clean the injection site with an alcohol wipe",
-  "Have your sharps container within reach",
-];
 
 const SITE_OPTIONS = [
   { id: "left-stomach", label: "Left stomach" },
@@ -87,7 +79,7 @@ function saveSiteLog(log: SiteLogEntry[]) {
   }
 }
 
-function InjectionChecklist() {
+function InjectionChecklist({ items }: { items: string[] }) {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -102,118 +94,85 @@ function InjectionChecklist() {
     });
   };
 
-  const completedCount = CHECKLIST_ITEMS.filter((item) => checked[item]).length;
-  const total = CHECKLIST_ITEMS.length;
+  const completedCount = items.filter((item) => checked[item]).length;
+  const total = items.length;
   const allDone = completedCount === total;
 
   return (
-    <div
-      style={{
-        background: "linear-gradient(135deg, #fdf8ee 0%, #f6ecd9 100%)",
-        border: "1px solid #e3cfa0",
-        borderRadius: "18px",
-        padding: "20px 18px",
-        margin: "20px 0",
-        boxShadow: "0 2px 10px rgba(212, 168, 87, 0.12)",
-      }}
-    >
-      <div
-        style={{
-          fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
-          fontSize: "0.95rem",
-          fontWeight: 600,
-          color: "#8a6a2f",
-          marginBottom: "12px",
-          letterSpacing: "0.02em",
-        }}
-      >
-        Today's Checklist
+    <div style={{ marginTop: 4 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+        <div aria-hidden="true" style={{ flex: 1, height: 6, borderRadius: 999, background: "#f3e7da", overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${(completedCount / total) * 100}%`, background: "#7d815d", borderRadius: 999, transition: "width 0.3s ease" }} />
+        </div>
+        <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#766858", whiteSpace: "nowrap" }}>
+          {completedCount} of {total}
+        </span>
       </div>
 
-      <div
-        style={{
-          height: "6px",
-          borderRadius: "999px",
-          background: "#efe2c4",
-          overflow: "hidden",
-          marginBottom: "16px",
-        }}
-      >
-        <div
-          style={{
-            height: "100%",
-            width: `${(completedCount / total) * 100}%`,
-            background: "linear-gradient(90deg, #d4a857, #c99a3e)",
-            transition: "width 0.3s ease",
-          }}
-        />
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        {CHECKLIST_ITEMS.map((item) => {
+      <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        {items.map((item, i) => {
           const isChecked = !!checked[item];
           return (
-            <button
-              key={item}
-              onClick={() => toggleItem(item)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-                background: "none",
-                border: "none",
-                padding: 0,
-                cursor: "pointer",
-                textAlign: "left",
-                fontFamily: "'Nunito Sans', ui-sans-serif, system-ui, sans-serif",
-              }}
-            >
-              <span
+            <li key={item} style={{ borderTop: i === 0 ? "none" : "1px solid rgba(125,129,93,0.14)" }}>
+              <button
+                type="button"
+                onClick={() => toggleItem(item)}
+                aria-pressed={isChecked}
                 style={{
-                  flexShrink: 0,
-                  width: "22px",
-                  height: "22px",
-                  borderRadius: "50%",
-                  border: isChecked ? "none" : "2px solid #d4a857",
-                  background: isChecked
-                    ? "linear-gradient(135deg, #d4a857, #c99a3e)"
-                    : "transparent",
                   display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#fffaf1",
-                  fontSize: "0.75rem",
+                  alignItems: "flex-start",
+                  gap: 12,
+                  width: "100%",
+                  padding: "11px 0",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  textAlign: "left",
+                  fontFamily: SANS,
+                  fontSize: "0.97rem",
+                  lineHeight: 1.5,
+                  color: isChecked ? "#a09382" : "#4a3f33",
                 }}
               >
-                {isChecked ? "✓" : ""}
-              </span>
-              <span
-                style={{
-                  fontSize: "0.92rem",
-                  color: isChecked ? "#a69878" : "#4a4232",
-                  fontStyle: isChecked ? "italic" : "normal",
-                  textDecoration: isChecked ? "line-through" : "none",
-                }}
-              >
-                {item}
-              </span>
-            </button>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    flex: "0 0 26px",
+                    height: 26,
+                    borderRadius: "50%",
+                    display: "grid",
+                    placeItems: "center",
+                    background: isChecked ? "#7d815d" : "#f3e7da",
+                    color: isChecked ? "#fff" : "#9f6d47",
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                  }}
+                >
+                  {isChecked ? "✓" : i + 1}
+                </span>
+                <span style={{ paddingTop: 2, textDecoration: isChecked ? "line-through" : "none" }}>{item}</span>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
-      <div
-        style={{
-          marginTop: "16px",
-          textAlign: "center",
-          fontSize: "0.85rem",
-          color: allDone ? "#a8475a" : "#8a7a5a",
-          fontStyle: "italic",
-        }}
-      >
-        {allDone
-          ? "✦ All set — you're ready when you are ✦"
-          : `${completedCount} of ${total} complete`}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
+        <span style={{ fontSize: "0.88rem", fontWeight: 700, color: allDone ? "#5f6544" : "#a09382" }}>
+          {allDone ? "All done. Well done you 💛" : ""}
+        </span>
+        {completedCount > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setChecked({});
+              saveChecklistState({});
+            }}
+            style={{ border: "none", background: "none", padding: 0, fontFamily: SANS, fontSize: "0.82rem", fontWeight: 700, color: "#9f6d47", cursor: "pointer" }}
+          >
+            Start again
+          </button>
+        )}
       </div>
     </div>
   );
@@ -1075,6 +1034,8 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
   const lastIndex = article.sections.length - 1;
 
   let questionNumber = 0;
+  const [openSections, setOpenSections] = useState<number[]>([]);
+  const isStepChecklist = (heading?: string) => article.id === "injection-tips" && heading === "Today's Injection";
   const [asked, setAsked] = useState<string[]>(() => (isQuestions ? readStringArray(CLINIC_TICKS_KEY) : []));
   const toggleAsked = (q: string) => {
     const next = asked.includes(q) ? asked.filter((x) => x !== q) : [...asked, q];
@@ -1196,6 +1157,77 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
         {article.sections.map((section, index) => {
           const isClosing = index === lastIndex && !section.list && index > 0 && !isTWW;
 
+          if (section.summary) {
+            const isOpen = openSections.includes(index);
+            const prevIsSummary = Boolean(article.sections[index - 1]?.summary);
+            const nextIsSummary = Boolean(article.sections[index + 1]?.summary);
+            return (
+              <div key={index}>
+                {!prevIsSummary && (
+                  <h2 style={{ fontFamily: DISPLAY, fontSize: "1.2rem", fontWeight: 600, color: t.heading, margin: "26px 4px 10px" }}>
+                    Good to know
+                  </h2>
+                )}
+                <section
+                  style={{
+                    background: "rgba(255,255,255,0.7)",
+                    border: `1px solid ${t.cardBorder}`,
+                    borderRadius: 20,
+                    marginBottom: nextIsSummary ? 10 : 18,
+                    overflow: "hidden",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenSections((prev) => (prev.includes(index) ? prev.filter((x) => x !== index) : [...prev, index]))}
+                    aria-expanded={isOpen}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 12,
+                      width: "100%",
+                      padding: "14px 18px",
+                      border: "none",
+                      background: "none",
+                      textAlign: "left",
+                      cursor: "pointer",
+                      fontFamily: SANS,
+                    }}
+                  >
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: "block", fontFamily: DISPLAY, fontSize: "1.05rem", fontWeight: 600, color: t.heading }}>
+                        {section.heading}
+                      </span>
+                      <span style={{ display: "block", marginTop: 2, fontSize: "0.88rem", lineHeight: 1.45, color: t.muted }}>{section.summary}</span>
+                    </span>
+                    <span aria-hidden="true" style={{ color: t.accent, fontSize: "1.1rem", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}>
+                      ⌄
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div style={{ padding: "0 18px 16px" }}>
+                      {section.paragraphs?.map((para, i) => (
+                        <p key={i} style={{ fontSize: "0.96rem", lineHeight: 1.7, margin: "0 0 10px", color: t.body }}>
+                          {para}
+                        </p>
+                      ))}
+                      {section.list && (
+                        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                          {section.list.map((item, i) => (
+                            <li key={i} style={{ display: "flex", gap: 12, padding: "7px 0", fontSize: "0.96rem", lineHeight: 1.6, color: t.body }}>
+                              <span aria-hidden="true" style={{ flex: "0 0 7px", height: 7, borderRadius: "50%", background: t.accent, opacity: 0.7, marginTop: 9 }} />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </section>
+              </div>
+            );
+          }
+
           if (isClosing) {
             return (
               <div key={index}>
@@ -1273,7 +1305,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                   color: t.accent,
                 }}
               >
-                {String(index + 1).padStart(2, "0")}
+                {String(article.sections.slice(0, index + 1).filter((sec) => !sec.summary).length).padStart(2, "0")}
               </p>
               {section.heading && (
                 <h2
@@ -1296,7 +1328,9 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                 </p>
               ))}
 
-              {section.list && (
+              {section.list && isStepChecklist(section.heading) && <InjectionChecklist items={section.list} />}
+
+              {section.list && !isStepChecklist(section.heading) && (
                 <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 0" }}>
                   {section.list.map((item, i) => {
                     if (isQuestions) questionNumber += 1;
@@ -1347,7 +1381,6 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                       );
                     }
                     const isReply = isFamily && section.heading === "Handling Questions (and Comments)";
-                    const isNumbered = article.id === "injection-tips" && section.heading === "Step by Step";
                     return (
                       <li
                         key={i}
@@ -1362,7 +1395,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                           color: t.body,
                         }}
                       >
-                        {isQuestions || isNumbered ? (
+                        {isQuestions ? (
                           <span
                             aria-hidden="true"
                             style={{
@@ -1378,7 +1411,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                               marginTop: 1,
                             }}
                           >
-                            {isNumbered ? i + 1 : questionNumber}
+                            {questionNumber}
                           </span>
                         ) : (
                           <span
@@ -1428,13 +1461,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                 </div>
               )}
 
-              {article.id === "injection-tips" && section.heading === "Before You Begin" && (
-                <InjectionChecklist />
-              )}
-
-              {article.id === "injection-tips" && section.heading === "During the Injection" && (
-                <SiteRotationTracker />
-              )}
+              {article.id === "injection-tips" && section.heading === "Where to Inject" && <SiteRotationTracker />}
 
               {isTWW && section.heading === "Things That Might Help" && <TwwChecklist />}
 
