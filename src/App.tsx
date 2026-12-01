@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormEvent } from "react";
 
 import BottomNav from "./components/BottomNav";
@@ -20,6 +20,7 @@ import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap from './components/JourneyMap';
+import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
 import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
@@ -355,6 +356,44 @@ function currentCycleDay(cycleDay: string, setOn: string): { cycleDay: string; c
   now.setHours(0, 0, 0, 0);
   const days = Math.max(0, Math.round((now.getTime() - then.getTime()) / 86400000));
   return { cycleDay: String(base + days), cycleDaySetOn: todayKey() };
+}
+
+
+function UpcomingCard({
+  art,
+  tint,
+  eyebrow,
+  linkLabel,
+  onLink,
+  children,
+}: {
+  art: ReactNode;
+  tint: string;
+  eyebrow: string;
+  linkLabel: string;
+  onLink: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <section className="home-card upcoming-card" aria-label={eyebrow}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+        <span style={{ width: 42, height: 42, borderRadius: 14, background: tint, display: "grid", placeItems: "center", flexShrink: 0 }}>
+          {art}
+        </span>
+        <span style={{ flex: 1, fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9f6d47" }}>
+          {eyebrow}
+        </span>
+        <button
+          type="button"
+          onClick={onLink}
+          style={{ border: "none", background: "none", padding: 0, font: "inherit", fontSize: "0.82rem", fontWeight: 700, color: "#6c7150", cursor: "pointer", whiteSpace: "nowrap" }}
+        >
+          {linkLabel} →
+        </button>
+      </div>
+      {children}
+    </section>
+  );
 }
 
 function getGreeting(): string {
@@ -1573,109 +1612,25 @@ export default function App() {
 
 
       <div className="home-grid">
-        <div className="home-card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "13px",
-              marginBottom: "20px",
-            }}
-          >
-            <span
-              className="card-icon sage"
-              aria-hidden="true"
-              style={{ marginBottom: 0 }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M8.2 4.5a4 4 0 0 1 5.6 0l5.7 5.7a4 4 0 0 1-5.7 5.6l-5.6-5.6a4 4 0 0 1 0-5.7Z" />
-                <path d="m10.8 12.8 5.7-5.7" />
-              </svg>
-            </span>
-            <h3 style={{ margin: 0, lineHeight: 1.2 }}>Upcoming Medication</h3>
-          </div>
-
+        <UpcomingCard
+          art={<CapsuleArt />}
+          tint="#eef0e3"
+          eyebrow="Next dose"
+          linkLabel={medicationCount > 0 ? "See all" : "Add"}
+          onLink={() => navigate("medication")}
+        >
           <HomeMedicationSummary />
+        </UpcomingCard>
 
-          <button
-            type="button"
-            className="card-link"
-            onClick={() => navigate("medication")}
-            style={{
-              appearance: "none",
-              WebkitAppearance: "none",
-              background: "none",
-              border: 0,
-              padding: 0,
-              font: "inherit",
-              color: "#6c7150",
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            {medicationCount > 0 ? "View schedule →" : "Get started →"}
-          </button>
-        </div>
-
-        <div className="home-card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "13px",
-              marginBottom: "20px",
-            }}
-          >
-            <span
-              className="card-icon"
-              aria-hidden="true"
-              style={{ marginBottom: 0, color: "#9f6d47" }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="3.5" y="5.5" width="17" height="15" rx="2" />
-                <path d="M8 3v5M16 3v5M3.5 10h17" />
-              </svg>
-            </span>
-            <h3 style={{ margin: 0, lineHeight: 1.2 }}>
-              Upcoming Appointments
-            </h3>
-          </div>
-
+        <UpcomingCard
+          art={<CalendarHeartArt />}
+          tint="#fbeff0"
+          eyebrow="Next appointment"
+          linkLabel="See all"
+          onLink={() => navigate("appointments")}
+        >
           <HomeAppointmentSummary />
-
-          <button
-            type="button"
-            className="card-link"
-            onClick={() => navigate("appointments")}
-            style={{
-              appearance: "none",
-              WebkitAppearance: "none",
-              background: "none",
-              border: 0,
-              padding: 0,
-              font: "inherit",
-              color: "#6c7150",
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            View appointments →
-          </button>
-        </div>
+        </UpcomingCard>
       </div>
 
       <HomeWeekCalendar

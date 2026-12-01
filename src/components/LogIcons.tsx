@@ -35,3 +35,30 @@ export function MiniTest({ result, color, size = 9 }: { result: 'Positive' | 'Ne
   );
 }
 
+
+/** A soft two-tone capsule, for medication. */
+export function CapsuleArt({ size = 30 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <g transform="rotate(-40 16 16)">
+        <rect x="5" y="11" width="22" height="10" rx="5" fill="#fffdf9" stroke="#8f9b5d" strokeWidth="1.4" />
+        <path d="M16 11h6a5 5 0 0 1 0 10h-6z" fill="#a4a883" />
+        <rect x="8" y="13.2" width="5" height="1.6" rx="0.8" fill="#e7ead9" />
+      </g>
+      <path d="M26.5 4.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#c99a74" />
+    </svg>
+  );
+}
+
+/** A little calendar page with a heart, for appointments. */
+export function CalendarHeartArt({ size = 30 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="5" y="7" width="22" height="20" rx="4.5" fill="#fffdf9" stroke="#c98fa0" strokeWidth="1.4" />
+      <path d="M5 11.5a4.5 4.5 0 0 1 4.5-4.5h13a4.5 4.5 0 0 1 4.5 4.5V13H5z" fill="#e3b9c3" />
+      <rect x="10" y="4.5" width="2.4" height="5" rx="1.2" fill="#b9788a" />
+      <rect x="19.6" y="4.5" width="2.4" height="5" rx="1.2" fill="#b9788a" />
+      <path d="M16 23.5s-4-2.5-4-5.4a2.2 2.2 0 0 1 4-1.3 2.2 2.2 0 0 1 4 1.3c0 2.9-4 5.4-4 5.4z" fill="#d77b8f" />
+    </svg>
+  );
+}

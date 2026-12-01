@@ -720,51 +720,40 @@ export default function HomeMedicationSummary({
     <div style={{ width: "100%", color: "#33291f" }}>
       {nextDose && timeParts ? (
         <>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-              aria-hidden="true"
-              style={{
-                flex: "0 0 54px",
-                height: 58,
-                borderRadius: 16,
-                background: "#eef0e3",
-                color: "#4f5a2f",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                lineHeight: 1.05,
-              }}
-            >
-              <span style={{ fontSize: "1.1rem", fontWeight: 800 }}>{timeParts.main}</span>
-              <span style={{ fontSize: "0.68rem", fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase" }}>{timeParts.ampm}</span>
-            </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <p style={{ margin: 0, fontFamily: "'Lora', Georgia, serif", fontSize: "1.05rem", fontWeight: 600, lineHeight: 1.3 }}>
-                {nextDose.name}
-              </p>
-              {(nextDose.dose || nextDose.route) && (
-                <p style={{ margin: "3px 0 0", fontSize: "0.85rem", color: "#766858" }}>
-                  {[nextDose.dose, nextDose.route].filter(Boolean).join(" · ")}
-                </p>
-              )}
-              <p style={{ margin: "2px 0 0", fontSize: "0.82rem", fontWeight: 700, color: "#6c7150" }}>
-                {getDateLabel(nextDose.date, now)}
-              </p>
-            </div>
-          </div>
+          <p style={{ margin: 0, fontFamily: "'Lora', Georgia, serif", fontSize: "1.3rem", fontWeight: 600, lineHeight: 1.25, color: "#33291f" }}>
+            {nextDose.name}
+          </p>
+          {(nextDose.dose || nextDose.route) && (
+            <p style={{ margin: "3px 0 0", fontSize: "0.9rem", color: "#766858" }}>
+              {[nextDose.dose, nextDose.route].filter(Boolean).join(" · ")}
+            </p>
+          )}
 
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, paddingTop: 12, borderTop: "1px solid rgba(125,129,93,0.12)" }}>
-            <span style={{ padding: "4px 11px", borderRadius: 999, background: timingTone.bg, color: timingTone.ink, fontSize: "0.78rem", fontWeight: 800, whiteSpace: "nowrap" }}>
-              {timing}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 12 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 999, background: "#f8f4ec", color: "#33291f", fontSize: "0.82rem", fontWeight: 800 }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7d815d" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7.5V12l3 2" />
+              </svg>
+              {timeParts.main}{timeParts.ampm} · {getDateLabel(nextDose.date, now)}
             </span>
+            {timing !== "Next dose" && (
+              <span style={{ padding: "5px 12px", borderRadius: 999, background: timingTone.bg, color: timingTone.ink, fontSize: "0.82rem", fontWeight: 800 }}>
+                {timing}
+              </span>
+            )}
           </div>
 
-          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-            <button type="button" onPointerDown={stopPointerEvent} onClick={(event) => updateDoseStatus(event, "taken")} style={pill(true)}>
-              Taken
+          <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 14 }}>
+            <button type="button" onPointerDown={stopPointerEvent} onClick={(event) => updateDoseStatus(event, "taken")} style={{ ...pill(true), flex: "0 0 auto", padding: "10px 20px", background: "#6c7150" }}>
+              ✓ Mark as taken
             </button>
-            <button type="button" onPointerDown={stopPointerEvent} onClick={(event) => updateDoseStatus(event, "skipped")} style={pill(false)}>
+            <button
+              type="button"
+              onPointerDown={stopPointerEvent}
+              onClick={(event) => updateDoseStatus(event, "skipped")}
+              style={{ border: "none", background: "none", padding: 0, fontFamily: "inherit", fontSize: "0.88rem", fontWeight: 700, color: "#a09382", cursor: "pointer" }}
+            >
               Skip
             </button>
           </div>
@@ -798,7 +787,7 @@ export default function HomeMedicationSummary({
         </>
       ) : (
         <div>
-          <p style={{ margin: 0, fontFamily: "'Lora', Georgia, serif", fontSize: "1.05rem", fontWeight: 600 }}>No upcoming dose</p>
+          <p style={{ margin: 0, fontFamily: "'Lora', Georgia, serif", fontSize: "1.1rem", fontWeight: 600 }}>No doses scheduled</p>
           <p style={{ margin: "6px 0 0", fontSize: "0.9rem", lineHeight: 1.5, color: "#766858" }}>
             Add your medication schedule and your next dose will show here.
           </p>

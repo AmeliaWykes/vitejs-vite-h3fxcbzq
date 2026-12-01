@@ -115,22 +115,6 @@ function appointmentTimestamp(
   ).getTime();
 }
 
-function formatDate(dateValue: string): string {
-  const [year, month, day] = dateValue.split("-").map(Number);
-
-  if (!year || !month || !day) {
-    return dateValue;
-  }
-
-  const date = new Date(year, month - 1, day);
-
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(date);
-}
-
 function formatTime(timeValue: string): string {
   const [hours, minutes] = timeValue.split(":").map(Number);
 
@@ -209,8 +193,8 @@ export default function HomeAppointmentSummary() {
       <div className="home-appointment-summary">
         <style>{summaryStyles}</style>
 
-        <p className="home-appointment-summary__title">
-          No upcoming appointments
+        <p className="home-appointment-summary__title" style={{ fontSize: "1.1rem" }}>
+          Nothing booked yet
         </p>
 
         <p className="home-appointment-summary__empty">
@@ -232,61 +216,45 @@ export default function HomeAppointmentSummary() {
     <div className="home-appointment-summary">
       <style>{summaryStyles}</style>
 
-      <div className="home-appointment-summary__row">
-        <div className="home-appointment-summary__badge" aria-hidden="true">
-          <span className="home-appointment-summary__badge-day">{d}</span>
-          <span className="home-appointment-summary__badge-month">
-            {apptDate.toLocaleDateString("en-GB", { month: "short" })}
-          </span>
-        </div>
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <p className="home-appointment-summary__title">{nextAppointment.type}</p>
-          <p className="home-appointment-summary__meta">
-            {formatDate(nextAppointment.date)}
-            {nextAppointment.time ? ` · ${formatTime(nextAppointment.time)}` : ""}
-          </p>
-          {nextAppointment.clinic && (
-            <p className="home-appointment-summary__clinic">{nextAppointment.clinic}</p>
-          )}
-        </div>
+      <p className="home-appointment-summary__title">{nextAppointment.type}</p>
+      {nextAppointment.clinic && <p className="home-appointment-summary__clinic">{nextAppointment.clinic}</p>}
+
+      <div className="home-appointment-summary__chips">
+        <span className="home-appointment-summary__chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b9788a" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+            <path d="M8 3v4M16 3v4M3.5 10h17" />
+          </svg>
+          {apptDate.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
+          {nextAppointment.time ? ` · ${formatTime(nextAppointment.time)}` : ""}
+        </span>
+        <span className="home-appointment-summary__when">{when}</span>
       </div>
 
-      <div className="home-appointment-summary__footer">
-        <span className="home-appointment-summary__when">{when}</span>
-        {additionalCount > 0 && (
-          <span className="home-appointment-summary__additional">
-            +{additionalCount} more {additionalCount === 1 ? "appointment" : "appointments"}
-          </span>
-        )}
-      </div>
+      {additionalCount > 0 && (
+        <p className="home-appointment-summary__additional">
+          +{additionalCount} more {additionalCount === 1 ? "appointment" : "appointments"} coming up
+        </p>
+      )}
     </div>
   );
 }
 
 const summaryStyles = `
   .home-appointment-summary { width: 100%; color: #33291f; text-align: left; }
-  .home-appointment-summary__row { display: flex; align-items: center; gap: 14px; }
-  .home-appointment-summary__badge {
-    flex: 0 0 54px; height: 58px; border-radius: 16px;
-    background: #fbeff0; color: #9a5560;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
-  }
-  .home-appointment-summary__badge-day { font-size: 1.35rem; font-weight: 800; }
-  .home-appointment-summary__badge-month { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
   .home-appointment-summary__title {
     margin: 0; color: #33291f; font-family: "Lora", Georgia, serif;
-    font-size: 1.05rem; font-weight: 600; line-height: 1.3;
+    font-size: 1.3rem; font-weight: 600; line-height: 1.25;
   }
-  .home-appointment-summary__meta { margin: 3px 0 0; color: #766858; font-size: 0.85rem; line-height: 1.4; }
-  .home-appointment-summary__clinic { margin: 2px 0 0; color: #9a5560; font-size: 0.82rem; font-weight: 700; }
-  .home-appointment-summary__footer {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(125, 129, 93, 0.12);
+  .home-appointment-summary__clinic { margin: 3px 0 0; color: #766858; font-size: 0.9rem; }
+  .home-appointment-summary__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .home-appointment-summary__chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+    background: #f8f4ec; color: #33291f; font-size: 0.82rem; font-weight: 800;
   }
   .home-appointment-summary__when {
-    padding: 4px 11px; border-radius: 999px; background: #f8f4ec;
-    color: #766858; font-size: 0.78rem; font-weight: 800;
+    padding: 5px 12px; border-radius: 999px; background: #fbeff0; color: #9a5560; font-size: 0.82rem; font-weight: 800;
   }
-  .home-appointment-summary__additional { color: #a09382; font-size: 0.78rem; font-weight: 700; }
-  .home-appointment-summary__empty { margin: 6px 0 0; color: #766858; font-size: 0.9rem; line-height: 1.5; }
+  .home-appointment-summary__additional { margin: 12px 0 0; color: #a09382; font-size: 0.82rem; font-weight: 700; }
+  .home-appointment-summary__empty { margin: 4px 0 0; color: #766858; font-size: 0.92rem; line-height: 1.5; }
 `;
