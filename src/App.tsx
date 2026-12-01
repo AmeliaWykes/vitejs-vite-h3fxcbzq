@@ -236,6 +236,22 @@ const HOME_STYLES = `
     box-shadow: 0 6px 16px -10px rgba(51, 41, 31, 0.4);
   }
   .home-v2 .header-mark svg { width: 22px; height: 22px; }
+  .home-v2 .me-button {
+    flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    margin-top: 2px; padding: 0; background: none; border: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .home-v2 .me-avatar {
+    width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(145deg, #858a63, #5f6447); color: #fbf8f2;
+    font-family: "DM Serif Text", Georgia, serif; font-size: 1.45rem; line-height: 1;
+    box-shadow: 0 0 0 3px #fffdf9, 0 0 0 4px rgba(125, 129, 93, 0.35), 0 10px 20px -10px rgba(51, 41, 31, 0.55);
+    transition: transform 0.15s ease;
+  }
+  .home-v2 .me-avatar svg { width: 24px; height: 24px; }
+  .home-v2 .me-button:active .me-avatar { transform: scale(0.94); }
+  .home-v2 .me-button:focus-visible .me-avatar { outline: 2px solid #b5636f; outline-offset: 4px; }
+  .home-v2 .me-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; color: #5f6447; }
 
   .home-v2 .home-stack > * { margin-bottom: 16px; }
   .home-v2 .home-stack > *:last-child { margin-bottom: 0; }
@@ -1706,27 +1722,21 @@ export default function App() {
       </div>
       <button
         type="button"
-        className="header-mark"
+        className="me-button"
         onClick={() => navigate("about")}
-        aria-label="Go to About Me"
-        style={{
-          background: "transparent",
-          border: "none",
-          padding: 0,
-          cursor: "pointer",
-        }}
+        aria-label="Go to About me"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="8" r="3.2" />
-          <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
-        </svg>
+        <span className="me-avatar" aria-hidden="true">
+          {profile.preferredName?.trim() ? (
+            profile.preferredName.trim().charAt(0).toUpperCase()
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="8" r="3.2" />
+              <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+            </svg>
+          )}
+        </span>
+        <span className="me-label">About me</span>
       </button>
     </header>
 
