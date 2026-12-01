@@ -1,6 +1,7 @@
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
 } from 'react';
@@ -1314,6 +1315,122 @@ function ComingUp({ appointments, onOpenDate }: { appointments: Appointment[]; o
   );
 }
 
+
+const SEVERITY_LABEL: Record<string, string> = { MILD: 'mild', MODERATE: 'moderate', SEVERE: 'severe' };
+
+function DaySummary({
+  date,
+  log,
+  symptoms,
+  onEdit,
+}: {
+  date: Date;
+  log: DailyLog | undefined;
+  symptoms: { name: string; severity: string }[];
+  onEdit: () => void;
+}) {
+  type Tag = { icon: React.ReactNode; text: string; bg: string; ink: string };
+  const tags: Tag[] = [];
+  const sage = { bg: '#eef0e3', ink: '#4f5a2f' };
+  const pink = { bg: '#fbeff0', ink: '#9a5560' };
+  const blue = { bg: '#eef3f8', ink: '#4f6f8f' };
+  const sand = { bg: '#f6ead9', ink: '#86684a' };
+
+  if (log?.sexualActivity === 'Unprotected') tags.push({ icon: <MiniHeart size={12} />, text: 'Unprotected', ...pink });
+  if (log?.sexualActivity === 'Protected') tags.push({ icon: <MiniShield size={12} />, text: 'Protected', ...blue });
+  if (log?.bbt) tags.push({ icon: '🌡', text: `${log.bbt}°${log.bbtUnit === 'F' ? 'F' : 'C'}`, ...sand });
+  if (log?.cervicalMucus) tags.push({ icon: '💧', text: log.cervicalMucus, ...blue });
+  if (log?.flowSpotting) tags.push({ icon: '🩸', text: `${log.flowSpotting}${log.flowColor ? `, ${log.flowColor.toLowerCase()}` : ''}`, ...pink });
+  else if (log?.flowColor) tags.push({ icon: '🩸', text: log.flowColor, ...pink });
+  symptoms.forEach((sy) =>
+    tags.push({ icon: '•', text: `${sy.name}${SEVERITY_LABEL[sy.severity] ? ` (${SEVERITY_LABEL[sy.severity]})` : ''}`, ...sage }),
+  );
+  (log?.supplements ?? []).forEach((sup) => tags.push({ icon: '💊', text: sup, ...sage }));
+  if (log?.mood) tags.push({ icon: '☺', text: `Mood: ${log.mood === 'Struggling' ? 'Hard day' : log.mood}`, ...sand });
+
+  const tests = [
+    log?.ovulationTest || log?.ovulationTestPhoto
+      ? { label: 'Ovulation test', result: log?.ovulationTest, photo: log?.ovulationTestPhoto, color: '#4f6f8f', soft: '#eef3f8' }
+      : null,
+    log?.pregnancyTest || log?.pregnancyTestPhoto
+      ? { label: 'Pregnancy test', result: log?.pregnancyTest, photo: log?.pregnancyTestPhoto, color: '#9a5560', soft: '#fbeff0' }
+      : null,
+  ].filter(Boolean) as { label: string; result?: string; photo?: string; color: string; soft: string }[];
+
+  const note = log?.notes?.trim() || log?.moodNote?.trim();
+  if (tags.length === 0 && tests.length === 0 && !note) return null;
+
+  return (
+    <section
+      aria-label={`Your log for ${format(date, 'd MMMM')}`}
+      style={{
+        marginTop: 16,
+        padding: '18px 18px 16px',
+        border: '1px solid rgba(125,129,93,0.16)',
+        borderRadius: 24,
+        background: 'rgba(255,253,249,0.9)',
+        boxShadow: '0 8px 24px -18px rgba(51,41,31,0.35)',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+        <div>
+          <p style={{ margin: '0 0 3px', fontSize: 11.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#9f6d47' }}>
+            Your log
+          </p>
+          <h3 style={{ margin: 0, fontFamily: "'Lora', serif", fontSize: 19, fontWeight: 600, color: '#33291f' }}>
+            {isSameDay(date, new Date()) ? 'Today' : format(date, 'EEEE d MMMM')}
+          </h3>
+        </div>
+        <button
+          type="button"
+          onClick={onEdit}
+          style={{ flexShrink: 0, padding: '7px 14px', borderRadius: 999, border: '1px solid rgba(125,129,93,0.3)', background: '#fffdf9', color: '#33291f', fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
+        >
+          Edit
+        </button>
+      </div>
+
+      {tags.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {tags.map((t, i) => (
+            <span
+              key={i}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 999, background: t.bg, color: t.ink, fontSize: 12.5, fontWeight: 700 }}
+            >
+              <span aria-hidden="true" style={{ display: 'inline-flex', fontSize: 12 }}>{t.icon}</span>
+              {t.text}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {tests.map((t) => (
+        <div key={t.label} style={{ marginTop: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#33291f' }}>{t.label}</span>
+            {t.result && (
+              <span style={{ padding: '3px 10px', borderRadius: 999, background: t.soft, color: t.color, fontSize: 12, fontWeight: 700 }}>{t.result}</span>
+            )}
+          </div>
+          {t.photo && (
+            <img
+              src={t.photo}
+              alt={`${t.label} result lines`}
+              style={{ display: 'block', width: '100%', aspectRatio: `${STRIP_RATIO} / 1`, objectFit: 'cover', borderRadius: 12, border: '1px solid rgba(125,129,93,0.16)' }}
+            />
+          )}
+        </div>
+      ))}
+
+      {note && (
+        <p style={{ margin: '12px 0 0', padding: '10px 12px', borderRadius: 14, background: '#f8f4ec', fontFamily: "'Lora', serif", fontStyle: 'italic', fontSize: 14, lineHeight: 1.55, color: '#4a3f33' }}>
+          {note}
+        </p>
+      )}
+    </section>
+  );
+}
+
 type CalendarPageProps = {
   initialSelectedDateKey?: string;
 };
@@ -1488,7 +1605,22 @@ useEffect(() => {
     triggerOtherText?: string;
   };
 
-  const [symptomLogs, setSymptomLogs] = useState<SymptomLogEntry[]>([]);
+  const [symptomLogs, setSymptomLogs] = useState<SymptomLogEntry[]>(() => {
+    try {
+      const raw = localStorage.getItem('ivf-symptom-logs');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('ivf-symptom-logs', JSON.stringify(symptomLogs));
+    } catch {
+      /* storage full or unavailable */
+    }
+  }, [symptomLogs]);
   const activeSymptom = allSymptoms.find(s => s.id === activeSymptomId);
 
 
@@ -1621,7 +1753,7 @@ const toggleSupplement = (opt: string) => {
 
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsSheetOpen(false);
+        closeDailyLogRef.current();
       }
     };
 
@@ -1937,6 +2069,13 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
     setIsSheetOpen(false);
   }
   
+  /** Closing the daily log (tap outside, ✕ or Escape) saves it, so nothing is lost by accident. */
+  function closeDailyLog() {
+    if (saveDailyLog(selectedDate)) setIsSheetOpen(false);
+  }
+  const closeDailyLogRef = useRef(closeDailyLog);
+  closeDailyLogRef.current = closeDailyLog;
+
   function saveDailyLog(dateToSave: Date): boolean {
     const key = getDateKey(dateToSave);
     const existingLog = readDailyLogs()[key];
@@ -2188,6 +2327,17 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         </div>
         )}
 
+        {view !== 'day' && !isSheetOpen && (
+          <DaySummary
+            date={selectedDate}
+            log={dailyLogs[getDateKey(selectedDate)]}
+            symptoms={symptomLogs
+              .filter((l) => l.date === getDateKey(selectedDate))
+              .map((l) => ({ name: allSymptoms.find((x) => x.id === l.symptomId)?.name ?? l.symptomId, severity: l.severity }))}
+            onEdit={() => setIsSheetOpen(true)}
+          />
+        )}
+
         {view !== 'day' && <ComingUp appointments={appointments} onOpenDate={(d) => selectDay(d)} />}
 
         {/* Agenda for the selected day (Day view) */}
@@ -2315,7 +2465,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       {isSheetOpen && (
         <div
           style={styles.backdrop}
-          onClick={() => setIsSheetOpen(false)}
+          onClick={() => closeDailyLog()}
           role="presentation"
         >
           <div
@@ -2436,7 +2586,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
 
   <button
     type="button"
-    onClick={() => setIsSheetOpen(false)}
+    onClick={() => closeDailyLog()}
     aria-label="Close day overview"
     style={{
       width: 36,
