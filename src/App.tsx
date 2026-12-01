@@ -25,6 +25,7 @@ import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
 import SharingPage, { NotShared } from "./components/SharingPage";
+import ReminderCard from "./components/ReminderCard";
 import { canSee, isPartnerMode, onRemoteChange, useSync } from "./lib/sync";
 
 type Page =
@@ -2243,7 +2244,11 @@ export default function App() {
 
         {currentPage === "medication" && (
           <section className="medication-page" aria-label="Medication">
-            {show("medication") ? <MedicationTracker /> : <NotShared what="their medication" name={sharerName} />}
+            {show("medication") ? (
+              <MedicationTracker reminderSlot={<ReminderCard onSetUpAccount={() => navigate("sharing")} />} />
+            ) : (
+              <NotShared what="their medication" name={sharerName} />
+            )}
           </section>
         )}
         {currentPage === "calendar" && (

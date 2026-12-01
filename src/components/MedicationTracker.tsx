@@ -1,3 +1,4 @@
+import type React from 'react';
 import { DateField, TimeField } from './Pickers';
 import {
   type ChangeEvent,
@@ -756,7 +757,7 @@ stockUsedPerDose: '',
 
 // ---------- Component ----------
 
-function MedicationTracker() {
+function MedicationTracker({ reminderSlot }: { reminderSlot?: React.ReactNode } = {}) {
   const [entries, setEntries] = useState<MedicationEntry[]>(loadEntries);
   const [doseHistory, setDoseHistory] =
     useState<DoseHistoryMap>(loadDoseHistory);
@@ -1217,9 +1218,7 @@ stockUsedPerDose:
         </section>
       ) : null}
 
-      <p className="tracker__reminder-note">
-        Reminder times are saved with each dose. Phone alerts aren't switched on yet.
-      </p>
+      {reminderSlot}
 
       <div ref={formRef}>
         <form

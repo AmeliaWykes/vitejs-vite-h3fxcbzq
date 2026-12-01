@@ -450,6 +450,17 @@ export async function logIn(email: string, password: string) {
 
 export async function logOut() {
   await pushPending();
+  // Stop reminders reaching this phone for the account that's logging out.
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    const sub = await reg?.pushManager.getSubscription();
+    if (sub) {
+      await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+      await sub.unsubscribe();
+    }
+  } catch {
+    // reminders not set up on this phone
+  }
   if (isPartnerMode()) restoreOwnData();
   await supabase.auth.signOut();
 }

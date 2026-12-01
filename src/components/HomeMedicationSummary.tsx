@@ -379,6 +379,8 @@ function occursOnDate(
   }
 
   if (normalized.includes('every other')) return daysSinceStart % 2 === 0;
+  if (normalized.includes('every third')) return daysSinceStart % 3 === 0;
+  if (normalized.includes('every fourth')) return daysSinceStart % 4 === 0;
   if (normalized.includes('weekly')) return daysSinceStart % 7 === 0;
 
   return true;

@@ -12,6 +12,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
 
+      // Adds the phone-notification handlers (public/push-sw.js) to the service worker.
+      workbox: {
+        importScripts: ['push-sw.js'],
+      },
+
       includeAssets: [
         'app-icon.svg',
         'pwa-64x64.png',

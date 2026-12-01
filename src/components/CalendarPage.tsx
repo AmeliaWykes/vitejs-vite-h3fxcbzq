@@ -436,6 +436,14 @@ const convertTemperatureToCelsius = (
     return daysSinceStart % 2 === 0;
   }
 
+  if (medication.frequency === 'Every third day') {
+    return daysSinceStart % 3 === 0;
+  }
+
+  if (medication.frequency === 'Every fourth day') {
+    return daysSinceStart % 4 === 0;
+  }
+
   if (medication.frequency === 'Weekly') {
     return daysSinceStart % 7 === 0;
   }
