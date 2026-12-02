@@ -1386,26 +1386,25 @@ stockUsedPerDose:
           <fieldset>
   <legend>Medication stock</legend>
 
-  <label
-    style={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: '8px',
-      marginBottom: form.stockTrackingEnabled ? '18px' : '0',
-    }}
-  >
-    <input
-      type="checkbox"
-      checked={form.stockTrackingEnabled}
-      onChange={(e) =>
+  <div className="stock-toggle" style={{ marginBottom: form.stockTrackingEnabled ? '18px' : '0' }}>
+    <span className="stock-toggle__text">
+      <strong>Track stock</strong>
+      <span>Count down what's left and get a heads-up when you're running low.</span>
+    </span>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={form.stockTrackingEnabled}
+      aria-label="Track stock for this medication"
+      className="stock-toggle__switch"
+      onClick={() =>
         setForm((current) => ({
           ...current,
-          stockTrackingEnabled: e.target.checked,
+          stockTrackingEnabled: !current.stockTrackingEnabled,
         }))
       }
     />
-    <span>Track stock for this medication</span>
-  </label>
+  </div>
 
   {form.stockTrackingEnabled && (
     <div
@@ -1604,7 +1603,7 @@ stockUsedPerDose:
 
           <div className="tracker__form-actions">
             <button type="submit">
-              {editingId ? 'Save changes' : 'Add a dose'}
+              {editingId ? 'Save changes' : 'Add medication'}
             </button>
             {editingId && (
               <button type="button" onClick={handleCancelEdit}>
@@ -2107,7 +2106,25 @@ stockUsedPerDose:
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    margin-top: 26px;
   }
+  .stock-toggle {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px;
+    background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.18);
+  }
+  .stock-toggle__text { flex: 1; min-width: 0; }
+  .stock-toggle__text strong { display: block; font-size: 0.95rem; color: #33291f; }
+  .stock-toggle__text span { display: block; margin-top: 2px; font-size: 0.82rem; line-height: 1.4; color: #8a7c6b; }
+  .stock-toggle__switch {
+    position: relative; flex: 0 0 auto; width: 50px; height: 30px; border-radius: 999px; border: none;
+    background: #ddd6c9; cursor: pointer; transition: background 0.2s; padding: 0;
+  }
+  .stock-toggle__switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+    background: #fffdf9; box-shadow: 0 2px 6px rgba(51, 41, 31, 0.25); transition: transform 0.2s;
+  }
+  .stock-toggle__switch[aria-checked="true"] { background: #6c7150; }
+  .stock-toggle__switch[aria-checked="true"]::after { transform: translateX(20px); }
 
   .tracker__form-actions button[type="submit"] {
     background: #8f9b5d;
