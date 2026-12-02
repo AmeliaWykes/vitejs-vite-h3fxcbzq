@@ -669,7 +669,8 @@ function MedicationIcon({ form }: { form: MedicationForm }) {
     case 'tablet':
       return (
         <svg {...common}>
-          <circle cx="12" cy="12" r="8" /><path d="M7 12h10" />
+          <ellipse cx="12" cy="12" rx="8.5" ry="6" transform="rotate(-30 12 12)" />
+          <path d="M9.8 16.2l4.4-8.4" />
         </svg>
       );
     case 'capsule':
@@ -778,6 +779,13 @@ function MedicationTracker({
 } = {}) {
   const [siteLog, setSiteLog] = useState<SiteLogEntry[]>(loadSiteLog);
   const [askSiteFor, setAskSiteFor] = useState<string | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!menuFor) return;
+    const close = () => setMenuFor(null);
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
+  }, [menuFor]);
   useEffect(() => {
     const refresh = () => setSiteLog(loadSiteLog());
     window.addEventListener(SITES_EVENT, refresh);
@@ -1638,149 +1646,191 @@ stockUsedPerDose:
             ? entry.customStockUnit?.trim() || 'items'
             : entry.stockUnit || 'items';
           return (
-            <article key={entry.id} className="med-card">
+            <article
+              key={entry.id}
+              className="med-card"
+              style={{ ['--tint' as string]: FORM_STYLE[medicationForm(entry)].bg, ['--accent' as string]: FORM_STYLE[medicationForm(entry)].fg }}
+            >
               {(() => {
                 const { title, subtitle } = splitMedicationName(entry.name);
+                const form = medicationForm(entry);
+                const menuOpen = menuFor === entry.id;
                 return (
-                  <div className="med-card__top">
-                    {(() => {
-                      const form = medicationForm(entry);
-                      const look = FORM_STYLE[form];
-                      return (
-                        <span className="med-card__icon" style={{ background: look.bg, color: look.fg }} title={look.label} aria-hidden="true">
-                          <MedicationIcon form={form} />
-                        </span>
-                      );
-                    })()}
+                  <div className="med-card__head">
+                    <span className="med-card__icon" title={FORM_STYLE[form].label} aria-hidden="true">
+                      <MedicationIcon form={form} />
+                    </span>
                     <div className="med-card__title">
                       <h4>{title}</h4>
-                      <p>{[subtitle, entry.dose, entry.route].filter(Boolean).join(' · ')}</p>
+                      <p>{[entry.dose, subtitle].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    <div className="med-card__more-wrap">
+                      <button
+                        type="button"
+                        className="med-card__more"
+                        aria-label={`Options for ${title}`}
+                        aria-haspopup="menu"
+                        aria-expanded={menuOpen}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMenuFor(menuOpen ? null : entry.id);
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                          <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
+                        </svg>
+                      </button>
+                      {menuOpen && (
+                        <div className="med-card__menu" role="menu" onClick={(e) => e.stopPropagation()}>
+                          <button type="button" role="menuitem" onClick={() => { setMenuFor(null); handleEdit(entry); }}>
+                            Edit details
+                          </button>
+                          {onLogSideEffects && (
+                            <button type="button" role="menuitem" onClick={() => { setMenuFor(null); onLogSideEffects(); }}>
+                              Log side effects
+                            </button>
+                          )}
+                          {form === 'injection' && onOpenInjectionTips && (
+                            <button type="button" role="menuitem" onClick={() => { setMenuFor(null); onOpenInjectionTips(); }}>
+                              Injection tips
+                            </button>
+                          )}
+                          <button type="button" role="menuitem" className="med-card__menu-remove" onClick={() => { setMenuFor(null); handleRemove(entry.id); }}>
+                            Remove medication
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
               })()}
 
-              <div className="med-card__facts">
-                <p>
-                  {entry.frequency}
-                  {entry.times.length > 0 && ` · ${entry.times.map(formatTime).join(', ')}`}
-                </p>
-                <p className="med-card__muted">
-                  {formatDate(entry.startDate)}
-                  {entry.endDate ? ` – ${formatDate(entry.endDate)}` : ' onwards'}
-                </p>
-              </div>
+              <div className="med-card__body">
+                <dl className="med-card__facts">
+                  <div>
+                    <dt>How often</dt>
+                    <dd>
+                      {entry.frequency}
+                      {entry.times.length > 0 && <span> · {entry.times.map(formatTime).join(', ')}</span>}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Course</dt>
+                    <dd>
+                      {formatDate(entry.startDate)}
+                      {entry.endDate ? ` – ${formatDate(entry.endDate)}` : ' onwards'}
+                    </dd>
+                  </div>
+                </dl>
 
-              {(needsFridge(entry.name) || medicationForm(entry) === 'injection') && (
-                <div className="med-card__chips">
-                  {needsFridge(entry.name) && (
-                    <span className="med-card__chip med-card__chip--fridge" title="Check your leaflet for how long it keeps at room temperature">
-                      ❄ Keep in the fridge
-                    </span>
-                  )}
-                  {medicationForm(entry) === 'injection' && (() => {
-                    const last = siteLog[siteLog.length - 1];
-                    return (
-                      <span className="med-card__chip">
-                        {last ? `Last: ${siteLabel(last.siteId)}, ${describeDay(last.dateKey)} · Next: ${suggestedSite(siteLog).label}` : `Start with: ${suggestedSite(siteLog).label}`}
+                {(needsFridge(entry.name) || medicationForm(entry) === 'injection' || (stockQuantity !== null && stockLevel)) && (
+                  <div className="med-card__chips">
+                    {stockQuantity !== null && stockLevel && (
+                      <span role="status" className={`med-card__chip med-card__chip--${stockLevel}`}>
+                        {stockQuantity} {stockUnitLabel.toLowerCase()}
+                        {stockLevel === 'out' ? ' · out of stock' : stockLevel === 'low' ? ' · running low' : ' left'}
                       </span>
-                    );
-                  })()}
-                </div>
-              )}
-
-              {stockQuantity !== null && stockLevel && (
-                <span role="status" className={`med-card__stock med-card__stock--${stockLevel}`}>
-                  {stockQuantity} {stockUnitLabel.toLowerCase()}
-                  {stockLevel === 'out' ? ' · out of stock' : stockLevel === 'low' ? ' · running low' : ' left'}
-                </span>
-              )}
-              {entry.notes && <p className="med-card__notes">{entry.notes}</p>}
-
-              {occursToday && (
-                <div className="med-doses">
-                  <p className="med-doses__label">Today</p>
-                  <ul>
-                    {entry.times.map((time) => {
-                      const key = `${entry.id}|${todayDateString}|${time}`;
-                      const status = doseHistory[key]?.status ?? null;
+                    )}
+                    {needsFridge(entry.name) && (
+                      <span className="med-card__chip med-card__chip--fridge" title="Check your leaflet for how long it keeps at room temperature">
+                        ❄ Keep in the fridge
+                      </span>
+                    )}
+                    {medicationForm(entry) === 'injection' && (() => {
+                      const last = siteLog[siteLog.length - 1];
                       return (
-                        <li key={key} className={`med-dose${status ? ` med-dose--${status}` : ''}`}>
-                          <span className="med-dose__time">{formatTime(time)}</span>
-                          <span className="med-dose__state">
-                            {status === 'taken' ? '✓ Taken' : status === 'skipped' ? 'Skipped' : ''}
-                          </span>
-                          {status ? (
-                            <button type="button" className="med-dose__link" onClick={() => resetDoseStatus(key)}>
-                              Undo
-                            </button>
-                          ) : (
-                            <>
-                              <button type="button" className="med-dose__link" onClick={() => setDoseStatus(key, 'skipped')}>
-                                Skip
-                              </button>
-                              <button
-                                type="button"
-                                className="med-dose__take"
-                                onClick={() => {
-                                  setDoseStatus(key, 'taken');
-                                  if (medicationForm(entry) === 'injection') setAskSiteFor(key);
-                                }}
-                              >
-                                Take
-                              </button>
-                            </>
-                          )}
-                        </li>
+                        <span className="med-card__chip">
+                          {last ? `Last: ${siteLabel(last.siteId)}, ${describeDay(last.dateKey)} · Next: ${suggestedSite(siteLog).label}` : `Start with: ${suggestedSite(siteLog).label}`}
+                        </span>
                       );
-                    })}
-                  </ul>
-                  {askSiteFor && askSiteFor.startsWith(`${entry.id}|`) && (
-                    <div className="med-site">
-                      <p className="med-site__q">Where did you inject?</p>
-                      <div className="med-site__options">
-                        {INJECTION_SITES.map((site) => {
-                          const suggested = suggestedSite(siteLog).id === site.id;
-                          return (
-                            <button
-                              key={site.id}
-                              type="button"
-                              className={`med-site__option${suggested ? ' med-site__option--suggested' : ''}`}
-                              onClick={() => {
-                                logInjectionSite(site.id, entry.name);
-                                setSiteLog(loadSiteLog());
-                                setAskSiteFor(null);
-                              }}
-                            >
-                              {site.label}
-                              {suggested && <span> · suggested</span>}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <div className="med-site__foot">
-                        <button type="button" onClick={() => setAskSiteFor(null)}>Not now</button>
-                        {onOpenInjectionTips && (
-                          <button type="button" onClick={onOpenInjectionTips}>Injection tips ›</button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="med-card__actions">
-                <button type="button" onClick={() => handleEdit(entry)}>
-                  Edit
-                </button>
-                {onLogSideEffects && (
-                  <button type="button" onClick={onLogSideEffects}>
-                    Log side effects
-                  </button>
+                    })()}
+                  </div>
                 )}
-                <button type="button" className="med-card__remove" onClick={() => handleRemove(entry.id)}>
-                  Remove
-                </button>
+
+                {entry.notes && <p className="med-card__notes">{entry.notes}</p>}
+
+                {occursToday && (() => {
+                  const doses = entry.times.map((time) => {
+                    const key = `${entry.id}|${todayDateString}|${time}`;
+                    return { time, key, status: doseHistory[key]?.status ?? null };
+                  });
+                  const nextOpen = doses.find((d) => !d.status);
+                  const done = doses.filter((d) => d.status === 'taken').length;
+                  return (
+                    <div className="med-today">
+                      <div className="med-today__head">
+                        <span>Today</span>
+                        <span className="med-today__count">{done} of {doses.length} taken</span>
+                      </div>
+                      <div className="med-today__doses">
+                        {doses.map((d) => (
+                          <button
+                            key={d.key}
+                            type="button"
+                            className={`med-pill${d.status ? ` med-pill--${d.status}` : ''}`}
+                            aria-pressed={d.status === 'taken'}
+                            aria-label={
+                              d.status === 'taken'
+                                ? `${formatTime(d.time)} taken. Tap to undo`
+                                : d.status === 'skipped'
+                                  ? `${formatTime(d.time)} skipped. Tap to undo`
+                                  : `Mark ${formatTime(d.time)} dose as taken`
+                            }
+                            onClick={() => {
+                              if (d.status) {
+                                resetDoseStatus(d.key);
+                                return;
+                              }
+                              setDoseStatus(d.key, 'taken');
+                              if (medicationForm(entry) === 'injection') setAskSiteFor(d.key);
+                            }}
+                          >
+                            {d.status === 'taken' && <span aria-hidden="true">✓ </span>}
+                            {formatTime(d.time)}
+                            {!d.status && <span className="med-pill__action"> · Take</span>}
+                            {d.status === 'skipped' && <span className="med-pill__action"> · skipped</span>}
+                          </button>
+                        ))}
+                      </div>
+                      {nextOpen && (
+                        <button type="button" className="med-today__skip" onClick={() => setDoseStatus(nextOpen.key, 'skipped')}>
+                          Skip the {formatTime(nextOpen.time)} dose
+                        </button>
+                      )}
+                      {askSiteFor && askSiteFor.startsWith(`${entry.id}|`) && (
+                        <div className="med-site">
+                          <p className="med-site__q">Where did you inject?</p>
+                          <div className="med-site__options">
+                            {INJECTION_SITES.map((site) => {
+                              const suggested = suggestedSite(siteLog).id === site.id;
+                              return (
+                                <button
+                                  key={site.id}
+                                  type="button"
+                                  className={`med-site__option${suggested ? ' med-site__option--suggested' : ''}`}
+                                  onClick={() => {
+                                    logInjectionSite(site.id, entry.name);
+                                    setSiteLog(loadSiteLog());
+                                    setAskSiteFor(null);
+                                  }}
+                                >
+                                  {site.label}
+                                  {suggested && <span> · suggested</span>}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <div className="med-site__foot">
+                            <button type="button" onClick={() => setAskSiteFor(null)}>Not now</button>
+                            {onOpenInjectionTips && (
+                              <button type="button" onClick={onOpenInjectionTips}>Injection tips ›</button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             </article>
           );
@@ -2091,35 +2141,60 @@ stockUsedPerDose:
     border-bottom: 1px solid #dfe1d2;
   }
   .med-card {
-    display: grid; gap: 12px; padding: 16px; border-radius: 22px; background: #fffdf9;
-    border: 1px solid rgba(125, 129, 93, 0.16); box-shadow: 0 12px 28px -26px rgba(51, 41, 31, 0.5);
+    position: relative; border-radius: 26px; background: #fffdf9; overflow: visible;
+    border: 1px solid rgba(125, 129, 93, 0.14);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 36px -30px rgba(51, 41, 31, 0.55);
     font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   }
-  .med-card__top { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .med-card__icon { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #eef0e3; color: #5f6447; }
-  .med-card__title { min-width: 0; }
-  .med-card__title h4 { margin: 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.25rem; line-height: 1.2; color: #33291f; overflow-wrap: anywhere; }
-  .med-card__title p { margin: 2px 0 0; font-size: 0.84rem; line-height: 1.4; color: #8a7c6b; }
-  .med-card__facts p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: #4a3f33; }
-  .med-card__facts .med-card__muted { color: #8a7c6b; font-size: 0.85rem; }
-  .med-card__stock { justify-self: start; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #eceee2; color: #4f543a; }
-  .med-card__stock--low { background: #fbf0dc; color: #8a5a1c; }
-  .med-card__stock--out { background: #f8e7e5; color: #9c3f3f; }
-  .med-card__notes { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #766858; font-style: italic; }
-  .med-doses { padding-top: 10px; border-top: 1px solid rgba(125, 129, 93, 0.14); }
-  .med-doses__label { margin: 0 0 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9f6d47; }
-  .med-doses ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .med-dose { display: flex; align-items: center; gap: 10px; min-height: 40px; }
-  .med-dose__time { font-weight: 700; color: #33291f; min-width: 54px; }
-  .med-dose__state { flex: 1; font-size: 0.86rem; color: #8a7c6b; }
-  .med-dose--taken .med-dose__state { color: #5f6447; font-weight: 700; }
-  .med-dose--taken .med-dose__time { color: #8a7c6b; text-decoration: line-through; }
-  .med-dose__take { min-height: 36px; padding: 0 18px; border-radius: 999px; border: none; background: #6c7150; color: #fbf8f2; font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
-  .med-dose__link { border: none; background: none; padding: 6px; font: inherit; font-size: 0.86rem; font-weight: 700; color: #8a7c6b; cursor: pointer; }
+  .med-card__head {
+    position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 16px 16px 18px;
+    border-radius: 26px 26px 0 0;
+    background: linear-gradient(135deg, var(--tint) 0%, rgba(255, 253, 249, 0.6) 100%);
+  }
+  .med-card__icon {
+    flex: 0 0 auto; width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center;
+    background: #fffdf9; color: var(--accent); box-shadow: 0 8px 18px -12px rgba(51, 41, 31, 0.45);
+  }
+  .med-card__title { flex: 1; min-width: 0; }
+  .med-card__title h4 { margin: 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.4rem; line-height: 1.15; color: #33291f; overflow-wrap: anywhere; }
+  .med-card__title p { margin: 4px 0 0; font-size: 0.84rem; line-height: 1.4; color: #766858; }
+  .med-card__more-wrap { position: relative; align-self: flex-start; }
+  .med-card__more { width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255, 253, 249, 0.75); color: #6b5d4c; display: grid; place-items: center; cursor: pointer; }
+  .med-card__menu {
+    position: absolute; right: 0; top: 42px; z-index: 20; min-width: 190px; padding: 6px; border-radius: 18px;
+    background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.16); box-shadow: 0 18px 40px -16px rgba(51, 41, 31, 0.45);
+  }
+  .med-card__menu button { display: block; width: 100%; padding: 11px 12px; border: none; border-radius: 12px; background: none; text-align: left; font: inherit; font-size: 0.92rem; font-weight: 600; color: #33291f; cursor: pointer; }
+  .med-card__menu button:hover { background: #f6f2ea; }
+  .med-card__menu .med-card__menu-remove { color: #a65d68; }
+  .med-card__body { display: grid; gap: 14px; padding: 4px 18px 18px; }
+  .med-card__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+  .med-card__facts div { padding: 10px 12px; border-radius: 16px; background: #f8f4ec; min-width: 0; }
+  .med-card__facts dt { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9f6d47; margin-bottom: 3px; }
+  .med-card__facts dd { margin: 0; font-size: 0.88rem; line-height: 1.4; color: #33291f; font-weight: 600; }
+  .med-card__facts dd span { font-weight: 500; color: #766858; }
   .med-card__chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .med-card__chip { padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #f3efe5; color: #6b5d4c; }
+  .med-card__chip { padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #f3efe5; color: #6b5d4c; }
+  .med-card__chip--available { background: #eceee2; color: #4f543a; }
+  .med-card__chip--low { background: #fbf0dc; color: #8a5a1c; }
+  .med-card__chip--out { background: #f8e7e5; color: #9c3f3f; }
   .med-card__chip--fridge { background: #e6eef0; color: #4f6f7c; }
-  .med-site { margin-top: 10px; padding: 12px; border-radius: 16px; background: #fbf1ee; }
+  .med-card__notes { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #766858; font-style: italic; }
+  .med-today { padding-top: 14px; border-top: 1px solid rgba(125, 129, 93, 0.14); }
+  .med-today__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .med-today__head span:first-child { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #9f6d47; }
+  .med-today__count { font-size: 0.8rem; color: #8a7c6b; font-weight: 600; }
+  .med-today__doses { display: flex; flex-wrap: wrap; gap: 8px; }
+  .med-pill {
+    min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--accent); background: #fffdf9;
+    font: inherit; font-size: 0.92rem; font-weight: 700; color: #33291f; cursor: pointer; transition: background 0.18s, color 0.18s, border-color 0.18s;
+  }
+  .med-pill__action { font-weight: 600; color: var(--accent); }
+  .med-pill--taken { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
+  .med-pill--skipped { background: #f3efe5; border-color: #e2d9c9; color: #8a7c6b; }
+  .med-pill--skipped .med-pill__action { color: #a09382; }
+  .med-today__skip { margin-top: 10px; padding: 4px 0; border: none; background: none; font: inherit; font-size: 0.82rem; font-weight: 600; color: #8a7c6b; cursor: pointer; }
+  .med-site { margin-top: 12px; padding: 12px; border-radius: 16px; background: #fbf1ee; }
   .med-site__q { margin: 0 0 8px; font-size: 0.88rem; font-weight: 700; color: #33291f; }
   .med-site__options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .med-site__option { min-height: 40px; padding: 6px 10px; border-radius: 14px; border: 1px solid rgba(181, 99, 111, 0.22); background: #fffdf9; font: inherit; font-size: 0.86rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
@@ -2128,9 +2203,6 @@ stockUsedPerDose:
   .med-site__foot { display: flex; justify-content: space-between; margin-top: 8px; }
   .med-site__foot button { border: none; background: none; padding: 4px; font: inherit; font-size: 0.84rem; font-weight: 700; color: #8a7c6b; cursor: pointer; }
   .med-site__foot button:last-child { color: #a65d68; }
-  .med-card__actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
-  .med-card__actions button { min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.25); background: #fffdf9; font: inherit; font-size: 0.84rem; font-weight: 700; color: #5c4f40; cursor: pointer; }
-  .med-card__actions .med-card__remove { border-color: transparent; color: #a65d68; }
   .tracker__card {
     background: #ffffff;
     border: 1px solid #dfe1d2;
