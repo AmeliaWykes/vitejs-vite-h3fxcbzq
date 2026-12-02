@@ -224,3 +224,73 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
     </div>
   );
 }
+
+/** Whether phone reminders are switched on for this phone (null while checking). */
+export function usePushOn(): boolean | null {
+  const sync = useSync();
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (DEMO || !sync.session) {
+      setOn(false);
+      return;
+    }
+    let live = true;
+    const check = () => void getPushStatus().then((s) => live && setOn(s === "on"));
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      live = false;
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [sync.session]);
+  return on;
+}
+
+const LINE_STYLES = `
+  .remind-line {
+    display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 18px; padding: 10px 14px;
+    border-radius: 16px; border: 1px solid rgba(125, 129, 93, 0.16); background: rgba(255, 253, 249, 0.85);
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; font-size: 0.9rem; color: #5c4f40; text-align: left; cursor: pointer;
+  }
+  .remind-line-icon { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #eef0e3; color: #5f6447; }
+  .remind-line--off .remind-line-icon { background: #efebe4; color: #8a7c6b; }
+  .remind-line-text { flex: 1; min-width: 0; }
+  .remind-line-link { flex: 0 0 auto; font-weight: 700; color: #6c7150; }
+`;
+
+/** One line for the Medication and Appointments pages, linking to the Notifications page. */
+export function ReminderStatusLine({ onOpen }: { onOpen: () => void }) {
+  const on = usePushOn();
+  if (on === null) return null;
+  return (
+    <button type="button" className={`remind-line${on ? "" : " remind-line--off"}`} onClick={onOpen}>
+      <style>{LINE_STYLES}</style>
+      <span className="remind-line-icon">
+        <BellIcon />
+      </span>
+      <span className="remind-line-text">{on ? "Reminders are on for this phone" : "Reminders are off on this phone"}</span>
+      <span className="remind-line-link">{on ? "Settings ›" : "Turn on ›"}</span>
+    </button>
+  );
+}
+
+/** About me → Notifications. */
+export function NotificationsPage({ onSetUpAccount }: { onSetUpAccount: () => void }) {
+  return (
+    <section aria-labelledby="notifications-title" style={{ fontFamily: '"DM Sans", ui-sans-serif, system-ui, sans-serif' }}>
+      <p style={{ margin: 0, color: "#9f6d47", fontWeight: 700, letterSpacing: "0.16em", fontSize: "0.72rem", textTransform: "uppercase" }}>
+        About me
+      </p>
+      <h1
+        id="notifications-title"
+        style={{ fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "2rem", lineHeight: 1.15, color: "#33291f", margin: "6px 0 6px" }}
+      >
+        Notifications
+      </h1>
+      <p style={{ margin: "0 0 18px", color: "#766858", fontSize: "0.98rem", lineHeight: 1.55 }}>
+        Choose what you're reminded about. These settings are for this phone.
+      </p>
+      <ReminderCard onSetUpAccount={onSetUpAccount} />
+    </section>
+  );
+}

@@ -25,7 +25,7 @@ import ArticlePage from "./components/ArticlePage";
 import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
-import ReminderCard from "./components/ReminderCard";
+import { NotificationsPage, ReminderStatusLine, usePushOn } from "./components/ReminderCard";
 import { DEMO } from "./lib/demo";
 import { canSee, isPartnerMode, onRemoteChange, useSync } from "./lib/sync";
 
@@ -43,7 +43,8 @@ type Page =
   | "clinic-questions"
   | "recipes"
   | "sharing"
-  | "account";
+  | "account"
+  | "notifications";
 
   const activePages: Page[] = [
     "home",
@@ -60,6 +61,7 @@ type Page =
     "recipes",
     "sharing",
     "account",
+    "notifications",
   ];
   
   interface Profile {
@@ -210,6 +212,7 @@ function isPage(value: string): value is Page {
     "recipes",
     "sharing",
     "account",
+    "notifications",
   ].includes(value);
 }
 
@@ -457,9 +460,9 @@ const ABOUT_STYLES = `
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .about-v2 .about-hero-sub { margin: 4px 0 0; font-size: 0.9rem; color: #766858; }
-  .about-v2 .about-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .about-v2 .about-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .about-v2 .about-tile {
-    display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border-radius: 18px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; border-radius: 18px;
     background: rgba(255, 253, 249, 0.92); border: 1px solid rgba(125, 129, 93, 0.16);
     box-shadow: 0 8px 20px -18px rgba(51, 41, 31, 0.45); font: inherit; text-align: left; cursor: pointer;
   }
@@ -748,6 +751,7 @@ export default function App() {
   }, []);
 
   const sync = useSync();
+  const pushOn = usePushOn();
   const partnerView = isPartnerMode(sync);
   const sharerName = sync.joined?.name || "Your partner";
   const [dataVersion, setDataVersion] = useState(0);
@@ -2019,6 +2023,18 @@ export default function App() {
                         <span>{shareSub}</span>
                       </span>
                     </button>
+                    <button type="button" className="about-tile" onClick={() => navigate("notifications")}>
+                      <span className="about-tile-icon about-tile-icon--sage" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />
+                          <path d="M10 20.5a2 2 0 0 0 4 0" />
+                        </svg>
+                      </span>
+                      <span className="about-tile-text">
+                        <strong>Reminders</strong>
+                        <span>{pushOn === null ? "Checking…" : pushOn ? "On" : "Off"}</span>
+                      </span>
+                    </button>
                     <button type="button" className="about-tile" onClick={() => navigate("account")}>
                       <span className="about-tile-icon about-tile-icon--sage" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round">
@@ -2028,7 +2044,7 @@ export default function App() {
                       </span>
                       <span className="about-tile-text">
                         <strong>Account</strong>
-                        <span>Password, log out</span>
+                        <span>Log out</span>
                       </span>
                     </button>
                   </div>
@@ -2343,7 +2359,7 @@ export default function App() {
         {currentPage === "medication" && (
           <section className="medication-page" aria-label="Medication">
             {show("medication") ? (
-              <MedicationTracker reminderSlot={<ReminderCard onSetUpAccount={() => navigate("sharing")} />} />
+              <MedicationTracker reminderSlot={<ReminderStatusLine onOpen={() => navigate("notifications")} />} />
             ) : (
               <NotShared what="their medication" name={sharerName} />
             )}
@@ -2373,7 +2389,7 @@ export default function App() {
     ) : <NotShared what="their appointments" name={sharerName} />}
     {show("appointments") && (
       <div style={{ marginTop: 24 }}>
-        <ReminderCard onSetUpAccount={() => navigate("sharing")} />
+        <ReminderStatusLine onOpen={() => navigate("notifications")} />
       </div>
     )}
   </section>
@@ -2384,6 +2400,8 @@ export default function App() {
 {currentPage === "recipes" && <RecipesPage onBack={() => navigate("community")} />}
 
 {currentPage === "account" && <AccountPage />}
+
+{currentPage === "notifications" && <NotificationsPage onSetUpAccount={() => navigate("sharing")} />}
 
 {currentPage === "sharing" && (
   <SharingPage

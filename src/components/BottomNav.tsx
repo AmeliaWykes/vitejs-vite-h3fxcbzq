@@ -14,7 +14,8 @@ export type Page =
   | "clinic-questions"
   | "recipes"
   | "sharing"
-  | "account";
+  | "account"
+  | "notifications";
 
 interface BottomNavProps {
   currentPage: Page;
