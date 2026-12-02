@@ -1,6 +1,6 @@
 import type React from 'react';
 import { DateField, TimeField } from './Pickers';
-import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, suggestedSite, type SiteLogEntry } from '../lib/injectionSites';
+import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -1709,7 +1709,10 @@ stockUsedPerDose:
                       : `${stockQuantity} ${stockUnitLabel.toLowerCase()} left${stockLevel === 'low' ? ' (running low)' : ''}`,
                   );
                 }
-                if (form === 'injection') notes.push(`Next site: ${suggestedSite(siteLog).label.toLowerCase()}`);
+                if (form === 'injection' && siteLog.length) {
+                  const last = siteLog[siteLog.length - 1];
+                  notes.push(`Last site: ${siteLabel(last.siteId).toLowerCase()}, ${describeDay(last.dateKey)}`);
+                }
                 return (
                   <>
                     <div className="med-card__head">
@@ -1788,12 +1791,11 @@ stockUsedPerDose:
                         <p className="med-site__q">Where did you inject?</p>
                         <div className="med-site__options">
                           {INJECTION_SITES.map((site) => {
-                            const suggested = suggestedSite(siteLog).id === site.id;
                             return (
                               <button
                                 key={site.id}
                                 type="button"
-                                className={`med-site__option${suggested ? ' med-site__option--suggested' : ''}`}
+                                className="med-site__option"
                                 onClick={() => {
                                   logInjectionSite(site.id, entry.name);
                                   setSiteLog(loadSiteLog());
@@ -1801,7 +1803,6 @@ stockUsedPerDose:
                                 }}
                               >
                                 {site.label}
-                                {suggested && <span> · suggested</span>}
                               </button>
                             );
                           })}
@@ -2191,7 +2192,6 @@ stockUsedPerDose:
   .med-site__options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .med-site__option { min-height: 40px; padding: 6px 10px; border-radius: 14px; border: 1px solid rgba(181, 99, 111, 0.22); background: #fffdf9; font: inherit; font-size: 0.86rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
   .med-site__option span { font-weight: 600; color: #a65d68; font-size: 0.78rem; }
-  .med-site__option--suggested { border-color: #b5636f; box-shadow: 0 0 0 2px rgba(181, 99, 111, 0.15); }
   .med-site__foot { display: flex; justify-content: space-between; margin-top: 8px; }
   .med-site__foot button { border: none; background: none; padding: 4px; font: inherit; font-size: 0.84rem; font-weight: 700; color: #8a7c6b; cursor: pointer; }
   .med-site__foot button:last-child { color: #a65d68; }

@@ -1,6 +1,6 @@
 import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
-import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, suggestedSite, type SiteLogEntry } from "../lib/injectionSites";
+import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, type SiteLogEntry } from "../lib/injectionSites";
 import { getReadingMinutes, type Article } from "../data/communityArticles";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
@@ -167,7 +167,6 @@ function SiteRotationTracker() {
 
   const lastEntry = log.length > 0 ? log[log.length - 1] : null;
   const lastSite = lastEntry ? { label: siteLabel(lastEntry.siteId) } : null;
-  const next = suggestedSite(log);
 
   return (
     <div
@@ -202,7 +201,7 @@ function SiteRotationTracker() {
         }}
       >
         {lastSite && lastEntry
-          ? `Last: ${lastSite.label} (${describeDay(lastEntry.dateKey)}) · Next: ${next.label}`
+          ? `Last site: ${lastSite.label}, ${describeDay(lastEntry.dateKey)}`
           : "No sites logged yet. Tap where you inject."}
       </div>
 
