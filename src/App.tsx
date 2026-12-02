@@ -26,6 +26,7 @@ import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import ReminderCard from "./components/ReminderCard";
+import { DEMO } from "./lib/demo";
 import { canSee, isPartnerMode, onRemoteChange, useSync } from "./lib/sync";
 
 type Page =
@@ -919,8 +920,8 @@ export default function App() {
   
 
   // Nobody logged in on this phone: show the welcome screen with Log in first.
-  if (!sync.ready) return <div style={{ minHeight: "100vh", background: "#f3efe5" }} />;
-  if (!sync.session) return <WelcomeScreen />;
+  if (!DEMO && !sync.ready) return <div style={{ minHeight: "100vh", background: "#f3efe5" }} />;
+  if (!DEMO && !sync.session) return <WelcomeScreen />;
 
   return (
     <div className="ivf-app">
@@ -1798,6 +1799,17 @@ export default function App() {
           }
                   `}</style>
 
+      {DEMO && (
+        <div
+          role="note"
+          style={{
+            padding: "calc(6px + env(safe-area-inset-top)) 12px 6px", background: "#33291f", color: "#fbf8f2",
+            textAlign: "center", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em",
+          }}
+        >
+          Preview · sample data
+        </div>
+      )}
       <main className="app-main">
       <Fragment key={dataVersion}>
        

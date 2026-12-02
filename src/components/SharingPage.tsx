@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { DEMO } from "../lib/demo";
 import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
@@ -593,7 +594,11 @@ export default function SharingPage({ onOpenSection }: { onOpenSection?: (sectio
         </p>
       </header>
 
-      {!s.ready ? null : !s.session ? (
+      {DEMO ? (
+        <div className="share-card">
+          <p className="share-note" style={{ marginTop: 0 }}>This isn't available in the preview. It works in your real app.</p>
+        </div>
+      ) : !s.ready ? null : !s.session ? (
         <AuthForms />
       ) : (
         <>
@@ -683,7 +688,7 @@ export function AccountPage() {
         <h1 id="account-title" className="page-title">Your account</h1>
         <p className="page-intro">Everything you add is backed up to this account, so it's safe if you change phones.</p>
       </header>
-      <AccountCard />
+      {DEMO ? <div className="share-card"><p className="share-note" style={{ marginTop: 0 }}>This isn't available in the preview. It works in your real app.</p></div> : <AccountCard />}
       <div className="share-card">
         <h2>Password</h2>
         <p style={{ marginBottom: 14 }}>Change the password you use to log in.</p>

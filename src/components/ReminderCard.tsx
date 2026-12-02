@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getPushStatus, sendTestNotification, turnOffPush, turnOnPush, type PushStatus } from "../lib/push";
 import { isPartnerMode, useSync } from "../lib/sync";
+import { DEMO } from "../lib/demo";
 import { REMINDER_TIMINGS, readReminderSettings, saveReminderSettings, type ReminderSettings } from "../lib/reminderSettings";
 
 const STYLES = `
@@ -125,7 +126,8 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
         )}
       </div>
 
-      {!sync.session && (
+      {DEMO && <p className="remind-help">Phone reminders aren't available in the preview. They work in your real app.</p>}
+      {!DEMO && !sync.session && (
         <p className="remind-help">
           Reminders need an account, so they can reach your phone even when the app is closed.{" "}
           <button type="button" className="remind-link" onClick={onSetUpAccount}>
