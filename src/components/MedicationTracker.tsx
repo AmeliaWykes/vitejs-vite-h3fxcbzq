@@ -150,6 +150,7 @@ const ALL_ROUTES = [
   'Rectally',
   'Nasal spray',
   'Skin patch',
+  'Skin gel',
 ];
 
 const IU_SERIES = [
@@ -171,124 +172,19 @@ const IU_SERIES = [
   '450 IU',
 ];
 
-const OTHER_MEDICATION = 'Other medication…';
-
-const MEDICATION_OPTIONS: MedicationOption[] = [
-  {name: 'Combined oral contraceptive pill',
-    doses: ['As directed by my clinic'],
-    routes: ['Orally'],
- },
-
-  { name: 'Follitropin alfa (Gonal - F)', doses: IU_SERIES, routes: ['Injection'] },
-  { name: 'Follitropin beta ', doses: IU_SERIES, routes: ['Injection'] },
-  {
-    name: 'Follitropin delta',
-    doses: ['3 micrograms', '6 micrograms', '9 micrograms', '12 micrograms'],
-    routes: ['Injection'],
-  },
-  { name: 'Menotropins hMG (Menopur) ', doses: IU_SERIES, routes: ['Injection'] },
-  { name: 'Urofollitropin (FSH)', doses: IU_SERIES, routes: ['Injection'] },
-  {
-    name: 'Corifollitropin alfa',
-    doses: ['100 micrograms', '150 micrograms'],
-    routes: ['Injection'],
-  },
-  { name: 'Cetrorelix', doses: ['0.25 mg', '3 mg'], routes: ['Injection'] },
-  { name: 'Ganirelix', doses: ['0.25 mg'], routes: ['Injection'] },
-  {
-    name: 'Leuprolide / Leuprorelin',
-    doses: ['0.5 mg', '1 mg', 'Clinic-prescribed number of units'],
-    routes: ['Injection'],
-  },
-  {
-    name: 'Buserelin',
-    doses: [
-      '0.2 mg',
-      '0.5 mg',
-      'Clinic-prescribed number of sprays',
-      'Clinic-prescribed number of units',
-    ],
-    routes: ['Injection', 'Nasal spray'],
-  },
-  {
-    name: 'Nafarelin',
-    doses: ['200 micrograms', '400 micrograms'],
-    routes: ['Nasal spray'],
-  },
-  { name: 'Triptorelin', doses: ['0.1 mg', '0.2 mg'], routes: ['Injection'] },
-  {
-    name: 'Chorionic gonadotropin (hCG)',
-    doses: ['5,000 IU', '10,000 IU'],
-    routes: ['Injection'],
-  },
-  {
-    name: 'Choriogonadotropin alfa',
-    doses: ['250 micrograms'],
-    routes: ['Injection'],
-  },
-  {
-    name: 'Progesterone',
-    doses: [
-      '25 mg',
-      '50 mg',
-      '90 mg',
-      '100 mg',
-      '200 mg',
-      '400 mg',
-      '600 mg',
-      '800 mg',
-    ],
-    routes: ['Injection', 'Orally', 'Rectally', 'Vaginally'],
-  },
-  {
-    name: 'Dydrogesterone',
-    doses: ['10 mg', '20 mg', '30 mg'],
-    routes: ['Orally'],
-  },
-  {
-    name: 'Estradiol',
-    doses: ['1 mg', '2 mg', '4 mg', '6 mg', '50 micrograms', '100 micrograms'],
-    routes: ['Orally', 'Vaginally', 'Skin patch', 'Injection'],
-  },
-  {
-    name: 'Letrozole',
-    doses: ['2.5 mg', '5 mg', '7.5 mg'],
-    routes: ['Orally'],
-  },
-  {
-    name: 'Clomifene citrate',
-    doses: ['50 mg', '100 mg', '150 mg'],
-    routes: ['Orally'],
-  },
-  {
-    name: 'Cabergoline',
-    doses: ['0.25 mg', '0.5 mg'],
-    routes: ['Orally', 'Vaginally'],
-  },
-  { name: OTHER_MEDICATION, doses: [], routes: ALL_ROUTES },
-];
-
-const BRAND_NAMES: Record<string, string[]> = {
-  'Follitropin alfa': ['Gonal-F'],
-  'Follitropin beta': ['Follistim AQ'],
-  'Menotropins (hMG)': ['Menopur'],
-  'Cetrorelix': ['Cetrotide'],
-  'Choriogonadotropin alfa': ['Ovidrel'],
-  'Chorionic gonadotropin (hCG)': ['Novarel', 'Pregnyl'],
-  'Leuprolide / Leuprorelin': ['Lupron'],
-  'Estradiol': ['Estrace'],
-};
-
-// ---------- Journey stage grouping ----------
+// ---------- Medication catalogue (UK) ----------
+// One list holds each medicine's name, UK brand names, treatment stage, usual
+// doses and routes, so names and stage groups can't drift apart.
 
 type MedicationStage =
   | 'Cycle preparation'
   | 'Down-regulation and ovulation prevention'
   | 'Ovarian stimulation'
   | 'Trigger injection'
-  | 'Luteal and progesterone support'
   | 'Frozen embryo transfer preparation'
+  | 'Luteal and progesterone support'
   | 'Clinic-prescribed additional medication'
+  | 'Vitamins and supplements'
   | 'Other medication';
 
 const MEDICATION_STAGE_ORDER: MedicationStage[] = [
@@ -296,82 +192,121 @@ const MEDICATION_STAGE_ORDER: MedicationStage[] = [
   'Down-regulation and ovulation prevention',
   'Ovarian stimulation',
   'Trigger injection',
-  'Luteal and progesterone support',
   'Frozen embryo transfer preparation',
+  'Luteal and progesterone support',
   'Clinic-prescribed additional medication',
+  'Vitamins and supplements',
   'Other medication',
 ];
 
-// Primary stage for each catalog medicine. Medicines used across more than
-// one stage are listed once, under the stage where they are most commonly
-// started, with a short cross-reference note shown in the dropdown label.
-const STAGE_BY_MEDICATION: Record<string, MedicationStage> = {
-  'Combined oral contraceptive pill': 'Cycle preparation',
-  'Follitropin alfa': 'Ovarian stimulation',
-  'Follitropin beta': 'Ovarian stimulation',
-  'Follitropin delta': 'Ovarian stimulation',
-  'Menotropins (hMG)': 'Ovarian stimulation',
-  'Urofollitropin (FSH)': 'Ovarian stimulation',
-  'Corifollitropin alfa': 'Ovarian stimulation',
-  'Letrozole': 'Ovarian stimulation',
-  'Clomifene citrate (Clomid)': 'Ovarian stimulation',
+interface CatalogItem {
+  /** Saved name, e.g. "Follitropin alfa (Gonal-f)". */
+  name: string;
+  stage: MedicationStage;
+  doses: string[];
+  routes: string[];
+  /** Short extra note shown in the list. */
+  note?: string;
+  clinicOnly?: boolean;
+  /** Other spellings people (or older versions of the app) may have saved. */
+  aliases?: string[];
+}
 
-  'Cetrorelix': 'Down-regulation and ovulation prevention',
-  'Ganirelix': 'Down-regulation and ovulation prevention',
-  'Nafarelin': 'Down-regulation and ovulation prevention',
-  'Leuprolide / Leuprorelin': 'Down-regulation and ovulation prevention',
-  'Buserelin': 'Down-regulation and ovulation prevention',
-  'Triptorelin': 'Down-regulation and ovulation prevention',
+const AS_DIRECTED = 'As directed by my clinic';
+const PUMPS = ['1 pump', '2 pumps', '3 pumps', '4 pumps', AS_DIRECTED];
 
-  'Chorionic gonadotropin (hCG)': 'Trigger injection',
-  'Choriogonadotropin alfa': 'Trigger injection',
+const MEDICATION_CATALOG: CatalogItem[] = [
+  // Cycle preparation
+  { name: 'Combined oral contraceptive pill (e.g. Microgynon, Rigevidon)', stage: 'Cycle preparation', doses: [AS_DIRECTED], routes: ['Orally'], aliases: ['Combined oral contraceptive pill'] },
+  { name: 'Norethisterone (Primolut N)', stage: 'Cycle preparation', doses: ['5 mg', '10 mg', '15 mg'], routes: ['Orally'], note: 'used to time a period' },
+  { name: 'Medroxyprogesterone (Provera)', stage: 'Cycle preparation', doses: ['5 mg', '10 mg'], routes: ['Orally'], note: 'used to bring on a period' },
 
-  'Progesterone': 'Luteal and progesterone support',
-  'Dydrogesterone': 'Luteal and progesterone support',
+  // Down-regulation and stopping early ovulation
+  { name: 'Cetrorelix (Cetrotide)', stage: 'Down-regulation and ovulation prevention', doses: ['0.25 mg'], routes: ['Injection'], aliases: ['Cetrorelix'] },
+  { name: 'Ganirelix (Fyremadel, Orgalutran)', stage: 'Down-regulation and ovulation prevention', doses: ['0.25 mg'], routes: ['Injection'], aliases: ['Ganirelix'] },
+  { name: 'Buserelin (Suprecur, Suprefact)', stage: 'Down-regulation and ovulation prevention', doses: ['0.2 mg', '0.5 mg', 'Clinic-prescribed number of sprays', 'Clinic-prescribed number of units'], routes: ['Injection', 'Nasal spray'], note: 'also used as a trigger', aliases: ['Buserelin'] },
+  { name: 'Nafarelin (Synarel)', stage: 'Down-regulation and ovulation prevention', doses: ['200 micrograms', '400 micrograms'], routes: ['Nasal spray'], aliases: ['Nafarelin'] },
+  { name: 'Triptorelin (Decapeptyl, Gonapeptyl)', stage: 'Down-regulation and ovulation prevention', doses: ['0.1 mg', '0.2 mg', '3 mg', '3.75 mg'], routes: ['Injection'], note: 'also used as a trigger', aliases: ['Triptorelin'] },
+  { name: 'Leuprorelin (Prostap)', stage: 'Down-regulation and ovulation prevention', doses: ['0.5 mg', '1 mg', '3.75 mg', 'Clinic-prescribed number of units'], routes: ['Injection'], aliases: ['Leuprolide / Leuprorelin'] },
 
-  'Estradiol': 'Frozen embryo transfer preparation',
+  // Ovarian stimulation
+  { name: 'Follitropin alfa (Gonal-f)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Follitropin alfa (Gonal - F)', 'Follitropin alfa', 'Gonal-F'] },
+  { name: 'Follitropin alfa (Ovaleap, Bemfola)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'] },
+  { name: 'Follitropin beta (Puregon)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Follitropin beta'] },
+  { name: 'Follitropin delta (Rekovelle)', stage: 'Ovarian stimulation', doses: ['3 micrograms', '6 micrograms', '9 micrograms', '12 micrograms', '15 micrograms'], routes: ['Injection'], aliases: ['Follitropin delta'] },
+  { name: 'Menotropin (Menopur, Meriofert)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Menotropins hMG (Menopur)', 'Menotropins (hMG)', 'Menopur'] },
+  { name: 'Urofollitropin (Fostimon)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Urofollitropin (FSH)'] },
+  { name: 'Lutropin alfa (Luveris)', stage: 'Ovarian stimulation', doses: ['75 IU', '150 IU'], routes: ['Injection'] },
+  { name: 'Follitropin alfa + lutropin alfa (Pergoveris)', stage: 'Ovarian stimulation', doses: ['150 IU / 75 IU', '300 IU / 150 IU', '450 IU / 225 IU', '900 IU / 450 IU'], routes: ['Injection'] },
+  { name: 'Corifollitropin alfa (Elonva)', stage: 'Ovarian stimulation', doses: ['100 micrograms', '150 micrograms'], routes: ['Injection'], aliases: ['Corifollitropin alfa'] },
+  { name: 'Letrozole (Femara)', stage: 'Ovarian stimulation', doses: ['2.5 mg', '5 mg', '7.5 mg'], routes: ['Orally'], aliases: ['Letrozole'] },
+  { name: 'Clomifene (Clomid)', stage: 'Ovarian stimulation', doses: ['50 mg', '100 mg', '150 mg'], routes: ['Orally'], aliases: ['Clomifene citrate', 'Clomifene citrate (Clomid)'] },
 
-  'Cabergoline': 'Clinic-prescribed additional medication',
+  // Trigger
+  { name: 'Choriogonadotropin alfa (Ovitrelle)', stage: 'Trigger injection', doses: ['250 micrograms'], routes: ['Injection'], aliases: ['Choriogonadotropin alfa'] },
+  { name: 'hCG (Pregnyl, Gonasi)', stage: 'Trigger injection', doses: ['1,500 IU', '5,000 IU', '10,000 IU'], routes: ['Injection'], note: 'also used for luteal support', aliases: ['Chorionic gonadotropin (hCG)'] },
 
-  [OTHER_MEDICATION]: 'Other medication',
-};
+  // Frozen embryo transfer preparation (oestrogen)
+  { name: 'Estradiol valerate (Progynova)', stage: 'Frozen embryo transfer preparation', doses: ['1 mg', '2 mg', '4 mg', '6 mg', '8 mg'], routes: ['Orally', 'Vaginally'], aliases: ['Progynova'] },
+  { name: 'Estradiol tablets (Elleste Solo, Zumenon)', stage: 'Frozen embryo transfer preparation', doses: ['1 mg', '2 mg', '4 mg', '6 mg'], routes: ['Orally', 'Vaginally'], aliases: ['Estradiol'] },
+  { name: 'Estradiol patches (Evorel, Estradot)', stage: 'Frozen embryo transfer preparation', doses: ['25 micrograms', '50 micrograms', '75 micrograms', '100 micrograms'], routes: ['Skin patch'] },
+  { name: 'Estradiol gel (Oestrogel, Sandrena)', stage: 'Frozen embryo transfer preparation', doses: PUMPS, routes: ['Skin gel'] },
 
-// Short cross-reference shown after a medicine name when it's also
-// commonly used at another stage, or to surface a familiar brand name.
-const CROSS_REFERENCE_BY_MEDICATION: Record<string, string> = {
-  'Leuprolide / Leuprorelin': 'also used as a trigger injection',
-  'Buserelin': 'also used as a trigger injection',
-  'Triptorelin': 'also used as a trigger injection',
-  'Chorionic gonadotropin (hCG)': 'also used for luteal support',
-  'Progesterone': 'also used during FET preparation',
-  'Estradiol': 'also used for cycle prep and luteal support',
+  // Luteal and progesterone support
+  { name: 'Progesterone pessaries (Cyclogest)', stage: 'Luteal and progesterone support', doses: ['200 mg', '400 mg'], routes: ['Vaginally', 'Rectally'], aliases: ['Cyclogest'] },
+  { name: 'Progesterone capsules (Utrogestan)', stage: 'Luteal and progesterone support', doses: ['100 mg', '200 mg', '300 mg', '400 mg'], routes: ['Vaginally', 'Orally'], aliases: ['Utrogestan'] },
+  { name: 'Progesterone gel (Crinone)', stage: 'Luteal and progesterone support', doses: ['90 mg (one applicator)'], routes: ['Vaginally'], aliases: ['Crinone'] },
+  { name: 'Progesterone vaginal tablets (Lubion, Endometrin)', stage: 'Luteal and progesterone support', doses: ['100 mg'], routes: ['Vaginally'] },
+  { name: 'Progesterone injection (Lubion)', stage: 'Luteal and progesterone support', doses: ['25 mg'], routes: ['Injection'] },
+  { name: 'Progesterone in oil (Gestone)', stage: 'Luteal and progesterone support', doses: ['25 mg', '50 mg', '100 mg'], routes: ['Injection'], aliases: ['Gestone'] },
+  { name: 'Progesterone (other)', stage: 'Luteal and progesterone support', doses: ['25 mg', '50 mg', '90 mg', '100 mg', '200 mg', '400 mg', '600 mg', '800 mg'], routes: ['Injection', 'Orally', 'Rectally', 'Vaginally'], aliases: ['Progesterone'] },
+  { name: 'Dydrogesterone (Duphaston)', stage: 'Luteal and progesterone support', doses: ['10 mg', '20 mg', '30 mg'], routes: ['Orally'], aliases: ['Dydrogesterone'] },
 
+  // Extra medicines some clinics prescribe
+  { name: 'Low-dose aspirin', stage: 'Clinic-prescribed additional medication', doses: ['75 mg', '150 mg'], routes: ['Orally'], clinicOnly: true },
+  { name: 'Enoxaparin (Clexane, Inhixa)', stage: 'Clinic-prescribed additional medication', doses: ['20 mg', '40 mg', '60 mg', '80 mg'], routes: ['Injection'], clinicOnly: true, aliases: ['Clexane'] },
+  { name: 'Tinzaparin (Innohep)', stage: 'Clinic-prescribed additional medication', doses: ['3,500 units', '4,500 units', AS_DIRECTED], routes: ['Injection'], clinicOnly: true },
+  { name: 'Dalteparin (Fragmin)', stage: 'Clinic-prescribed additional medication', doses: ['2,500 units', '5,000 units', AS_DIRECTED], routes: ['Injection'], clinicOnly: true },
+  { name: 'Prednisolone', stage: 'Clinic-prescribed additional medication', doses: ['5 mg', '10 mg', '20 mg', '25 mg'], routes: ['Orally'], clinicOnly: true },
+  { name: 'Dexamethasone', stage: 'Clinic-prescribed additional medication', doses: ['0.5 mg', '1 mg'], routes: ['Orally'], clinicOnly: true },
+  { name: 'Cabergoline (Dostinex)', stage: 'Clinic-prescribed additional medication', doses: ['0.25 mg', '0.5 mg'], routes: ['Orally', 'Vaginally'], clinicOnly: true, note: 'to lower the risk of OHSS', aliases: ['Cabergoline'] },
+  { name: 'Metformin', stage: 'Clinic-prescribed additional medication', doses: ['500 mg', '850 mg', '1,000 mg'], routes: ['Orally'], clinicOnly: true },
+  { name: 'Doxycycline', stage: 'Clinic-prescribed additional medication', doses: ['100 mg'], routes: ['Orally'], clinicOnly: true, note: 'antibiotic' },
+  { name: 'Azithromycin', stage: 'Clinic-prescribed additional medication', doses: ['250 mg', '500 mg', '1 g'], routes: ['Orally'], clinicOnly: true, note: 'antibiotic' },
+  { name: 'Levothyroxine', stage: 'Clinic-prescribed additional medication', doses: ['25 micrograms', '50 micrograms', '75 micrograms', '100 micrograms', '125 micrograms'], routes: ['Orally'] },
 
-};
+  // Vitamins and supplements
+  { name: 'Folic acid', stage: 'Vitamins and supplements', doses: ['400 micrograms', '5 mg'], routes: ['Orally'] },
+  { name: 'Vitamin D', stage: 'Vitamins and supplements', doses: ['10 micrograms (400 IU)', '25 micrograms (1,000 IU)', '50 micrograms (2,000 IU)'], routes: ['Orally'] },
+  { name: 'Pregnancy multivitamin (e.g. Pregnacare)', stage: 'Vitamins and supplements', doses: ['1 tablet', '2 tablets'], routes: ['Orally'] },
+  { name: 'Omega-3 / fish oil', stage: 'Vitamins and supplements', doses: ['1 capsule', '2 capsules'], routes: ['Orally'] },
+  { name: 'Coenzyme Q10', stage: 'Vitamins and supplements', doses: ['100 mg', '200 mg', '300 mg', '600 mg'], routes: ['Orally'] },
+  { name: 'Inositol', stage: 'Vitamins and supplements', doses: ['2 g', '4 g'], routes: ['Orally'] },
+];
 
-// Medicines that should only be taken when specifically prescribed by a
-// fertility clinic for an individual's protocol — not a default step.
-const CLINIC_PRESCRIBED_ONLY_MEDICATIONS = new Set<string>(['Cabergoline']);
+const OTHER_MEDICATION = 'Other medication…';
+
+const MEDICATION_OPTIONS: MedicationOption[] = [
+  ...MEDICATION_CATALOG.map(({ name, doses, routes }) => ({ name, doses, routes })),
+  { name: OTHER_MEDICATION, doses: [], routes: ALL_ROUTES },
+];
+
+const normaliseName = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** Finds the catalogue entry for a saved name, including older spellings. */
+function findCatalogItem(name: string): CatalogItem | undefined {
+  const key = normaliseName(name);
+  if (!key) return undefined;
+  return MEDICATION_CATALOG.find(
+    (item) => normaliseName(item.name) === key || (item.aliases ?? []).some((alias) => normaliseName(alias) === key),
+  );
+}
 
 function getMedicationStage(name: string): MedicationStage {
-  return STAGE_BY_MEDICATION[name] ?? 'Other medication';
+  return findCatalogItem(name)?.stage ?? 'Other medication';
 }
 
-function isClinicPrescribedOnly(name: string): boolean {
-  return CLINIC_PRESCRIBED_ONLY_MEDICATIONS.has(name);
-}
-
-function getMedicationHint(name: string): string | undefined {
-  const brands = BRAND_NAMES[name];
-  const crossRef = CROSS_REFERENCE_BY_MEDICATION[name];
-  if (brands && brands.length > 0) {
-    return crossRef ? `${brands.join(', ')} — ${crossRef}` : brands.join(', ');
-  }
-  return crossRef;
-}
-
-// Groups MEDICATION_OPTIONS by journey stage, preserving each medicine's
-// original position/order within its stage group.
+// Groups MEDICATION_OPTIONS by journey stage, keeping their order.
 function groupMedicationOptionsByStage<T extends { name: string }>(
   options: T[]
 ): { stage: MedicationStage; options: T[] }[] {
@@ -391,14 +326,11 @@ function getMedicationOptionsByStage() {
 }
 
 function getMedicationOptionLabel(option: { name: string }): string {
-  if (option.name === OTHER_MEDICATION) {
-    return option.name;
-  }
-  const hint = getMedicationHint(option.name);
-  const clinicNote = isClinicPrescribedOnly(option.name)
-    ? ' (only if prescribed by your clinic)'
-    : '';
-  return hint ? `${option.name} — ${hint}${clinicNote}` : `${option.name}${clinicNote}`;
+  const item = findCatalogItem(option.name);
+  if (!item) return option.name;
+  const note = item.note ? ` — ${item.note}` : '';
+  const clinic = item.clinicOnly ? ' (only if prescribed)' : '';
+  return `${item.name}${note}${clinic}`;
 }
 
 // ---------- Helpers ----------
@@ -692,41 +624,79 @@ function doesEntryOccurOnDate(
   
 }
 
-function routeIcon(route: string): string {
-  switch (route) {
-    case 'Injection':
-      return '💉';
-    case 'Orally':
-      return '💊';
-    case 'Vaginally':
-    case 'Rectally':
-    case 'Skin patch':
-      return '🩹';
-    case 'Nasal spray':
-      return '👃';
-    default:
-      return '📋';
+/** Small line icon for how a medicine is taken. */
+function RouteIcon({ route }: { route: string }) {
+  const r = route.toLowerCase();
+  const common = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  if (r.includes('inject')) {
+    return (
+      <svg {...common}>
+        <path d="M18 2l4 4" /><path d="M20 4l-4.5 4.5" /><path d="M14.5 6.5l3 3-9 9-3.5.5.5-3.5z" /><path d="M11 10l3 3" /><path d="M5 19l-3 3" />
+      </svg>
+    );
   }
+  if (r.includes('nasal')) {
+    return (
+      <svg {...common}>
+        <rect x="8" y="10" width="8" height="12" rx="2.5" /><path d="M10 10V7h4v3" /><path d="M11 7V3h2v4" /><path d="M16.5 3.5l2-1M17 5.5h2.5M16.5 7.5l2 1" />
+      </svg>
+    );
+  }
+  if (r.includes('patch')) {
+    return (
+      <svg {...common}>
+        <rect x="4" y="4" width="16" height="16" rx="4" /><rect x="8.5" y="8.5" width="7" height="7" rx="1.5" />
+      </svg>
+    );
+  }
+  if (r.includes('gel')) {
+    return (
+      <svg {...common}>
+        <path d="M8 9h8v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z" /><path d="M10 9V6h4v3" /><path d="M12 6V3h4" />
+      </svg>
+    );
+  }
+  if (r.includes('vagin') || r.includes('rect')) {
+    return (
+      <svg {...common}>
+        <path d="M12 3c3 3.2 5 6.7 5 10a5 5 0 0 1-10 0c0-3.3 2-6.8 5-10z" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)" /><path d="M9.7 8.7l4.6 6.6" />
+    </svg>
+  );
 }
 
+/** "8am", "2:30pm" */
 function formatTime(time: string): string {
   const [hoursStr, minutesStr] = time.split(':');
   const hours = Number(hoursStr);
   const minutes = Number(minutesStr);
   if (Number.isNaN(hours) || Number.isNaN(minutes)) return time;
-  const period = hours >= 12 ? 'PM' : 'AM';
+  const period = hours >= 12 ? 'pm' : 'am';
   const displayHour = hours % 12 === 0 ? 12 : hours % 12;
-  return `${displayHour}:${`${minutes}`.padStart(2, '0')} ${period}`;
+  return minutes === 0 ? `${displayHour}${period}` : `${displayHour}:${`${minutes}`.padStart(2, '0')}${period}`;
 }
 
+/** "26 Nov", or "26 Nov 2027" when not this year. */
 function formatDate(dateString: string): string {
   const date = parseLocalDateString(dateString);
   if (!date) return dateString;
-  return date.toLocaleDateString(undefined, {
-    month: 'short',
+  return date.toLocaleDateString('en-GB', {
     day: 'numeric',
-    year: 'numeric',
+    month: 'short',
+    ...(date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' as const } : {}),
   });
+}
+
+/** Brand name as the title when there is one, e.g. "Cyclogest" / "Progesterone pessaries". */
+function splitMedicationName(name: string): { title: string; subtitle: string } {
+  const match = /^(.*?)\s*\((.+)\)\s*$/.exec(name.trim());
+  if (!match || /^e\.g\./i.test(match[2])) return { title: name.trim(), subtitle: '' };
+  return { title: match[2].split(',')[0].trim(), subtitle: match[1].trim() };
 }
 
 function createDefaultForm(): FormState {
@@ -1050,12 +1020,13 @@ stockUsedPerDose,
   }
 
   function handleEdit(entry: MedicationEntry) {
-    const option = MEDICATION_OPTIONS.find((item) => item.name === entry.name);
+    const catalogName = findCatalogItem(entry.name)?.name;
+    const option = MEDICATION_OPTIONS.find((item) => item.name === catalogName);
     const isKnown = Boolean(option);
     const doseIsKnown = isKnown && option!.doses.includes(entry.dose);
 
     setForm({
-      medicationChoice: isKnown ? entry.name : OTHER_MEDICATION,
+      medicationChoice: isKnown ? option!.name : OTHER_MEDICATION,
       customName: isKnown ? '' : entry.name,
       dose: doseIsKnown ? entry.dose : '',
       customDose: doseIsKnown ? '' : entry.dose,
@@ -1612,307 +1583,68 @@ stockUsedPerDose:
             ? entry.customStockUnit?.trim() || 'items'
             : entry.stockUnit || 'items';
           return (
-            <article key={entry.id} className="tracker__card">
-              <div
-                className="tracker__card-header"
-                style={{ display: 'flex', gap: '10px', alignItems: 'center' }}
-              >
-                <span className="tracker__route-icon">
-                  {routeIcon(entry.route)}
-                </span>
-                <div>
-                  <p className="tracker__card-name">{entry.name}</p>
-                  <p className="tracker__dose">{entry.dose}</p>
-                </div>
-              </div>
+            <article key={entry.id} className="med-card">
+              {(() => {
+                const { title, subtitle } = splitMedicationName(entry.name);
+                return (
+                  <div className="med-card__top">
+                    <span className="med-card__icon" aria-hidden="true">
+                      <RouteIcon route={entry.route} />
+                    </span>
+                    <div className="med-card__title">
+                      <h4>{title}</h4>
+                      <p>{[subtitle, entry.dose, entry.route].filter(Boolean).join(' · ')}</p>
+                    </div>
+                  </div>
+                );
+              })()}
 
-              <div className="tracker__details">
-                <p className="tracker__detail">
-                  <span
-                    className="tracker__detail-icon"
-                    style={{ color: '#7d815d' }}
-                    aria-hidden="true"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M17 2l4 4-4 4" />
-                      <path d="M3 11V9a3 3 0 0 1 3-3h15" />
-                      <path d="M7 22l-4-4 4-4" />
-                      <path d="M21 13v2a3 3 0 0 1-3 3H3" />
-                    </svg>
-                  </span>
-
+              <div className="med-card__facts">
+                <p>
                   {entry.frequency}
+                  {entry.times.length > 0 && ` · ${entry.times.map(formatTime).join(', ')}`}
                 </p>
-
-                <p className="tracker__detail">
-                  <span
-                    className="tracker__detail-icon"
-                    style={{ color: '#9f6d47' }}
-                    aria-hidden="true"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="12" cy="12" r="8.5" />
-                      <path d="M12 7.5V12l3 2" />
-                    </svg>
-                  </span>
-
-                  {entry.times.map(formatTime).join(', ')}
-                </p>
-
-                <p className="tracker__detail">
-                  <span
-                    className="tracker__detail-icon"
-                    style={{ color: '#7d815d' }}
-                    aria-hidden="true"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-                      <path d="M8 3.5V7" />
-                      <path d="M16 3.5V7" />
-                      <path d="M3.5 9.5h17" />
-                      <path d="M8 13h.01" />
-                      <path d="M12 13h.01" />
-                      <path d="M16 13h.01" />
-                      <path d="M8 17h.01" />
-                      <path d="M12 17h.01" />
-                    </svg>
-                  </span>
-
+                <p className="med-card__muted">
                   {formatDate(entry.startDate)}
-                  {entry.endDate ? ` – ${formatDate(entry.endDate)}` : ''}
-                </p>
-
-                <p className="tracker__detail">
-                  <span
-                    className="tracker__detail-icon"
-                    style={{ color: '#9f6d47' }}
-                    aria-hidden="true"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                      <path d="M10 21h4" />
-                    </svg>
-                  </span>
-
-                  {entry.remindersEnabled
-                    ? `Reminder ${entry.reminderOffset.toLowerCase()}`
-                    : 'Reminders off'}
-                  {entry.privateNotification ? ' · Private' : ''}
+                  {entry.endDate ? ` – ${formatDate(entry.endDate)}` : ' onwards'}
                 </p>
               </div>
+
               {stockQuantity !== null && stockLevel && (
-                <div
-                  role="status"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    alignSelf: 'flex-start',
-                    marginTop: '10px',
-                    padding: '6px 10px',
-                    borderRadius: '999px',
-                    border: `1px solid ${
-                      stockLevel === 'out'
-                        ? '#d9a5a0'
-                        : stockLevel === 'low'
-                          ? '#dfc28e'
-                          : '#bdc9a8'
-                    }`,
-                    backgroundColor:
-                      stockLevel === 'out'
-                        ? '#f8e7e5'
-                        : stockLevel === 'low'
-                          ? '#fbf0dc'
-                          : '#edf2e5',
-                    color:
-                      stockLevel === 'out'
-                        ? '#9c3f3f'
-                        : stockLevel === 'low'
-                          ? '#98621f'
-                          : '#5f713f',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                  }}
-                >
-                  {stockQuantity} {stockUnitLabel}
-                  {stockLevel === 'out'
-                    ? ' · Out of stock'
-                    : stockLevel === 'low'
-                      ? ' · Running low'
-                      : ' · In stock'}
-                </div>
+                <span role="status" className={`med-card__stock med-card__stock--${stockLevel}`}>
+                  {stockQuantity} {stockUnitLabel.toLowerCase()}
+                  {stockLevel === 'out' ? ' · out of stock' : stockLevel === 'low' ? ' · running low' : ' left'}
+                </span>
               )}
-              {entry.notes && <p className="tracker__notes">{entry.notes}</p>}
+              {entry.notes && <p className="med-card__notes">{entry.notes}</p>}
 
               {occursToday && (
-                <div className="tracker__status" style={{ marginTop: '10px' }}>
-                  <p style={{ fontWeight: 600, marginBottom: '6px' }}>
-                    Today’s doses
-                  </p>
-
-                  <ul
-                    style={{
-                      listStyle: 'none',
-                      padding: 0,
-                      margin: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                    }}
-                  >
+                <div className="med-doses">
+                  <p className="med-doses__label">Today</p>
+                  <ul>
                     {entry.times.map((time) => {
                       const key = `${entry.id}|${todayDateString}|${time}`;
                       const status = doseHistory[key]?.status ?? null;
-                      const isTaken = status === 'taken';
-
                       return (
-                        <li
-                          key={key}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '10px',
-                          }}
-                        >
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              flexWrap: 'wrap',
-                            }}
-                          >
-                            <span>{formatTime(time)}</span>
-
-                            {status === 'taken' ? (
-                              <span
-                                aria-label="Taken"
-                                title="Taken"
-                                style={{
-                                  width: '18px',
-                                  height: '18px',
-                                  borderRadius: '50%',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  flexShrink: 0,
-                                  backgroundColor: '#8f9b5d',
-                                  color: '#33291f',
-                                  fontSize: '12px',
-                                  fontWeight: 800,
-                                  lineHeight: 1,
-                                }}
-                              >
-                                ✓
-                              </span>
-                            ) : status === 'skipped' ? (
-                              <>
-                                <span>· Skipped</span>
-                                <span
-                                  aria-label="Skipped"
-                                  title="Skipped"
-                                  style={{
-                                    width: '18px',
-                                    height: '18px',
-                                    borderRadius: '50%',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    backgroundColor: '#e8d3c0',
-                                    color: '#623d20',
-                                    fontSize: '13px',
-                                    fontWeight: 800,
-                                    lineHeight: 1,
-                                  }}
-                                >
-                                  −
-                                </span>
-                              </>
-                            ) : (
-                              <span>· Not yet</span>
-                            )}
+                        <li key={key} className={`med-dose${status ? ` med-dose--${status}` : ''}`}>
+                          <span className="med-dose__time">{formatTime(time)}</span>
+                          <span className="med-dose__state">
+                            {status === 'taken' ? '✓ Taken' : status === 'skipped' ? 'Skipped' : ''}
                           </span>
-
-                          <span
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: '84px 44px',
-                              alignItems: 'center',
-                              columnGap: '10px',
-                              flexShrink: 0,
-                            }}
-                          >
-                            <button
-                              type="button"
-                              className="tracker__taken-button"
-                              aria-pressed={isTaken}
-                              onClick={() => setDoseStatus(key, 'taken')}
-                              style={{
-                                width: '84px',
-                                backgroundColor: isTaken ? '#8f9b5d' : '#e8d3c0',
-                                borderColor: isTaken ? '#7d815d' : '#d4b99f',
-                                color: isTaken ? '#33291f' : '#623d20',
-                                transition:
-                                  'background-color 180ms ease, border-color 180ms ease, color 180ms ease',
-                              }}
-                            >
-                              {isTaken ? 'Taken' : 'Take'}
+                          {status ? (
+                            <button type="button" className="med-dose__link" onClick={() => resetDoseStatus(key)}>
+                              Undo
                             </button>
-
-                            {status ? (
-                              <button
-                                type="button"
-                                className="tracker__text-button"
-                                onClick={() => resetDoseStatus(key)}
-                              >
-                                Undo
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                className="tracker__text-button"
-                                onClick={() => setDoseStatus(key, 'skipped')}
-                              >
+                          ) : (
+                            <>
+                              <button type="button" className="med-dose__link" onClick={() => setDoseStatus(key, 'skipped')}>
                                 Skip
                               </button>
-                            )}
-                          </span>
+                              <button type="button" className="med-dose__take" onClick={() => setDoseStatus(key, 'taken')}>
+                                Take
+                              </button>
+                            </>
+                          )}
                         </li>
                       );
                     })}
@@ -1920,19 +1652,11 @@ stockUsedPerDose:
                 </div>
               )}
 
-              <div className="tracker__card-actions">
-                <button
-                  type="button"
-                  className="tracker__text-button"
-                  onClick={() => handleEdit(entry)}
-                >
-                  Edit details
+              <div className="med-card__actions">
+                <button type="button" onClick={() => handleEdit(entry)}>
+                  Edit
                 </button>
-                <button
-                  type="button"
-                  className="tracker__text-button"
-                  onClick={() => handleRemove(entry.id)}
-                >
+                <button type="button" className="med-card__remove" onClick={() => handleRemove(entry.id)}>
                   Remove
                 </button>
               </div>
@@ -2244,6 +1968,35 @@ stockUsedPerDose:
     padding-bottom: 6px;
     border-bottom: 1px solid #dfe1d2;
   }
+  .med-card {
+    display: grid; gap: 12px; padding: 16px; border-radius: 22px; background: #fffdf9;
+    border: 1px solid rgba(125, 129, 93, 0.16); box-shadow: 0 12px 28px -26px rgba(51, 41, 31, 0.5);
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+  .med-card__top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .med-card__icon { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #eef0e3; color: #5f6447; }
+  .med-card__title { min-width: 0; }
+  .med-card__title h4 { margin: 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.25rem; line-height: 1.2; color: #33291f; overflow-wrap: anywhere; }
+  .med-card__title p { margin: 2px 0 0; font-size: 0.84rem; line-height: 1.4; color: #8a7c6b; }
+  .med-card__facts p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: #4a3f33; }
+  .med-card__facts .med-card__muted { color: #8a7c6b; font-size: 0.85rem; }
+  .med-card__stock { justify-self: start; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #eceee2; color: #4f543a; }
+  .med-card__stock--low { background: #fbf0dc; color: #8a5a1c; }
+  .med-card__stock--out { background: #f8e7e5; color: #9c3f3f; }
+  .med-card__notes { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #766858; font-style: italic; }
+  .med-doses { padding-top: 10px; border-top: 1px solid rgba(125, 129, 93, 0.14); }
+  .med-doses__label { margin: 0 0 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9f6d47; }
+  .med-doses ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .med-dose { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+  .med-dose__time { font-weight: 700; color: #33291f; min-width: 54px; }
+  .med-dose__state { flex: 1; font-size: 0.86rem; color: #8a7c6b; }
+  .med-dose--taken .med-dose__state { color: #5f6447; font-weight: 700; }
+  .med-dose--taken .med-dose__time { color: #8a7c6b; text-decoration: line-through; }
+  .med-dose__take { min-height: 36px; padding: 0 18px; border-radius: 999px; border: none; background: #6c7150; color: #fbf8f2; font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+  .med-dose__link { border: none; background: none; padding: 6px; font: inherit; font-size: 0.86rem; font-weight: 700; color: #8a7c6b; cursor: pointer; }
+  .med-card__actions { display: flex; gap: 8px; padding-top: 4px; }
+  .med-card__actions button { min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.25); background: #fffdf9; font: inherit; font-size: 0.84rem; font-weight: 700; color: #5c4f40; cursor: pointer; }
+  .med-card__actions .med-card__remove { border-color: transparent; color: #a65d68; }
   .tracker__card {
     background: #ffffff;
     border: 1px solid #dfe1d2;

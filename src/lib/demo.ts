@@ -29,8 +29,9 @@ export function seedDemoData() {
     takenAt: null, createdAt: now, stockTrackingEnabled: true, stockQuantity: stock, stockUnit: unit, customStockUnit: "", stockUsedPerDose: 1,
   });
   set("ivf-medications", [
-    med("demo-m1", "Progynova", "2mg", "Tablet", "Three times daily", ["08:00", "14:00", "20:00"], 30, "Tablets"),
-    med("demo-m2", "Cyclogest", "400mg", "Pessary", "Twice daily", ["08:00", "20:00"], 5, "Pessaries"),
+    med("demo-m1", "Estradiol valerate (Progynova)", "2 mg", "Orally", "Three times daily", ["08:00", "14:00", "20:00"], 30, "Tablets"),
+    med("demo-m2", "Progesterone pessaries (Cyclogest)", "400 mg", "Vaginally", "Twice daily", ["08:00", "20:00"], 5, "Pessaries"),
+    med("demo-m3", "Low-dose aspirin", "75 mg", "Orally", "Once daily", ["09:00"], 40, "Tablets"),
   ]);
   const appt = (id: string, type: string, offset: number, time: string) => ({
     id, type, roundNumber: 1, date: isoDate(offset), time, clinic: "City Fertility", notes: "", hcgResult: "",
