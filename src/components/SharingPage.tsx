@@ -5,6 +5,8 @@ import {
   SHARE_SECTIONS,
   acceptRequest,
   changePassword,
+  deleteMyAccount,
+  downloadMyData,
   isPartnerMode,
   joinWithCode,
   logIn,
@@ -695,6 +697,26 @@ export function AccountPage() {
         <ChangePassword />
       </div>
       <div className="share-card">
+        <h2>Your information</h2>
+        <p style={{ marginBottom: 14 }}>
+          Download a copy of everything saved to your account, as a file you can keep or send to someone else.
+        </p>
+        <button
+          type="button"
+          className="share-btn share-btn--ghost share-btn--full"
+          disabled={DEMO || busy}
+          onClick={() => {
+            setBusy(true);
+            void downloadMyData().then((err) => {
+              setBusy(false);
+              if (err) window.alert(err);
+            });
+          }}
+        >
+          Download my data
+        </button>
+      </div>
+      <div className="share-card">
         <h2>Log out</h2>
         <p style={{ marginBottom: 14 }}>
           Your information is removed from this phone and comes back when you log in again. Reminders stop on this phone
@@ -717,6 +739,59 @@ export function AccountPage() {
           {busy ? "One moment…" : "Log out"}
         </button>
       </div>
+      {!DEMO && <DeleteAccount />}
     </section>
+  );
+}
+
+function DeleteAccount() {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const s = useSync();
+  const linked = s.partners.some((l) => l.status === "accepted") || s.joined?.status === "accepted";
+  return (
+    <div className="share-card" style={{ borderColor: "rgba(166, 93, 104, 0.25)" }}>
+      <h2>Delete my account</h2>
+      <p style={{ marginBottom: 14 }}>
+        Permanently deletes your account and everything saved to it: your details, medication, appointments, results,
+        embryos, expenses and notes.{linked ? " Sharing with your partner stops straight away." : ""} This can't be
+        undone, so you may want to download your data first.
+      </p>
+      {!open ? (
+        <button type="button" className="share-btn share-btn--ghost share-btn--full" style={{ color: "#9a3d4a" }} onClick={() => setOpen(true)}>
+          Delete my account…
+        </button>
+      ) : (
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (typed.trim().toUpperCase() !== "DELETE") return setError('Please type DELETE to confirm.');
+            setBusy(true);
+            setError(null);
+            void deleteMyAccount().then((err) => {
+              setBusy(false);
+              if (err) setError(err);
+            });
+          }}
+        >
+          <label className="share-field">
+            <span>Type DELETE to confirm</span>
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} />
+          </label>
+          <div className="share-row" style={{ marginTop: 0 }}>
+            <button type="submit" className="share-btn" style={{ flex: 1, background: "#9a3d4a" }} disabled={busy}>
+              {busy ? "Deleting…" : "Delete forever"}
+            </button>
+            <button type="button" className="share-btn share-btn--ghost" onClick={() => { setOpen(false); setTyped(""); setError(null); }}>
+              Cancel
+            </button>
+          </div>
+          {error && <p className="share-error" role="alert">{error}</p>}
+        </form>
+      )}
+    </div>
   );
 }

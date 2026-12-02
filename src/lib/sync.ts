@@ -517,6 +517,11 @@ export async function logOut(): Promise<string | null> {
   } catch {
     // reminders not set up on this phone
   }
+  await clearPhoneAndSignOut();
+  return null;
+}
+
+async function clearPhoneAndSignOut() {
   // Remove saved information without telling the server (rawRemove), so nothing online is deleted.
   for (const k of allIvfKeys()) rawRemove.call(localStorage, k);
   rawRemove.call(localStorage, STASH_KEY);
@@ -524,6 +529,78 @@ export async function logOut(): Promise<string | null> {
   await supabase.auth.signOut().catch(() => {});
   window.location.hash = "#/home"; // next log in starts on the home page
   announceChanges();
+}
+
+/** Everything saved to this account, as a JSON file (UK GDPR "right of access"). */
+export async function downloadMyData(): Promise<string | null> {
+  const me = myId();
+  if (!me) return "Please log in first.";
+  await pushPending();
+  const [{ data: rows, error }, { data: profile }, { data: links }, { data: share }] = await Promise.all([
+    supabase.from("user_data").select("key,data,updated_at").eq("owner_id", me),
+    supabase.from("profiles").select("display_name,created_at").eq("id", me).maybeSingle(),
+    supabase.from("partner_links").select("owner_id,partner_id,status,created_at"),
+    supabase.from("share_settings").select("sections,updated_at").eq("owner_id", me).maybeSingle(),
+  ]);
+  if (error) return friendly(error.message);
+  const saved: Record<string, unknown> = {};
+  for (const r of rows ?? []) {
+    const raw = decode(r.data);
+    try {
+      saved[r.key] = raw === null ? null : JSON.parse(raw);
+    } catch {
+      saved[r.key] = raw;
+    }
+  }
+  const file = {
+    app: "IVF Support",
+    exportedAt: new Date().toISOString(),
+    account: { email: state.session?.user.email, name: profile?.display_name ?? "", createdAt: profile?.created_at },
+    sharing: {
+      sectionsYouShare: share?.sections ?? [],
+      links: (links ?? []).map((l) => ({
+        role: l.owner_id === me ? "you share with your partner" : "your partner shares with you",
+        status: l.status,
+        since: l.created_at,
+      })),
+    },
+    savedInformation: saved,
+  };
+  const name = `ivf-support-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+  const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
+  try {
+    const shareFile = new File([blob], name, { type: "application/json" });
+    if (navigator.canShare?.({ files: [shareFile] })) {
+      await navigator.share({ files: [shareFile], title: "My IVF Support data" });
+      return null;
+    }
+  } catch (err) {
+    if ((err as Error)?.name === "AbortError") return null;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return null;
+}
+
+/** Permanently deletes this account and everything saved to it, then logs out. */
+export async function deleteMyAccount(): Promise<string | null> {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    const sub = await reg?.pushManager.getSubscription();
+    await sub?.unsubscribe();
+  } catch {
+    // reminders not set up on this phone
+  }
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) return friendly(error.message);
+  writePending([]);
+  await clearPhoneAndSignOut();
   return null;
 }
 
