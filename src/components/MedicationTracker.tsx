@@ -1747,30 +1747,40 @@ stockUsedPerDose:
                     </div>
 
                     {doses.length > 0 && (
-                      <div className="med-card__doses">
+                      <ul className="med-doses" aria-label="Today's doses">
                         {doses.map((d) => (
-                          <button
-                            key={d.key}
-                            type="button"
-                            className={`med-take${d.status ? ' med-take--done' : ''}`}
-                            aria-pressed={d.status === 'taken'}
-                            onClick={() => {
-                              if (d.status) {
-                                resetDoseStatus(d.key);
-                                return;
-                              }
-                              setDoseStatus(d.key, 'taken');
-                              if (form === 'injection') setAskSiteFor(d.key);
-                            }}
-                          >
-                            {d.status === 'taken'
-                              ? `✓ ${formatTime(d.time)} taken`
-                              : d.status === 'skipped'
-                                ? `${formatTime(d.time)} skipped`
-                                : `✓ Mark ${formatTime(d.time)} as taken`}
-                          </button>
+                          <li key={d.key} className="med-dose">
+                            <span className="med-dose__time">{formatTime(d.time)}</span>
+                            {d.status ? (
+                              <span className="med-dose__right">
+                                <span className={d.status === 'taken' ? 'med-dose__done' : 'med-dose__skipped'}>
+                                  {d.status === 'taken' ? '✓ Taken' : 'Skipped'}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="med-dose__undo"
+                                  onClick={() => resetDoseStatus(d.key)}
+                                  aria-label={`Undo ${formatTime(d.time)} ${d.status}`}
+                                >
+                                  Undo
+                                </button>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                className="med-dose__take"
+                                aria-label={`Mark ${formatTime(d.time)} as taken`}
+                                onClick={() => {
+                                  setDoseStatus(d.key, 'taken');
+                                  if (form === 'injection') setAskSiteFor(d.key);
+                                }}
+                              >
+                                Take
+                              </button>
+                            )}
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     )}
 
                     {askSiteFor && askSiteFor.startsWith(`${entry.id}|`) && (
@@ -2156,9 +2166,14 @@ stockUsedPerDose:
   .med-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; background: #f4efe6; font-size: 0.88rem; font-weight: 600; color: #4a3f33; }
   .med-chip svg { color: #7d815d; flex: 0 0 auto; }
   .med-chip--fridge { background: #e6eef0; color: #4f6f7c; }
-  .med-card__doses { display: grid; gap: 8px; }
-  .med-take { width: 100%; min-height: 52px; border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.18s, color 0.18s; }
-  .med-take--done { background: #eef0e3; color: #4f543a; }
+  .med-doses { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(125, 129, 93, 0.14); }
+  .med-dose { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid rgba(125, 129, 93, 0.14); }
+  .med-dose__time { font-size: 1rem; font-weight: 700; color: #33291f; }
+  .med-dose__right { display: inline-flex; align-items: center; gap: 14px; }
+  .med-dose__done { font-size: 0.92rem; font-weight: 700; color: #5f6447; }
+  .med-dose__skipped { font-size: 0.92rem; font-weight: 600; color: #8a7c6b; }
+  .med-dose__undo { min-height: 40px; padding: 0 2px; border: none; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: #8a7c6b; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .med-dose__take { min-height: 40px; padding: 0 20px; border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
   .med-card__quiet { margin: 12px 0 0; font-size: 0.9rem; line-height: 1.5; color: #8a7c6b; font-weight: 600; }
   .med-card__quiet--italic { font-style: italic; font-weight: 400; }
   .med-card__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
