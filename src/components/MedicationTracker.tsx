@@ -683,8 +683,8 @@ function MedicationIcon({ form }: { form: MedicationForm }) {
     case 'pessary':
       return (
         <svg {...common}>
-          <path d="M4 15.5c0-1.4.9-2.6 2.2-3.1L16 8.7c2.3-.9 4.6.8 4.6 3.2v.2c0 2.4-2.3 4.1-4.6 3.2l-9.8-3.7" />
-          <path d="M4 15.5a2.5 2.5 0 0 0 2.2 2.5l9.8 1.3" />
+          <rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)" />
+          <path d="M8.2 14.6a2.6 2.6 0 0 1-.1-3.3" opacity="0.55" />
         </svg>
       );
     case 'patch':
