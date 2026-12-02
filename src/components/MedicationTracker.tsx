@@ -1816,7 +1816,13 @@ stockUsedPerDose:
                       </div>
                     )}
 
-                    {notes.length > 0 && <p className="med-card__quiet">{notes.join(' · ')}</p>}
+                    {notes.length > 0 && (
+                      <div className="med-card__quiet-group">
+                        {notes.map((note) => (
+                          <p key={note} className="med-card__quiet">{note}</p>
+                        ))}
+                      </div>
+                    )}
                     {entry.notes && <p className="med-card__quiet med-card__quiet--italic">{entry.notes}</p>}
 
                     {(onLogSideEffects || nextOpen) && (
@@ -2176,6 +2182,8 @@ stockUsedPerDose:
   .med-dose__undo { min-height: 40px; padding: 0 2px; border: none; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: #8a7c6b; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .med-dose__take { min-height: 40px; padding: 0 20px; border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
   .med-card__quiet { margin: 12px 0 0; font-size: 0.9rem; line-height: 1.5; color: #8a7c6b; font-weight: 600; }
+  .med-card__quiet-group { margin-top: 12px; display: grid; gap: 2px; }
+  .med-card__quiet-group .med-card__quiet { margin: 0; }
   .med-card__quiet--italic { font-style: italic; font-weight: 400; }
   .med-card__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
   .med-card__se, .med-card__skip { min-height: 44px; padding: 0; border: none; background: none; font: inherit; font-size: 0.9rem; cursor: pointer; }
