@@ -1,5 +1,6 @@
 import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
+import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, suggestedSite, type SiteLogEntry } from "../lib/injectionSites";
 import { getReadingMinutes, type Article } from "../data/communityArticles";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
@@ -25,12 +26,7 @@ const INJECTION_VIDEOS: VideoItem[] = [
 ];
 
 
-const SITE_OPTIONS = [
-  { id: "left-stomach", label: "Left stomach" },
-  { id: "right-stomach", label: "Right stomach" },
-  { id: "left-thigh", label: "Left thigh" },
-  { id: "right-thigh", label: "Right thigh" },
-];
+
 
 function getTodayKey(): string {
   return new Date().toISOString().slice(0, 10);
@@ -51,30 +47,6 @@ function saveChecklistState(state: Record<string, boolean>) {
       `injection-checklist-${getTodayKey()}`,
       JSON.stringify(state)
     );
-  } catch {
-    // ignore storage errors
-  }
-}
-
-interface SiteLogEntry {
-  siteId: string;
-  dateKey: string;
-}
-
-function loadSiteLog(): SiteLogEntry[] {
-  try {
-    const raw = localStorage.getItem("injection-site-log");
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveSiteLog(log: SiteLogEntry[]) {
-  try {
-    localStorage.setItem("injection-site-log", JSON.stringify(log));
   } catch {
     // ignore storage errors
   }
@@ -180,24 +152,22 @@ function InjectionChecklist({ items }: { items: string[] }) {
 }
 
 function SiteRotationTracker() {
-  const [log, setLog] = useState<SiteLogEntry[]>([]);
+  const [log, setLog] = useState<SiteLogEntry[]>(loadSiteLog);
 
   useEffect(() => {
-    setLog(loadSiteLog());
+    const refresh = () => setLog(loadSiteLog());
+    window.addEventListener(SITES_EVENT, refresh);
+    return () => window.removeEventListener(SITES_EVENT, refresh);
   }, []);
 
   const logSite = (siteId: string) => {
-    const entry: SiteLogEntry = { siteId, dateKey: getTodayKey() };
-    const next = [...log, entry];
-    setLog(next);
-    saveSiteLog(next);
+    logInjectionSite(siteId);
+    setLog(loadSiteLog());
   };
 
   const lastEntry = log.length > 0 ? log[log.length - 1] : null;
-  const lastSite = lastEntry
-    ? SITE_OPTIONS.find((site) => site.id === lastEntry.siteId)
-    : null;
-  const isToday = lastEntry ? lastEntry.dateKey === getTodayKey() : false;
+  const lastSite = lastEntry ? { label: siteLabel(lastEntry.siteId) } : null;
+  const next = suggestedSite(log);
 
   return (
     <div
@@ -231,9 +201,9 @@ function SiteRotationTracker() {
           marginBottom: "14px",
         }}
       >
-        {lastSite
-          ? `Last logged: ${lastSite.label}${isToday ? " (today)" : ""}`
-          : "No sites logged yet"}
+        {lastSite && lastEntry
+          ? `Last: ${lastSite.label} (${describeDay(lastEntry.dateKey)}) · Next: ${next.label}`
+          : "No sites logged yet. Tap where you inject."}
       </div>
 
       <div
@@ -243,7 +213,7 @@ function SiteRotationTracker() {
           gap: "10px",
         }}
       >
-        {SITE_OPTIONS.map((site) => {
+        {INJECTION_SITES.map((site) => {
           const isLast = lastEntry?.siteId === site.id;
           return (
             <button

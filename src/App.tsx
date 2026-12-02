@@ -27,6 +27,7 @@ import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import { NotificationsPage, ReminderStatusLine, usePushOn } from "./components/ReminderCard";
 import { DEMO } from "./lib/demo";
+import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
 
@@ -738,6 +739,7 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>(getPageFromHash);
   const [calendarSelectedDateKey, setCalendarSelectedDateKey] =
   useState<string>();
+  const [calendarOpenSymptoms, setCalendarOpenSymptoms] = useState(false);
   const [profile, setProfile] = useState<Profile>(readProfile);
   const [profileDraft, setProfileDraft] = useState<Profile>(readProfile);
   const [profileSaved, setProfileSaved] = useState(false);
@@ -839,6 +841,7 @@ export default function App() {
     if (!activePages.includes(page)) {
       return;
     }
+    if (page !== "calendar") setCalendarOpenSymptoms(false);
   
     setCurrentPage(page);
   
@@ -2403,7 +2406,15 @@ export default function App() {
         {currentPage === "medication" && (
           <section className="medication-page" aria-label="Medication">
             {show("medication") ? (
-              <MedicationTracker reminderSlot={<ReminderStatusLine onOpen={() => navigate("notifications")} />} />
+              <MedicationTracker
+                reminderSlot={<ReminderStatusLine onOpen={() => navigate("notifications")} />}
+                onOpenInjectionTips={() => navigate("injection-tips")}
+                onLogSideEffects={() => {
+                  setCalendarSelectedDateKey(localDateKey());
+                  setCalendarOpenSymptoms(true);
+                  navigate("calendar");
+                }}
+              />
             ) : (
               <NotShared what="their medication" name={sharerName} />
             )}
@@ -2414,6 +2425,7 @@ export default function App() {
            {show("cycle") ? (
            <CalendarPage
   initialSelectedDateKey={calendarSelectedDateKey}
+  openSymptoms={calendarOpenSymptoms}
 />
            ) : <NotShared what="their calendar" name={sharerName} />}
              </section>

@@ -1,5 +1,6 @@
 import type React from 'react';
 import { DateField, TimeField } from './Pickers';
+import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, suggestedSite, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -208,6 +209,8 @@ interface CatalogItem {
   /** Short extra note shown in the list. */
   note?: string;
   clinicOnly?: boolean;
+  /** Usually stored in the fridge before opening. */
+  fridge?: boolean;
   /** Other spellings people (or older versions of the app) may have saved. */
   aliases?: string[];
 }
@@ -222,7 +225,7 @@ const MEDICATION_CATALOG: CatalogItem[] = [
   { name: 'Medroxyprogesterone (Provera)', stage: 'Cycle preparation', doses: ['5 mg', '10 mg'], routes: ['Orally'], note: 'used to bring on a period' },
 
   // Down-regulation and stopping early ovulation
-  { name: 'Cetrorelix (Cetrotide)', stage: 'Down-regulation and ovulation prevention', doses: ['0.25 mg'], routes: ['Injection'], aliases: ['Cetrorelix'] },
+  { name: 'Cetrorelix (Cetrotide)', fridge: true, stage: 'Down-regulation and ovulation prevention', doses: ['0.25 mg'], routes: ['Injection'], aliases: ['Cetrorelix'] },
   { name: 'Ganirelix (Fyremadel, Orgalutran)', stage: 'Down-regulation and ovulation prevention', doses: ['0.25 mg'], routes: ['Injection'], aliases: ['Ganirelix'] },
   { name: 'Buserelin (Suprecur, Suprefact)', stage: 'Down-regulation and ovulation prevention', doses: ['0.2 mg', '0.5 mg', 'Clinic-prescribed number of sprays', 'Clinic-prescribed number of units'], routes: ['Injection', 'Nasal spray'], note: 'also used as a trigger', aliases: ['Buserelin'] },
   { name: 'Nafarelin (Synarel)', stage: 'Down-regulation and ovulation prevention', doses: ['200 micrograms', '400 micrograms'], routes: ['Nasal spray'], aliases: ['Nafarelin'] },
@@ -230,20 +233,20 @@ const MEDICATION_CATALOG: CatalogItem[] = [
   { name: 'Leuprorelin (Prostap)', stage: 'Down-regulation and ovulation prevention', doses: ['0.5 mg', '1 mg', '3.75 mg', 'Clinic-prescribed number of units'], routes: ['Injection'], aliases: ['Leuprolide / Leuprorelin'] },
 
   // Ovarian stimulation
-  { name: 'Follitropin alfa (Gonal-f)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Follitropin alfa (Gonal - F)', 'Follitropin alfa', 'Gonal-F'] },
-  { name: 'Follitropin alfa (Ovaleap, Bemfola)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'] },
-  { name: 'Follitropin beta (Puregon)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Follitropin beta'] },
-  { name: 'Follitropin delta (Rekovelle)', stage: 'Ovarian stimulation', doses: ['3 micrograms', '6 micrograms', '9 micrograms', '12 micrograms', '15 micrograms'], routes: ['Injection'], aliases: ['Follitropin delta'] },
+  { name: 'Follitropin alfa (Gonal-f)', fridge: true, stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Follitropin alfa (Gonal - F)', 'Follitropin alfa', 'Gonal-F'] },
+  { name: 'Follitropin alfa (Ovaleap, Bemfola)', fridge: true, stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'] },
+  { name: 'Follitropin beta (Puregon)', fridge: true, stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Follitropin beta'] },
+  { name: 'Follitropin delta (Rekovelle)', fridge: true, stage: 'Ovarian stimulation', doses: ['3 micrograms', '6 micrograms', '9 micrograms', '12 micrograms', '15 micrograms'], routes: ['Injection'], aliases: ['Follitropin delta'] },
   { name: 'Menotropin (Menopur, Meriofert)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Menotropins hMG (Menopur)', 'Menotropins (hMG)', 'Menopur'] },
   { name: 'Urofollitropin (Fostimon)', stage: 'Ovarian stimulation', doses: IU_SERIES, routes: ['Injection'], aliases: ['Urofollitropin (FSH)'] },
   { name: 'Lutropin alfa (Luveris)', stage: 'Ovarian stimulation', doses: ['75 IU', '150 IU'], routes: ['Injection'] },
-  { name: 'Follitropin alfa + lutropin alfa (Pergoveris)', stage: 'Ovarian stimulation', doses: ['150 IU / 75 IU', '300 IU / 150 IU', '450 IU / 225 IU', '900 IU / 450 IU'], routes: ['Injection'] },
-  { name: 'Corifollitropin alfa (Elonva)', stage: 'Ovarian stimulation', doses: ['100 micrograms', '150 micrograms'], routes: ['Injection'], aliases: ['Corifollitropin alfa'] },
+  { name: 'Follitropin alfa + lutropin alfa (Pergoveris)', fridge: true, stage: 'Ovarian stimulation', doses: ['150 IU / 75 IU', '300 IU / 150 IU', '450 IU / 225 IU', '900 IU / 450 IU'], routes: ['Injection'] },
+  { name: 'Corifollitropin alfa (Elonva)', fridge: true, stage: 'Ovarian stimulation', doses: ['100 micrograms', '150 micrograms'], routes: ['Injection'], aliases: ['Corifollitropin alfa'] },
   { name: 'Letrozole (Femara)', stage: 'Ovarian stimulation', doses: ['2.5 mg', '5 mg', '7.5 mg'], routes: ['Orally'], aliases: ['Letrozole'] },
   { name: 'Clomifene (Clomid)', stage: 'Ovarian stimulation', doses: ['50 mg', '100 mg', '150 mg'], routes: ['Orally'], aliases: ['Clomifene citrate', 'Clomifene citrate (Clomid)'] },
 
   // Trigger
-  { name: 'Choriogonadotropin alfa (Ovitrelle)', stage: 'Trigger injection', doses: ['250 micrograms'], routes: ['Injection'], aliases: ['Choriogonadotropin alfa'] },
+  { name: 'Choriogonadotropin alfa (Ovitrelle)', fridge: true, stage: 'Trigger injection', doses: ['250 micrograms'], routes: ['Injection'], aliases: ['Choriogonadotropin alfa'] },
   { name: 'hCG (Pregnyl, Gonasi)', stage: 'Trigger injection', doses: ['1,500 IU', '5,000 IU', '10,000 IU'], routes: ['Injection'], note: 'also used for luteal support', aliases: ['Chorionic gonadotropin (hCG)'] },
 
   // Frozen embryo transfer preparation (oestrogen)
@@ -300,6 +303,10 @@ function findCatalogItem(name: string): CatalogItem | undefined {
   return MEDICATION_CATALOG.find(
     (item) => normaliseName(item.name) === key || (item.aliases ?? []).some((alias) => normaliseName(alias) === key),
   );
+}
+
+function needsFridge(name: string): boolean {
+  return findCatalogItem(name)?.fridge === true;
 }
 
 function getMedicationStage(name: string): MedicationStage {
@@ -759,7 +766,23 @@ stockUsedPerDose: '',
 
 // ---------- Component ----------
 
-function MedicationTracker({ reminderSlot }: { reminderSlot?: React.ReactNode } = {}) {
+function MedicationTracker({
+  reminderSlot,
+  onLogSideEffects,
+  onOpenInjectionTips,
+}: {
+  reminderSlot?: React.ReactNode;
+  /** Opens today's daily log at the side effects. */
+  onLogSideEffects?: () => void;
+  onOpenInjectionTips?: () => void;
+} = {}) {
+  const [siteLog, setSiteLog] = useState<SiteLogEntry[]>(loadSiteLog);
+  const [askSiteFor, setAskSiteFor] = useState<string | null>(null);
+  useEffect(() => {
+    const refresh = () => setSiteLog(loadSiteLog());
+    window.addEventListener(SITES_EVENT, refresh);
+    return () => window.removeEventListener(SITES_EVENT, refresh);
+  }, []);
   const [entries, setEntries] = useState<MedicationEntry[]>(loadEntries);
   const [doseHistory, setDoseHistory] =
     useState<DoseHistoryMap>(loadDoseHistory);
@@ -1648,6 +1671,24 @@ stockUsedPerDose:
                 </p>
               </div>
 
+              {(needsFridge(entry.name) || medicationForm(entry) === 'injection') && (
+                <div className="med-card__chips">
+                  {needsFridge(entry.name) && (
+                    <span className="med-card__chip med-card__chip--fridge" title="Check your leaflet for how long it keeps at room temperature">
+                      ❄ Keep in the fridge
+                    </span>
+                  )}
+                  {medicationForm(entry) === 'injection' && (() => {
+                    const last = siteLog[siteLog.length - 1];
+                    return (
+                      <span className="med-card__chip">
+                        {last ? `Last: ${siteLabel(last.siteId)}, ${describeDay(last.dateKey)} · Next: ${suggestedSite(siteLog).label}` : `Start with: ${suggestedSite(siteLog).label}`}
+                      </span>
+                    );
+                  })()}
+                </div>
+              )}
+
               {stockQuantity !== null && stockLevel && (
                 <span role="status" className={`med-card__stock med-card__stock--${stockLevel}`}>
                   {stockQuantity} {stockUnitLabel.toLowerCase()}
@@ -1678,7 +1719,14 @@ stockUsedPerDose:
                               <button type="button" className="med-dose__link" onClick={() => setDoseStatus(key, 'skipped')}>
                                 Skip
                               </button>
-                              <button type="button" className="med-dose__take" onClick={() => setDoseStatus(key, 'taken')}>
+                              <button
+                                type="button"
+                                className="med-dose__take"
+                                onClick={() => {
+                                  setDoseStatus(key, 'taken');
+                                  if (medicationForm(entry) === 'injection') setAskSiteFor(key);
+                                }}
+                              >
                                 Take
                               </button>
                             </>
@@ -1687,6 +1735,37 @@ stockUsedPerDose:
                       );
                     })}
                   </ul>
+                  {askSiteFor && askSiteFor.startsWith(`${entry.id}|`) && (
+                    <div className="med-site">
+                      <p className="med-site__q">Where did you inject?</p>
+                      <div className="med-site__options">
+                        {INJECTION_SITES.map((site) => {
+                          const suggested = suggestedSite(siteLog).id === site.id;
+                          return (
+                            <button
+                              key={site.id}
+                              type="button"
+                              className={`med-site__option${suggested ? ' med-site__option--suggested' : ''}`}
+                              onClick={() => {
+                                logInjectionSite(site.id, entry.name);
+                                setSiteLog(loadSiteLog());
+                                setAskSiteFor(null);
+                              }}
+                            >
+                              {site.label}
+                              {suggested && <span> · suggested</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="med-site__foot">
+                        <button type="button" onClick={() => setAskSiteFor(null)}>Not now</button>
+                        {onOpenInjectionTips && (
+                          <button type="button" onClick={onOpenInjectionTips}>Injection tips ›</button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1694,6 +1773,11 @@ stockUsedPerDose:
                 <button type="button" onClick={() => handleEdit(entry)}>
                   Edit
                 </button>
+                {onLogSideEffects && (
+                  <button type="button" onClick={onLogSideEffects}>
+                    Log side effects
+                  </button>
+                )}
                 <button type="button" className="med-card__remove" onClick={() => handleRemove(entry.id)}>
                   Remove
                 </button>
@@ -2032,7 +2116,19 @@ stockUsedPerDose:
   .med-dose--taken .med-dose__time { color: #8a7c6b; text-decoration: line-through; }
   .med-dose__take { min-height: 36px; padding: 0 18px; border-radius: 999px; border: none; background: #6c7150; color: #fbf8f2; font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
   .med-dose__link { border: none; background: none; padding: 6px; font: inherit; font-size: 0.86rem; font-weight: 700; color: #8a7c6b; cursor: pointer; }
-  .med-card__actions { display: flex; gap: 8px; padding-top: 4px; }
+  .med-card__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .med-card__chip { padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #f3efe5; color: #6b5d4c; }
+  .med-card__chip--fridge { background: #e6eef0; color: #4f6f7c; }
+  .med-site { margin-top: 10px; padding: 12px; border-radius: 16px; background: #fbf1ee; }
+  .med-site__q { margin: 0 0 8px; font-size: 0.88rem; font-weight: 700; color: #33291f; }
+  .med-site__options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .med-site__option { min-height: 40px; padding: 6px 10px; border-radius: 14px; border: 1px solid rgba(181, 99, 111, 0.22); background: #fffdf9; font: inherit; font-size: 0.86rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
+  .med-site__option span { font-weight: 600; color: #a65d68; font-size: 0.78rem; }
+  .med-site__option--suggested { border-color: #b5636f; box-shadow: 0 0 0 2px rgba(181, 99, 111, 0.15); }
+  .med-site__foot { display: flex; justify-content: space-between; margin-top: 8px; }
+  .med-site__foot button { border: none; background: none; padding: 4px; font: inherit; font-size: 0.84rem; font-weight: 700; color: #8a7c6b; cursor: pointer; }
+  .med-site__foot button:last-child { color: #a65d68; }
+  .med-card__actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
   .med-card__actions button { min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.25); background: #fffdf9; font: inherit; font-size: 0.84rem; font-weight: 700; color: #5c4f40; cursor: pointer; }
   .med-card__actions .med-card__remove { border-color: transparent; color: #a65d68; }
   .tracker__card {

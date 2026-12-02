@@ -1392,6 +1392,8 @@ function DaySummary({
 
 type CalendarPageProps = {
   initialSelectedDateKey?: string;
+  /** Open the selected day's log at the symptoms (e.g. "Log side effects"). */
+  openSymptoms?: boolean;
 };
 
 function parseInitialCalendarDate(
@@ -1421,13 +1423,30 @@ function parseInitialCalendarDate(
 
 export default function CalendarPage({
   initialSelectedDateKey,
+  openSymptoms,
 }: CalendarPageProps) {
   const [view, setView] = useState<View>('month');
 
 // Daily log form state (within sheet)
 const symptomGroups = [
   {
-    label: '',
+    label: 'Medication side effects',
+    options: [
+      'Injection site soreness',
+      'Injection site bruising',
+      'Injection site redness or itching',
+      'Mood swings',
+      'Tearful or low',
+      'Irritability',
+      'Night sweats',
+      'Water retention',
+      'Spotting',
+      'Vaginal irritation',
+      'Pessary discharge',
+    ],
+  },
+  {
+    label: 'General',
     options: [
       'Cramps',
       'Fatigue',
@@ -1641,7 +1660,16 @@ useEffect(() => {
   );
   const [supplements, setSupplements] = useState<string[]>([]);
   const [isSupplementsOpen, setIsSupplementsOpen] = useState(false);
-  const [isSymptomsOpen, setIsSymptomsOpen] = useState(false);
+  const [isSymptomsOpen, setIsSymptomsOpen] = useState(!!openSymptoms);
+  const openSymptomsForRef = useRef<string | null>(
+    openSymptoms ? initialSelectedDateKey ?? getDateKey(new Date()) : null,
+  );
+  useEffect(() => {
+    if (!openSymptoms) return;
+    setIsSheetOpen(true);
+    setIsSymptomsOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSymptoms]);
 const toggleSupplement = (opt: string) => {
   setSupplements((prev) =>
     prev.includes(opt) ? prev.filter((s) => s !== opt) : [...prev, opt]
@@ -1689,7 +1717,9 @@ const toggleSupplement = (opt: string) => {
     setSexualActivity(log?.sexualActivity ?? '');
     setSymptoms(log?.symptoms ?? []);
     setSupplements(log?.supplements ?? []);
-    setIsSupplementsOpen(false);setIsSymptomsOpen(false);
+    setIsSupplementsOpen(false);
+    // Keep symptoms open when we came here to log side effects for this day.
+    setIsSymptomsOpen(openSymptomsForRef.current === key);
     setCervicalMucus(log?.cervicalMucus ?? '');
     setBbt(log?.bbt ?? '');
     setBbtUnit(log?.bbtUnit === 'F' ? 'F' : 'C');

@@ -51,6 +51,7 @@ export function keySection(key: string): SectionId | "notes" | "private" {
       return "appointments";
     case "ivf-medications":
     case "ivf-dose-history":
+    case "ivf-injection-sites":
       return "medication";
     case "ivf-key-date":
     case "ivf-test-date":
