@@ -443,6 +443,33 @@ const ABOUT_STYLES = `
   .about-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; }
   .about-v2 .page-title { color: #33291f; }
 
+  .about-v2 .about-hero { margin: 4px 0 18px; }
+  .about-v2 .about-hero .eyebrow { margin: 0 0 12px; }
+  .about-v2 .about-hero-row { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .about-v2 .about-hero-avatar {
+    flex: 0 0 auto; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+    background: #f6e6e2; color: #a65d68; border: 1px solid rgba(181, 99, 111, 0.22);
+    font-family: "DM Serif Text", Georgia, serif; font-size: 1.6rem;
+  }
+  .about-v2 .about-hero-name {
+    margin: 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2rem; line-height: 1.1; color: #33291f;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .about-v2 .about-hero-sub { margin: 4px 0 0; font-size: 0.9rem; color: #766858; }
+  .about-v2 .about-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .about-v2 .about-tile {
+    display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border-radius: 18px;
+    background: rgba(255, 253, 249, 0.92); border: 1px solid rgba(125, 129, 93, 0.16);
+    box-shadow: 0 8px 20px -18px rgba(51, 41, 31, 0.45); font: inherit; text-align: left; cursor: pointer;
+  }
+  .about-v2 .about-tile--alert { border-color: rgba(181, 99, 111, 0.45); background: #fbf1ee; }
+  .about-v2 .about-tile-icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+  .about-v2 .about-tile-icon--blush { background: #f6e6e2; }
+  .about-v2 .about-tile-icon--sage { background: #eceee2; }
+  .about-v2 .about-tile-text { min-width: 0; }
+  .about-v2 .about-tile-text strong { display: block; font-size: 0.92rem; color: #33291f; }
+  .about-v2 .about-tile-text span { display: block; font-size: 0.78rem; color: #8a7c6b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .about-v2 .about-tab-intro { margin: -4px 4px 14px; font-size: 0.88rem; line-height: 1.5; color: #8a7c6b; }
   .about-v2 .about-share-link {
     display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 14px; padding: 12px 16px 12px 12px;
     border-radius: 20px; border: 1px solid rgba(181, 99, 111, 0.18); background: #fbf1ee;
@@ -1922,47 +1949,58 @@ export default function App() {
         {currentPage === "about" && (
           <section aria-labelledby="about-title" className="about-v2">
             <style>{ABOUT_STYLES}</style>
-            <header className="page-header">
-              <p className="eyebrow">{partnerView ? `About ${sharerName}` : "About me"}</p>
-
-              <h1 id="about-title" className="page-title">
-                {ABOUT_TABS.find((t) => t.id === shownAboutTab)?.title}
-              </h1>
-
-              <p className="page-intro">{ABOUT_TABS.find((t) => t.id === shownAboutTab)?.intro}</p>
-            </header>
-
-            <button type="button" className="about-share-link" onClick={() => navigate("sharing")}>
-              <span className="about-share-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#d77b8f" /></svg>
-              </span>
-              <span className="about-share-text">
-                {(() => {
-                  const request = sync.partners.find((l) => l.status === "pending");
-                  const linked = sync.partners.find((l) => l.status === "accepted");
-                  if (!sync.session) return <><strong>Share with your partner</strong><span>Back up your information and invite them</span></>;
-                  if (sync.joined) return <><strong>{sync.joined.status === "pending" ? `Waiting for ${sharerName}` : `Supporting ${sharerName}`}</strong><span>Your link and what's shared</span></>;
-                  if (request) return <><strong>{request.name} wants to join you</strong><span>Tap to accept or decline</span></>;
-                  if (linked) return <><strong>Sharing with {linked.name}</strong><span>Choose what {linked.name} can see</span></>;
-                  return <><strong>Partner sharing</strong><span>Invite your partner with a code</span></>;
-                })()}
-              </span>
-              <span className="about-share-arrow" aria-hidden="true">›</span>
-            </button>
-
-            <button type="button" className="about-share-link about-share-link--account" onClick={() => navigate("account")}>
-              <span className="about-share-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round">
-                  <circle cx="12" cy="8" r="3.2" />
-                  <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
-                </svg>
-              </span>
-              <span className="about-share-text">
-                <strong>Your account</strong>
-                <span>Password and log out</span>
-              </span>
-              <span className="about-share-arrow" aria-hidden="true">›</span>
-            </button>
+            {(() => {
+              const request = sync.partners.find((l) => l.status === "pending");
+              const linked = sync.partners.find((l) => l.status === "accepted");
+              const shareSub = sync.joined
+                ? sync.joined.status === "pending"
+                  ? `Waiting for ${sharerName}`
+                  : "Your link"
+                : request
+                  ? `${request.name} wants to join`
+                  : linked
+                    ? `With ${linked.name}`
+                    : "Invite partner";
+              const who = partnerView ? sharerName : profile.preferredName || sync.myName || "You";
+              const stageLine = show("journey")
+                ? [profile.cycleStage, profile.cycleDay ? `Cycle day ${profile.cycleDay}` : ""].filter(Boolean).join(" · ")
+                : "";
+              return (
+                <header className="about-hero">
+                  <p className="eyebrow">{partnerView ? "You're supporting" : "About me"}</p>
+                  <div className="about-hero-row">
+                    <span className="about-hero-avatar" aria-hidden="true">{who.charAt(0).toUpperCase()}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <h1 id="about-title" className="about-hero-name">{who}</h1>
+                      {stageLine && <p className="about-hero-sub">{stageLine}</p>}
+                    </div>
+                  </div>
+                  <div className="about-tiles">
+                    <button type="button" className={`about-tile${request ? " about-tile--alert" : ""}`} onClick={() => navigate("sharing")}>
+                      <span className="about-tile-icon about-tile-icon--blush" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#d77b8f" /></svg>
+                      </span>
+                      <span className="about-tile-text">
+                        <strong>Sharing</strong>
+                        <span>{shareSub}</span>
+                      </span>
+                    </button>
+                    <button type="button" className="about-tile" onClick={() => navigate("account")}>
+                      <span className="about-tile-icon about-tile-icon--sage" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round">
+                          <circle cx="12" cy="8" r="3.2" />
+                          <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+                        </svg>
+                      </span>
+                      <span className="about-tile-text">
+                        <strong>Account</strong>
+                        <span>Password, log out</span>
+                      </span>
+                    </button>
+                  </div>
+                </header>
+              );
+            })()}
 
             <div
               className="about-tabs"
@@ -1983,6 +2021,8 @@ export default function App() {
                 </button>
               ))}
             </div>
+
+            <p className="about-tab-intro">{ABOUT_TABS.find((t) => t.id === shownAboutTab)?.intro}</p>
 
             {shownAboutTab === "profile" && !show("journey") && <NotShared what="their details" name={sharerName} />}
             {shownAboutTab === "profile" && show("journey") && (
