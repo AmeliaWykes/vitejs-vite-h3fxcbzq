@@ -1670,12 +1670,25 @@ stockUsedPerDose:
               })()}
 
               <div className="med-card__info">
-                <p>
-                  <strong>{entry.frequency}</strong>
-                  {entry.times.length > 0 && ` at ${entry.times.map(formatTime).join(', ').replace(/, ([^,]*)$/, ' and $1')}`}
-                  {' · '}
-                  {entry.endDate ? `${formatDate(entry.startDate)} – ${formatDate(entry.endDate)}` : `from ${formatDate(entry.startDate)}`}
-                </p>
+                <ul className="med-card__when">
+                  <li>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
+                    </svg>
+                    <span>
+                      <strong>{entry.frequency}</strong>
+                      {entry.times.length > 0 && (
+                        <span className="med-card__times">{entry.times.map(formatTime).join(', ').replace(/, ([^,]*)$/, ' and $1')}</span>
+                      )}
+                    </span>
+                  </li>
+                  <li>
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3.5V7M16 3.5V7M3.5 9.5h17" />
+                    </svg>
+                    <span>{entry.endDate ? `${formatDate(entry.startDate)} – ${formatDate(entry.endDate)}` : `From ${formatDate(entry.startDate)}`}</span>
+                  </li>
+                </ul>
                 {needsFridge(entry.name) && (
                   <span className="med-card__fridge" title="Check your leaflet for how long it keeps at room temperature">
                     ❄ Keep in the fridge
@@ -2123,7 +2136,12 @@ stockUsedPerDose:
   .med-card__title { min-width: 0; }
   .med-card__title h4 { margin: 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.35rem; line-height: 1.15; color: #33291f; overflow-wrap: anywhere; }
   .med-card__title p { margin: 3px 0 0; font-size: 0.85rem; line-height: 1.4; color: #766858; }
-  .med-card__info { padding: 0 18px; display: grid; gap: 6px; justify-items: start; }
+  .med-card__info { padding: 2px 18px 0; display: grid; gap: 10px; justify-items: start; }
+  .med-card__when { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; }
+  .med-card__when li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.93rem; line-height: 1.45; color: #4a3f33; }
+  .med-card__when svg { flex: 0 0 auto; margin-top: 2px; color: #7d815d; }
+  .med-card__when strong { font-weight: 700; color: #33291f; }
+  .med-card__times { display: block; color: #6b5d4c; }
   .med-card__info p { margin: 0; font-size: 0.92rem; line-height: 1.55; color: #4a3f33; }
   .med-card__info strong { font-weight: 700; color: #33291f; }
   .med-card__info .med-card__note { font-size: 0.84rem; color: #8a7c6b; }
