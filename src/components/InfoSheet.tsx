@@ -1,0 +1,195 @@
+import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+/** Where people can contact us about their data. */
+export const CONTACT_EMAIL = "hello@houseoftheempress.co.uk";
+export const POLICY_UPDATED = "2 December 2026";
+
+export type InfoKind = "privacy" | "medical";
+
+const STYLES = `
+  .info-sheet-backdrop { position: fixed; inset: 0; z-index: 10000; background: rgba(51, 41, 31, 0.45); display: flex; align-items: flex-end; justify-content: center; }
+  .info-sheet {
+    width: 100%; max-width: 640px; max-height: 94vh; max-height: 94dvh; overflow-y: auto; box-sizing: border-box;
+    background: #fbf8f2; border-radius: 28px 28px 0 0; padding: 14px 22px calc(28px + env(safe-area-inset-bottom));
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; color: #4a3f33;
+  }
+  .info-sheet-grab { width: 42px; height: 5px; margin: 0 auto 14px; border-radius: 999px; background: #d8cfbf; }
+  .info-sheet-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .info-sheet .eyebrow { margin: 0; color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; text-transform: uppercase; }
+  .info-sheet h1 { margin: 6px 0 4px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.8rem; color: #33291f; }
+  .info-sheet h2 { margin: 22px 0 6px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.2rem; color: #33291f; }
+  .info-sheet p, .info-sheet li { font-size: 0.94rem; line-height: 1.6; margin: 0 0 8px; }
+  .info-sheet ul { margin: 0 0 8px; padding-left: 20px; }
+  .info-sheet strong { color: #33291f; }
+  .info-sheet a { color: #6c7150; font-weight: 700; }
+  .info-sheet-close { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(125, 129, 93, 0.25); background: #fffdf9; color: #33291f; font-size: 1rem; cursor: pointer; }
+  .info-sheet-note { margin-top: 18px !important; padding: 12px 14px; border-radius: 16px; background: #f3efe5; font-size: 0.88rem !important; }
+`;
+
+function Privacy() {
+  return (
+    <>
+      <p className="eyebrow">Last updated {POLICY_UPDATED}</p>
+      <h1>Privacy policy</h1>
+      <p>
+        IVF Support helps you keep track of your treatment and share it with your partner if you choose to. This page
+        explains, in plain English, what information the app keeps, why, and the choices you have.
+      </p>
+
+      <h2>The short version</h2>
+      <ul>
+        <li>We only keep what you add, so the app can work and back it up.</li>
+        <li>We never sell your information, show adverts or use tracking.</li>
+        <li>Your partner only sees the sections you switch on.</li>
+        <li>You can download everything or delete your account at any time, from the Account page.</li>
+      </ul>
+
+      <h2>What we keep</h2>
+      <ul>
+        <li><strong>Your account:</strong> your first name, email address and password. Passwords are stored scrambled (hashed), so nobody can read them, including us.</li>
+        <li><strong>What you add:</strong> treatment details, medication and doses, appointments, results, embryo details, cycle and symptom logs, mood check-ins, notes, saved recipes and expenses. This is health information.</li>
+        <li><strong>Sharing:</strong> who you're linked with and which sections you share.</li>
+        <li><strong>Reminders:</strong> your reminder settings and, if you switch reminders on, a technical address for your phone so notifications can reach it.</li>
+      </ul>
+
+      <h2>Why we keep it</h2>
+      <p>
+        To run the app for you: saving and backing up your information, keeping your phones in sync, sharing with your
+        partner when you choose, sending reminders you switch on, and sending password reset emails.
+      </p>
+      <p>
+        Health information is a special category of personal data under UK law. We keep it because you give your
+        explicit consent when you create an account. You can withdraw that consent at any time by deleting your
+        account. Your account details are kept so we can provide the app you've asked for.
+      </p>
+
+      <h2>Who else handles it</h2>
+      <p>We use a small number of trusted services to run the app. They only use your information to provide their service to us:</p>
+      <ul>
+        <li><strong>Supabase:</strong> stores your account and information, and handles logging in. Servers in Frankfurt, Germany (EU).</li>
+        <li><strong>Resend:</strong> sends password reset emails. EU (Ireland).</li>
+        <li><strong>Apple and Google:</strong> deliver phone notifications if you switch reminders on. The contents are encrypted on the way.</li>
+        <li><strong>GitHub Pages:</strong> hosts the app's files, so it sees your device's internet address when the app loads.</li>
+        <li><strong>YouTube:</strong> only if you open a video in the Community section.</li>
+      </ul>
+      <p>The EU has the same level of data protection as the UK, recognised under UK law.</p>
+
+      <h2>Your partner</h2>
+      <p>
+        If you link with a partner, they can see and add to the sections you switch on, and leave you notes. They can't
+        see anything else, or change your profile and stage. You can change what's shared, or stop sharing, at any time.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        Until you delete it or delete your account. When you delete your account, everything is removed from our
+        database straight away. It may stay in our hosting provider's backups for a short time before those are
+        overwritten. Records of reminders already sent are cleared after 3 days.
+      </p>
+
+      <h2>Keeping it safe</h2>
+      <p>
+        Everything travels over encrypted connections. Database rules make sure each person can only reach their own
+        information, plus anything a partner has chosen to share with them.
+      </p>
+
+      <h2>Your rights</h2>
+      <ul>
+        <li><strong>See your information:</strong> Account → Download my data.</li>
+        <li><strong>Correct it:</strong> edit anything in the app.</li>
+        <li><strong>Delete it:</strong> Account → Delete my account.</li>
+        <li><strong>Take it elsewhere,</strong> object to how we use it, or withdraw your consent.</li>
+      </ul>
+      <p>
+        For anything else, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. If you're unhappy with how we
+        handle your information, you can complain to the Information Commissioner's Office:{" "}
+        <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noreferrer">ico.org.uk</a> or 0303 123 1113.
+      </p>
+
+      <h2>Age</h2>
+      <p>IVF Support is for adults aged 18 and over.</p>
+
+      <h2>Changes</h2>
+      <p>If we change this policy, we'll update the date at the top and let you know in the app.</p>
+    </>
+  );
+}
+
+function Medical() {
+  return (
+    <>
+      <p className="eyebrow">Please read</p>
+      <h1>Not medical advice</h1>
+      <p>
+        IVF Support is here to help you organise your treatment and feel a little more supported. It isn't a medical
+        device, and it doesn't give medical advice, diagnose anything or recommend treatment.
+      </p>
+      <h2>Your clinic comes first</h2>
+      <ul>
+        <li>Always follow your clinic's instructions for medication, doses and timings, even if the app shows something different.</li>
+        <li>Reminders are a helpful backup, not a guarantee. A phone can be on silent, offline or in a Focus mode, so don't rely on them alone.</li>
+        <li>Photos of test lines can't tell you a result. Use your clinic's blood test.</li>
+        <li>Articles, guides and recipes are general information, not advice for your situation.</li>
+      </ul>
+      <h2>If you're worried</h2>
+      <ul>
+        <li>Contact your clinic, using their out-of-hours number if they've given you one.</li>
+        <li>For urgent advice, call <strong>NHS 111</strong>.</li>
+        <li>In an emergency, for example severe tummy pain or swelling, or difficulty breathing, call <strong>999</strong>.</li>
+      </ul>
+    </>
+  );
+}
+
+export function InfoSheet({ kind, onClose }: { kind: InfoKind; onClose: () => void }) {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+  return createPortal(
+    <div className="info-sheet-backdrop" onClick={onClose}>
+      <style>{STYLES}</style>
+      <div
+        className="info-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={kind === "privacy" ? "Privacy policy" : "Not medical advice"}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="info-sheet-grab" />
+        <div className="info-sheet-top">
+          <div style={{ flex: 1 }}>{kind === "privacy" ? <Privacy /> : <Medical />}</div>
+          <button type="button" className="info-sheet-close" aria-label="Close" onClick={onClose}>
+            ✕
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Small "Privacy policy · Not medical advice" links. */
+export function InfoLinks({ onOpen, style }: { onOpen: (kind: InfoKind) => void; style?: CSSProperties }) {
+  const link = (kind: InfoKind, label: ReactNode) => (
+    <button
+      type="button"
+      onClick={() => onOpen(kind)}
+      style={{ border: "none", background: "none", padding: 4, font: "inherit", fontWeight: 700, color: "#6c7150", cursor: "pointer" }}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <p style={{ margin: 0, textAlign: "center", fontSize: "0.82rem", color: "#a09382", ...style }}>
+      {link("privacy", "Privacy policy")} · {link("medical", "Not medical advice")}
+    </p>
+  );
+}

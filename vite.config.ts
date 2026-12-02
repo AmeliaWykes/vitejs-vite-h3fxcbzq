@@ -15,6 +15,8 @@ export default defineConfig({
       // Adds the phone-notification handlers (public/push-sw.js) to the service worker.
       workbox: {
         importScripts: ['push-sw.js'],
+        // Keep fonts and images too, so the app looks right offline.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       },
 
       includeAssets: [

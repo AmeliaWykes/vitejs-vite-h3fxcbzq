@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { DEMO } from "../lib/demo";
+import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
@@ -136,6 +137,8 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState(false);
+  const [sheet, setSheet] = useState<InfoKind | null>(null);
   const setMode = (m: AuthMode) => {
     setModeRaw(m);
     setError(null);
@@ -169,6 +172,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
       return void run(() => resetWithCode(email, code, password));
     }
     if (mode === "signup" && !name.trim()) return setError("Please add your first name, so your partner knows it's you.");
+    if (mode === "signup" && !agreed) return setError("Please tick the box to agree to the privacy policy.");
     if (password.length < 8) return setError("Please use a password with at least 8 characters.");
     void run(() => (mode === "signup" ? signUp(name, email, password) : logIn(email, password)));
   };
@@ -234,6 +238,28 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
             />
           </label>
         )}
+        {mode === "signup" && (
+          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "2px 0 16px", fontSize: "0.86rem", lineHeight: 1.5, color: "#5c4f40" }}>
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              style={{ width: 20, height: 20, marginTop: 1, flex: "0 0 auto", accentColor: "#6c7150" }}
+            />
+            <span>
+              I agree to the{" "}
+              <button
+                type="button"
+                onClick={() => setSheet("privacy")}
+                style={{ border: "none", background: "none", padding: 0, font: "inherit", fontWeight: 700, color: "#6c7150", textDecoration: "underline", cursor: "pointer" }}
+              >
+                privacy policy
+              </button>{" "}
+              and consent to IVF Support storing the health information I add, so the app can work.
+            </span>
+          </label>
+        )}
+        {sheet && <InfoSheet kind={sheet} onClose={() => setSheet(null)} />}
         <button type="submit" className="share-btn share-btn--full" disabled={busy}>
           {busy
             ? "One moment…"
@@ -674,6 +700,7 @@ export function WelcomeScreen() {
         <h1>IVF Support</h1>
         <p className="welcome-tagline">Your treatment, medication and appointments, in one calm place.</p>
         <AuthForms initialMode="login" />
+        <WelcomeLinks />
       </div>
     </main>
   );
@@ -740,6 +767,7 @@ export function AccountPage() {
         </button>
       </div>
       {!DEMO && <DeleteAccount />}
+      <WelcomeLinks />
     </section>
   );
 }
@@ -793,5 +821,15 @@ function DeleteAccount() {
         </form>
       )}
     </div>
+  );
+}
+
+function WelcomeLinks() {
+  const [sheet, setSheet] = useState<InfoKind | null>(null);
+  return (
+    <>
+      <InfoLinks onOpen={setSheet} style={{ marginTop: 16 }} />
+      {sheet && <InfoSheet kind={sheet} onClose={() => setSheet(null)} />}
+    </>
   );
 }

@@ -1,4 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Text:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&display=swap");
+/* Fonts are bundled with the app (no request to Google), so they also work offline. */
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-500.css";
+@import "@fontsource/dm-sans/latin-600.css";
+@import "@fontsource/dm-sans/latin-700.css";
+@import "@fontsource/dm-sans/latin-400-italic.css";
+@import "@fontsource/dm-serif-text/latin-400.css";
+@import "@fontsource/dm-serif-text/latin-400-italic.css";
 @import "tailwindcss";
 
 @theme {

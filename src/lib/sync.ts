@@ -466,7 +466,8 @@ export async function signUp(name: string, email: string, password: string) {
   const { error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
-    options: { data: { display_name: name.trim() } },
+    // Records when they agreed to the privacy policy and health-data consent.
+    options: { data: { display_name: name.trim(), consented_at: new Date().toISOString() } },
   });
   return error ? friendly(error.message) : null;
 }
