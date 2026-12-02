@@ -165,9 +165,21 @@ function isSyncedKey(key: string) {
   return section === "notes" || (section !== "private" && state.sections.includes(section));
 }
 
+/**
+ * Whose data this phone has downloaded at least once since logging in or
+ * switching to a partner's view. Nothing is sent until then, so a page saving
+ * an empty default before the real data arrives can't overwrite it online.
+ */
+let pulledFor: string | null = null;
+
 /** Partners can read the owner's journey but not change it (enforced in the database too). */
 function canPushKey(key: string) {
-  return isSyncedKey(key) && !(isPartnerMode() && keySection(key) === "journey");
+  return (
+    isSyncedKey(key) &&
+    pulledFor !== null &&
+    pulledFor === dataOwnerId() &&
+    !(isPartnerMode() && keySection(key) === "journey")
+  );
 }
 
 // ---------- localStorage hooks ----------
@@ -196,12 +208,17 @@ function queuePush(key: string) {
 
 function installStorageHooks() {
   Storage.prototype.setItem = function (key: string, value: string) {
+    const watched = this === localStorage && !applyingRemote && canPushKey(key);
+    // Pages often re-save data that hasn't changed when they open. Only send real
+    // changes, so a phone with an older copy can't quietly undo another phone's edit.
+    const unchanged = watched && canonical(this.getItem(key)) === canonical(value);
     rawSet.call(this, key, value);
-    if (this === localStorage && !applyingRemote && canPushKey(key)) queuePush(key);
+    if (watched && !unchanged) queuePush(key);
   };
   Storage.prototype.removeItem = function (key: string) {
+    const watched = this === localStorage && !applyingRemote && canPushKey(key) && this.getItem(key) !== null;
     rawRemove.call(this, key);
-    if (this === localStorage && !applyingRemote && canPushKey(key)) queuePush(key);
+    if (watched) queuePush(key);
   };
 }
 
@@ -315,6 +332,7 @@ async function pull() {
     remoteKeys.add(row.key);
     if (applyRemote(row.key, row.data)) changed = true;
   }
+  pulledFor = owner;
   if (!isPartnerMode()) {
     // Owner: anything saved on this phone but not online yet gets uploaded.
     const missing: string[] = [];
