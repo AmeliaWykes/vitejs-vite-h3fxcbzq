@@ -1,0 +1,187 @@
+import { useState, type ReactNode } from "react";
+
+/**
+ * A short welcome for someone who has just created an account: who's using the
+ * phone, what the app does, sharing, and where they are in treatment.
+ */
+interface WelcomeTourProps {
+  name: string;
+  stages: string[];
+  /** Finished as the person going through treatment. */
+  onFinish: (details: { cycleStage: string; clinic: string }) => void;
+  /** They're here to support a partner: go and enter a code. */
+  onSupporting: () => void;
+  onSkip: () => void;
+}
+
+const STYLES = `
+  .tour { position: fixed; inset: 0; z-index: 9000; overflow-y: auto;
+    background: radial-gradient(120% 70% at 50% 0%, #f8efe6 0%, #f3efe5 55%, #eee9dc 100%);
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; color: #4a3f33; }
+  .tour-inner { min-height: 100%; box-sizing: border-box; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column;
+    padding: calc(20px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom)); }
+  .tour-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+  .tour-dots { display: flex; gap: 6px; }
+  .tour-dot { width: 7px; height: 7px; border-radius: 999px; background: #d8cfbf; transition: width 0.2s, background 0.2s; }
+  .tour-dot--on { width: 22px; background: #6c7150; }
+  .tour-skip { border: none; background: none; font: inherit; font-weight: 700; color: #8a7c6b; padding: 8px; cursor: pointer; }
+  .tour-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 0; }
+  .tour-art { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 22px; }
+  .tour h1 { margin: 0 0 10px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2rem; line-height: 1.15; color: #33291f; }
+  .tour p { margin: 0 0 14px; font-size: 1rem; line-height: 1.6; color: #766858; }
+  .tour-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+  .tour-list li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: rgba(255, 253, 249, 0.9);
+    border: 1px solid rgba(125, 129, 93, 0.14); font-size: 0.95rem; color: #33291f; }
+  .tour-list-icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; }
+  .tour-choice { display: grid; gap: 12px; margin-top: 8px; }
+  .tour-choice button { display: flex; gap: 14px; align-items: center; width: 100%; padding: 16px; border-radius: 22px; text-align: left; cursor: pointer;
+    background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.2); box-shadow: 0 10px 24px -22px rgba(51, 41, 31, 0.5); font: inherit; }
+  .tour-choice strong { display: block; font-size: 1.02rem; color: #33291f; }
+  .tour-choice span.sub { display: block; font-size: 0.86rem; color: #8a7c6b; margin-top: 2px; }
+  .tour-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+  .tour-chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9;
+    font: inherit; font-size: 0.9rem; font-weight: 700; color: #5c4f40; cursor: pointer; }
+  .tour-chip[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
+  .tour-field { display: grid; gap: 6px; }
+  .tour-field span { font-size: 0.86rem; font-weight: 700; color: #33291f; }
+  .tour-field input { min-height: 48px; padding: 0 16px; border-radius: 16px; border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9;
+    font: inherit; font-size: 1rem; color: #33291f; box-sizing: border-box; width: 100%; }
+  .tour-next { min-height: 52px; width: 100%; border: none; border-radius: 999px; background: #33291f; color: #fbf8f2; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .tour-back { margin-top: 6px; width: 100%; border: none; background: none; font: inherit; font-weight: 700; color: #6c7150; padding: 10px; cursor: pointer; }
+`;
+
+function Art({ bg, children }: { bg: string; children: ReactNode }) {
+  return (
+    <div className="tour-art" style={{ background: bg }} aria-hidden="true">
+      {children}
+    </div>
+  );
+}
+
+const Heart = ({ size = 38 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size}>
+    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#d77b8f" />
+  </svg>
+);
+
+export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSkip }: WelcomeTourProps) {
+  const [step, setStep] = useState(0);
+  const [stage, setStage] = useState("");
+  const [clinic, setClinic] = useState("");
+  const total = 4;
+
+  return (
+    <div className="tour" role="dialog" aria-modal="true" aria-label="Welcome to IVF Support">
+      <style>{STYLES}</style>
+      <div className="tour-inner">
+        <div className="tour-top">
+          <div className="tour-dots" aria-label={`Step ${step + 1} of ${total}`}>
+            {Array.from({ length: total }, (_, i) => (
+              <span key={i} className={`tour-dot${i === step ? " tour-dot--on" : ""}`} />
+            ))}
+          </div>
+          <button type="button" className="tour-skip" onClick={onSkip}>
+            Skip
+          </button>
+        </div>
+
+        {step === 0 && (
+          <div className="tour-body">
+            <Art bg="#f6e6e2">
+              <Heart />
+            </Art>
+            <h1>Welcome{name ? `, ${name}` : ""}</h1>
+            <p>We're so glad you're here. Who's using this phone?</p>
+            <div className="tour-choice">
+              <button type="button" onClick={() => setStep(1)}>
+                <span className="tour-list-icon" style={{ background: "#eef0e3" }} aria-hidden="true">🌱</span>
+                <span>
+                  <strong>I'm going through treatment</strong>
+                  <span className="sub">Keep track of medication, appointments and more</span>
+                </span>
+              </button>
+              <button type="button" onClick={onSupporting}>
+                <span className="tour-list-icon" style={{ background: "#f6e6e2" }} aria-hidden="true">💛</span>
+                <span>
+                  <strong>I'm supporting my partner</strong>
+                  <span className="sub">Join them with the code they send you</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="tour-body">
+            <Art bg="#eef0e3">
+              <span style={{ fontSize: 36 }}>🗓️</span>
+            </Art>
+            <h1>Everything in one calm place</h1>
+            <p>Add things as you go. There's no rush to fill it all in.</p>
+            <ul className="tour-list">
+              <li>
+                <span className="tour-list-icon" style={{ background: "#eef0e3" }} aria-hidden="true">💊</span>
+                Medication, with reminders on your phone
+              </li>
+              <li>
+                <span className="tour-list-icon" style={{ background: "#fbeff0" }} aria-hidden="true">📅</span>
+                Appointments, scans and a calendar of your cycle
+              </li>
+              <li>
+                <span className="tour-list-icon" style={{ background: "#f3efe5" }} aria-hidden="true">🧪</span>
+                Results, embryos and treatment costs
+              </li>
+            </ul>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="tour-body">
+            <Art bg="#f6e6e2">
+              <Heart />
+            </Art>
+            <h1>Bring your partner along</h1>
+            <p>
+              Invite them with a code from <strong style={{ color: "#33291f" }}>About me → Sharing</strong>. You choose exactly
+              what they can see, and can change it at any time.
+            </p>
+            <p>They can leave you little notes of support on your home page too.</p>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="tour-body">
+            <h1>Where are you in treatment?</h1>
+            <p>This helps the app show the right things. You can change it later.</p>
+            <div className="tour-chips" role="group" aria-label="Treatment stage">
+              {stages.map((s) => (
+                <button key={s} type="button" className="tour-chip" aria-pressed={stage === s} onClick={() => setStage(stage === s ? "" : s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+            <label className="tour-field">
+              <span>Your clinic (optional)</span>
+              <input value={clinic} onChange={(e) => setClinic(e.target.value)} placeholder="e.g. City Fertility" autoComplete="organization" />
+            </label>
+          </div>
+        )}
+
+        {step > 0 && (
+          <div>
+            <button
+              type="button"
+              className="tour-next"
+              onClick={() => (step < total - 1 ? setStep(step + 1) : onFinish({ cycleStage: stage, clinic: clinic.trim() }))}
+            >
+              {step < total - 1 ? "Next" : "Get started"}
+            </button>
+            <button type="button" className="tour-back" onClick={() => setStep(step - 1)}>
+              Back
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

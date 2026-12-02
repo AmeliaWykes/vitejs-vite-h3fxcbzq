@@ -27,7 +27,8 @@ import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import { NotificationsPage, ReminderStatusLine, usePushOn } from "./components/ReminderCard";
 import { DEMO } from "./lib/demo";
-import { canSee, isPartnerMode, onRemoteChange, useSync } from "./lib/sync";
+import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
+import WelcomeTour from "./components/WelcomeTour";
 
 type Page =
   | "home"
@@ -765,6 +766,34 @@ export default function App() {
     [refreshSavedData],
   );
   const show = (section: Parameters<typeof canSee>[0]) => canSee(section, sync);
+
+  // Welcome tour: once, for a brand new account with nothing set up yet.
+  // Remembered on the account (not the phone), so it shows once per person.
+  const [tourDone, setTourDone] = useState(false);
+  const showTour =
+    !DEMO &&
+    !tourDone &&
+    !!sync.session &&
+    !!sync.lastSynced &&
+    !sync.joined &&
+    sync.session.user.user_metadata?.tour_done !== true &&
+    !profile.preferredName &&
+    !profile.cycleStage;
+  const finishTour = (details?: { cycleStage: string; clinic: string }) => {
+    setTourDone(true);
+    void supabase.auth.updateUser({ data: { tour_done: true } });
+    const updated = {
+      ...readProfile(),
+      preferredName: readProfile().preferredName || sync.myName,
+      ...(details?.cycleStage ? { cycleStage: details.cycleStage } : {}),
+      ...(details?.clinic ? { clinic: details.clinic } : {}),
+    };
+    if (updated.preferredName || details) {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updated));
+      setProfile(updated);
+      setProfileDraft(updated);
+    }
+  };
   // A partner never sees the Profile tab (personal details stay private).
   const aboutTabs = partnerView ? ABOUT_TABS.filter((t) => t.id !== "profile") : ABOUT_TABS;
   const shownAboutTab: AboutTab = partnerView && aboutTab === "profile" ? "embryos" : aboutTab;
@@ -1813,6 +1842,21 @@ export default function App() {
         >
           Preview · sample data
         </div>
+      )}
+      {showTour && (
+        <WelcomeTour
+          name={sync.myName}
+          stages={cycleStages}
+          onFinish={(details) => {
+            finishTour(details);
+            navigate("home");
+          }}
+          onSupporting={() => {
+            finishTour();
+            navigate("sharing");
+          }}
+          onSkip={() => finishTour()}
+        />
       )}
       <main className="app-main">
       <Fragment key={dataVersion}>
