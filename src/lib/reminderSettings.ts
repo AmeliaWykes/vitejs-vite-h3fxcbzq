@@ -13,9 +13,13 @@ export const REMINDER_TIMINGS = [
 export interface ReminderSettings {
   minutesBefore: number;
   hideNames: boolean;
+  /** Evening before (7pm) and 1 hour before each appointment. */
+  appointments: boolean;
+  /** 10am alert when tracked stock covers 3 days or less. */
+  lowStock: boolean;
 }
 
-export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { minutesBefore: 15, hideNames: false };
+export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { minutesBefore: 15, hideNames: false, appointments: true, lowStock: true };
 
 export function readReminderSettings(): ReminderSettings {
   try {
@@ -25,6 +29,8 @@ export function readReminderSettings(): ReminderSettings {
         ? saved.minutesBefore
         : DEFAULT_REMINDER_SETTINGS.minutesBefore,
       hideNames: saved?.hideNames === true,
+      appointments: saved?.appointments !== false,
+      lowStock: saved?.lowStock !== false,
     };
   } catch {
     return DEFAULT_REMINDER_SETTINGS;

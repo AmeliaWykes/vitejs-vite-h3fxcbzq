@@ -2337,6 +2337,11 @@ export default function App() {
   }}
 />
     ) : <NotShared what="their appointments" name={sharerName} />}
+    {show("appointments") && (
+      <div style={{ marginTop: 24 }}>
+        <ReminderCard onSetUpAccount={() => navigate("sharing")} />
+      </div>
+    )}
   </section>
 )}
 

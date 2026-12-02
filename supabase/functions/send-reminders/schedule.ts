@@ -189,3 +189,53 @@ export function formatTime(time: string): string {
   const hour = h % 12 === 0 ? 12 : h % 12;
   return m === 0 ? `${hour}${suffix}` : `${hour}:${String(m).padStart(2, "0")}${suffix}`;
 }
+
+export interface LowStock {
+  medicationId: string;
+  name: string;
+  quantity: number;
+  unit: string;
+  daysLeft: number;
+}
+
+/**
+ * Medications with stock tracking whose recorded stock will run out within
+ * 3 days of scheduled doses (0 = already out). Doses already marked today
+ * have had their stock taken off by the app, so they're not counted again.
+ */
+export function lowStock(medications: MedicationRecord[], statuses: DoseHistory, today: string): LowStock[] {
+  const results: LowStock[] = [];
+  const [y, m, d] = today.split("-").map(Number);
+  medications.forEach((med, index) => {
+    if (med.stockTrackingEnabled !== true) return;
+    const quantity = Number(med.stockQuantity);
+    const perDose = Number(med.stockUsedPerDose) > 0 ? Number(med.stockUsedPerDose) : 1;
+    if (!Number.isFinite(quantity)) return;
+    const schedule = isRecord(med.schedule) ? med.schedule : {};
+    const id = getString(med, schedule, "id") || `medication-${index}`;
+    let remaining = quantity;
+    let daysLeft: number | null = null;
+    let anyDoses = false;
+    for (let offset = 0; offset <= 3; offset++) {
+      const date = new Date(Date.UTC(y, m - 1, d + offset)).toISOString().slice(0, 10);
+      const due = dosesOn(date, [med]).filter((x) => !statuses[`${id}|${x.date}|${x.time}`]);
+      if (!due.length) continue;
+      anyDoses = true;
+      remaining -= due.length * perDose;
+      if (remaining < 0) {
+        daysLeft = offset;
+        break;
+      }
+    }
+    if (!anyDoses || daysLeft === null) return;
+    const unitRaw = med.stockUnit === "Other" ? med.customStockUnit : med.stockUnit;
+    results.push({
+      medicationId: id,
+      name: getString(med, schedule, "name", "medicationName") || "your medication",
+      quantity,
+      unit: typeof unitRaw === "string" ? unitRaw.toLowerCase() : "",
+      daysLeft,
+    });
+  });
+  return results;
+}

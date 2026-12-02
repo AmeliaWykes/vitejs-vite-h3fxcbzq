@@ -8,6 +8,7 @@ import {
   dateInZone,
   dosesOn,
   formatTime,
+  lowStock,
   parseDoseHistory,
   readMedicationArray,
   zonedInstant,
@@ -108,79 +109,175 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(APP_URL, Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
 
   const [{ data: rows }, { data: links }, { data: shares }, { data: profiles }, { data: subs }] = await Promise.all([
-    db.from("user_data").select("owner_id,key,data").in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings"]),
+    db
+      .from("user_data")
+      .select("owner_id,key,data")
+      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments"]),
     db.from("partner_links").select("owner_id,partner_id").eq("status", "accepted"),
     db.from("share_settings").select("owner_id,sections"),
     db.from("profiles").select("id,display_name"),
     db.from("push_subscriptions").select("id,user_id,endpoint,p256dh,auth"),
   ]);
 
-  const owners = new Map<string, { meds: unknown; history: unknown; settings: unknown }>();
+  const owners = new Map<string, Record<string, unknown>>();
   for (const r of rows ?? []) {
-    const o = owners.get(r.owner_id) ?? { meds: null, history: null, settings: null };
-    if (r.key === "ivf-medications") o.meds = decode(r.data);
-    else if (r.key === "ivf-reminder-settings") o.settings = decode(r.data);
-    else o.history = decode(r.data);
+    const o = owners.get(r.owner_id) ?? {};
+    o[r.key] = decode(r.data);
     owners.set(r.owner_id, o);
   }
   const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name || "your partner"]));
-  const sharesMed = new Set((shares ?? []).filter((s) => (s.sections ?? []).includes("medication")).map((s) => s.owner_id));
-
-  const report: unknown[] = [];
-  let sent = 0;
-
-  for (const [ownerId, { meds, history, settings }] of owners) {
-    const medications = readMedicationArray(meds);
-    if (!medications.length) continue;
-    // One setting for every medication (Medication page → Phone reminders).
-    const prefs = (settings && typeof settings === "object" ? settings : {}) as { minutesBefore?: unknown; hideNames?: unknown };
-    const minutesBefore = [0, 5, 10, 15, 30, 60].includes(prefs.minutesBefore as number) ? (prefs.minutesBefore as number) : 15;
-    const hideNames = prefs.hideNames === true;
-    const statuses = parseDoseHistory(history);
-    const partnerIds = sharesMed.has(ownerId)
+  const sharedSections = new Map((shares ?? []).map((s) => [s.owner_id, (s.sections ?? []) as string[]]));
+  const partnersOf = (ownerId: string, section: string) =>
+    (sharedSections.get(ownerId) ?? []).includes(section)
       ? (links ?? []).filter((l) => l.owner_id === ownerId).map((l) => l.partner_id)
       : [];
 
-    const dates = new Set([-1, 0, 1].map((d) => dateInZone(new Date(now.getTime() + d * 86_400_000), "Europe/London")));
-    const doses = [...dates].flatMap((date) => dosesOn(date, medications));
+  // Everything due right now, before deciding who gets it.
+  interface Outgoing {
+    id: string;
+    ownerId: string;
+    recipients: string[];
+    url: string;
+    tag: string;
+    at: number;
+    build: (forPartner: boolean, ownerName: string) => { title: string; body: string };
+  }
+  const outgoing: Outgoing[] = [];
+  const inWindow = (at: number) => at <= now.getTime() && at > now.getTime() - WINDOW_MS;
+  const today = dateInZone(now, "Europe/London");
 
-    for (const found of doses) {
+  for (const [ownerId, data] of owners) {
+    const prefs = (data["ivf-reminder-settings"] ?? {}) as {
+      minutesBefore?: unknown;
+      hideNames?: unknown;
+      appointments?: unknown;
+      lowStock?: unknown;
+    };
+    const minutesBefore = [0, 5, 10, 15, 30, 60].includes(prefs.minutesBefore as number) ? (prefs.minutesBefore as number) : 15;
+    const hideNames = prefs.hideNames === true;
+
+    // ----- Medication doses -----
+    const medications = readMedicationArray(data["ivf-medications"]);
+    const statuses = parseDoseHistory(data["ivf-dose-history"]);
+    const medPartners = partnersOf(ownerId, "medication");
+    const dates = new Set([-1, 0, 1].map((d) => dateInZone(new Date(now.getTime() + d * 86_400_000), "Europe/London")));
+    for (const found of [...dates].flatMap((date) => dosesOn(date, medications))) {
       const dose = { ...found, offsetMinutes: minutesBefore, privateNotification: hideNames };
       if (statuses[dose.occurrenceKey]) continue;
       const doseAt = zonedInstant(dose.date, dose.time, dose.timezone).getTime();
-      const events: Kind[] = [];
-      const remindAt = doseAt - dose.offsetMinutes * 60_000;
-      if (remindAt <= now.getTime() && remindAt > now.getTime() - WINDOW_MS) events.push("due");
-      const nudgeAt = doseAt + NUDGE_AFTER_MS;
-      if (nudgeAt <= now.getTime() && nudgeAt > now.getTime() - WINDOW_MS) events.push("nudge");
+      const due = doseAt - dose.offsetMinutes * 60_000;
+      const nudge = doseAt + NUDGE_AFTER_MS;
+      for (const [kind, at] of [["due", due], ["nudge", nudge]] as [Kind, number][]) {
+        if (!inWindow(at)) continue;
+        outgoing.push({
+          id: `${ownerId}|${dose.occurrenceKey}|${kind}`,
+          ownerId,
+          recipients: [ownerId, ...medPartners],
+          url: "#/medication",
+          tag: `${dose.occurrenceKey}|${kind}`,
+          at,
+          build: (forPartner, ownerName) => message(dose, kind, forPartner, ownerName),
+        });
+      }
+    }
 
-      for (const kind of events) {
-        const id = `${ownerId}|${dose.occurrenceKey}|${kind}`;
-        const recipients = [ownerId, ...partnerIds];
-        report.push({ id, kind, recipients: recipients.length, at: new Date(kind === "due" ? remindAt : nudgeAt).toISOString() });
-        if (dryRun) continue;
-        // Claim it first, so it is never sent twice even if two runs overlap.
-        const { error: claimError } = await db.from("reminders_sent").insert({ id });
-        if (claimError) continue;
+    // ----- Running low on medication (checked at 10am) -----
+    if (prefs.lowStock !== false) {
+      const checkAt = zonedInstant(today, "10:00", "Europe/London").getTime();
+      if (inWindow(checkAt)) {
+        for (const low of lowStock(medications, statuses, today)) {
+          const level = low.daysLeft === 0 ? "out" : "low";
+          outgoing.push({
+            id: `${ownerId}|stock|${low.medicationId}|${level}`,
+            ownerId,
+            recipients: [ownerId, ...medPartners],
+            url: "#/medication",
+            tag: `stock|${low.medicationId}`,
+            at: checkAt,
+            build: (forPartner, ownerName) => {
+              const name = hideNames ? "a medication" : low.name;
+              const left = `${low.quantity} ${low.unit}`.trim();
+              if (level === "out") {
+                return forPartner
+                  ? { title: `${ownerName} has run out of ${name}`, body: "Their recorded stock has run out. Time to reorder." }
+                  : { title: `You've run out of ${name}`, body: "Your recorded stock has run out. Update it on the Medication page once you've restocked." };
+              }
+              const days = low.daysLeft === 1 ? "1 more day" : `${low.daysLeft} more days`;
+              return forPartner
+                ? { title: `${ownerName} is running low`, body: `Enough ${hideNames ? "medication" : low.name} for about ${days}${left ? ` (${left} left)` : ""}.` }
+                : { title: `Running low on ${name}`, body: `Enough for about ${days}${left ? ` (${left} left)` : ""}. Time to reorder.` };
+            },
+          });
+        }
+      }
+    }
 
-        for (const userId of recipients) {
-          const forPartner = userId !== ownerId;
-          const note = message(dose, kind, forPartner, names.get(ownerId) ?? "your partner");
-          const payload = JSON.stringify({ ...note, url: "#/medication", tag: `${dose.occurrenceKey}|${kind}` });
-          for (const sub of (subs ?? []).filter((s) => s.user_id === userId)) {
-            try {
-              await webpush.sendNotification(
-                { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-                payload,
-                { TTL: 60 * 60, urgency: "high" },
-              );
-              sent++;
-            } catch (err) {
-              const status = (err as { statusCode?: number }).statusCode;
-              if (status === 404 || status === 410) await db.from("push_subscriptions").delete().eq("id", sub.id);
-              else console.error("push failed", status);
-            }
-          }
+    // ----- Appointments: 7pm the evening before, and 1 hour before -----
+    if (prefs.appointments !== false) {
+      const apptPartners = partnersOf(ownerId, "appointments");
+      const appts = Array.isArray(data["ivf-appointments"]) ? (data["ivf-appointments"] as Record<string, unknown>[]) : [];
+      for (const appt of appts) {
+        const date = typeof appt.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(appt.date) ? appt.date : null;
+        if (!date) continue;
+        const time = typeof appt.time === "string" && /^\d{1,2}:\d{2}/.test(appt.time) ? appt.time.slice(0, 5).padStart(5, "0") : "";
+        const id = typeof appt.id === "string" ? appt.id : `${date}|${time}`;
+        const type = (typeof appt.type === "string" && appt.type.trim()) || "Appointment";
+        const clinic = typeof appt.clinic === "string" ? appt.clinic.trim() : "";
+        const [y, m, d] = date.split("-").map(Number);
+        const dayBefore = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+        const events: ["eve" | "soon", number][] = [["eve", zonedInstant(dayBefore, "19:00", "Europe/London").getTime()]];
+        if (time) events.push(["soon", zonedInstant(date, time, "Europe/London").getTime() - 60 * 60_000]);
+        const when = time ? formatTime(time) : "";
+        const where = clinic ? ` at ${clinic}` : "";
+        for (const [kind, at] of events) {
+          if (!inWindow(at)) continue;
+          outgoing.push({
+            id: `${ownerId}|appt|${id}|${date}|${time}|${kind}`,
+            ownerId,
+            recipients: [ownerId, ...apptPartners],
+            url: "#/appointments",
+            tag: `appt|${id}|${kind}`,
+            at,
+            build: (forPartner, ownerName) => {
+              const what = hideNames ? "Appointment" : type;
+              if (kind === "eve") {
+                return forPartner
+                  ? { title: `${ownerName}'s appointment tomorrow`, body: `${what}${when ? ` at ${when}` : ""}${where}.` }
+                  : { title: `Tomorrow: ${what}`, body: `${when ? `${when}${where}` : `Tomorrow${where}`}. Sleep well 💛` };
+              }
+              return forPartner
+                ? { title: `${ownerName}'s appointment in 1 hour`, body: `${what} at ${when}${where}.` }
+                : { title: `${what} in 1 hour`, body: `${when}${where}.` };
+            },
+          });
+        }
+      }
+    }
+  }
+
+  const report: unknown[] = [];
+  let sent = 0;
+  for (const item of outgoing) {
+    report.push({ id: item.id, recipients: item.recipients.length, at: new Date(item.at).toISOString(), preview: item.build(false, names.get(item.ownerId) ?? "your partner") });
+    if (dryRun) continue;
+    // Claim it first, so it is never sent twice even if two runs overlap.
+    const { error: claimError } = await db.from("reminders_sent").insert({ id: item.id });
+    if (claimError) continue;
+    for (const userId of item.recipients) {
+      const note = item.build(userId !== item.ownerId, names.get(item.ownerId) ?? "your partner");
+      const payload = JSON.stringify({ ...note, url: item.url, tag: item.tag });
+      for (const sub of (subs ?? []).filter((s) => s.user_id === userId)) {
+        try {
+          await webpush.sendNotification(
+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            payload,
+            { TTL: 60 * 60, urgency: "high" },
+          );
+          sent++;
+        } catch (err) {
+          const status = (err as { statusCode?: number }).statusCode;
+          if (status === 404 || status === 410) await db.from("push_subscriptions").delete().eq("id", sub.id);
+          else console.error("push failed", status);
         }
       }
     }

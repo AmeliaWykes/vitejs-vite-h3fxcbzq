@@ -72,8 +72,8 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
   }, [sync.session]);
 
   const description = partner
-    ? `Get a reminder on this phone when ${ownerName}'s medication is due, and a nudge if it's not marked as taken 30 minutes later.`
-    : "Get a reminder on this phone for each dose, and a gentle nudge if it's not marked as taken 30 minutes later.";
+    ? `Get reminders on this phone for ${ownerName}'s medication and appointments (whichever they share with you).`
+    : "Reminders on this phone for your medication, appointments and when you're running low.";
 
   const toggle = async () => {
     setBusy(true);
@@ -177,14 +177,42 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
           </div>
           <div className="remind-row">
             <div className="remind-text">
-              <strong>Hide medication names</strong>
-              <span>Shows "Time for your medication" instead, if others can see your phone.</span>
+              <strong>Appointment reminders</strong>
+              <span>The evening before at 7pm, and 1 hour before.</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.appointments}
+              aria-label="Appointment reminders"
+              className="remind-switch"
+              onClick={() => updateSettings({ appointments: !settings.appointments })}
+            />
+          </div>
+          <div className="remind-row">
+            <div className="remind-text">
+              <strong>Running low alerts</strong>
+              <span>At 10am when a medication you track stock for has 3 days or less left.</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.lowStock}
+              aria-label="Running low alerts"
+              className="remind-switch"
+              onClick={() => updateSettings({ lowStock: !settings.lowStock })}
+            />
+          </div>
+          <div className="remind-row">
+            <div className="remind-text">
+              <strong>Hide names in reminders</strong>
+              <span>Shows "Time for your medication" or "Appointment" instead, if others can see your phone.</span>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={settings.hideNames}
-              aria-label="Hide medication names"
+              aria-label="Hide names in reminders"
               className="remind-switch"
               onClick={() => updateSettings({ hideNames: !settings.hideNames })}
             />
