@@ -1693,7 +1693,7 @@ stockUsedPerDose:
                   ? `Starts ${formatDate(entry.startDate)}`
                   : entry.endDate
                     ? `Until ${formatDate(entry.endDate)}`
-                    : `Since ${formatDate(entry.startDate)}`;
+                    : 'Ongoing';
                 const doses = occursToday
                   ? entry.times.map((time) => {
                       const key = `${entry.id}|${today}|${time}`;
