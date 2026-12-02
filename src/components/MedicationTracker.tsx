@@ -278,7 +278,7 @@ const MEDICATION_CATALOG: CatalogItem[] = [
   // Vitamins and supplements
   { name: 'Folic acid', stage: 'Vitamins and supplements', doses: ['400 micrograms', '5 mg'], routes: ['Orally'] },
   { name: 'Vitamin D', stage: 'Vitamins and supplements', doses: ['10 micrograms (400 IU)', '25 micrograms (1,000 IU)', '50 micrograms (2,000 IU)'], routes: ['Orally'] },
-  { name: 'Pregnancy multivitamin (e.g. Pregnacare)', stage: 'Vitamins and supplements', doses: ['1 tablet', '2 tablets'], routes: ['Orally'] },
+  { name: 'Pregnancy multivitamin', stage: 'Vitamins and supplements', doses: ['1 tablet', '2 tablets'], routes: ['Orally'], aliases: ['Pregnancy multivitamin (e.g. Pregnacare)', 'Pregnacare'] },
   { name: 'Omega-3 / fish oil', stage: 'Vitamins and supplements', doses: ['1 capsule', '2 capsules'], routes: ['Orally'] },
   { name: 'Coenzyme Q10', stage: 'Vitamins and supplements', doses: ['100 mg', '200 mg', '300 mg', '600 mg'], routes: ['Orally'] },
   { name: 'Inositol', stage: 'Vitamins and supplements', doses: ['2 g', '4 g'], routes: ['Orally'] },
@@ -624,50 +624,82 @@ function doesEntryOccurOnDate(
   
 }
 
-/** Small line icon for how a medicine is taken. */
-function RouteIcon({ route }: { route: string }) {
-  const r = route.toLowerCase();
-  const common = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-  if (r.includes('inject')) {
-    return (
-      <svg {...common}>
-        <path d="M18 2l4 4" /><path d="M20 4l-4.5 4.5" /><path d="M14.5 6.5l3 3-9 9-3.5.5.5-3.5z" /><path d="M11 10l3 3" /><path d="M5 19l-3 3" />
-      </svg>
-    );
+type MedicationForm = 'injection' | 'tablet' | 'capsule' | 'pessary' | 'patch' | 'spray' | 'gel';
+
+/** Works out what kind of medicine it is, for its icon. */
+function medicationForm(entry: { name: string; route: string; stockUnit?: string }): MedicationForm {
+  const route = entry.route.toLowerCase();
+  const name = entry.name.toLowerCase();
+  if (route.includes('inject')) return 'injection';
+  if (route.includes('nasal')) return 'spray';
+  if (route.includes('patch')) return 'patch';
+  if (route.includes('gel') || name.includes(' gel')) return 'gel';
+  if (route.includes('vagin') || route.includes('rect')) return 'pessary';
+  if (entry.stockUnit === 'Capsules' || /capsule|omega|fish oil|coenzyme/.test(name)) return 'capsule';
+  return 'tablet';
+}
+
+const FORM_STYLE: Record<MedicationForm, { bg: string; fg: string; label: string }> = {
+  injection: { bg: '#f6e6e2', fg: '#a65d68', label: 'Injection' },
+  tablet: { bg: '#eef0e3', fg: '#5f6447', label: 'Tablet' },
+  capsule: { bg: '#f5ebdd', fg: '#9f6d47', label: 'Capsule' },
+  pessary: { bg: '#efe8f2', fg: '#7a6688', label: 'Pessary' },
+  patch: { bg: '#e6eef0', fg: '#4f6f7c', label: 'Patch' },
+  spray: { bg: '#e6eef0', fg: '#4f6f7c', label: 'Nasal spray' },
+  gel: { bg: '#f1ece2', fg: '#7d6a52', label: 'Gel' },
+};
+
+/** Icon for the kind of medicine: injection, tablet, capsule, pessary, patch, spray or gel. */
+function MedicationIcon({ form }: { form: MedicationForm }) {
+  const common = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  switch (form) {
+    case 'injection':
+      return (
+        <svg {...common}>
+          <path d="M18 2l4 4" /><path d="M20 4l-4.5 4.5" /><path d="M14.5 6.5l3 3-9 9-3.5.5.5-3.5z" /><path d="M11 10l3 3" /><path d="M8.5 12.5l1.5 1.5" /><path d="M5 19l-3 3" />
+        </svg>
+      );
+    case 'tablet':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8" /><path d="M7 12h10" />
+        </svg>
+      );
+    case 'capsule':
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)" />
+          <path d="M9.7 8.7l4.6 6.6" />
+          <path d="M14.6 15.4l3-2.1a4 4 0 0 0-4.6-6.6l-1.2.8z" fill="currentColor" stroke="none" opacity="0.35" />
+        </svg>
+      );
+    case 'pessary':
+      return (
+        <svg {...common}>
+          <path d="M4 15.5c0-1.4.9-2.6 2.2-3.1L16 8.7c2.3-.9 4.6.8 4.6 3.2v.2c0 2.4-2.3 4.1-4.6 3.2l-9.8-3.7" />
+          <path d="M4 15.5a2.5 2.5 0 0 0 2.2 2.5l9.8 1.3" />
+        </svg>
+      );
+    case 'patch':
+      return (
+        <svg {...common}>
+          <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><rect x="8" y="8" width="8" height="8" rx="2" />
+          <path d="M6 6h.01M18 6h.01M6 18h.01M18 18h.01" />
+        </svg>
+      );
+    case 'spray':
+      return (
+        <svg {...common}>
+          <rect x="8" y="10" width="8" height="12" rx="2.5" /><path d="M10 10V7h4v3" /><path d="M11 7V3h2v4" /><path d="M16.5 3.5l2-1M17 5.5h2.5M16.5 7.5l2 1" />
+        </svg>
+      );
+    case 'gel':
+      return (
+        <svg {...common}>
+          <path d="M8 9h8v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z" /><path d="M10 9V6h4v3" /><path d="M12 6V3h4" /><path d="M10.5 14h3" />
+        </svg>
+      );
   }
-  if (r.includes('nasal')) {
-    return (
-      <svg {...common}>
-        <rect x="8" y="10" width="8" height="12" rx="2.5" /><path d="M10 10V7h4v3" /><path d="M11 7V3h2v4" /><path d="M16.5 3.5l2-1M17 5.5h2.5M16.5 7.5l2 1" />
-      </svg>
-    );
-  }
-  if (r.includes('patch')) {
-    return (
-      <svg {...common}>
-        <rect x="4" y="4" width="16" height="16" rx="4" /><rect x="8.5" y="8.5" width="7" height="7" rx="1.5" />
-      </svg>
-    );
-  }
-  if (r.includes('gel')) {
-    return (
-      <svg {...common}>
-        <path d="M8 9h8v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z" /><path d="M10 9V6h4v3" /><path d="M12 6V3h4" />
-      </svg>
-    );
-  }
-  if (r.includes('vagin') || r.includes('rect')) {
-    return (
-      <svg {...common}>
-        <path d="M12 3c3 3.2 5 6.7 5 10a5 5 0 0 1-10 0c0-3.3 2-6.8 5-10z" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-35 12 12)" /><path d="M9.7 8.7l4.6 6.6" />
-    </svg>
-  );
 }
 
 /** "8am", "2:30pm" */
@@ -1588,9 +1620,15 @@ stockUsedPerDose:
                 const { title, subtitle } = splitMedicationName(entry.name);
                 return (
                   <div className="med-card__top">
-                    <span className="med-card__icon" aria-hidden="true">
-                      <RouteIcon route={entry.route} />
-                    </span>
+                    {(() => {
+                      const form = medicationForm(entry);
+                      const look = FORM_STYLE[form];
+                      return (
+                        <span className="med-card__icon" style={{ background: look.bg, color: look.fg }} title={look.label} aria-hidden="true">
+                          <MedicationIcon form={form} />
+                        </span>
+                      );
+                    })()}
                     <div className="med-card__title">
                       <h4>{title}</h4>
                       <p>{[subtitle, entry.dose, entry.route].filter(Boolean).join(' · ')}</p>
@@ -1672,7 +1710,7 @@ stockUsedPerDose:
   .tracker {
     max-width: 640px;
     margin: 0 auto;
-    padding: 24px 18px 40px;
+    padding: 24px 0 40px;
     font-family: "DM Sans", sans-serif;
     color: #443725;
   }
