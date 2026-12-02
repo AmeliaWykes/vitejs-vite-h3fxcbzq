@@ -623,8 +623,30 @@ const ABOUT_STYLES = `
     background: transparent !important; border: none !important; font-family: "DM Serif Text", Georgia, serif !important; color: #33291f !important;
   }
   .about-v2 .embryo-round-group__count { color: #7d815d !important; }
-  .about-v2 .embryo-card__summary { flex-wrap: wrap !important; row-gap: 10px !important; }
-  .about-v2 .embryo-card__heading { flex: 1 1 140px !important; min-width: 0 !important; }
+  /* Embryo cards: fit small phones (title left, status and View stacked on the right) */
+  .about-v2 .embryo-round-group__cards { padding: 0 10px 10px !important; gap: 8px !important; display: grid !important; }
+  .about-v2 .embryo-card { padding: 14px !important; min-width: 0 !important; }
+  .about-v2 .embryo-card__heading {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; gap: 10px !important;
+    align-items: start !important; flex: none !important; min-width: 0 !important;
+  }
+  .about-v2 .embryo-card__summary { display: block !important; min-width: 0 !important; }
+  .about-v2 .embryo-card__number {
+    margin: 0 0 4px !important; font-size: 0.72rem !important; letter-spacing: 0.08em !important;
+    text-transform: uppercase !important; color: #8a7c6b !important; font-weight: 700 !important;
+  }
+  .about-v2 .embryo-card__summary h3 { margin: 0 !important; font-size: 1.15rem !important; line-height: 1.3 !important; overflow-wrap: anywhere; }
+  .about-v2 .embryo-card__status-area {
+    display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 8px !important; min-width: 0 !important;
+  }
+  .about-v2 .embryo-card__status {
+    display: inline-block !important; padding: 4px 10px !important; border-radius: 999px !important; white-space: nowrap !important;
+    font-size: 0.75rem !important; font-weight: 700 !important; background: #eceee2 !important; color: #4f543a !important;
+  }
+  .about-v2 .embryo-card__status--transferred { background: #f6e6e2 !important; color: #a65d68 !important; }
+  .about-v2 .embryo-card__status--pregnancy { background: #f9dfe4 !important; color: #9a3d4a !important; }
+  .about-v2 .embryo-card__status--not-viable { background: #efebe4 !important; color: #8a7c6b !important; }
+  .about-v2 .embryo-card__view-button { padding: 5px 14px !important; }
   .about-v2 .embryo-card__heading h3, .about-v2 .result-card__heading h3, .about-v2 .expense-card-title {
     font-family: "DM Serif Text", Georgia, serif !important; color: #33291f !important;
   }
