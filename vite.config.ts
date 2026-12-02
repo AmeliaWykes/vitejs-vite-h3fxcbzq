@@ -6,6 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   // GitHub Pages serves the app from /<repo-name>/; everywhere else it lives at the root.
   base: process.env.BASE_PATH ?? '/',
+  // Shown on the Account page so you can check which version a phone is running.
+  define: { __APP_BUILD__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     tailwindcss(),

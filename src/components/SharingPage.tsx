@@ -768,6 +768,11 @@ export function AccountPage() {
       </div>
       {!DEMO && <DeleteAccount />}
       <WelcomeLinks />
+      <p className="share-note" style={{ textAlign: "center", marginTop: 0 }}>
+        {typeof __APP_BUILD__ !== "undefined" && __APP_BUILD__
+          ? `App version: ${new Date(__APP_BUILD__).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`
+          : "App version: preview"}
+      </p>
     </section>
   );
 }
