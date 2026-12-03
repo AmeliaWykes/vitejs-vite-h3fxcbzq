@@ -172,7 +172,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
       return void run(() => resetWithCode(email, code, password));
     }
     if (mode === "signup" && !name.trim()) return setError("Please add your first name, so your partner knows it's you.");
-    if (mode === "signup" && !agreed) return setError("Please tick the box to agree to the privacy policy.");
+    if (mode === "signup" && !agreed) return setError("Please tick the box to confirm you're 18 or over and agree to the privacy policy.");
     if (password.length < 8) return setError("Please use a password with at least 8 characters.");
     void run(() => (mode === "signup" ? signUp(name, email, password) : logIn(email, password)));
   };
@@ -247,7 +247,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
               style={{ width: 20, height: 20, marginTop: 1, flex: "0 0 auto", accentColor: "#6c7150" }}
             />
             <span>
-              I agree to the{" "}
+              I'm 18 or over. I agree to the{" "}
               <button
                 type="button"
                 onClick={() => setSheet("privacy")}

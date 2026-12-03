@@ -85,6 +85,15 @@ const STYLES = `
   .forum-hidden { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: #f3efe5; font-size: 0.82rem; color: #8a7c6b; }
   .forum-support { background: #f2f3ea; }
   .forum-support p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: #5c4f40; }
+  .forum-sheet-bg { position: fixed; inset: 0; z-index: 10000; background: rgba(51, 41, 31, 0.45); display: flex; align-items: flex-end; justify-content: center; }
+  .forum-sheet { width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto; box-sizing: border-box; background: #fbf8f2; border-radius: 28px 28px 0 0; padding: 14px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .forum-sheet__grab { width: 42px; height: 5px; margin: 0 auto 14px; border-radius: 999px; background: #d8cfbf; }
+  .forum-reasons { display: grid; gap: 8px; margin: 14px 0 16px; }
+  .forum-reasons button { min-height: 52px; padding: 10px 16px; border-radius: 16px; border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9; font: inherit; font-size: 0.95rem; font-weight: 600; color: #4a3f33; text-align: left; cursor: pointer; }
+  .forum-reasons button[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
+  .forum-reason-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .forum-reason-chips span { padding: 5px 11px; border-radius: 999px; background: #fbf1ee; color: #9a4f5a; font-size: 0.8rem; font-weight: 700; }
+  .forum-reason-chips span.auto { background: #f3efe5; color: #7a6a55; }
   .forum-empty { text-align: center; padding: 28px 18px; color: #8a7c6b; font-size: 0.95rem; }
 `;
 
@@ -101,6 +110,64 @@ function readView(): View {
 function go(path: string) {
   window.location.hash = `#/forum${path}`;
   window.scrollTo({ top: 0 });
+}
+
+export const REPORT_REASONS = [
+  "Selling or buying medicines",
+  "Unkind or offensive",
+  "Wrong or risky medical information",
+  "Spam or adverts",
+  "Something else",
+];
+
+function ReportSheet({ onSend, onClose }: { onSend: (reason: string) => Promise<void>; onClose: () => void }) {
+  const [choice, setChoice] = useState<string | null>(null);
+  const [more, setMore] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+  const send = async () => {
+    if (!choice) return;
+    setBusy(true);
+    const extra = more.trim();
+    await onSend((extra ? `${choice}: ${extra}` : choice).slice(0, 300));
+    setBusy(false);
+  };
+  return (
+    <div className="forum-sheet-bg" onClick={onClose}>
+      <div className="forum-sheet" role="dialog" aria-modal="true" aria-label="Report" onClick={(e) => e.stopPropagation()}>
+        <div className="forum-sheet__grab" />
+        <h2>What's the problem?</h2>
+        <p style={{ margin: 0, fontSize: "0.9rem", lineHeight: 1.5, color: "#766858" }}>
+          Only moderators see reports. The person won't know it was you.
+        </p>
+        <div className="forum-reasons" role="group" aria-label="Reason">
+          {REPORT_REASONS.map((r) => (
+            <button key={r} type="button" aria-pressed={choice === r} onClick={() => setChoice(r)}>
+              {r}
+            </button>
+          ))}
+        </div>
+        <label className="forum-field">
+          <span>Anything else? (optional)</span>
+          <input value={more} maxLength={200} onChange={(e) => setMore(e.target.value)} />
+        </label>
+        <div style={{ display: "grid", gap: 8 }}>
+          <button type="button" className="forum-btn forum-btn--full" disabled={!choice || busy} onClick={() => void send()}>
+            {busy ? "Sending…" : "Send report"}
+          </button>
+          <button type="button" className="forum-btn forum-btn--ghost forum-btn--full" onClick={onClose}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function SupportCard() {
@@ -204,6 +271,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reporting, setReporting] = useState<{ postId?: string; replyId?: string } | null>(null);
   const meId = myUserId();
 
   const load = useCallback(async () => {
@@ -229,10 +297,11 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
     );
   }
   const topic = TOPICS.find((t) => t.id === post.topic)!;
-  const doReport = async (target: { postId?: string; replyId?: string }) => {
-    const reason = window.prompt("What's the problem? (optional)") ;
-    if (reason === null) return;
-    const err = await report(target, reason);
+  const doReport = (target: { postId?: string; replyId?: string }) => setReporting(target);
+  const sendReport = async (reason: string) => {
+    if (!reporting) return;
+    const err = await report(reporting, reason);
+    setReporting(null);
     setNotice(err ?? "Thank you. A moderator will take a look.");
   };
   const doBlock = async (userId: string) => {
@@ -291,7 +360,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
             </button>
           ) : (
             <>
-              <button type="button" className="forum-link" onClick={() => void doReport({ postId: id })}>Report</button>
+              <button type="button" className="forum-link" onClick={() => doReport({ postId: id })}>Report</button>
               <button type="button" className="forum-link" onClick={() => void doBlock(post.author_id)}>Block</button>
             </>
           )}
@@ -309,6 +378,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
           )}
         </div>
         {notice && <p className="forum-hidden" role="status">{notice}</p>}
+        {reporting && <ReportSheet onSend={sendReport} onClose={() => setReporting(null)} />}
       </article>
 
       <h2 style={{ margin: "22px 4px 10px", fontSize: "1.15rem" }}>
@@ -338,7 +408,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
                 </button>
               ) : (
                 <>
-                  <button type="button" className="forum-link" onClick={() => void doReport({ replyId: r.id })}>Report</button>
+                  <button type="button" className="forum-link" onClick={() => doReport({ replyId: r.id })}>Report</button>
                   <button type="button" className="forum-link" onClick={() => void doBlock(r.author_id)}>Block</button>
                   {mod && (
                     <button
@@ -464,7 +534,15 @@ function ModView() {
               <p className="forum-who">{it.author} <span>· {it.hidden ? "hidden" : "visible"}</span></p>
               <h3 style={{ margin: "6px 0 4px", fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, color: "#33291f" }}>{it.title}</h3>
               <p style={{ margin: 0, fontSize: "0.92rem", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{it.body}</p>
-              {it.reasons.length > 0 && <p className="forum-hidden">Reasons: {it.reasons.join(" · ")}</p>}
+              {it.reasons.length > 0 && (
+                <div className="forum-reason-chips">
+                  {it.reasons.map((r, i) => (
+                    <span key={i} className={r.startsWith("Automatic check") ? "auto" : undefined}>
+                      {r.startsWith("Automatic check") ? "Automatic check: may be buying or selling" : r}
+                    </span>
+                  ))}
+                </div>
+              )}
               <div className="forum-actions">
                 <button type="button" className="forum-btn forum-btn--ghost" onClick={async () => { await setHidden(it.target, false); await resolveReports(it.target); void load(); }}>
                   Keep it
