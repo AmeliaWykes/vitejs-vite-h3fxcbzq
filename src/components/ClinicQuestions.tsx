@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { askConfirm } from "./ConfirmSheet";
+import { askConfirm, showMessage } from "./ConfirmSheet";
 import { readAppointments } from "./HomeAppointmentSummary";
 import { niceDate, niceTime, todayKey, upcomingAppointments } from "../lib/treatmentDates";
 
@@ -120,9 +120,10 @@ export default function ClinicQuestions({ readOnly = false }: { readOnly?: boole
   const [list, save] = useQuestions();
   const [draft, setDraft] = useState("");
   const [showIdeas, setShowIdeas] = useState(false);
-  const [answering, setAnswering] = useState<string | null>(null);
-  const [answer, setAnswer] = useState("");
   const [showAsked, setShowAsked] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editText, setEditText] = useState("");
+  const [editAnswer, setEditAnswer] = useState("");
 
   const today = todayKey();
   const next = useMemo(() => upcomingAppointments(today)[0] ?? null, [today, list]);
@@ -137,26 +138,120 @@ export default function ClinicQuestions({ readOnly = false }: { readOnly?: boole
     setDraft("");
   };
 
-  const markAsked = (id: string) => {
-    // The appointment it was asked at: one today, or else the most recent one before today.
-    const appts = readAppointments().filter((a) => a.date <= today).sort((a, b) => b.date.localeCompare(a.date));
-    const at = appts[0] && appts[0].date === today ? appts[0] : null;
-    save(list.map((q) => (q.id === id ? { ...q, askedOn: today, appointmentId: at?.id ?? null, answer: answer.trim() } : q)));
-    setAnswering(null);
-    setAnswer("");
+  const toggleAsked = (q: ClinicQuestion) => {
+    if (q.askedOn) {
+      save(list.map((x) => (x.id === q.id ? { ...x, askedOn: null, appointmentId: null } : x)));
+      return;
+    }
+    // Link it to today's appointment, if there is one.
+    const at = readAppointments().find((a) => a.date === today) ?? null;
+    save(list.map((x) => (x.id === q.id ? { ...x, askedOn: today, appointmentId: at?.id ?? null } : x)));
+    showMessage("Ticked off. You can add the answer whenever you like.");
+  };
+
+  const startEdit = (q: ClinicQuestion) => {
+    setEditing(q.id);
+    setEditText(q.text);
+    setEditAnswer(q.answer || "");
+  };
+
+  const saveEdit = () => {
+    const t = editText.trim();
+    if (!t || !editing) return;
+    save(list.map((x) => (x.id === editing ? { ...x, text: t, answer: editAnswer.trim() } : x)));
+    setEditing(null);
   };
 
   const remove = async (q: ClinicQuestion) => {
     const ok = await askConfirm({ title: "Remove this question?", body: q.text, yes: "Remove", danger: true });
-    if (ok) save(list.filter((x) => x.id !== q.id));
+    if (ok) {
+      save(list.filter((x) => x.id !== q.id));
+      setEditing(null);
+    }
   };
-
-  const undo = (id: string) => save(list.map((q) => (q.id === id ? { ...q, askedOn: null, appointmentId: null } : q)));
 
   const apptName = (id: string | null) => {
     if (!id) return "";
     const a = readAppointments().find((x) => x.id === id);
     return a ? a.type : "";
+  };
+
+  const item = (q: ClinicQuestion) => {
+    const isAsked = !!q.askedOn;
+    if (editing === q.id) {
+      return (
+        <li key={q.id} style={{ borderRadius: 16, background: "#f7f3ea", padding: 12, display: "grid", gap: 10 }}>
+          <label style={{ fontSize: 13, fontWeight: 700, color: "#6f6457" }}>
+            Question
+            <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={2} style={{ ...S.input, display: "block", width: "100%", marginTop: 6, resize: "vertical" }} />
+          </label>
+          <label style={{ fontSize: 13, fontWeight: 700, color: "#6f6457" }}>
+            Answer <span style={{ fontWeight: 500 }}>(add or change it any time)</span>
+            <textarea
+              value={editAnswer}
+              onChange={(e) => setEditAnswer(e.target.value)}
+              rows={3}
+              placeholder="What did they say?"
+              style={{ ...S.input, display: "block", width: "100%", marginTop: 6, resize: "vertical" }}
+            />
+          </label>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <button type="button" style={S.primary} onClick={saveEdit} disabled={!editText.trim()}>Save</button>
+            <button type="button" style={S.link} onClick={() => setEditing(null)}>Cancel</button>
+            <button type="button" style={{ ...S.link, marginLeft: "auto", color: "#a65d68" }} onClick={() => void remove(q)}>Remove</button>
+          </div>
+        </li>
+      );
+    }
+    return (
+      <li key={q.id} style={{ borderRadius: 16, background: isAsked ? "#fffdf9" : "#f7f3ea", border: isAsked ? "1px solid rgba(125,129,93,0.16)" : "1px solid transparent", padding: "10px 12px" }}>
+        <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={isAsked}
+            aria-label={`Asked: ${q.text}`}
+            disabled={readOnly}
+            onClick={() => toggleAsked(q)}
+            style={{
+              flex: "0 0 auto",
+              width: 26,
+              height: 26,
+              marginTop: 1,
+              borderRadius: 999,
+              border: isAsked ? "none" : "2px solid #8f9b5d",
+              background: isAsked ? "#6c7150" : "#fffdf9",
+              color: "#fffdf9",
+              fontSize: 14,
+              fontWeight: 800,
+              display: "grid",
+              placeItems: "center",
+              cursor: readOnly ? "default" : "pointer",
+            }}
+          >
+            {isAsked ? "✓" : ""}
+          </button>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {isAsked && (
+              <p style={{ margin: "0 0 2px", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", color: "#6c7150" }}>
+                Asked {niceDate(q.askedOn!)}{apptName(q.appointmentId) ? ` · ${apptName(q.appointmentId)}` : ""}
+              </p>
+            )}
+            <p style={{ margin: isAsked ? 0 : "3px 0 0", fontSize: 15, lineHeight: 1.45, color: "#33291f", fontWeight: isAsked ? 600 : 400 }}>{q.text}</p>
+            {q.answer && (
+              <p style={{ margin: "6px 0 0", padding: "8px 10px", borderRadius: 12, background: "#eef0e3", fontSize: 14, lineHeight: 1.5, color: "#4a3f33", whiteSpace: "pre-line" }}>
+                {q.answer}
+              </p>
+            )}
+            {!readOnly && (
+              <button type="button" style={{ ...S.link, padding: "6px 0 0", fontSize: 13 }} onClick={() => startEdit(q)}>
+                {q.answer ? "Edit" : "Add answer"}
+              </button>
+            )}
+          </div>
+        </div>
+      </li>
+    );
   };
 
   return (
@@ -180,51 +275,12 @@ export default function ClinicQuestions({ readOnly = false }: { readOnly?: boole
 
       {open.length > 0 && (
         <ul style={{ listStyle: "none", margin: "16px 0 0", padding: 0, display: "grid", gap: 8 }}>
-          {open.map((q) => (
-            <li key={q.id} style={{ borderRadius: 16, background: "#f7f3ea", padding: "10px 12px" }}>
-              <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                {!readOnly && (
-                  <button
-                    type="button"
-                    aria-label={`Mark as asked: ${q.text}`}
-                    onClick={() => { setAnswering(answering === q.id ? null : q.id); setAnswer(""); }}
-                    style={{ flex: "0 0 auto", width: 26, height: 26, marginTop: 1, borderRadius: 999, border: "2px solid #8f9b5d", background: answering === q.id ? "#eef0e3" : "#fffdf9", cursor: "pointer" }}
-                  />
-                )}
-                <p style={{ flex: 1, margin: "3px 0 0", fontSize: 15, lineHeight: 1.45, color: "#33291f" }}>{q.text}</p>
-                {!readOnly && (
-                  <button type="button" aria-label={`Remove: ${q.text}`} onClick={() => void remove(q)} style={{ flex: "0 0 auto", border: "none", background: "none", padding: "2px 4px", color: "#776a5a", fontSize: 20, lineHeight: 1, cursor: "pointer" }}>
-                    ×
-                  </button>
-                )}
-              </div>
-              {answering === q.id && (
-                <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
-                  <label style={{ fontSize: 13, fontWeight: 700, color: "#6f6457" }}>
-                    What did they say? <span style={{ fontWeight: 500 }}>(optional)</span>
-                    <textarea
-                      value={answer}
-                      onChange={(e) => setAnswer(e.target.value)}
-                      rows={2}
-                      style={{ ...S.input, display: "block", width: "100%", marginTop: 6, resize: "vertical" }}
-                    />
-                  </label>
-                  <div style={{ display: "flex", gap: 10 }}>
-                    <button type="button" style={S.primary} onClick={() => markAsked(q.id)}>Mark as asked</button>
-                    <button type="button" style={S.link} onClick={() => setAnswering(null)}>Cancel</button>
-                  </div>
-                </div>
-              )}
-            </li>
-          ))}
+          {open.map(item)}
         </ul>
       )}
 
       {!readOnly && (
-        <form
-          onSubmit={(e) => { e.preventDefault(); add(draft); }}
-          style={{ display: "flex", gap: 8, marginTop: 14 }}
-        >
+        <form onSubmit={(e) => { e.preventDefault(); add(draft); }} style={{ display: "flex", gap: 8, marginTop: 14 }}>
           <input
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -245,7 +301,7 @@ export default function ClinicQuestions({ readOnly = false }: { readOnly?: boole
         )}
         {asked.length > 0 && (
           <button type="button" style={S.link} aria-expanded={showAsked} onClick={() => setShowAsked((v) => !v)}>
-            {showAsked ? "Hide asked questions" : `Asked and answered (${asked.length})`}
+            {showAsked ? "Hide asked questions" : `Asked (${asked.length})`}
           </button>
         )}
       </div>
@@ -263,20 +319,7 @@ export default function ClinicQuestions({ readOnly = false }: { readOnly?: boole
 
       {showAsked && (
         <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0, display: "grid", gap: 8 }}>
-          {asked.map((q) => (
-            <li key={q.id} style={{ borderRadius: 16, border: "1px solid rgba(125,129,93,0.16)", padding: "10px 12px" }}>
-              <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", color: "#6c7150" }}>
-                ✓ Asked {niceDate(q.askedOn!)}{apptName(q.appointmentId) ? ` · ${apptName(q.appointmentId)}` : ""}
-              </p>
-              <p style={{ margin: "4px 0 0", fontSize: 15, lineHeight: 1.45, color: "#33291f", fontWeight: 600 }}>{q.text}</p>
-              {q.answer && <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: "#4a3f33", whiteSpace: "pre-line" }}>{q.answer}</p>}
-              {!readOnly && (
-                <button type="button" style={{ ...S.link, padding: "6px 0 0", fontSize: 13 }} onClick={() => undo(q.id)}>
-                  Move back to my list
-                </button>
-              )}
-            </li>
-          ))}
+          {asked.map(item)}
         </ul>
       )}
     </section>
