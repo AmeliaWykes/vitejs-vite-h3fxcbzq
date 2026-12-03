@@ -133,7 +133,7 @@ const createEmptyFullBloodCountEntry = (): FullBloodCountEntry => ({
 const createEmptyFullBloodCount = (): FullBloodCountDetails => {
   const entry = {} as FullBloodCountDetails;
   fullBloodCountTests.forEach(({ key }) => {
-    entry[key] = createEmptyFullBloodCountEntry();
+    entry[key] = { ...createEmptyFullBloodCountEntry(), unit: FBC_UNITS[key] ?? "" };
   });
   return entry;
 };
@@ -156,6 +156,7 @@ interface SexualHealthResults {
   hiv: ScreeningResult;
   hepatitisB: ScreeningResult;
   hepatitisC: ScreeningResult;
+  syphilis: ScreeningResult;
 }
 
 const emptySexualHealthResults: SexualHealthResults = {
@@ -164,6 +165,7 @@ const emptySexualHealthResults: SexualHealthResults = {
   hiv: "",
   hepatitisB: "",
   hepatitisC: "",
+  syphilis: "",
 };
 
 const sexualHealthLabels: Record<keyof SexualHealthResults, string> = {
@@ -172,6 +174,7 @@ const sexualHealthLabels: Record<keyof SexualHealthResults, string> = {
   hiv: "HIV",
   hepatitisB: "Hepatitis B",
   hepatitisC: "Hepatitis C",
+  syphilis: "Syphilis",
 };
 
 interface EndometrialScanDetails {
@@ -222,6 +225,7 @@ interface SavedResult {
   endometrialScan?: EndometrialScanDetails;
   follicleMonitoring?: FollicleMonitoringDetails;
   fullBloodCount?: FullBloodCountDetails;
+  panel?: Record<string, PanelEntry>;
 }
 
 interface ResultDraft {
@@ -236,6 +240,7 @@ interface ResultDraft {
   endometrialScan: EndometrialScanDetails;
   follicleMonitoring: FollicleMonitoringDetails;
   fullBloodCount?: FullBloodCountDetails;
+  panel?: Record<string, PanelEntry>;
 }
 
 const createEmptyDraft = (): ResultDraft => ({
@@ -358,6 +363,10 @@ const RESULT_UNIT_OPTIONS: string[] = [
   "mL",
   "°C",
   "°F",
+  "U/L",
+  "mU/L",
+  "mmol/mol",
+  "mL/min/1.73m²",
   "%",
   "million/mL",
   "million",
@@ -369,6 +378,145 @@ const RESULT_UNIT_OPTIONS: string[] = [
 ];
 
 const CUSTOM_UNIT_VALUE = "__custom_unit__";
+
+/* ---------------------------------------------------
+   What each test looks like: its usual UK units, or a
+   choice list, or several rows (a panel).
+--------------------------------------------------- */
+interface PanelRow {
+  key: string;
+  label: string;
+  units?: string[];
+  choices?: string[];
+  placeholder?: string;
+}
+
+type TestSpec =
+  | { kind: "number"; units: string[]; hint?: string; placeholder?: string }
+  | { kind: "count"; label: string; hint?: string }
+  | { kind: "text"; label: string; placeholder?: string; hint?: string }
+  | { kind: "choice"; label: string; choices: string[]; hint?: string }
+  | { kind: "panel"; rows: PanelRow[]; hint?: string };
+
+const TEST_SPECS: Record<string, TestSpec> = {
+  FSH: { kind: "number", units: ["IU/L"], placeholder: "e.g. 6.5", hint: "Usually taken on day 2 to 5 of your cycle." },
+  LH: { kind: "number", units: ["IU/L"], placeholder: "e.g. 5.2" },
+  Estradiol: { kind: "number", units: ["pmol/L", "pg/mL"], placeholder: "e.g. 250", hint: "Also called oestradiol or E2. UK labs usually use pmol/L." },
+  Progesterone: { kind: "number", units: ["nmol/L", "ng/mL"], placeholder: "e.g. 35", hint: "UK labs usually use nmol/L." },
+  AMH: { kind: "number", units: ["pmol/L", "ng/mL"], placeholder: "e.g. 18", hint: "UK labs usually use pmol/L (1 ng/mL is about 7.1 pmol/L)." },
+  Testosterone: { kind: "number", units: ["nmol/L"], placeholder: "e.g. 1.2" },
+  Prolactin: { kind: "number", units: ["mIU/L", "ng/mL"], placeholder: "e.g. 250" },
+  TSH: { kind: "number", units: ["mIU/L", "mU/L"], placeholder: "e.g. 1.8", hint: "mIU/L and mU/L are the same." },
+  "Full blood count": { kind: "panel", rows: [] },
+  "Liver function tests": {
+    kind: "panel",
+    rows: [
+      { key: "alt", label: "ALT", units: ["U/L"] },
+      { key: "ast", label: "AST", units: ["U/L"] },
+      { key: "alp", label: "ALP (alkaline phosphatase)", units: ["U/L"] },
+      { key: "ggt", label: "GGT", units: ["U/L"] },
+      { key: "bilirubin", label: "Bilirubin", units: ["µmol/L"] },
+      { key: "albumin", label: "Albumin", units: ["g/L"] },
+    ],
+  },
+  "Kidney function tests": {
+    kind: "panel",
+    rows: [
+      { key: "sodium", label: "Sodium", units: ["mmol/L"] },
+      { key: "potassium", label: "Potassium", units: ["mmol/L"] },
+      { key: "urea", label: "Urea", units: ["mmol/L"] },
+      { key: "creatinine", label: "Creatinine", units: ["µmol/L"] },
+      { key: "egfr", label: "eGFR", units: ["mL/min/1.73m²"] },
+    ],
+  },
+  "Vitamin D": { kind: "number", units: ["nmol/L", "ng/mL"], placeholder: "e.g. 60", hint: "UK labs usually use nmol/L." },
+  Ferritin: { kind: "number", units: ["µg/L", "ng/mL"], placeholder: "e.g. 45", hint: "µg/L and ng/mL are the same." },
+  HbA1c: { kind: "number", units: ["mmol/mol", "%"], placeholder: "e.g. 36", hint: "UK labs usually use mmol/mol." },
+  "Rubella immunity": {
+    kind: "choice",
+    label: "Result",
+    choices: ["Immune", "Not immune", "Borderline (equivocal)", "Waiting for result"],
+    hint: "If the report gives a level (in IU/mL), you can add it in the notes.",
+  },
+  "Thrombophilia screening": {
+    kind: "choice",
+    label: "Result",
+    choices: ["Normal", "Abnormal", "Waiting for result"],
+    hint: "Add which tests were done or anything flagged in the notes.",
+  },
+  "Baseline scan": {
+    kind: "panel",
+    rows: [
+      { key: "afcLeft", label: "Antral follicles, left ovary", placeholder: "e.g. 7" },
+      { key: "afcRight", label: "Antral follicles, right ovary", placeholder: "e.g. 6" },
+      { key: "lining", label: "Lining thickness", units: ["mm"], placeholder: "e.g. 4" },
+      { key: "cysts", label: "Cysts seen?", choices: ["No", "Yes"] },
+    ],
+  },
+  "Eggs collected": { kind: "count", label: "Number of eggs" },
+  "Eggs fertilised": { kind: "count", label: "Number fertilised" },
+  "Embryo grade": {
+    kind: "text",
+    label: "Grade",
+    placeholder: "e.g. 4AA",
+    hint: "Blastocysts are usually graded by expansion (1 to 6), then two letters (A to C) for the inner cells and outer layer.",
+  },
+  "Embryos frozen": { kind: "count", label: "Number frozen" },
+  "Sperm count": { kind: "number", units: ["million/mL", "million"], placeholder: "e.g. 45", hint: "Concentration is in million/mL. Some reports also give a total count (in million)." },
+  "Sperm motility": { kind: "number", units: ["%"], placeholder: "e.g. 45", hint: "Progressive motility is usually the main figure." },
+  "Sperm morphology": { kind: "number", units: ["%"], placeholder: "e.g. 4", hint: "The percentage of normal forms." },
+  "DNA fragmentation": { kind: "number", units: ["%"], placeholder: "e.g. 15", hint: "Sometimes called DFI (DNA fragmentation index)." },
+  "Beta hCG": { kind: "number", units: ["IU/L", "mIU/mL"], placeholder: "e.g. 120", hint: "IU/L and mIU/mL are the same." },
+  "Early pregnancy scan": {
+    kind: "panel",
+    rows: [
+      { key: "sacs", label: "Pregnancy sacs", placeholder: "e.g. 1" },
+      { key: "heartbeat", label: "Heartbeat seen?", choices: ["Yes", "Not yet", "No"] },
+      { key: "crl", label: "Crown–rump length", units: ["mm"], placeholder: "e.g. 8" },
+      { key: "gestation", label: "Weeks by scan", placeholder: "e.g. 7+2" },
+    ],
+  },
+};
+
+/** Usual UK unit for each part of a full blood count. */
+const FBC_UNITS: Record<string, string> = {
+  whiteBloodCells: "×10⁹/L",
+  redBloodCells: "×10¹²/L",
+  haemoglobin: "g/L",
+  haematocrit: "L/L",
+  meanCellVolume: "fL",
+  meanCellHaemoglobin: "pg",
+  meanCellHaemoglobinConc: "g/L",
+  redCellDistributionWidth: "%",
+  platelets: "×10⁹/L",
+  neutrophils: "×10⁹/L",
+  lymphocytes: "×10⁹/L",
+  monocytes: "×10⁹/L",
+  eosinophils: "×10⁹/L",
+  basophils: "×10⁹/L",
+  nucleatedRedBloodCells: "×10⁹/L",
+};
+
+const FBC_UNIT_CHOICES = ["×10⁹/L", "×10¹²/L", "g/L", "g/dL", "L/L", "%", "fL", "pg"];
+
+interface PanelEntry {
+  value: string;
+  unit: string;
+  referenceRange: string;
+}
+
+const panelRows = (resultFor: string): PanelRow[] => {
+  const spec = TEST_SPECS[resultFor];
+  return spec && spec.kind === "panel" ? spec.rows : [];
+};
+
+const createEmptyPanel = (resultFor: string): Record<string, PanelEntry> => {
+  const panel: Record<string, PanelEntry> = {};
+  panelRows(resultFor).forEach((row) => {
+    panel[row.key] = { value: "", unit: row.units?.[0] ?? "", referenceRange: "" };
+  });
+  return panel;
+};
 
 /* ---------------------------------------------------
    Props
@@ -421,7 +569,7 @@ export default function Results({ onEditAppointment }: ResultsProps) {
   const updateDraft = (
     field: keyof Omit<
       ResultDraft,
-      "sexualHealthResults" | "endometrialScan" | "follicleMonitoring"
+      "sexualHealthResults" | "endometrialScan" | "follicleMonitoring" | "panel" | "fullBloodCount"
     >,
     value: string,
   ) => {
@@ -488,6 +636,13 @@ export default function Results({ onEditAppointment }: ResultsProps) {
     }));
   };
 
+  const updatePanel = (key: string, field: keyof PanelEntry, value: string) => {
+    setDraft((previous) => {
+      const panel = previous.panel ?? createEmptyPanel(previous.resultFor);
+      return { ...previous, panel: { ...panel, [key]: { ...(panel[key] ?? { value: "", unit: "", referenceRange: "" }), [field]: value } } };
+    });
+  };
+
   const resetForm = () => {
     setDraft(createEmptyDraft());
     setIsCustomUnit(false);
@@ -513,8 +668,12 @@ export default function Results({ onEditAppointment }: ResultsProps) {
       resultFor,
       customResultFor: resultFor === "Other" ? current.customResultFor : "",
       value: "",
-      unit: "",
+      unit: (() => {
+        const spec = TEST_SPECS[resultFor];
+        return spec && spec.kind === "number" ? spec.units[0] : "";
+      })(),
       referenceRange: "",
+      panel: panelRows(resultFor).length ? createEmptyPanel(resultFor) : undefined,
       sexualHealthResults: { ...emptySexualHealthResults },
       endometrialScan: { ...emptyEndometrialScan },
       follicleMonitoring: { ...emptyFollicleMonitoring },
@@ -537,9 +696,8 @@ export default function Results({ onEditAppointment }: ResultsProps) {
       unit: savedUnit,
       referenceRange: result.referenceRange ?? "",
       notes: result.notes ?? "",
-      sexualHealthResults: result.sexualHealthResults
-        ? { ...result.sexualHealthResults }
-        : { ...emptySexualHealthResults },
+      sexualHealthResults: { ...emptySexualHealthResults, ...(result.sexualHealthResults ?? {}) },
+      panel: panelRows(result.resultFor).length ? { ...createEmptyPanel(result.resultFor), ...(result.panel ?? {}) } : undefined,
       endometrialScan: result.endometrialScan
         ? { ...result.endometrialScan }
         : { ...emptyEndometrialScan },
@@ -562,7 +720,9 @@ export default function Results({ onEditAppointment }: ResultsProps) {
     });
 
     setCustomFbcUnits(next);
-    setIsCustomUnit(Boolean(savedUnit) && !RESULT_UNIT_OPTIONS.includes(savedUnit));
+    const editSpec = TEST_SPECS[result.resultFor];
+    const knownUnits = editSpec && editSpec.kind === "number" ? editSpec.units : RESULT_UNIT_OPTIONS;
+    setIsCustomUnit(Boolean(savedUnit) && !knownUnits.includes(savedUnit));
 
     setEditingId(result.id);
     setIsFormOpen(true);
@@ -612,6 +772,19 @@ export default function Results({ onEditAppointment }: ResultsProps) {
       savedUnit = "";
       savedReferenceRange = "";
     }
+
+    const submitSpec = TEST_SPECS[trimmedResultFor];
+    const isPanel = panelRows(trimmedResultFor).length > 0;
+    if (isPanel) {
+      savedValue = "";
+      savedUnit = "";
+      savedReferenceRange = "";
+    }
+    if (submitSpec && (submitSpec.kind === "count" || submitSpec.kind === "text" || submitSpec.kind === "choice")) {
+      savedUnit = "";
+      savedReferenceRange = "";
+    }
+    const savedPanel = isPanel ? draft.panel ?? createEmptyPanel(trimmedResultFor) : undefined;
 
     const now = new Date().toISOString();
 
@@ -663,6 +836,7 @@ export default function Results({ onEditAppointment }: ResultsProps) {
                 trimmedResultFor === "Full blood count"
                   ? draft.fullBloodCount ?? createEmptyFullBloodCount()
                   : undefined,
+              panel: savedPanel,
               updatedAt: now,
             }
           : result,
@@ -719,6 +893,7 @@ export default function Results({ onEditAppointment }: ResultsProps) {
         trimmedResultFor === "Full blood count"
           ? draft.fullBloodCount ?? createEmptyFullBloodCount()
           : undefined,
+      panel: savedPanel,
     };
 
     const updatedResults = [newResult, ...results];
@@ -770,12 +945,17 @@ export default function Results({ onEditAppointment }: ResultsProps) {
   const isFollicleMonitoring = draft.resultFor === "Follicle monitoring scan";
   const isFullBloodCount = draft.resultFor === "Full blood count";
 
+  const spec = TEST_SPECS[draft.resultFor];
+  const isPanelTest = panelRows(draft.resultFor).length > 0;
   const usesGenericResultField =
     Boolean(draft.resultFor) &&
     !isSexualHealthScreening &&
     !isEndometrialScan &&
     !isFollicleMonitoring &&
-    !isFullBloodCount;
+    !isFullBloodCount &&
+    !isPanelTest &&
+    (!spec || spec.kind === "number");
+  const unitChoices = spec && spec.kind === "number" ? spec.units : RESULT_UNIT_OPTIONS;
 
   /* ------------------ Render ------------------ */
   return (
@@ -1028,8 +1208,7 @@ export default function Results({ onEditAppointment }: ResultsProps) {
                           updateFullBloodCount(key, "unit", event.target.value);
                         }}
                       >
-                        <option value="">Unit</option>
-                        {RESULT_UNIT_OPTIONS.map((unit) => (
+                        {Array.from(new Set([FBC_UNITS[key], ...FBC_UNIT_CHOICES, entry.unit].filter(Boolean))).map((unit) => (
                           <option key={unit} value={unit}>
                             {unit}
                           </option>
@@ -1040,7 +1219,7 @@ export default function Results({ onEditAppointment }: ResultsProps) {
 
                     <input
                       type="text"
-                      placeholder="Reference range"
+                      placeholder="Ref. range"
                       value={entry.referenceRange}
                       onChange={(event) =>
                         updateFullBloodCount(
@@ -1063,6 +1242,8 @@ export default function Results({ onEditAppointment }: ResultsProps) {
                 <input
                   id="result-value"
                   type="text"
+                  inputMode={spec ? "decimal" : undefined}
+                  placeholder={spec && spec.kind === "number" ? spec.placeholder : undefined}
                   value={draft.value}
                   onChange={(event) =>
                     updateDraft("value", event.target.value)
@@ -1095,13 +1276,13 @@ export default function Results({ onEditAppointment }: ResultsProps) {
                       updateDraft("unit", event.target.value);
                     }}
                   >
-                    <option value="">Select a unit</option>
-                    {RESULT_UNIT_OPTIONS.map((unit) => (
+                    {!spec && <option value="">Select a unit</option>}
+                    {unitChoices.map((unit) => (
                       <option key={unit} value={unit}>
                         {unit}
                       </option>
                     ))}
-                    <option value={CUSTOM_UNIT_VALUE}>Custom…</option>
+                    <option value={CUSTOM_UNIT_VALUE}>{spec ? "Other unit…" : "Custom…"}</option>
                   </select>
                 )}
               </div>
@@ -1120,6 +1301,75 @@ export default function Results({ onEditAppointment }: ResultsProps) {
               </div>
             </div>
           )}
+
+          {spec && spec.kind !== "number" && spec.kind !== "panel" && (
+            <div className="results-form__field">
+              <label htmlFor="result-value">{spec.label}</label>
+              {spec.kind === "choice" ? (
+                <select id="result-value" value={draft.value} onChange={(event) => updateDraft("value", event.target.value)}>
+                  <option value="">Choose…</option>
+                  {spec.choices.map((choice) => (
+                    <option key={choice} value={choice}>{choice}</option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id="result-value"
+                  type="text"
+                  inputMode={spec.kind === "count" ? "numeric" : undefined}
+                  value={draft.value}
+                  onChange={(event) =>
+                    updateDraft("value", spec.kind === "count" ? event.target.value.replace(/[^0-9]/g, "") : event.target.value)
+                  }
+                  placeholder={spec.kind === "text" ? spec.placeholder : "e.g. 10"}
+                />
+              )}
+            </div>
+          )}
+
+          {isPanelTest && (
+            <div className="results-form__fbc">
+              {panelRows(draft.resultFor).map((row) => {
+                const entry = draft.panel?.[row.key] ?? { value: "", unit: row.units?.[0] ?? "", referenceRange: "" };
+                return (
+                  <div className="results-form__fbc-row" key={row.key}>
+                    <span className="results-form__fbc-label">{row.label}</span>
+                    {row.choices ? (
+                      <select aria-label={row.label} value={entry.value} onChange={(event) => updatePanel(row.key, "value", event.target.value)}>
+                        <option value="">Choose…</option>
+                        {row.choices.map((choice) => (
+                          <option key={choice} value={choice}>{choice}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        aria-label={`${row.label} value`}
+                        placeholder={row.placeholder ?? "Value"}
+                        value={entry.value}
+                        onChange={(event) => updatePanel(row.key, "value", event.target.value)}
+                      />
+                    )}
+                    <span className="results-form__fbc-unit">{row.units?.[0] ?? ""}</span>
+                    {row.units ? (
+                      <input
+                        type="text"
+                        aria-label={`${row.label} reference range`}
+                        placeholder="Ref. range"
+                        value={entry.referenceRange}
+                        onChange={(event) => updatePanel(row.key, "referenceRange", event.target.value)}
+                      />
+                    ) : (
+                      <span />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {spec?.hint && <p className="results-form__guidance">{spec.hint}</p>}
 
           <div className="results-form__field">
             <label htmlFor="result-notes">Notes</label>
@@ -1295,6 +1545,22 @@ export default function Results({ onEditAppointment }: ResultsProps) {
                               {entry.referenceRange
                                 ? ` (ref: ${entry.referenceRange})`
                                 : ""}
+                            </dd>
+                          </div>
+                        );
+                      })}
+
+                    {result.panel &&
+                      panelRows(result.resultFor).map((row) => {
+                        const entry = result.panel?.[row.key];
+                        if (!entry || !entry.value) return null;
+                        return (
+                          <div key={row.key}>
+                            <dt>{row.label}</dt>
+                            <dd>
+                              {entry.value}
+                              {entry.unit ? ` ${entry.unit}` : ""}
+                              {entry.referenceRange ? ` (ref: ${entry.referenceRange})` : ""}
                             </dd>
                           </div>
                         );

@@ -58,7 +58,15 @@ const small: CSSProperties = { margin: "6px 0 0", fontSize: 13, lineHeight: 1.5,
 const summary: CSSProperties = { cursor: "pointer", padding: "12px 0", fontSize: 15, fontWeight: 700, color: "#33291f", listStylePosition: "inside" };
 
 /** Shown on the home screen between embryo transfer and test day. */
-export default function TwoWeekWait({ partnerView = false }: { partnerView?: boolean }) {
+const panel: CSSProperties = {
+  marginTop: 16,
+  borderRadius: 20,
+  background: "linear-gradient(165deg, #eef0e3 0%, #fffdf9 70%)",
+  border: "1px solid rgba(125,129,93,0.2)",
+  padding: 16,
+};
+
+export default function TwoWeekWait({ partnerView = false, embedded = false }: { partnerView?: boolean; embedded?: boolean }) {
   const today = todayKey();
   const [, refresh] = useState(0);
   const [pickDate, setPickDate] = useState("");
@@ -84,11 +92,11 @@ export default function TwoWeekWait({ partnerView = false }: { partnerView?: boo
   };
 
   return (
-    <section style={card} aria-labelledby="tww-title">
+    <section style={embedded ? panel : card} aria-labelledby="tww-title">
       <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5f6447" }}>
         Two-week wait{total ? ` · Day ${day} of ${total}` : day > 0 ? ` · Day ${day}` : ""}
       </p>
-      <h2 id="tww-title" style={{ margin: "6px 0 0", fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.6rem", lineHeight: 1.2, color: "#33291f" }}>
+      <h2 id="tww-title" style={{ margin: "6px 0 0", fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: embedded ? "1.35rem" : "1.6rem", lineHeight: 1.2, color: "#33291f" }}>
         {isTestDay
           ? "It's test day"
           : left !== null

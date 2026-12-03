@@ -28,7 +28,7 @@ import PartnerJobs from "./components/PartnerJobs";
 import ClinicContacts from "./components/ClinicContacts";
 import TriggerCountdown from "./components/TriggerCountdown";
 import TestDayResult from "./components/TestDayResult";
-import AfterCollection from "./components/AfterCollection";
+import AfterCollection, { recentCollection } from "./components/AfterCollection";
 import DeliveryChecker from "./components/DeliveryChecker";
 import { AppLockGate } from "./components/AppLock";
 import { countForNextAppointment, useQuestions } from "./components/ClinicQuestions";
@@ -2084,9 +2084,9 @@ export default function App() {
 
       {show("medication") && <TriggerCountdown soon partnerView={partnerView} />}
 
-      {show("appointments") && <AfterCollection partnerView={partnerView} />}
+      {!show("journey") && show("appointments") && <AfterCollection partnerView={partnerView} />}
 
-      {show("countdown") && (currentWait() ? <TwoWeekWait partnerView={partnerView} /> : <HomeKeyDate banner />)}
+      {!show("journey") && show("countdown") && (currentWait() ? <TwoWeekWait partnerView={partnerView} /> : <HomeKeyDate banner />)}
 
       {show("appointments") && <ProcedureDayCard soon />}
 
@@ -2114,6 +2114,22 @@ export default function App() {
               {profile.cycleDay && <span className="journey-tag">Cycle day {profile.cycleDay}</span>}
               {protocol && <span className="journey-tag">{protocol} protocol</span>}
             </div>
+          );
+        })()}
+
+        {(() => {
+          const inWait = show("countdown") && Boolean(currentWait());
+          const recovering = show("appointments") && Boolean(recentCollection());
+          return (
+            <>
+              {inWait && <TwoWeekWait embedded partnerView={partnerView} />}
+              {recovering && <AfterCollection embedded={!inWait} folded={inWait} partnerView={partnerView} />}
+              {!inWait && !recovering && show("countdown") && (
+                <div style={{ marginTop: 16 }}>
+                  <HomeKeyDate banner />
+                </div>
+              )}
+            </>
           );
         })()}
 

@@ -444,9 +444,17 @@
   outline-offset: 2px;
 }
 .results-form__fbc-row {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(0, 1fr);
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #ebe6dc;
 }
 
 .results-form__fbc-label {
-  margin-bottom: 0.1rem;
+  grid-column: 1 / -1;
+  margin-bottom: -0.2rem;
+}
+
+.results-form__fbc-unit {
+  color: #686a62;
+  font-size: 0.82rem;
 }
