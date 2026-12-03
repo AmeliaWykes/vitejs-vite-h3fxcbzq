@@ -31,11 +31,11 @@ export function useMinimised(id: string): [boolean, () => void] {
 
 const toggleStyle: CSSProperties = {
   flex: "0 0 auto",
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 4,
-  minHeight: 34,
-  padding: "4px 12px",
+  display: "inline-grid",
+  placeItems: "center",
+  width: 36,
+  height: 36,
+  padding: 0,
   border: "1px solid rgba(125,129,93,0.22)",
   borderRadius: 999,
   background: "rgba(255,253,249,0.85)",
@@ -46,7 +46,7 @@ const toggleStyle: CSSProperties = {
   cursor: "pointer",
 };
 
-/** The small "Hide ▴ / Show ▾" button. */
+/** A small round chevron button: points up to minimise, down to show again. */
 export function MinimiseToggle({ minimised, onToggle, label }: { minimised: boolean; onToggle: () => void; label: string }) {
   return (
     <button
@@ -56,8 +56,20 @@ export function MinimiseToggle({ minimised, onToggle, label }: { minimised: bool
       aria-label={`${minimised ? "Show" : "Minimise"} ${label}`}
       style={toggleStyle}
     >
-      {minimised ? "Show" : "Hide"}
-      <span aria-hidden="true" style={{ fontSize: 11 }}>{minimised ? "▾" : "▴"}</span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ transform: minimised ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}
+      >
+        <path d="M6 15l6-6 6 6" />
+      </svg>
     </button>
   );
 }
