@@ -4,8 +4,15 @@ import { createPortal } from "react-dom";
 /** Where people can contact us about their data. */
 export const CONTACT_EMAIL = "hello@houseoftheempress.co.uk";
 export const POLICY_UPDATED = "3 December 2026";
+export const COMPANY = {
+  name: "HouseOfTheEmpress Ltd",
+  number: "17580697",
+  address: "9 Tetbury Road, Manchester, M22 1GW",
+};
 
-export type InfoKind = "privacy" | "medical";
+export type InfoKind = "privacy" | "medical" | "terms";
+
+const TITLES: Record<InfoKind, string> = { privacy: "Privacy policy", medical: "Not medical advice", terms: "Terms of use" };
 
 const STYLES = `
   .info-sheet-backdrop { position: fixed; inset: 0; z-index: 10000; background: rgba(51, 41, 31, 0.45); display: flex; align-items: flex-end; justify-content: center; }
@@ -35,6 +42,12 @@ function Privacy() {
       <p>
         IVF Support helps you keep track of your treatment and share it with your partner if you choose to. This page
         explains, in plain English, what information the app keeps, why, and the choices you have.
+      </p>
+
+      <h2>Who we are</h2>
+      <p>
+        IVF Support is run by {COMPANY.name}, a company registered in England and Wales (company number {COMPANY.number}),
+        registered office {COMPANY.address}. We're responsible for your information (the "data controller").
       </p>
 
       <h2>The short version</h2>
@@ -125,6 +138,122 @@ function Privacy() {
   );
 }
 
+function Terms() {
+  return (
+    <>
+      <p className="eyebrow">Last updated {POLICY_UPDATED}</p>
+      <h1>Terms of use</h1>
+
+      <h2>1. About these terms</h2>
+      <p>
+        By creating an account, you agree to these terms. Please read them alongside our privacy policy, which explains
+        how we look after your information.
+      </p>
+      <p>
+        IVF Support is run by {COMPANY.name}, a company registered in England and Wales, company number {COMPANY.number},
+        registered office {COMPANY.address}. You can contact us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+      </p>
+      <p>
+        You must be <strong>18 or over</strong> to use IVF Support. You confirm this when you create an account.
+      </p>
+
+      <h2>2. Not medical advice</h2>
+      <p>
+        IVF Support helps you organise your treatment. It is not a medical device, and it does not give medical advice,
+        diagnose anything or recommend treatment.
+      </p>
+      <ul>
+        <li>Always follow your clinic's instructions for medication, doses and timings, even if the app shows something different.</li>
+        <li>Reminders are a helpful backup, not a guarantee. A phone can be on silent, offline or in a Focus mode, so don't rely on them alone.</li>
+        <li>Articles, guides, recipes and forum posts are general information, not advice for your situation. Forum posts are written by other members, not by health professionals.</li>
+        <li>If you're worried, contact your clinic or call NHS 111. In an emergency, call 999.</li>
+      </ul>
+
+      <h2>3. Your account</h2>
+      <ul>
+        <li>Each account is for one person. Please don't share your login, even with your partner. Link your accounts instead.</li>
+        <li>Keep your password safe. If you think someone else knows it, change it from the Account page.</li>
+        <li>You're responsible for what's added to your account. Please keep it accurate.</li>
+      </ul>
+
+      <h2>4. Sharing with a partner</h2>
+      <p>
+        You can link your account with a partner or supporter. You approve each request, and you choose which sections
+        they can see.
+      </p>
+      <ul>
+        <li>Your partner can view and add to the sections you share. They can't change your profile or treatment stage.</li>
+        <li>You can change what's shared, or stop sharing, at any time.</li>
+        <li>Only link with someone you trust. Anything you share may be seen by them.</li>
+      </ul>
+
+      <h2>5. The community forum</h2>
+      <p>The forum is a place for support. When you join, you agree to the community guidelines. In particular, you must not:</p>
+      <ul>
+        <li>
+          <strong>sell, swap, give away or ask to buy medicines</strong> (including leftover fertility medicines),{" "}
+          <strong>eggs, sperm, embryos or surrogacy</strong>;
+        </li>
+        <li>post anything unkind, threatening, hateful or sexually explicit;</li>
+        <li>share other people's personal details, or your own contact details to arrange private deals;</li>
+        <li>post adverts, spam or requests for money;</li>
+        <li>give medical instructions as if you were a professional, or pretend to be someone you're not.</li>
+      </ul>
+      <p>
+        <strong>How we moderate.</strong> Posts that look like buying or selling are hidden automatically and checked by a
+        moderator. Anything reported by three people is hidden until a moderator looks. Moderators can hide posts and
+        replies, and remove members from the forum.{" "}
+        <strong>
+          Accounts that buy, sell or swap medicines, eggs, sperm, embryos or surrogacy will be removed from the community.
+        </strong>{" "}
+        Where something may be illegal or puts someone at risk, we may report it to the relevant authorities.
+      </p>
+      <p>
+        <strong>Your posts.</strong> You own what you write. By posting, you let us show it to other forum members in the
+        app. You can delete your posts and replies at any time.
+      </p>
+      <p>
+        <strong>If you're struggling,</strong> the forum is not a crisis service. Call Samaritans on 116 123, Fertility
+        Network UK on 01424 732 361, or 999 in an emergency.
+      </p>
+
+      <h2>6. Your information</h2>
+      <p>
+        Our privacy policy explains what we keep and why. You can download everything from Account → Download my data,
+        and delete your account at any time from Account → Delete my account. We never sell your information or show
+        adverts.
+      </p>
+
+      <h2>7. The legal bits</h2>
+      <p>
+        <strong>Keeping the app running.</strong> We work hard to keep IVF Support available and your information safe,
+        but we can't promise it will always work without interruption. Sometimes we'll need to update it or fix problems.
+      </p>
+      <p>
+        <strong>Changes to these terms.</strong> If we change these terms, we'll update the date and let you know in the
+        app. If you don't agree with the changes, you can delete your account.
+      </p>
+      <p>
+        <strong>Ending your account.</strong> You can delete your account at any time. We may suspend or close an account
+        that seriously or repeatedly breaks these terms, and we'll tell you why unless the law or safety stops us.
+      </p>
+      <p>
+        <strong>Our responsibility to you.</strong> Nothing in these terms limits our responsibility for death or personal
+        injury caused by our negligence, for fraud, or anything else that can't be limited under UK law. Your rights
+        under consumer law are not affected. We're not responsible for decisions about your treatment, which should
+        always be made with your clinic, or for missed doses or appointments if a reminder doesn't arrive.
+      </p>
+      <p>
+        <strong>Law.</strong> These terms are governed by the law of England and Wales. If you live in Scotland or
+        Northern Ireland, you can also bring a claim in your local courts.
+      </p>
+      <p>
+        <strong>Contact.</strong> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </p>
+    </>
+  );
+}
+
 function Medical() {
   return (
     <>
@@ -169,12 +298,12 @@ export function InfoSheet({ kind, onClose }: { kind: InfoKind; onClose: () => vo
         className="info-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label={kind === "privacy" ? "Privacy policy" : "Not medical advice"}
+        aria-label={TITLES[kind]}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="info-sheet-grab" />
         <div className="info-sheet-top">
-          <div style={{ flex: 1 }}>{kind === "privacy" ? <Privacy /> : <Medical />}</div>
+          <div style={{ flex: 1 }}>{kind === "privacy" ? <Privacy /> : kind === "terms" ? <Terms /> : <Medical />}</div>
           <button type="button" className="info-sheet-close" aria-label="Close" onClick={onClose}>
             ✕
           </button>
@@ -185,7 +314,7 @@ export function InfoSheet({ kind, onClose }: { kind: InfoKind; onClose: () => vo
   );
 }
 
-/** Small "Privacy policy · Not medical advice" links. */
+/** Small "Terms of use · Privacy policy · Not medical advice" links. */
 export function InfoLinks({ onOpen, style }: { onOpen: (kind: InfoKind) => void; style?: CSSProperties }) {
   const link = (kind: InfoKind, label: ReactNode) => (
     <button
@@ -198,7 +327,7 @@ export function InfoLinks({ onOpen, style }: { onOpen: (kind: InfoKind) => void;
   );
   return (
     <p style={{ margin: 0, textAlign: "center", fontSize: "0.82rem", color: "#a09382", ...style }}>
-      {link("privacy", "Privacy policy")} · {link("medical", "Not medical advice")}
+      {link("terms", "Terms of use")} · {link("privacy", "Privacy policy")} · {link("medical", "Not medical advice")}
     </p>
   );
 }
