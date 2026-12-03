@@ -22,6 +22,7 @@ import {
 import { MiniDrop, MiniHeart, MiniShield, MiniTest } from './LogIcons';
 import { DateField } from './Pickers';
 import TestPhotoCropper, { STRIP_RATIO } from './TestPhotoCropper';
+import { TestCard } from './TestCard';
 import TestLineProgression from './TestLineProgression';
 // @ts-ignore
 import SymptomLogModal from './SymptomLogModal';
@@ -3634,94 +3635,37 @@ trackingObservations.sustainedTemperatureRise ? (
                 </div>
 {/* Ovulation & Pregnancy Tests */}
 <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid rgba(125,129,93,0.18)' }}>
-  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-    <span style={{ fontSize: '18px' }}>🧪</span>
-    <strong style={{ color: '#443725' }}>Test Results</strong>
-  </div>
-
-  {/* Ovulation Test */}
-  <div style={{ marginBottom: '16px' }}>
-    <label style={{ display: 'block', marginBottom: '6px', color: '#766858', fontSize: '14px' }}>
-      Ovulation Test
-    </label>
-    <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-      {['Negative', 'Positive'].map((val) => (
-        <button
-          key={val}
-          type="button"
-          onClick={() => setOvulationTest(ovulationTest === val ? '' : val)}
-          style={{
-            flex: 1,
-            padding: '8px',
-            borderRadius: '999px',
-            border: ovulationTest === val ? '1.5px solid #8fa9c4' : '1px solid rgba(125,129,93,0.25)',
-            background: ovulationTest === val ? '#eef3f8' : '#fffdf9',
-            fontWeight: 700,
-            fontFamily: 'inherit',
-            color: '#443725',
-            fontSize: '14px',
-          }}
-        >
-          {val}
-        </button>
-      ))}
-    </div>
-
-    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 8, padding: '8px 14px', borderRadius: 999, border: '1px dashed rgba(125,129,93,0.45)', background: '#fffdf9', color: '#4f5a2f', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-
-      <span aria-hidden="true">📷</span> Add a photo of the test
-
-      <input
-      type="file"
-      accept="image/*"
-      onChange={(e) => {
-        if (e.target.files && e.target.files[0]) {
-          const reader = new FileReader();
-          reader.onload = (ev) => { const src = (ev.target?.result as string) || ''; if (src) setCropRequest({ kind: 'ovulation', src }); };
-          reader.readAsDataURL(e.target.files[0]);
-          e.target.value = '';
-        }
-      }}
-      style={{ display: 'none' }}
-
-      />
-
-    </label>
-
-    {ovulationTestPhoto && (
-      <div style={{ marginBottom: 8 }}>
-        <img
-          src={ovulationTestPhoto}
-          alt="Ovulation test result lines"
-          style={{ width: '100%', aspectRatio: `${STRIP_RATIO} / 1`, objectFit: 'cover', borderRadius: 14, display: 'block', marginBottom: 6, border: '1px solid rgba(125,129,93,0.16)' }}
-        />
-        <div style={{ display: 'flex', gap: 16 }}>
-          <button
-            type="button"
-            onClick={() => setCropRequest({ kind: 'ovulation', src: ovulationTestPhoto })}
-            style={{ fontSize: 12.5, fontWeight: 700, color: '#6c7150', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
-            Adjust zoom
-          </button>
-          <button
-            type="button"
-            onClick={() => setOvulationTestPhoto(null)}
-            style={{ fontSize: 12.5, fontWeight: 700, color: '#a09382', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
-            Remove photo
-          </button>
-        </div>
-      </div>
-    )}
-    <button
-      type="button"
-      onClick={() => setProgressionKind('ovulation')}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2, padding: '7px 12px', borderRadius: 999, border: 'none', background: '#eef3f8', color: '#5f7f9f', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+  <label style={{ display: 'block', color: '#766858', fontSize: 14, fontWeight: 800, marginBottom: 10 }}>
+    Tests
+  </label>
+  <div style={{ display: 'grid', gap: 12 }}>
+    <TestCard
+      title="Ovulation test"
+      accent="#8fa9c4"
+      soft="#eef3f8"
+      ink="#4f6f8f"
+      value={ovulationTest}
+      onValue={setOvulationTest}
+      photo={ovulationTestPhoto}
+      onPickPhoto={(src) => setCropRequest({ kind: 'ovulation', src })}
+      onAdjustPhoto={() => ovulationTestPhoto && setCropRequest({ kind: 'ovulation', src: ovulationTestPhoto })}
+      onRemovePhoto={() => setOvulationTestPhoto(null)}
+      onCompare={() => setProgressionKind('ovulation')}
+    />
+    <TestCard
+      title="Pregnancy test"
+      accent="#e58aa3"
+      soft="#fbeff0"
+      ink="#9a5560"
+      value={pregnancyTest}
+      onValue={setPregnancyTest}
+      photo={pregnancyTestPhoto}
+      onPickPhoto={(src) => setCropRequest({ kind: 'pregnancy', src })}
+      onAdjustPhoto={() => pregnancyTestPhoto && setCropRequest({ kind: 'pregnancy', src: pregnancyTestPhoto })}
+      onRemovePhoto={() => setPregnancyTestPhoto(null)}
+      onCompare={() => setProgressionKind('pregnancy')}
     >
-      ▤ Compare lines over time
-    </button>
-  </div>
-  <section style={showTestDateSection ? styles.sectionCard : { marginTop: 14 }}>
+  <section style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid rgba(125,129,93,0.14)' }}>
   {!showTestDateSection ? (
     <button
       type="button"
@@ -3729,27 +3673,26 @@ trackingObservations.sustainedTemperatureRise ? (
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 14,
+        gap: 12,
         width: '100%',
-        padding: '14px 16px',
-        border: '1px solid rgba(159,109,71,0.22)',
-        borderRadius: 20,
-        background: '#fdf8f0',
+        padding: '2px 0',
+        border: 'none',
+        background: 'none',
         color: '#33291f',
         fontFamily: 'inherit',
         textAlign: 'left',
         cursor: 'pointer',
       }}
     >
-      <span aria-hidden="true" style={{ flex: '0 0 40px', height: 40, borderRadius: '50%', background: '#f6ead9', display: 'grid', placeItems: 'center' }}>
+      <span aria-hidden="true" style={{ flex: '0 0 34px', height: 34, borderRadius: 12, background: '#f6ead9', display: 'grid', placeItems: 'center' }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9f6d47" strokeWidth="2" strokeLinecap="round"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /><path d="M12 13.5v3M10.5 15h3" /></svg>
       </span>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 15, fontWeight: 800 }}>Official test date</span>
-        <span style={{ display: 'block', marginTop: 2, fontSize: 12.5, color: '#766858' }}>{testDate ? `Saved: ${format(parseLocalDate(testDate) ?? new Date(), 'EEEE d MMMM')}` : 'The pregnancy test date your clinic gives you'}</span>
+        <span style={{ display: 'block', fontSize: 14.5, fontWeight: 700 }}>Official test date</span>
+        <span style={{ display: 'block', marginTop: 2, fontSize: 12.5, color: '#766858' }}>{testDate ? `Saved: ${format(parseLocalDate(testDate) ?? new Date(), 'EEEE d MMMM')}` : 'The date your clinic gives you'}</span>
       </span>
-      <span style={{ flex: '0 0 auto', padding: '6px 12px', borderRadius: 999, background: '#fffdf9', border: '1px solid rgba(159,109,71,0.22)', color: '#9f6d47', fontSize: 12.5, fontWeight: 800 }}>
-        Add / edit
+      <span style={{ flex: '0 0 auto', color: '#9f6d47', fontSize: 13, fontWeight: 700 }}>
+        {testDate ? 'Edit' : 'Add'} →
       </span>
     </button>
   ) : (
@@ -3762,10 +3705,12 @@ trackingObservations.sustainedTemperatureRise ? (
           gap: 10,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 9, color: '#443725' }}>
-          <span style={{ fontSize: 16 }} aria-hidden="true">⏳</span>
-          <h4 style={{ margin: 0, fontFamily: "'DM Serif Text', serif", fontSize: 17 }}>
-            Official Test Date
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: '#33291f' }}>
+          <span aria-hidden="true" style={{ flex: '0 0 34px', height: 34, borderRadius: 12, background: '#f6ead9', display: 'grid', placeItems: 'center' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9f6d47" strokeWidth="2" strokeLinecap="round"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /><path d="M12 13.5v3M10.5 15h3" /></svg>
+          </span>
+          <h4 style={{ margin: 0, fontSize: 14.5, fontWeight: 700 }}>
+            Official test date
           </h4>
         </div>
 
@@ -3781,17 +3726,6 @@ trackingObservations.sustainedTemperatureRise ? (
       </div>
 
       <div style={{ marginTop: 12 }}>
-        <label
-          style={{
-            display: 'block',
-            color: '#766858',
-            fontSize: 12,
-            fontWeight: 800,
-            marginBottom: 6,
-          }}
-        >
-          Test date
-        </label>
         <DateField value={testDate} onChange={setTestDate} label="Test date" quick={['nextWeek']} />
       </div>
 
@@ -3805,8 +3739,8 @@ trackingObservations.sustainedTemperatureRise ? (
             height: 44,
             border: 'none',
             borderRadius: 16,
-            background: !testDate ? '#e9e2cf' : '#D4A857',
-            color: '#fffaf1',
+            background: !testDate ? '#e9e2cf' : '#6c7150',
+            color: !testDate ? '#9a8f7e' : '#fffaf1',
             fontFamily: 'inherit',
             fontSize: 14,
             fontWeight: 700,
@@ -3814,7 +3748,7 @@ trackingObservations.sustainedTemperatureRise ? (
             opacity: !testDate ? 0.75 : 1,
           }}
         >
-          Save Test Date
+          Save test date
         </button>
 
         {testDate && (
@@ -3841,88 +3775,7 @@ trackingObservations.sustainedTemperatureRise ? (
     </>
   )}
 </section>
-
-  {/* Pregnancy Test */}
-  <div>
-    <label style={{ display: 'block', marginBottom: '6px', color: '#766858', fontSize: '14px' }}>
-      Pregnancy Test
-    </label>
-    <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-      {['Negative', 'Positive'].map((val) => (
-        <button
-          key={val}
-          type="button"
-          onClick={() => setPregnancyTest(pregnancyTest === val ? '' : val)}
-          style={{
-            flex: 1,
-            padding: '8px',
-            borderRadius: '999px',
-            border: pregnancyTest === val ? '1.5px solid #e58aa3' : '1px solid rgba(125,129,93,0.25)',
-            background: pregnancyTest === val ? '#fbeff0' : '#fffdf9',
-            fontWeight: 700,
-            fontFamily: 'inherit',
-            color: '#443725',
-            fontSize: '14px',
-          }}
-        >
-          {val}
-        </button>
-      ))}
-    </div>
-
-    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 8, padding: '8px 14px', borderRadius: 999, border: '1px dashed rgba(125,129,93,0.45)', background: '#fffdf9', color: '#4f5a2f', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
-
-      <span aria-hidden="true">📷</span> Add a photo of the test
-
-      <input
-      type="file"
-      accept="image/*"
-      onChange={(e) => {
-        if (e.target.files && e.target.files[0]) {
-          const reader = new FileReader();
-          reader.onload = (ev) => { const src = (ev.target?.result as string) || ''; if (src) setCropRequest({ kind: 'pregnancy', src }); };
-          reader.readAsDataURL(e.target.files[0]);
-          e.target.value = '';
-        }
-      }}
-      style={{ display: 'none' }}
-
-      />
-
-    </label>
-
-    {pregnancyTestPhoto && (
-      <div style={{ marginBottom: 8 }}>
-        <img
-          src={pregnancyTestPhoto}
-          alt="Pregnancy test result lines"
-          style={{ width: '100%', aspectRatio: `${STRIP_RATIO} / 1`, objectFit: 'cover', borderRadius: 14, display: 'block', marginBottom: 6, border: '1px solid rgba(125,129,93,0.16)' }}
-        />
-        <div style={{ display: 'flex', gap: 16 }}>
-          <button
-            type="button"
-            onClick={() => setCropRequest({ kind: 'pregnancy', src: pregnancyTestPhoto })}
-            style={{ fontSize: 12.5, fontWeight: 700, color: '#6c7150', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
-            Adjust zoom
-          </button>
-          <button
-            type="button"
-            onClick={() => setPregnancyTestPhoto(null)}
-            style={{ fontSize: 12.5, fontWeight: 700, color: '#a09382', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}
-          >
-            Remove photo
-          </button>
-        </div>
-      </div>
-    )}
-    <button
-      type="button"
-      onClick={() => setProgressionKind('pregnancy')}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 2, padding: '7px 12px', borderRadius: 999, border: 'none', background: '#fbeff0', color: '#9a5560', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
-    >
-      ▤ Compare lines over time
-    </button>
+    </TestCard>
   </div>
 </div>
 {(() => {
