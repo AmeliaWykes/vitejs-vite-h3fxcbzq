@@ -5,7 +5,15 @@ import { useSync } from "../lib/sync";
 import {
   GUIDELINES,
   TOPICS,
+  addModerator,
   banUser,
+  getPostsPaused,
+  listModerators,
+  listRemovedMembers,
+  removeModerator,
+  setPostsPaused,
+  unbanUser,
+  type Moderator,
   blockUser,
   createPost,
   createProfile,
@@ -95,6 +103,20 @@ const STYLES = `
   .forum-reason-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .forum-reason-chips span { padding: 5px 11px; border-radius: 999px; background: #fbf1ee; color: #9a4f5a; font-size: 0.8rem; font-weight: 700; }
   .forum-reason-chips span.auto { background: #f3efe5; color: #7a6a55; }
+  .forum-switch-row { display: flex; align-items: center; gap: 14px; }
+  .forum-switch-row strong { display: block; font-size: 1rem; color: #33291f; }
+  .forum-switch-row span.sub { display: block; margin-top: 2px; font-size: 0.86rem; line-height: 1.45; color: #8a7c6b; }
+  .forum-switch { flex: 0 0 auto; position: relative; width: 52px; height: 32px; border-radius: 999px; border: none; background: #d8cfbf; cursor: pointer; transition: background 0.15s; }
+  .forum-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fffdf9; box-shadow: 0 1px 3px rgba(51, 41, 31, 0.3); transition: transform 0.15s; }
+  .forum-switch[aria-checked="true"] { background: #6c7150; }
+  .forum-switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .forum-people { display: grid; gap: 0; margin: 4px 0 0; padding: 0; list-style: none; }
+  .forum-people li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-top: 1px solid rgba(125, 129, 93, 0.14); font-size: 0.95rem; font-weight: 600; color: #33291f; }
+  .forum-people li:first-child { border-top: none; }
+  .forum-add { display: flex; gap: 8px; margin-top: 12px; }
+  .forum-add input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 48px; border-radius: 16px; border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9; font: inherit; font-size: 1rem; color: #33291f; padding: 0 14px; }
+  .forum-section-title { margin: 26px 4px 10px !important; font-size: 1.15rem !important; }
+  .forum-paused { margin: 0 0 14px; padding: 12px 16px; border-radius: 16px; background: #f9eeda; color: #7a5a2e; font-size: 0.92rem; font-weight: 600; line-height: 1.45; }
   .forum-empty { text-align: center; padding: 28px 18px; color: #8a7c6b; font-size: 0.95rem; }
 `;
 
@@ -503,6 +525,41 @@ function ModView() {
   >([]);
   const [loading, setLoading] = useState(true);
   const [confirm, confirmEl] = useConfirm();
+  const [paused, setPaused] = useState(false);
+  const [mods, setMods] = useState<Moderator[]>([]);
+  const [removed, setRemoved] = useState<Moderator[]>([]);
+  const [newMod, setNewMod] = useState("");
+  const [modError, setModError] = useState<string | null>(null);
+  const meId = myUserId();
+  const loadPeople = useCallback(async () => {
+    const [p, m, r] = await Promise.all([getPostsPaused(), listModerators(), listRemovedMembers()]);
+    setPaused(p);
+    setMods(m);
+    setRemoved(r);
+  }, []);
+  useEffect(() => {
+    void loadPeople();
+  }, [loadPeople]);
+  const togglePause = async () => {
+    const next = !paused;
+    setPaused(next);
+    const err = await setPostsPaused(next);
+    if (err) {
+      setPaused(!next);
+      return showToast(err);
+    }
+    showToast(next ? "New posts are paused." : "New posts are back on.");
+  };
+  const addMod = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newMod.trim()) return;
+    setModError(null);
+    const err = await addModerator(newMod);
+    if (err) return setModError(err);
+    showToast(`${newMod.trim()} is now a moderator.`);
+    setNewMod("");
+    void loadPeople();
+  };
   const load = useCallback(async () => {
     setLoading(true);
     const reports = await listReports();
@@ -533,8 +590,24 @@ function ModView() {
   return (
     <>
       <button type="button" className="forum-back" onClick={() => go("")}>← Forum</button>
-      <h1>Reports</h1>
-      <p className="intro">Posts and replies people have reported. Anything reported by three people is hidden until you decide.</p>
+      <p className="eyebrow">Moderator</p>
+      <h1>Moderator tools</h1>
+      <div className="forum-card" style={{ marginBottom: 6 }}>
+        <div className="forum-switch-row">
+          <div style={{ flex: 1 }}>
+            <strong>Pause new posts</strong>
+            <span className="sub">
+              {paused
+                ? "Members can read and send love, but can't post or reply. Moderators still can."
+                : "Use this when no one can check reports for a while, like holidays or treatment days."}
+            </span>
+          </div>
+          <button type="button" role="switch" aria-checked={paused} aria-label="Pause new posts" className="forum-switch" onClick={() => void togglePause()} />
+        </div>
+      </div>
+
+      <h2 className="forum-section-title">Reports</h2>
+      <p className="intro" style={{ marginBottom: 12 }}>Anything reported by three people, or caught by the selling check, is hidden until you decide.</p>
       {loading ? null : items.length === 0 ? (
         <div className="forum-card forum-empty">Nothing to review. 🌿</div>
       ) : (
@@ -566,6 +639,7 @@ function ModView() {
                   onClick={async () => {
                     if (!(await confirm({ title: `Remove ${it.author}?`, body: "They won't be able to post or reply in the forum again.", yes: "Remove member", danger: true }))) return;
                     await banUser(it.authorId);
+                    void loadPeople();
                     await setHidden(it.target, true);
                     await resolveReports(it.target);
                     void load();
@@ -578,6 +652,67 @@ function ModView() {
           ))}
         </div>
       )}
+
+      <h2 className="forum-section-title">Moderators</h2>
+      <div className="forum-card">
+        <ul className="forum-people">
+          {mods.map((m) => (
+            <li key={m.user_id}>
+              <span>{m.nickname}{m.user_id === meId && <span style={{ fontWeight: 500, color: "#8a7c6b" }}> (you)</span>}</span>
+              {m.user_id !== meId && (
+                <button
+                  type="button"
+                  className="forum-link forum-link--danger"
+                  onClick={async () => {
+                    if (!(await confirm({ title: `Remove ${m.nickname} as a moderator?`, body: "They'll stay in the forum as a member.", yes: "Remove", danger: true }))) return;
+                    const err = await removeModerator(m.user_id);
+                    if (err) return showToast(err);
+                    void loadPeople();
+                  }}
+                >
+                  Remove
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+        <form className="forum-add" onSubmit={addMod}>
+          <input value={newMod} onChange={(e) => setNewMod(e.target.value)} placeholder="Their forum nickname" aria-label="Nickname of new moderator" />
+          <button type="submit" className="forum-btn" disabled={!newMod.trim()}>Add</button>
+        </form>
+        {modError && <p className="forum-error">{modError}</p>}
+        <p style={{ margin: "10px 0 0", fontSize: "0.84rem", lineHeight: 1.45, color: "#8a7c6b" }}>
+          Moderators can see reports, hide posts and remove members. Only add people you trust.
+        </p>
+      </div>
+
+      {removed.length > 0 && (
+        <>
+          <h2 className="forum-section-title">Removed members</h2>
+          <div className="forum-card">
+            <ul className="forum-people">
+              {removed.map((m) => (
+                <li key={m.user_id}>
+                  <span>{m.nickname}</span>
+                  <button
+                    type="button"
+                    className="forum-link"
+                    onClick={async () => {
+                      if (!(await confirm({ title: `Let ${m.nickname} back in?`, body: "They'll be able to post and reply again.", yes: "Let back in" }))) return;
+                      const err = await unbanUser(m.user_id);
+                      if (err) return showToast(err);
+                      showToast(`${m.nickname} can post again.`);
+                      void loadPeople();
+                    }}
+                  >
+                    Let back in
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
       {confirmEl}
     </>
   );
@@ -588,6 +723,7 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
   const [access, setAccess] = useState<boolean | null>(null);
   const [profile, setProfile] = useState<ForumProfile | null | undefined>(undefined);
   const [mod, setMod] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [posts, setPosts] = useState<ForumPost[]>([]);
   const [names, setNames] = useState(new Map<string, string>());
 
@@ -605,6 +741,9 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
       setMod(await isModerator());
     })();
   }, []);
+  useEffect(() => {
+    if (access) void getPostsPaused().then(setPaused);
+  }, [access, view]);
   useEffect(() => {
     if (!profile || (view.name !== "home" && view.name !== "topic")) return;
     void (async () => {
@@ -658,7 +797,7 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
         </p>
         {mod && (
           <button type="button" className="forum-btn forum-btn--ghost forum-btn--full" style={{ marginBottom: 14 }} onClick={() => go("/mod")}>
-            Moderator: review reports
+            Moderator tools
           </button>
         )}
         <div className="forum-list" style={{ marginBottom: 24 }}>
@@ -685,6 +824,13 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
     <section className="forum" aria-label="Community forum">
       <style>{STYLES}</style>
       {DEMO && <p className="forum-hidden" style={{ marginTop: 0, marginBottom: 12 }}>Preview: sample posts, nothing is shared.</p>}
+      {paused && profile && view.name !== "mod" && (
+        <p className="forum-paused" role="status">
+          {mod
+            ? "New posts are paused. Members can read but not post. Turn it off in Moderator tools."
+            : "New posts are paused for a little while. You can still read and send love. 💛"}
+        </p>
+      )}
       {content}
     </section>
   );

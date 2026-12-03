@@ -90,7 +90,23 @@ const demo = {
     { id: "r3", post_id: "d2", author_id: "u1", body: "Puzzles and box sets! And no googling symptoms.", hidden: false, created_at: hoursAgo(3) },
   ] as ForumReply[],
   loved: new Set<string>(),
+  reports: [
+    { id: "rp1", post_id: null, reply_id: "r4", reason: "Selling or buying medicines", created_at: hoursAgo(2) },
+    { id: "rp2", post_id: "d5", reply_id: null, reason: "Automatic check: may be buying, selling or swapping medicines or fertility services", created_at: hoursAgo(4) },
+  ] as ForumReport[],
+  hiddenPosts: [
+    { id: "d5", topic: "stims", author_id: "u5", title: "Spare Menopur", body: "Finished my cycle and have 4 vials left. £40 each, can post.", hidden: true, reply_count: 0, love_count: 0, created_at: hoursAgo(4), last_activity_at: hoursAgo(4) },
+  ] as ForumPost[],
+  hiddenReplies: [
+    { id: "r4", post_id: "d1", author_id: "u6", body: "I've got leftover Gonal-f if anyone wants to buy it, message me", hidden: false, created_at: hoursAgo(2) },
+  ] as ForumReply[],
+  paused: false,
+  mods: [{ user_id: "demo-me", nickname: "" }, { user_id: "u3", nickname: "QuietStrength" }],
+  banned: new Set<string>(["u7"]),
 };
+demo.names.set("u5", "QuickSale22");
+demo.names.set("u6", "Helper_88");
+demo.names.set("u7", "MedsUK");
 
 // ---------- API ----------
 
@@ -101,7 +117,7 @@ export async function hasForumAccess(): Promise<boolean> {
 }
 
 export async function isModerator(): Promise<boolean> {
-  if (DEMO) return false;
+  if (DEMO) return true;
   const { data } = await supabase.rpc("forum_is_mod");
   return data === true;
 }
@@ -146,7 +162,7 @@ export async function listPosts(topic?: TopicId): Promise<ForumPost[]> {
 export async function getPost(id: string): Promise<{ post: ForumPost | null; replies: ForumReply[] }> {
   if (DEMO) {
     return {
-      post: demo.posts.find((p) => p.id === id) ?? null,
+      post: [...demo.posts, ...demo.hiddenPosts].find((p) => p.id === id) ?? null,
       replies: demo.replies.filter((r) => r.post_id === id).sort((a, b) => a.created_at.localeCompare(b.created_at)),
     };
   }
@@ -241,27 +257,103 @@ export async function deleteReply(id: string) {
 // ---------- moderation ----------
 
 export async function listReports(): Promise<ForumReport[]> {
+  if (DEMO) return demo.reports;
   const { data } = await supabase.from("forum_reports").select("id,post_id,reply_id,reason,created_at").eq("resolved", false).order("created_at", { ascending: false });
   return (data as ForumReport[]) ?? [];
 }
 
 export async function setHidden(target: { postId?: string; replyId?: string }, hidden: boolean) {
+  if (DEMO) {
+    for (const p of [...demo.posts, ...demo.hiddenPosts]) if (p.id === target.postId) p.hidden = hidden;
+    for (const r of [...demo.replies, ...demo.hiddenReplies]) if (r.id === target.replyId) r.hidden = hidden;
+    return;
+  }
   if (target.postId) await supabase.from("forum_posts").update({ hidden }).eq("id", target.postId);
   if (target.replyId) await supabase.from("forum_replies").update({ hidden }).eq("id", target.replyId);
 }
 
 export async function resolveReports(target: { postId?: string; replyId?: string }) {
+  if (DEMO) {
+    demo.reports = demo.reports.filter((r) => r.post_id !== target.postId || !target.postId).filter((r) => r.reply_id !== target.replyId || !target.replyId);
+    return;
+  }
   if (target.postId) await supabase.from("forum_reports").update({ resolved: true }).eq("post_id", target.postId);
   if (target.replyId) await supabase.from("forum_reports").update({ resolved: true }).eq("reply_id", target.replyId);
 }
 
 export async function banUser(userId: string) {
+  if (DEMO) {
+    demo.banned.add(userId);
+    return;
+  }
   await supabase.from("forum_profiles").update({ banned: true }).eq("user_id", userId);
 }
 
 export async function getReplyById(id: string): Promise<ForumReply | null> {
+  if (DEMO) return [...demo.replies, ...demo.hiddenReplies].find((r) => r.id === id) ?? null;
   const { data } = await supabase.from("forum_replies").select("*").eq("id", id).maybeSingle();
   return (data as ForumReply) ?? null;
+}
+
+export async function getPostsPaused(): Promise<boolean> {
+  if (DEMO) return demo.paused;
+  const { data } = await supabase.from("forum_settings").select("posts_paused").eq("id", 1).maybeSingle();
+  return (data as { posts_paused?: boolean } | null)?.posts_paused === true;
+}
+
+export async function setPostsPaused(paused: boolean): Promise<string | null> {
+  if (DEMO) {
+    demo.paused = paused;
+    return null;
+  }
+  const { error } = await supabase.from("forum_settings").update({ posts_paused: paused }).eq("id", 1);
+  return error ? friendly(error.message) : null;
+}
+
+export type Moderator = { user_id: string; nickname: string };
+
+export async function listModerators(): Promise<Moderator[]> {
+  if (DEMO) return demo.mods.map((m) => (m.user_id === me() ? { ...m, nickname: demo.profile?.nickname ?? "You" } : m));
+  const { data } = await supabase.rpc("forum_list_moderators");
+  return (data as Moderator[]) ?? [];
+}
+
+export async function addModerator(nickname: string): Promise<string | null> {
+  if (DEMO) {
+    const entry = [...demo.names].find(([, n]) => n.toLowerCase() === nickname.trim().toLowerCase());
+    if (!entry) return "No member has that nickname. Check the spelling.";
+    if (!demo.mods.some((m) => m.user_id === entry[0])) demo.mods.push({ user_id: entry[0], nickname: entry[1] });
+    return null;
+  }
+  const { data, error } = await supabase.rpc("forum_add_moderator", { p_nickname: nickname });
+  if (error) return friendly(error.message);
+  return (data as string | null) ?? null;
+}
+
+export async function removeModerator(userId: string): Promise<string | null> {
+  if (DEMO) {
+    if (userId === me()) return "You can't remove yourself. Ask another moderator.";
+    demo.mods = demo.mods.filter((m) => m.user_id !== userId);
+    return null;
+  }
+  const { data, error } = await supabase.rpc("forum_remove_moderator", { p_user: userId });
+  if (error) return friendly(error.message);
+  return (data as string | null) ?? null;
+}
+
+export async function listRemovedMembers(): Promise<Moderator[]> {
+  if (DEMO) return [...demo.banned].map((id) => ({ user_id: id, nickname: demo.names.get(id) ?? "Member" }));
+  const { data } = await supabase.from("forum_profiles").select("user_id,nickname").eq("banned", true).order("nickname");
+  return (data as Moderator[]) ?? [];
+}
+
+export async function unbanUser(userId: string): Promise<string | null> {
+  if (DEMO) {
+    demo.banned.delete(userId);
+    return null;
+  }
+  const { error } = await supabase.from("forum_profiles").update({ banned: false }).eq("user_id", userId);
+  return error ? friendly(error.message) : null;
 }
 
 export function myUserId() {
