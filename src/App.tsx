@@ -143,65 +143,105 @@ const pronounOptions = [
 
 ];
 
-type ReasonCategory = {
-  label: string;
-  options: string[];
-};
+type ReasonOption = { label: string; hint?: string };
+type ReasonCategory = { label: string; options: ReasonOption[] };
 
 const REASON_CATEGORIES: ReasonCategory[] = [
   {
-    label: "Female Factors",
+    label: "Ovaries and eggs",
     options: [
-      "PMOS (Polyendorine Metabolic Ovarian Syndrome)",
-      "POI (Premature Ovarian Insufficiency)",
-      "DOR (Diminished Ovarian Reserve)",
-      "Endometriosis",
-      "Tubal Factor Infertility",
-      "Uterine Fibroids",
-      "Uterine Abnormalities",
-      "Ovulatory Disorders",
-      "Asherman's Syndrome",
+      { label: "PCOS", hint: "polycystic ovary syndrome" },
+      { label: "Low ovarian reserve", hint: "DOR" },
+      { label: "Premature ovarian insufficiency", hint: "POI" },
+      { label: "Ovulation problems" },
+      { label: "Age-related fertility" },
     ],
   },
   {
-    label: "Male Factors",
+    label: "Womb and tubes",
     options: [
-      "Male Factor Infertility",
-      "Oligospermia",
-      "Azoospermia",
-      "Asthenozoospermia",
-      "Teratozoospermia",
-      "Previous Vasectomy",
+      { label: "Endometriosis" },
+      { label: "Adenomyosis" },
+      { label: "Blocked or damaged tubes", hint: "tubal factor" },
+      { label: "Fibroids" },
+      { label: "Womb shape differences" },
+      { label: "Womb scarring", hint: "Asherman's syndrome" },
+      { label: "Thin lining" },
     ],
   },
   {
-    label: "Other Medical Factors",
+    label: "Sperm",
     options: [
-      "Advanced Maternal Age",
-      "Recurrent Pregnancy Loss (RPL)",
-      "Unexplained Infertility",
-      "Secondary Infertility",
-      "Genetic Condition (PGT)",
-      "Previous Cancer Treatment",
+      { label: "Low sperm count", hint: "oligospermia" },
+      { label: "No sperm in semen", hint: "azoospermia" },
+      { label: "Low sperm movement", hint: "asthenozoospermia" },
+      { label: "Unusual sperm shape", hint: "teratozoospermia" },
+      { label: "High sperm DNA fragmentation" },
+      { label: "Previous vasectomy" },
     ],
   },
   {
-    label: "Family Building Paths",
+    label: "Other reasons",
     options: [
-      "Donor Conception",
-      "Gestational Surrogacy",
-      "Same-Sex Couple (Female)",
-      "Same-Sex Couple (Male)",
-      "Single Parent by Choice",
-      "Transgender/Non-Binary Family Building",
-      "Fertility Preservation (elective/social freezing)",
+      { label: "Unexplained infertility" },
+      { label: "Secondary infertility", hint: "trying for another baby" },
+      { label: "Recurrent miscarriage" },
+      { label: "Repeated failed transfers" },
+      { label: "Genetic condition", hint: "PGT testing" },
+      { label: "Previous cancer treatment" },
     ],
   },
   {
-    label: "Other",
-    options: ["Other"],
+    label: "Our path to a family",
+    options: [
+      { label: "Same-sex couple (two women)" },
+      { label: "Same-sex couple (two men)" },
+      { label: "Solo parent by choice" },
+      { label: "Trans or non-binary family building" },
+      { label: "Donor eggs" },
+      { label: "Donor sperm" },
+      { label: "Donor embryos" },
+      { label: "Surrogacy" },
+      { label: "Fertility preservation", hint: "egg or embryo freezing" },
+    ],
   },
+  { label: "Something else", options: [{ label: "Other" }] },
 ];
+
+/** Names used before the list was reorganised, so saved choices carry over. */
+const OLD_REASON_NAMES: Record<string, string> = {
+  "PMOS (Polyendorine Metabolic Ovarian Syndrome)": "PCOS",
+  "POI (Premature Ovarian Insufficiency)": "Premature ovarian insufficiency",
+  "DOR (Diminished Ovarian Reserve)": "Low ovarian reserve",
+  "Tubal Factor Infertility": "Blocked or damaged tubes",
+  "Uterine Fibroids": "Fibroids",
+  "Uterine Abnormalities": "Womb shape differences",
+  "Ovulatory Disorders": "Ovulation problems",
+  "Asherman's Syndrome": "Womb scarring",
+  "Male Factor Infertility": "Low sperm count",
+  Oligospermia: "Low sperm count",
+  Azoospermia: "No sperm in semen",
+  Asthenozoospermia: "Low sperm movement",
+  Teratozoospermia: "Unusual sperm shape",
+  "Previous Vasectomy": "Previous vasectomy",
+  "Advanced Maternal Age": "Age-related fertility",
+  "Recurrent Pregnancy Loss (RPL)": "Recurrent miscarriage",
+  "Unexplained Infertility": "Unexplained infertility",
+  "Secondary Infertility": "Secondary infertility",
+  "Genetic Condition (PGT)": "Genetic condition",
+  "Previous Cancer Treatment": "Previous cancer treatment",
+  "Donor Conception": "Donor eggs",
+  "Gestational Surrogacy": "Surrogacy",
+  "Same-Sex Couple (Female)": "Same-sex couple (two women)",
+  "Same-Sex Couple (Male)": "Same-sex couple (two men)",
+  "Single Parent by Choice": "Solo parent by choice",
+  "Transgender/Non-Binary Family Building": "Trans or non-binary family building",
+  "Fertility Preservation (elective/social freezing)": "Fertility preservation",
+};
+
+function tidyReasons(list: string[]): string[] {
+  return [...new Set(list.map((r) => OLD_REASON_NAMES[r] ?? r))];
+}
 
 function isPage(value: string): value is Page {
   return [
@@ -703,7 +743,7 @@ function readProfile(): Profile {
         typeof parsed.clinic === "string" ? parsed.clinic : "",
       reasons:
         Array.isArray(parsed.reasons)
-          ? parsed.reasons.filter((r): r is string => typeof r === "string")
+          ? tidyReasons(parsed.reasons.filter((r): r is string => typeof r === "string"))
           : [],
       reasonsOther:
         typeof parsed.reasonsOther === "string"
@@ -1500,6 +1540,26 @@ export default function App() {
           
         
           
+          .reasons-picker { display: grid; gap: 10px; }
+          .reasons-chosen { display: flex; flex-wrap: wrap; gap: 6px; }
+          .reasons-toggle {
+            display: flex; align-items: center; justify-content: space-between; width: 100%;
+            min-height: 48px; padding: 0 16px; border-radius: 14px;
+            border: 1px solid rgba(125, 129, 93, 0.3); background: #fffdf9;
+            font: inherit; font-size: 15px; font-weight: 700; color: #5f6447; cursor: pointer;
+          }
+          .reasons-groups { display: grid; gap: 16px; padding: 14px; border-radius: 18px; background: #f7f3ea; }
+          .reasons-group-label { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9f6d47; }
+          .reasons-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+          .reason-chip {
+            min-height: 40px; padding: 8px 14px; border-radius: 999px;
+            border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9;
+            font: inherit; font-size: 14px; font-weight: 600; color: #33291f; text-align: left; line-height: 1.3; cursor: pointer;
+          }
+          .reason-chip[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
+          .reason-chip-hint { font-weight: 500; color: #8a7c6b; }
+          .reason-chip[aria-pressed="true"] .reason-chip-hint { color: rgba(251, 248, 242, 0.8); }
+
           .reasons-select-wrap {
             position: relative;
             width: 100%;
@@ -2326,58 +2386,65 @@ export default function App() {
                 <div className="form-field">
   <label className="form-label">Reasons for IVF/ICSI (optional)</label>
 
-  <div className="reasons-select-wrap" ref={reasonsDropdownRef}>
-    <button
-      type="button"
-      className="reasons-select-trigger"
-      onClick={() => setReasonsDropdownOpen((open) => !open)}
-    >
-      <span className={profileDraft.reasons.length === 0 ? "placeholder" : ""}>
-        {profileDraft.reasons.length === 0
-          ? "Select reasons..."
-          : `${profileDraft.reasons.length} selected`}
-      </span>
-      <span className={`reasons-chevron ${reasonsDropdownOpen ? "open" : ""}`}>▾</span>
-    </button>
-
-    {reasonsDropdownOpen && (
-  <div className="reasons-dropdown-panel" ref={reasonsDropdownRef}>
-    {REASON_CATEGORIES.map((category) => (
-      <div className="reasons-category" key={category.label}>
-        <div className="reasons-category-label">{category.label}</div>
-        {category.options.map((option) => (
-          <label className="reason-option-row" key={option}>
-            <input
-              type="checkbox"
-              checked={profileDraft.reasons.includes(option)}
-              onChange={() => toggleReason(option)}
-            />
-            <span>{option}</span>
-          </label>
+  <p className="form-help" style={{ marginTop: 0 }}>Choose any that apply. Only you can see these.</p>
+  <div className="reasons-picker" ref={reasonsDropdownRef}>
+    {profileDraft.reasons.length > 0 && (
+      <div className="reasons-chosen">
+        {profileDraft.reasons.map((reason) => (
+          <span className="reason-tag" key={reason}>
+            {reason}
+            <button
+              type="button"
+              className="reason-tag-remove"
+              onClick={() => toggleReason(reason)}
+              aria-label={`Remove ${reason}`}
+            >
+              ×
+            </button>
+          </span>
         ))}
       </div>
-    ))}
+    )}
+    <button
+      type="button"
+      className="reasons-toggle"
+      aria-expanded={reasonsDropdownOpen}
+      onClick={() => setReasonsDropdownOpen((open) => !open)}
+    >
+      {reasonsDropdownOpen ? "Done" : profileDraft.reasons.length ? "Change reasons" : "Choose reasons"}
+      <span className={`reasons-chevron ${reasonsDropdownOpen ? "open" : ""}`} aria-hidden="true">▾</span>
+    </button>
+    {reasonsDropdownOpen && (
+      <div className="reasons-groups">
+        {REASON_CATEGORIES.map((category) => (
+          <div className="reasons-group" key={category.label}>
+            <p className="reasons-group-label">{category.label}</p>
+            <div className="reasons-chips" role="group" aria-label={category.label}>
+              {category.options.map((option) => {
+                const on = profileDraft.reasons.includes(option.label);
+                return (
+                  <button
+                    type="button"
+                    key={option.label}
+                    className="reason-chip"
+                    aria-pressed={on}
+                    onClick={() => toggleReason(option.label)}
+                  >
+                    {on && <span aria-hidden="true">✓ </span>}
+                    {option.label}
+                    {option.hint && <span className="reason-chip-hint"> · {option.hint}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <button type="button" className="save-button" style={{ marginTop: 0 }} onClick={() => setReasonsDropdownOpen(false)}>
+          Done
+        </button>
+      </div>
+    )}
   </div>
-)}
-  </div>
-
-  {profileDraft.reasons.length > 0 && (
-    <div className="reasons-tags">
-      {profileDraft.reasons.map((reason) => (
-        <span className="reason-tag" key={reason}>
-          {reason}
-          <button
-            type="button"
-            className="reason-tag-remove"
-            onClick={() => toggleReason(reason)}
-            aria-label={`Remove ${reason}`}
-          >
-            ×
-          </button>
-        </span>
-      ))}
-    </div>
-  )}
 
   {profileDraft.reasons.includes("Other") && (
     <input
