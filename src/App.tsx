@@ -184,6 +184,10 @@ const cycleStages = [
   "Two-week wait",
   "Recovery",
 ];
+/** Which "right now" panels can show for the stage chosen in About me. No stage chosen: go by dates alone. */
+const WAIT_STAGES = ["", "Fresh embryo transfer", "Frozen embryo transfer", "Two-week wait"];
+const RECOVERY_STAGES = ["", "Egg collection", "Fertilisation", "Fresh embryo transfer", "Two-week wait", "Recovery"];
+
 const stimulationProtocols = [
   "Antagonist protocol",
   "Long agonist protocol",
@@ -2084,9 +2088,10 @@ export default function App() {
 
       {show("medication") && <TriggerCountdown soon partnerView={partnerView} />}
 
-      {!show("journey") && show("appointments") && <AfterCollection partnerView={partnerView} />}
+      {!show("journey") && show("appointments") && RECOVERY_STAGES.includes(profile.cycleStage || "") && <AfterCollection partnerView={partnerView} />}
 
-      {!show("journey") && show("countdown") && (currentWait() ? <TwoWeekWait partnerView={partnerView} /> : <HomeKeyDate banner />)}
+      {!show("journey") && show("countdown") &&
+        (WAIT_STAGES.includes(profile.cycleStage || "") && currentWait() ? <TwoWeekWait partnerView={partnerView} /> : <HomeKeyDate banner />)}
 
       {show("appointments") && <ProcedureDayCard soon />}
 
@@ -2118,8 +2123,9 @@ export default function App() {
         })()}
 
         {(() => {
-          const inWait = show("countdown") && Boolean(currentWait());
-          const recovering = show("appointments") && Boolean(recentCollection());
+          const stage = profile.cycleStage || "";
+          const inWait = show("countdown") && WAIT_STAGES.includes(stage) && Boolean(currentWait());
+          const recovering = show("appointments") && RECOVERY_STAGES.includes(stage) && Boolean(recentCollection());
           return (
             <>
               {inWait && <TwoWeekWait embedded partnerView={partnerView} />}
