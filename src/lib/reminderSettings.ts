@@ -17,6 +17,8 @@ export interface ReminderSettings {
   appointments: boolean;
   /** 10am alert when tracked stock covers 3 days or less. */
   lowStock: boolean;
+  /** 8am summary of the day. Not set = on for a supporting partner, off for the person having treatment. */
+  morningSummary?: boolean;
 }
 
 export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = { minutesBefore: 15, hideNames: false, appointments: true, lowStock: true };
@@ -31,6 +33,7 @@ export function readReminderSettings(): ReminderSettings {
       hideNames: saved?.hideNames === true,
       appointments: saved?.appointments !== false,
       lowStock: saved?.lowStock !== false,
+      ...(typeof saved?.morningSummary === "boolean" ? { morningSummary: saved.morningSummary } : {}),
     };
   } catch {
     return DEFAULT_REMINDER_SETTINGS;

@@ -28,6 +28,8 @@ import PartnerJobs from "./components/PartnerJobs";
 import ClinicContacts from "./components/ClinicContacts";
 import TriggerCountdown from "./components/TriggerCountdown";
 import TestDayResult from "./components/TestDayResult";
+import AfterCollection from "./components/AfterCollection";
+import DeliveryChecker from "./components/DeliveryChecker";
 import { AppLockGate } from "./components/AppLock";
 import { countForNextAppointment, useQuestions } from "./components/ClinicQuestions";
 import { currentWait } from "./lib/treatmentDates";
@@ -2086,6 +2088,8 @@ export default function App() {
 
       {show("medication") && <TriggerCountdown soon partnerView={partnerView} />}
 
+      {show("appointments") && <AfterCollection partnerView={partnerView} />}
+
       {show("countdown") && (currentWait() ? <TwoWeekWait partnerView={partnerView} /> : <HomeKeyDate banner />)}
 
       {show("appointments") && <ProcedureDayCard soon />}
@@ -2637,6 +2641,9 @@ export default function App() {
                   <>
                     <div style={{ marginBottom: 14 }}>
                       <TriggerCountdown partnerView={partnerView} />
+                    </div>
+                    <div style={{ marginBottom: 14 }}>
+                      <DeliveryChecker />
                     </div>
                     <ReminderStatusLine onOpen={() => navigate("notifications")} />
                   </>

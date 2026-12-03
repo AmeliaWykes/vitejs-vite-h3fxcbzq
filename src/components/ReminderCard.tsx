@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { getPushStatus, sendTestNotification, turnOffPush, turnOnPush, type PushStatus } from "../lib/push";
-import { isPartnerMode, useSync } from "../lib/sync";
+import { isPartnerMode, saveOwnSetting, useSync } from "../lib/sync";
 import { DEMO } from "../lib/demo";
-import { REMINDER_TIMINGS, readReminderSettings, saveReminderSettings, type ReminderSettings } from "../lib/reminderSettings";
+import { REMINDER_SETTINGS_KEY, REMINDER_TIMINGS, readReminderSettings, saveReminderSettings, type ReminderSettings } from "../lib/reminderSettings";
 
 const STYLES = `
   .remind-card {
@@ -61,6 +61,8 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
     const next = { ...settings, ...patch };
     setSettings(next);
     saveReminderSettings(next);
+    // A partner's own settings aren't part of the data they're viewing, so save them to their account directly.
+    if (partner) void saveOwnSetting(REMINDER_SETTINGS_KEY);
   };
 
   useEffect(() => {
@@ -159,8 +161,41 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
         </div>
       )}
       {message && <p className={`remind-msg${message.error ? " remind-msg--error" : ""}`} role="status">{message.text}</p>}
+      {sync.session && partner && (
+        <div className="remind-settings">
+          <div className="remind-row">
+            <div className="remind-text">
+              <strong>Morning summary</strong>
+              <span>{partner ? `At 8am, ${ownerName}'s plan for the day: doses and appointments.` : "At 8am, your plan for the day: doses and appointments."}</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.morningSummary ?? partner}
+              aria-label="Morning summary"
+              className="remind-switch"
+              onClick={() => updateSettings({ morningSummary: !(settings.morningSummary ?? partner) })}
+            />
+          </div>
+        </div>
+      )}
       {sync.session && !partner && (
         <div className="remind-settings">
+          <div className="remind-row">
+            <div className="remind-text">
+              <strong>Morning summary</strong>
+              <span>{partner ? `At 8am, ${ownerName}'s plan for the day: doses and appointments.` : "At 8am, your plan for the day: doses and appointments."}</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.morningSummary ?? partner}
+              aria-label="Morning summary"
+              className="remind-switch"
+              onClick={() => updateSettings({ morningSummary: !(settings.morningSummary ?? partner) })}
+            />
+          </div>
+
           <div>
             <p className="remind-label" id="remind-timing">Remind me before each dose</p>
             <div className="remind-chips" role="group" aria-labelledby="remind-timing">

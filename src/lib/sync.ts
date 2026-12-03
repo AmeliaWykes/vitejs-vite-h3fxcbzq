@@ -56,6 +56,7 @@ export function keySection(key: string): SectionId | "notes" | "private" {
     case "ivf-dose-history":
     case "ivf-injection-sites":
     case "ivf-trigger":
+    case "ivf-med-delivery":
       return "medication";
     case "ivf-key-date":
     case "ivf-test-date":
@@ -690,6 +691,14 @@ export async function setSharedSections(sections: SectionId[]) {
     return friendly(error.message);
   }
   return null;
+}
+
+/** Saves one of this person's own settings to their own account, even while viewing a partner's data. */
+export async function saveOwnSetting(key: string): Promise<boolean> {
+  const me = state.session?.user.id;
+  if (!me) return false;
+  const { error } = await supabase.from("user_data").upsert({ owner_id: me, key, data: encode(localStorage.getItem(key)) });
+  return !error;
 }
 
 export function refreshSync() {

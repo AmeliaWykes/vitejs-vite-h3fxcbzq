@@ -181,6 +181,50 @@ Deno.serve(async (req) => {
       }
     }
 
+    // ----- Morning summary at 8am: the day's doses, appointments and trigger -----
+    const summaryAt = zonedInstant(today, "08:00", "Europe/London").getTime();
+    if (inWindow(summaryAt)) {
+      const shared = sharedSections.get(ownerId) ?? [];
+      const wantsSummary = (userId: string, byDefault: boolean) => {
+        const v = ((owners.get(userId) ?? {})["ivf-reminder-settings"] as { morningSummary?: unknown } | undefined)?.morningSummary;
+        return typeof v === "boolean" ? v : byDefault;
+      };
+      const doseTimes = [...new Set(dosesOn(today, medications).map((d) => d.time))].sort();
+      const dayAppts = (Array.isArray(data["ivf-appointments"]) ? (data["ivf-appointments"] as Record<string, unknown>[]) : [])
+        .filter((a) => a.date === today)
+        .map((a) => ({
+          type: hideNames ? "Appointment" : (typeof a.type === "string" && a.type.trim()) || "Appointment",
+          time: typeof a.time === "string" && /^\d{1,2}:\d{2}/.test(a.time) ? a.time.slice(0, 5).padStart(5, "0") : "",
+        }))
+        .sort((a, b) => a.time.localeCompare(b.time));
+      const t0 = data["ivf-trigger"] as { date?: unknown; time?: unknown; takenAt?: unknown } | null | undefined;
+      const triggerToday = t0 && t0.date === today && typeof t0.time === "string" && !t0.takenAt ? t0.time.slice(0, 5) : "";
+      const parts = (meds: boolean, appts: boolean) => {
+        const out: string[] = [];
+        if (meds && doseTimes.length)
+          out.push(`${doseTimes.length} ${doseTimes.length === 1 ? "dose" : "doses"}: ${doseTimes.map(formatTime).join(", ")}`);
+        if (meds && triggerToday) out.push(`Trigger injection at ${formatTime(triggerToday)}`);
+        if (appts) for (const a of dayAppts) out.push(a.time ? `${a.type} at ${formatTime(a.time)}` : a.type);
+        return out;
+      };
+      const groups: { recipients: string[]; forPartner: boolean; lines: string[] }[] = [];
+      if (wantsSummary(ownerId, false)) groups.push({ recipients: [ownerId], forPartner: false, lines: parts(true, true) });
+      const partnerIds = (links ?? []).filter((l) => l.owner_id === ownerId).map((l) => l.partner_id).filter((id) => wantsSummary(id, true));
+      if (partnerIds.length) groups.push({ recipients: partnerIds, forPartner: true, lines: parts(shared.includes("medication"), shared.includes("appointments")) });
+      for (const g of groups) {
+        if (!g.lines.length) continue;
+        outgoing.push({
+          id: `${ownerId}|summary|${today}|${g.forPartner ? "partner" : "owner"}`,
+          ownerId,
+          recipients: g.recipients,
+          url: "#/home",
+          tag: `summary|${today}`,
+          at: summaryAt,
+          build: (_forPartner, ownerName) => ({ title: g.forPartner ? `${ownerName}'s day` : "Your day", body: g.lines.join(" · ") }),
+        });
+      }
+    }
+
     // ----- Trigger injection: 1 hour and 15 minutes before, and a nudge 20 minutes after if not marked done -----
     const trig = data["ivf-trigger"] as { date?: unknown; time?: unknown; medicine?: unknown; takenAt?: unknown } | null | undefined;
     if (
