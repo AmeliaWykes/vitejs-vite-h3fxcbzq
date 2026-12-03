@@ -131,3 +131,23 @@ a {
 
 /* DM Serif Text has a single weight; never fake a bold version of it. */
 html { font-synthesis-weight: none; }
+
+/* Phones: small buttons get a larger invisible tap area (see lib/tapTargets.ts). */
+.tap-pad { position: relative; }
+.tap-pad::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--tap-y, 0px));
+  bottom: calc(-1 * var(--tap-y, 0px));
+  left: calc(-1 * var(--tap-x, 0px));
+  right: calc(-1 * var(--tap-x, 0px));
+}
+
+/* Phones: text boxes at 16px or more, so iPhones don't zoom in when you tap them. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}

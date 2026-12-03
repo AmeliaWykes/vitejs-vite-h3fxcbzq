@@ -1470,6 +1470,12 @@ export default function App() {
           line-height: 1.6;
         }
 
+        @media (max-width: 600px) {
+          .home-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
         @media (max-width: 410px) {
           .app-main {
             padding-right: 16px;
