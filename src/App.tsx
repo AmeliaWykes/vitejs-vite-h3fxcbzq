@@ -2210,9 +2210,6 @@ export default function App() {
           <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
         </div>
         <div style={{ marginTop: 14 }}>
-          <ClinicContacts />
-        </div>
-        <div style={{ marginTop: 14 }}>
           <PartnerJobs
             forPartner={partnerView}
             title={partnerView ? "Your jobs" : (() => {
@@ -2311,6 +2308,9 @@ export default function App() {
                     </span>
                     <span aria-hidden="true" style={{ marginLeft: "auto", color: "#776a5a" }}>→</span>
                   </button>
+                  <div style={{ marginTop: 12 }}>
+                    <ClinicContacts />
+                  </div>
                 </header>
               );
             })()}
