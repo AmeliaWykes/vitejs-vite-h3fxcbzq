@@ -1,3 +1,4 @@
+import { syncEmbryoTotals } from "./EmbryoUpdates";
 import { DateField } from "./Pickers";
 import { askConfirm } from "./ConfirmSheet";
 import { useEffect, useState, type FormEvent } from "react";
@@ -402,6 +403,8 @@ export default function Results({ onEditAppointment }: ResultsProps) {
       setAppointments(readEggCollectionAppointments());
     };
 
+    syncEmbryoTotals();
+    refreshAppointments();
     window.addEventListener("ivf-appointments-updated", refreshAppointments);
     window.addEventListener("storage", refreshAppointments);
 

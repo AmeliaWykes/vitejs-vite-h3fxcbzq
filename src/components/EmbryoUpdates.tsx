@@ -26,7 +26,7 @@ const STEPS: { id: StepId; day: number | null; label: string; hint: string }[] =
   { id: "fertilised", day: 1, label: "Fertilised", hint: "Day 1 call" },
   { id: "day3", day: 3, label: "Still developing on day 3", hint: "Day 3 update (not every clinic calls)" },
   { id: "day5", day: 5, label: "Blastocysts on day 5", hint: "Day 5 update" },
-  { id: "day6", day: 6, label: "Blastocysts by day 6", hint: "Final update, total so far" },
+  { id: "day6", day: 6, label: "Extra blastocysts on day 6", hint: "Any more that reached blastocyst on day 6" },
   { id: "transferred", day: null, label: "Transferred (fresh)", hint: "If you had a fresh transfer" },
   { id: "frozen", day: null, label: "Frozen", hint: "Embryos frozen for later" },
 ];
@@ -64,8 +64,18 @@ const S = {
   note: { display: "block", width: "100%", boxSizing: "border-box", marginTop: 6, padding: "9px 12px", borderRadius: 12, border: "1px solid rgba(125,129,93,0.22)", background: "#fbf8f2", font: "inherit", fontSize: 15, color: "#33291f" } as CSSProperties,
 };
 
+/** Blastocysts from day 5 and day 6 added together ("" if neither is filled in). */
+export function totalBlastocysts(counts: Round["counts"]): string {
+  const d5 = counts.day5?.trim() ?? "";
+  const d6 = counts.day6?.trim() ?? "";
+  if (!d5 && !d6) return "";
+  return String((Number(d5) || 0) + (Number(d6) || 0));
+}
+
 function Funnel({ round }: { round: Round }) {
-  const bars = STEPS.filter((s) => s.id !== "transferred" && round.counts[s.id]?.trim()).map((s) => ({ label: s.label, n: Number(round.counts[s.id]) || 0 }));
+  const blasts = totalBlastocysts(round.counts);
+  const bars = STEPS.filter((s) => s.id !== "transferred" && s.id !== "day5" && s.id !== "day6" && round.counts[s.id]?.trim()).map((s) => ({ id: s.id, label: s.label, n: Number(round.counts[s.id]) || 0 }));
+  if (blasts) bars.splice(bars.findIndex((b) => b.id === "frozen") === -1 ? bars.length : bars.findIndex((b) => b.id === "frozen"), 0, { id: "day5", label: "Blastocysts (day 5 + 6)", n: Number(blasts) });
   if (bars.length < 2) return null;
   const max = Math.max(...bars.map((b) => b.n), 1);
   return (
@@ -101,7 +111,7 @@ function copyToAppointment(appointmentId: string, counts: Round["counts"]) {
     let changed = false;
     const next = list.map((a) => {
       if (a?.id !== appointmentId) return a;
-      const blasts = counts.day6?.trim() || counts.day5?.trim() || "";
+      const blasts = totalBlastocysts(counts);
       const patch = { eggsCollected: counts.collected ?? "", eggsMature: counts.mature ?? "", eggsFertilised: counts.fertilised ?? "", blastocysts: blasts };
       if (Object.entries(patch).every(([k, v]) => (a[k] ?? "") === v)) return a;
       changed = true;
@@ -112,6 +122,23 @@ function copyToAppointment(appointmentId: string, counts: Round["counts"]) {
     window.dispatchEvent(new Event("ivf-appointments-updated"));
   } catch {
     /* ignore */
+  }
+}
+
+/** Makes every egg collection appointment's numbers match its embryo updates (used by the Results page). */
+export function syncEmbryoTotals() {
+  let appts: { id?: unknown; date?: unknown; type?: unknown }[] = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem("ivf-appointments") || "[]");
+    appts = Array.isArray(raw) ? raw : Array.isArray(raw?.appointments) ? raw.appointments : [];
+  } catch {
+    /* ignore */
+  }
+  for (const r of readRounds()) {
+    const id =
+      r.appointmentId ??
+      appts.find((a) => a?.date === r.collectionDate && typeof a.type === "string" && /egg collection|oocyte aspiration|egg retrieval/i.test(a.type))?.id;
+    if (typeof id === "string") copyToAppointment(id, r.counts);
   }
 }
 
@@ -162,6 +189,19 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
 
   const today = todayKey();
   const latest = [...STEPS].reverse().find((s) => round.counts[s.id]?.trim());
+  const blastTotal = totalBlastocysts(round.counts);
+  const summary = !latest
+    ? "Note the lab's calls as they come in"
+    : latest.id === "day5" || latest.id === "day6"
+      ? `Blastocysts: ${blastTotal}${round.counts.day6?.trim() ? ` (${round.counts.day5?.trim() || 0} on day 5, ${round.counts.day6.trim()} on day 6)` : ""}`
+      : `${latest.label}: ${round.counts[latest.id]}`;
+
+  // Bring the appointment's numbers up to date (e.g. after the day 6 count started adding to day 5).
+  const saved = findRound(rounds);
+  useEffect(() => {
+    if (saved) copyToAppointment(appointment.id, saved.counts);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saved ? JSON.stringify(saved.counts) : ""]);
   const r = round;
 
   return (
@@ -176,7 +216,7 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
         <span style={{ flex: 1 }}>
           <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>Embryo updates</strong>
           <span style={{ display: "block", fontSize: 13, color: "#6f6457" }}>
-            {latest ? `${latest.label}: ${r.counts[latest.id]}` : "Note the lab's calls as they come in"}
+            {summary}
           </span>
         </span>
         <span aria-hidden="true" style={{ color: "#776a5a", fontSize: 20, transform: open ? "rotate(90deg)" : "none" }}>›</span>
