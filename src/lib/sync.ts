@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { createClient, type RealtimeChannel, type Session } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig";
+import { newPasswordProblem } from "./passwordCheck";
 
 /**
  * Accounts, partner linking and online sync.
@@ -471,7 +472,9 @@ function resubscribe() {
 function friendly(message: string) {
   if (/invalid login credentials/i.test(message)) return "That email and password don't match. Please try again.";
   if (/already registered|already exists/i.test(message)) return "There's already an account with that email. Try logging in instead.";
-  if (/password should be at least|at least 8/i.test(message)) return "Please use a password with at least 8 characters.";
+  if (/password should be at least|at least \d+ characters/i.test(message)) return "Please use at least 10 characters.";
+  if (/password should contain/i.test(message)) return "Please use a mix of letters and numbers.";
+  if (/pwned|leaked|breach/i.test(message)) return "This password has appeared in a data breach somewhere else. Please choose a different one.";
   if (/valid email|invalid email/i.test(message)) return "Please check your email address.";
   if (/fetch|network/i.test(message)) return "You seem to be offline. Please try again when you're connected.";
   if (/token has expired|invalid.*token|otp.*(expired|invalid)/i.test(message)) return "That code isn't right or has expired. Please check it, or send a new one.";
@@ -482,6 +485,8 @@ function friendly(message: string) {
 }
 
 export async function signUp(name: string, email: string, password: string) {
+  const problem = await newPasswordProblem(password);
+  if (problem) return problem;
   const { error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
@@ -499,6 +504,8 @@ export async function sendResetCode(email: string) {
 
 /** Checks the emailed code, logs in and sets the new password. */
 export async function resetWithCode(email: string, code: string, password: string) {
+  const problem = await newPasswordProblem(password);
+  if (problem) return problem;
   const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.replace(/\s/g, ""), type: "recovery" });
   if (error) return friendly(error.message);
   const { error: updateError } = await supabase.auth.updateUser({ password });
@@ -506,6 +513,8 @@ export async function resetWithCode(email: string, code: string, password: strin
 }
 
 export async function changePassword(password: string) {
+  const problem = await newPasswordProblem(password);
+  if (problem) return problem;
   const { error } = await supabase.auth.updateUser({ password });
   return error ? friendly(error.message) : null;
 }

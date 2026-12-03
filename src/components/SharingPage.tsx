@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { DEMO } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import { askConfirm, tell } from "./ConfirmSheet";
+import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
 import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
@@ -169,12 +170,16 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
     }
     if (mode === "reset") {
       if (code.replace(/\s/g, "").length < 6) return setError("Please enter the 6-digit code from the email.");
-      if (password.length < 8) return setError("Please choose a new password with at least 8 characters.");
+      const rule = passwordRuleProblem(password);
+      if (rule) return setError(rule);
       return void run(() => resetWithCode(email, code, password));
     }
     if (mode === "signup" && !name.trim()) return setError("Please add your first name, so your partner knows it's you.");
     if (mode === "signup" && !agreed) return setError("Please tick the box to confirm you're 18 or over and agree to the terms and privacy policy.");
-    if (password.length < 8) return setError("Please use a password with at least 8 characters.");
+    if (mode === "signup") {
+      const rule = passwordRuleProblem(password);
+      if (rule) return setError(rule);
+    } else if (!password) return setError("Please enter your password.");
     void run(() => (mode === "signup" ? signUp(name, email, password) : logIn(email, password)));
   };
 
@@ -235,7 +240,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === "login" ? "current-password" : "new-password"}
-              placeholder={mode === "login" ? "" : "At least 8 characters"}
+              placeholder={mode === "login" ? "" : PASSWORD_HINT}
             />
           </label>
         )}
@@ -327,7 +332,8 @@ function ChangePassword() {
   }
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    if (password.length < 8) return setMsg({ text: "Please use at least 8 characters.", error: true });
+    const rule = passwordRuleProblem(password);
+    if (rule) return setMsg({ text: rule, error: true });
     setBusy(true);
     const err = await changePassword(password);
     setBusy(false);
@@ -340,7 +346,7 @@ function ChangePassword() {
     <form onSubmit={save} noValidate style={{ marginTop: 14 }}>
       <label className="share-field">
         <span>New password</span>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="At least 8 characters" />
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder={PASSWORD_HINT} />
       </label>
       <div className="share-row" style={{ marginTop: 0 }}>
         <button type="submit" className="share-btn" disabled={busy} style={{ flex: 1 }}>

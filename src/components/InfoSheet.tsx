@@ -84,6 +84,7 @@ function Privacy() {
         <li><strong>Supabase:</strong> stores your account and information, and handles logging in. Servers in Frankfurt, Germany (EU).</li>
         <li><strong>Resend:</strong> sends password reset emails. EU (Ireland).</li>
         <li><strong>Apple and Google:</strong> deliver phone notifications if you switch reminders on. The contents are encrypted on the way.</li>
+        <li><strong>Have I Been Pwned:</strong> when you choose a new password, we check it isn't on a list of passwords leaked in other companies' data breaches. Your password never leaves your phone: only the first 5 characters of a scrambled version are sent, which can't be turned back into your password. It also sees your device's internet address.</li>
         <li><strong>GitHub Pages:</strong> hosts the app's files, so it sees your device's internet address when the app loads.</li>
         <li><strong>YouTube:</strong> only if you open a video in the Community section.</li>
       </ul>
