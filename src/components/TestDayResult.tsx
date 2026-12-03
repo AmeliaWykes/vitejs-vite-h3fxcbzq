@@ -191,11 +191,7 @@ function Unsure() {
       <ul style={{ ...S.ul, marginTop: 10 }}>
         <li>Keep taking all your medication until your clinic tells you otherwise.</li>
         <li>Clinics usually repeat the blood test after about 48 hours to see how the level is changing.</li>
-        <li>You can add your hCG results under About me → Results to see the rise between tests.</li>
       </ul>
-      <div style={{ marginTop: 12 }}>
-        <a href="#about" style={S.a}>Go to my results</a>
-      </div>
     </>
   );
 }

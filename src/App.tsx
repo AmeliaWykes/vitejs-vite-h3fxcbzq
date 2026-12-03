@@ -83,9 +83,7 @@ const TreatmentSummary = lazyPage(loadTreatmentSummary);
 const loadTimeOffPlanner = () => import("./components/TimeOffPlanner");
 const TimeOffPlanner = lazyPage(loadTimeOffPlanner);
 const ForumPage = lazyPage(loadForumPage);
-const loadHcgCalculator = () => import("./components/HcgCalculator");
-const HcgCalculator = lazyPage(loadHcgCalculator);
-const ALL_PAGE_LOADERS = [loadMedicationTracker, loadCalendarPage, loadAppointmentTracker, loadCommunityPage, loadIvfGuidePage, loadEmbryoBank, loadResults, loadExpenses, loadArticlePage, loadRecipesPage, loadForumPage, loadTreatmentSummary, loadTimeOffPlanner, loadHcgCalculator];
+const ALL_PAGE_LOADERS = [loadMedicationTracker, loadCalendarPage, loadAppointmentTracker, loadCommunityPage, loadIvfGuidePage, loadEmbryoBank, loadResults, loadExpenses, loadArticlePage, loadRecipesPage, loadForumPage, loadTreatmentSummary, loadTimeOffPlanner];
 
 /** Once the app is up and idle, quietly fetch the other pages so they open instantly later. */
 function preloadPagesWhenIdle() {
@@ -2617,15 +2615,12 @@ export default function App() {
             {shownAboutTab === "embryos" && (show("embryos") ? <EmbryoBank savedClinic={profile.clinic} /> : <NotShared what="their embryo bank" name={sharerName} />)}
             {shownAboutTab === "results" && !show("results") && <NotShared what="their results" name={sharerName} />}
             {shownAboutTab === "results" && show("results") && (
-              <>
-              <HcgCalculator />
               <Results
                 onEditAppointment={(appointmentId) => {
                   setAppointmentToEditId(appointmentId);
                   navigate("appointments");
                 }}
               />
-              </>
             )}
             {shownAboutTab === "expenses" && (show("expenses") ? <Expenses /> : <NotShared what="their expenses" name={sharerName} />)}
           </section>
