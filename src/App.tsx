@@ -1,18 +1,10 @@
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import React, { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormEvent } from "react";
 
 import BottomNav from "./components/BottomNav";
-import MedicationTracker from "./components/MedicationTracker";
-import CalendarPage from "./components/CalendarPage";
-import AppointmentTracker from "./components/AppointmentTracker";
 import HomeWeekCalendar from './components/HomeWeekCalendar';
 import HomeMedicationSummary from "./components/HomeMedicationSummary";
 import HomeAppointmentSummary from "./components/HomeAppointmentSummary";
-import CommunityPage from "./components/CommunityPage"; 
-import IvfGuidePage from "./components/IvfGuidePage";
-import EmbryoBank from "./components/EmbryoBank";
-import Results from "./components/Results";
-import Expenses from "./components/Expenses";
 import HomePaymentsDue from "./components/HomePaymentDue";
 import HomeStageTracker from './components/HomeStageTracker';
 import HomeAffirmation from './components/HomeAffirmation';
@@ -21,18 +13,79 @@ import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap from './components/JourneyMap';
 import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
-import ArticlePage from "./components/ArticlePage";
-import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import { NotificationsPage, ReminderStatusLine, usePushOn } from "./components/ReminderCard";
-import ForumPage from "./components/ForumPage";
 import { hasForumAccess } from "./lib/forum";
 import { DEMO } from "./lib/demo";
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
 import { ConfirmHost } from "./components/ConfirmSheet";
+
+/**
+ * Like React.lazy, but if a page can't be fetched (patchy signal, or the app was just updated)
+ * it reloads once to get the latest version instead of showing a blank screen.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyPage<C extends React.ComponentType<any>>(load: () => Promise<{ default: C }>) {
+  return lazy<C>(() =>
+    load().catch((err) => {
+      let tried = false;
+      try {
+        tried = sessionStorage.getItem("page-reload-tried") === "1";
+        sessionStorage.setItem("page-reload-tried", "1");
+      } catch {}
+      if (!tried && navigator.onLine) {
+        window.location.reload();
+        return new Promise<{ default: C }>(() => {});
+      }
+      throw err;
+    }),
+  );
+}
+
+// Bigger pages load only when first opened, so the app starts faster on weak signal.
+const loadMedicationTracker = () => import("./components/MedicationTracker");
+const MedicationTracker = lazyPage(loadMedicationTracker);
+const loadCalendarPage = () => import("./components/CalendarPage");
+const CalendarPage = lazyPage(loadCalendarPage);
+const loadAppointmentTracker = () => import("./components/AppointmentTracker");
+const AppointmentTracker = lazyPage(loadAppointmentTracker);
+const loadCommunityPage = () => import("./components/CommunityPage");
+const CommunityPage = lazyPage(loadCommunityPage);
+const loadIvfGuidePage = () => import("./components/IvfGuidePage");
+const IvfGuidePage = lazyPage(loadIvfGuidePage);
+const loadEmbryoBank = () => import("./components/EmbryoBank");
+const EmbryoBank = lazyPage(loadEmbryoBank);
+const loadResults = () => import("./components/Results");
+const Results = lazyPage(loadResults);
+const loadExpenses = () => import("./components/Expenses");
+const Expenses = lazyPage(loadExpenses);
+const loadArticlePage = () => import("./components/ArticlePage");
+const ArticlePage = lazyPage(loadArticlePage);
+const loadRecipesPage = () => import("./components/RecipesPage");
+const RecipesPage = lazyPage(loadRecipesPage);
+const loadForumPage = () => import("./components/ForumPage");
+const ForumPage = lazyPage(loadForumPage);
+const ALL_PAGE_LOADERS = [loadMedicationTracker, loadCalendarPage, loadAppointmentTracker, loadCommunityPage, loadIvfGuidePage, loadEmbryoBank, loadResults, loadExpenses, loadArticlePage, loadRecipesPage, loadForumPage];
+
+/** Once the app is up and idle, quietly fetch the other pages so they open instantly later. */
+function preloadPagesWhenIdle() {
+  const go = () => ALL_PAGE_LOADERS.forEach((load) => void load().catch(() => {}));
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 4000 });
+  else window.setTimeout(go, 2500);
+}
+
+function PageLoading() {
+  return (
+    <div role="status" aria-live="polite" style={{ display: "grid", placeItems: "center", minHeight: "40vh", color: "#776a5a", fontSize: 14 }}>
+      <span>Opening…</span>
+    </div>
+  );
+}
+
 
 type Page =
   | "home"
@@ -804,6 +857,10 @@ export default function App() {
   const pushOn = usePushOn();
   // The forum is only shown to people who've been given access (until it opens to everyone).
   const [forumAvailable, setForumAvailable] = useState(DEMO);
+  useEffect(() => {
+    preloadPagesWhenIdle();
+  }, []);
+
   useEffect(() => {
     if (DEMO || !sync.session) return;
     void hasForumAccess().then(setForumAvailable);
@@ -1942,6 +1999,7 @@ export default function App() {
         />
       )}
       <main className="app-main">
+      <Suspense fallback={<PageLoading />}>
       <Fragment key={dataVersion}>
        
       {currentPage === "home" && (
@@ -2595,6 +2653,7 @@ export default function App() {
     )
 )}
       </Fragment>
+      </Suspense>
       </main>
 
       <BottomNav

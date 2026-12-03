@@ -3131,8 +3131,9 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           fields,
         });
         setModalOpen(false);
-      } catch (err: any) {
-        alert('SAVE ERROR: ' + err.message);
+      } catch (err) {
+        console.error(err);
+        void tell("That symptom didn't save", "Please try again. If it keeps happening, close the app and open it again.");
       }
     }}
   />

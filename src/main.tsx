@@ -29,9 +29,6 @@ if (!DEMO && 'serviceWorker' in navigator) {
   window.setInterval(checkForUpdate, 30 * 60 * 1000);
 }
 
-window.onerror = function (message) {
-  alert('APP ERROR: ' + message);
-};
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
