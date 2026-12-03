@@ -12,6 +12,8 @@ import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap, { stageLabel } from './components/JourneyMap';
+import PageBack from './components/PageBack';
+import MinimiseSection, { MinimiseToggle, useMinimised } from './components/Minimise';
 import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
 import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
@@ -187,6 +189,25 @@ const cycleStages = [
   "Two-week wait",
   "Recovery",
 ];
+/** Pages not on the bottom menu get a back button at the top. */
+const BACK_PAGES: string[] = ["about", "account", "summary", "notifications", "sharing"];
+const PAGE_NAMES: Record<string, string> = {
+  home: "Home",
+  about: "About me",
+  medication: "Medication",
+  calendar: "Calendar",
+  appointments: "Appointments",
+  community: "Community",
+  sharing: "Sharing",
+  account: "Account",
+  notifications: "Reminders",
+  summary: "Summary",
+  recipes: "Recipes",
+  forum: "Forum",
+  "time-off": "Time off",
+  "ivf-guide": "IVF guide",
+};
+
 /** Which "right now" panels can show for the stage chosen in About me. No stage chosen: go by dates alone. */
 const WAIT_STAGES = ["", "Fresh embryo transfer", "Frozen embryo transfer", "Two-week wait"];
 const RECOVERY_STAGES = ["", "Egg collection", "Fertilisation", "Fresh embryo transfer", "Two-week wait", "Recovery"];
@@ -990,9 +1011,15 @@ export default function App() {
     }
   }, [currentPage, refreshSavedData]);
 
-  const navigate = (page: Page) => {
+  const pageHistory = useRef<Page[]>([]);
+  const [journeyMinimised, toggleJourney] = useMinimised("journey");
+
+  const navigate = (page: Page, fromBack = false) => {
     if (!activePages.includes(page)) {
       return;
+    }
+    if (!fromBack && page !== currentPage) {
+      pageHistory.current = [...pageHistory.current, currentPage].slice(-20);
     }
     if (page !== "calendar") setCalendarOpenSymptoms(false);
   
@@ -1008,6 +1035,18 @@ export default function App() {
       top: 0,
       behavior: "smooth",
     });
+  };
+
+  const backTarget = (): Page => {
+    const stack = pageHistory.current.filter((p) => p !== currentPage);
+    return stack[stack.length - 1] ?? "home";
+  };
+
+  const goBack = () => {
+    const target = backTarget();
+    const index = pageHistory.current.lastIndexOf(target);
+    pageHistory.current = index >= 0 ? pageHistory.current.slice(0, index) : [];
+    navigate(target, true);
   };
   
   useEffect(() => {
@@ -2046,6 +2085,7 @@ export default function App() {
       <main className="app-main">
       <Suspense fallback={<PageLoading />}>
       <Fragment key={dataVersion}>
+      {BACK_PAGES.includes(currentPage) && <PageBack label={PAGE_NAMES[backTarget()] ?? "Back"} onBack={goBack} />}
        
       {currentPage === "home" && (
   <section aria-labelledby="home-title" className="home-v2">
@@ -2103,11 +2143,16 @@ export default function App() {
 
       {show("journey") && (
       <article className="journey-card">
-        <p className="journey-card-label">Your current stage</p>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <p className="journey-card-label">Your current stage</p>
+          <MinimiseToggle minimised={journeyMinimised} onToggle={toggleJourney} label="your journey card" />
+        </div>
 
         <h2 className="journey-stage">
           {profile.cycleStage ? stageLabel(profile.cycleStage) : "Your journey"}
         </h2>
+
+        {!journeyMinimised && (<>
 
         {(() => {
           const protocol =
@@ -2162,13 +2207,12 @@ export default function App() {
             Add my details
           </button>
         )}
+        </>)}
       </article>
       )}
 
       {(show("medication") || show("appointments")) && (
-      <h2 className="home-section-title">Today</h2>
-      )}
-
+      <MinimiseSection id="today" title="Today">
       <div className="home-grid">
         {show("medication") && (
         <UpcomingCard
@@ -2204,14 +2248,19 @@ export default function App() {
           <span aria-hidden="true">→</span>
         </button>
       )}
+      </MinimiseSection>
+      )}
 
       {show("cycle") && (
+      <MinimiseSection id="week" title="This week">
       <HomeWeekCalendar
+        hideTitle
         onSelectDate={(dateKey) => {
           setCalendarSelectedDateKey(dateKey);
           navigate("calendar");
         }}
       />
+      </MinimiseSection>
       )}
 
       {show("expenses") && (
@@ -2229,10 +2278,8 @@ export default function App() {
       />
       )}
 
-      <section className="home-support-section" aria-labelledby="home-support-title">
-        <h2 id="home-support-title" className="home-section-title">
-          {partnerView ? `A little love for ${sharerName}` : "A little space for you"}
-        </h2>
+      <section className="home-support-section">
+        <MinimiseSection id="support" title={partnerView ? `A little love for ${sharerName}` : "A little space for you"}>
         <div className="home-support-grid">
           {!partnerView && <HomeMoodCheckin />}
           <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
@@ -2246,6 +2293,7 @@ export default function App() {
             })()}
           />
         </div>
+        </MinimiseSection>
       </section>
 
       <aside className="support-note">

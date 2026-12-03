@@ -139,6 +139,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
     }
   });
 
+  const [notesSaved, setNotesSaved] = useState(false);
   const saveNotes = () => {
     try {
       localStorage.setItem(NOTES_KEY, notes);
@@ -302,14 +303,33 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
 
         <Section title="Allergies and other notes">
           {canEditNotes ? (
+            <>
             <textarea
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => {
+                setNotes(e.target.value);
+                setNotesSaved(false);
+              }}
               onBlur={saveNotes}
               rows={3}
               placeholder="e.g. Allergic to penicillin. Had OHSS last cycle."
               aria-label="Allergies and other notes"
             />
+            <div className="no-print" style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
+              <button
+                type="button"
+                className="tsum-btn"
+                style={{ minHeight: 42, padding: "0 22px" }}
+                onClick={() => {
+                  saveNotes();
+                  setNotesSaved(true);
+                }}
+              >
+                Save
+              </button>
+              {notesSaved && <span role="status" style={{ fontWeight: 700, color: "#5f6447" }}>Saved ✓</span>}
+            </div>
+            </>
           ) : (
             <p className="tsum-empty">{notes || "None added."}</p>
           )}

@@ -143,6 +143,19 @@ export function syncEmbryoTotals() {
 }
 
 /** Embryo updates for one egg collection, shown on that appointment's card. */
+const SAVE_BTN: CSSProperties = {
+  padding: "10px 22px",
+  borderRadius: 999,
+  border: "none",
+  background: "#33291f",
+  color: "#fbf8f2",
+  font: "inherit",
+  fontSize: 15,
+  fontWeight: 700,
+  cursor: "pointer",
+};
+const CANCEL_BTN: CSSProperties = { border: "none", background: "none", padding: 0, font: "inherit", fontSize: 14, fontWeight: 700, color: "#776a5a", cursor: "pointer" };
+
 export default function EmbryoUpdates({ appointment }: { appointment: CollectionAppointment }) {
   const [rounds, setRounds] = useState<Round[]>(readRounds);
   const [open, setOpen] = useState(false);
@@ -176,15 +189,30 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
 
   const round = findRound(rounds) ?? fromAppointment();
 
+  /** Typed changes wait here until Save is pressed. */
+  const [draft, setDraft] = useState<Pick<Round, "counts" | "notes"> | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+
   const update = (field: "counts" | "notes", step: StepId, value: string) => {
+    setJustSaved(false);
+    setDraft((d) => {
+      const base = d ?? { counts: round.counts, notes: round.notes };
+      return { ...base, [field]: { ...base[field], [step]: value } };
+    });
+  };
+
+  const saveDraft = () => {
+    if (!draft) return;
     const list = readRounds();
     const existing = findRound(list);
     const base = existing ?? round;
-    const next: Round = { ...base, appointmentId: appointment.id, collectionDate: appointment.date, [field]: { ...base[field], [step]: value } };
+    const next: Round = { ...base, appointmentId: appointment.id, collectionDate: appointment.date, counts: draft.counts, notes: draft.notes };
     const saved = existing ? list.map((r) => (r === existing ? next : r)) : [...list, next];
     setRounds(saved);
     writeRounds(saved);
-    if (field === "counts") copyToAppointment(appointment.id, next.counts);
+    copyToAppointment(appointment.id, next.counts);
+    setDraft(null);
+    setJustSaved(true);
   };
 
   const today = todayKey();
@@ -202,7 +230,7 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
     if (saved) copyToAppointment(appointment.id, saved.counts);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved ? JSON.stringify(saved.counts) : ""]);
-  const r = round;
+  const r = draft ? { ...round, ...draft } : round;
 
   return (
     <div style={{ marginTop: 12, borderRadius: 18, border: "1px solid rgba(125,129,93,0.2)", background: "#fbf8f2" }}>
@@ -264,6 +292,25 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
               );
             })}
           </ul>
+          {(draft || justSaved) && (
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
+              {draft && (
+                <>
+                  <button type="button" onClick={saveDraft} style={SAVE_BTN}>
+                    Save
+                  </button>
+                  <button type="button" onClick={() => setDraft(null)} style={CANCEL_BTN}>
+                    Cancel
+                  </button>
+                </>
+              )}
+              {!draft && justSaved && (
+                <span role="status" style={{ fontSize: 14, fontWeight: 700, color: "#5f6447" }}>
+                  Saved ✓
+                </span>
+              )}
+            </div>
+          )}
           <p style={{ ...S.sub, marginTop: 12 }}>
             It's normal for numbers to drop at each stage. Your embryologist can explain what yours mean.
           </p>

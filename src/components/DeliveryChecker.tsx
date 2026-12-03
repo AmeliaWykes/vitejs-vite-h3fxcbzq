@@ -112,6 +112,8 @@ export default function DeliveryChecker() {
     };
   }, []);
 
+  const [pharmacyDraft, setPharmacyDraft] = useState<string | null>(null);
+  const [pharmacySaved, setPharmacySaved] = useState(false);
   const save = (next: Delivery) => {
     setD(next);
     writeDelivery(next);
@@ -273,12 +275,31 @@ export default function DeliveryChecker() {
             <input
               type="tel"
               inputMode="tel"
-              value={d.pharmacy}
-              onChange={(e) => save({ ...readDelivery(), pharmacy: e.target.value })}
+              value={pharmacyDraft ?? d.pharmacy}
+              onChange={(e) => {
+                setPharmacyDraft(e.target.value);
+                setPharmacySaved(false);
+              }}
               placeholder="e.g. 0800 …"
               style={S.input}
             />
           </label>
+          {pharmacyDraft !== null && pharmacyDraft !== d.pharmacy && (
+            <button
+              type="button"
+              style={{ ...S.btn, marginTop: 8 }}
+              onClick={() => {
+                save({ ...readDelivery(), pharmacy: pharmacyDraft.trim() });
+                setPharmacyDraft(null);
+                setPharmacySaved(true);
+              }}
+            >
+              Save number
+            </button>
+          )}
+          {pharmacySaved && pharmacyDraft === null && (
+            <p role="status" style={{ margin: "8px 0 0", fontSize: 14, fontWeight: 700, color: "#5f6447" }}>Saved ✓</p>
+          )}
           {d.pharmacy.trim() && (
             <a href={`tel:${d.pharmacy.replace(/[^\d+]/g, "")}`} style={{ display: "inline-block", marginTop: 8, fontWeight: 700, color: "#5f6447" }}>
               Call the pharmacy

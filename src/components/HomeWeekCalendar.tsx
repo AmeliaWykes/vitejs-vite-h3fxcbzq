@@ -19,6 +19,8 @@ type DailyLog = {
 
 type HomeWeekCalendarProps = {
   onSelectDate: (dateKey: string) => void;
+  /** When the section heading above already says "This week". */
+  hideTitle?: boolean;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -121,6 +123,7 @@ function periodDateCovered(
 
 export default function HomeWeekCalendar({
   onSelectDate,
+  hideTitle = false,
 }: HomeWeekCalendarProps) {
   const today = new Date();
   const weekStart = startOfWeek(today, { weekStartsOn: 1 });
@@ -155,13 +158,15 @@ export default function HomeWeekCalendar({
         style={{
           display: 'flex',
           alignItems: 'baseline',
-          justifyContent: 'space-between',
+          justifyContent: hideTitle ? 'flex-end' : 'space-between',
           margin: '0 4px 10px',
         }}
       >
-        <span style={{ color: '#33291f', fontFamily: '"DM Serif Text", Georgia, serif', fontSize: 16, fontWeight: 600 }}>
-          This week
-        </span>
+        {!hideTitle && (
+          <span style={{ color: '#33291f', fontFamily: '"DM Serif Text", Georgia, serif', fontSize: 16, fontWeight: 600 }}>
+            This week
+          </span>
+        )}
         <span style={{ color: '#776a5a', fontSize: 12 }}>Tap a day to open it</span>
       </div>
 
