@@ -22,6 +22,10 @@ import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
 import { ConfirmHost } from "./components/ConfirmSheet";
+import TwoWeekWait from "./components/TwoWeekWait";
+import ProcedureDayCard from "./components/ProcedureDayCard";
+import { useQuestions } from "./components/ClinicQuestions";
+import { currentWait } from "./lib/treatmentDates";
 
 /**
  * Like React.lazy, but if a page can't be fetched (patchy signal, or the app was just updated)
@@ -351,6 +355,12 @@ const HOME_STYLES = `
     box-shadow: 0 6px 16px -10px rgba(51, 41, 31, 0.4);
   }
   .home-v2 .header-mark svg { width: 22px; height: 22px; }
+  .home-v2 .home-questions-nudge {
+    display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; min-height: 52px; padding: 12px 16px; border-radius: 18px;
+    background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.22); color: #4a3f33;
+    font: inherit; font-size: 0.95rem; font-weight: 700; text-align: left; cursor: pointer;
+  }
+  .home-v2 .home-questions-nudge span:nth-child(2) { flex: 1; }
   .home-v2 .partner-banner {
     display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 999px;
     background: #fbf1ee; border: 1px solid rgba(181, 99, 111, 0.18); color: #8a4a55;
@@ -878,6 +888,8 @@ export default function App() {
     [refreshSavedData],
   );
   const show = (section: Parameters<typeof canSee>[0]) => canSee(section, sync);
+  const [clinicQuestions] = useQuestions();
+  const openQuestionCount = clinicQuestions.filter((q) => !q.askedOn).length;
 
   // Welcome tour: once, for a brand new account with nothing set up yet.
   // Remembered on the account (not the phone), so it shows once per person.
@@ -2045,7 +2057,9 @@ export default function App() {
         </button>
       )}
 
-      {show("countdown") && <HomeKeyDate banner />}
+      {show("countdown") && (currentWait() ? <TwoWeekWait partnerView={partnerView} /> : <HomeKeyDate banner />)}
+
+      {show("appointments") && <ProcedureDayCard soon />}
 
       {show("journey") && (
       <article className="journey-card">
@@ -2123,6 +2137,16 @@ export default function App() {
         </UpcomingCard>
         )}
       </div>
+
+      {show("appointments") && openQuestionCount > 0 && (
+        <button type="button" className="home-questions-nudge" onClick={() => navigate("appointments")}>
+          <span aria-hidden="true">💬</span>
+          <span>
+            {openQuestionCount} {openQuestionCount === 1 ? "question" : "questions"} for your next appointment
+          </span>
+          <span aria-hidden="true">→</span>
+        </button>
+      )}
 
       {show("cycle") && (
       <HomeWeekCalendar

@@ -49,6 +49,8 @@ export const DEFAULT_SHARED: SectionId[] = ["journey", "countdown", "appointment
 export function keySection(key: string): SectionId | "notes" | "private" {
   switch (key) {
     case "ivf-appointments":
+    case "ivf-clinic-questions":
+    case "ivf-procedure-checks":
       return "appointments";
     case "ivf-medications":
     case "ivf-dose-history":

@@ -1,0 +1,112 @@
+import { readAppointments, type Appointment } from "../components/HomeAppointmentSummary";
+
+/** Today's date as YYYY-MM-DD, in the phone's own time zone. */
+export function todayKey(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function parseKey(key: string): Date {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function addDays(key: string, days: number): string {
+  const d = parseKey(key);
+  d.setDate(d.getDate() + days);
+  return todayKey(d);
+}
+
+/** Whole days from a to b (b - a). */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((parseKey(b).getTime() - parseKey(a).getTime()) / 86400000);
+}
+
+export function niceDate(key: string, withWeekday = true): string {
+  return parseKey(key).toLocaleDateString("en-GB", {
+    weekday: withWeekday ? "short" : undefined,
+    day: "numeric",
+    month: "short",
+  });
+}
+
+export function niceTime(time: string): string {
+  if (!/^\d{1,2}:\d{2}/.test(time)) return "";
+  const [h, m] = time.split(":").map(Number);
+  const d = new Date(2000, 0, 1, h, m);
+  return d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).replace(" ", "");
+}
+
+const isKey = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+export const TRANSFER_MATCH = /embryo transfer|\bfet\b|\btransfer\b/i;
+export const COLLECTION_MATCH = /egg collection|oocyte aspiration|egg retrieval/i;
+const TEST_MATCH = /\bhcg\b|pregnancy test|\bbeta\b/i;
+
+export type ProcedureKind = "collection" | "transfer";
+
+export function procedureKind(type: string): ProcedureKind | null {
+  if (COLLECTION_MATCH.test(type)) return "collection";
+  if (TRANSFER_MATCH.test(type)) return "transfer";
+  return null;
+}
+
+function keyDate(): { label: string; date: string } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem("ivf-key-date") || "null");
+    return v && typeof v.label === "string" && isKey(v.date) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function readTestDate(): string | null {
+  try {
+    const v = localStorage.getItem("ivf-test-date");
+    return isKey(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Upcoming appointments, soonest first (today included). */
+export function upcomingAppointments(today = todayKey()): Appointment[] {
+  return readAppointments()
+    .filter((a) => isKey(a.date) && a.date >= today)
+    .sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+}
+
+/** The next egg collection or embryo transfer, if one is booked. */
+export function nextProcedure(today = todayKey()): (Appointment & { kind: ProcedureKind }) | null {
+  for (const a of upcomingAppointments(today)) {
+    const kind = procedureKind(a.type);
+    if (kind) return { ...a, kind };
+  }
+  return null;
+}
+
+/**
+ * The two-week wait we're in right now, if any: the most recent transfer (from appointments
+ * or the countdown date) and the test date (saved test date, or an hCG blood test after it).
+ */
+export function currentWait(today = todayKey()): { transfer: string; test: string | null } | null {
+  const transfers = readAppointments()
+    .filter((a) => isKey(a.date) && TRANSFER_MATCH.test(a.type) && a.date <= today)
+    .map((a) => a.date);
+  const kd = keyDate();
+  if (kd && /transfer/i.test(kd.label) && kd.date <= today) transfers.push(kd.date);
+  if (!transfers.length) return null;
+  const transfer = transfers.sort().pop()!;
+  if (daysBetween(transfer, today) > 21) return null;
+
+  let test = readTestDate();
+  if (!test || test <= transfer) {
+    const hcg = readAppointments()
+      .filter((a) => isKey(a.date) && a.date > transfer && TEST_MATCH.test(a.type))
+      .map((a) => a.date)
+      .sort()[0];
+    test = hcg ?? null;
+  }
+  if (test && test < today) return null;
+  if (!test && daysBetween(transfer, today) > 14) return null;
+  return { transfer, test };
+}

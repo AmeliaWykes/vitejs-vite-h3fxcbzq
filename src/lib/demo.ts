@@ -11,6 +11,13 @@ function isoDate(offsetDays: number) {
 }
 
 export function seedDemoData() {
+  if (!localStorage.getItem("ivf-clinic-questions")) {
+    const q = (id: string, text: string) => ({ id, text, answer: "", askedOn: null, appointmentId: null, createdAt: new Date().toISOString() });
+    localStorage.setItem("ivf-clinic-questions", JSON.stringify([
+      q("demo-q1", "How thick does my lining need to be for transfer?"),
+      q("demo-q2", "Should I keep taking aspirin after transfer?"),
+    ]));
+  }
   if (localStorage.getItem("ivf-profile")) return;
   const now = new Date().toISOString();
   const set = (key: string, value: unknown) => localStorage.setItem(key, JSON.stringify(value));

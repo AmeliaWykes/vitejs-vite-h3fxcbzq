@@ -1,3 +1,5 @@
+import ClinicQuestions from "./ClinicQuestions";
+import ProcedureDayCard from "./ProcedureDayCard";
 import { DateField, TimeField } from "./Pickers";
 import { askConfirm } from "./ConfirmSheet";
 import { useEffect, useMemo, useState } from "react";
@@ -895,7 +897,7 @@ export default function AppointmentTracker({
 
         .appointments__eyebrow {
           margin: 0 0 6px;
-          color: #7b704d;
+          color: #6a5f3f;
           font-size: 0.75rem;
           font-weight: 800;
           letter-spacing: 0.12em;
@@ -1485,6 +1487,11 @@ export default function AppointmentTracker({
             Add +
           </button>
         </header>
+
+        <div style={{ display: "grid", gap: 14, marginBottom: 22 }}>
+          <ProcedureDayCard />
+          <ClinicQuestions />
+        </div>
 
         {savedMessage && (
           <p
