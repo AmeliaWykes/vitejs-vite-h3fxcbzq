@@ -15,7 +15,8 @@ export type Page =
   | "recipes"
   | "sharing"
   | "account"
-  | "notifications";
+  | "notifications"
+  | "forum";
 
 interface BottomNavProps {
   currentPage: Page;

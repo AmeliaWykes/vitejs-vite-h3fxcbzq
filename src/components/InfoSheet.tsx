@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 
 /** Where people can contact us about their data. */
 export const CONTACT_EMAIL = "hello@houseoftheempress.co.uk";
-export const POLICY_UPDATED = "2 December 2026";
+export const POLICY_UPDATED = "3 December 2026";
 
 export type InfoKind = "privacy" | "medical";
 
@@ -51,6 +51,7 @@ function Privacy() {
         <li><strong>What you add:</strong> treatment details, medication and doses, appointments, results, embryo details, cycle and symptom logs, mood check-ins, notes, saved recipes and expenses. This is health information.</li>
         <li><strong>Sharing:</strong> who you're linked with and which sections you share.</li>
         <li><strong>Reminders:</strong> your reminder settings and, if you switch reminders on, a technical address for your phone so notifications can reach it.</li>
+        <li><strong>Community forum:</strong> if you join, your nickname, whether you're going through treatment or supporting a partner, and what you post, reply, report or block.</li>
       </ul>
 
       <h2>Why we keep it</h2>
@@ -79,6 +80,14 @@ function Privacy() {
       <p>
         If you link with a partner, they can see and add to the sections you switch on, and leave you notes. They can't
         see anything else, or change your profile and stage. You can change what's shared, or stop sharing, at any time.
+      </p>
+
+      <h2>The community forum</h2>
+      <p>
+        Posts and replies can be read by other forum members, shown with your nickname only, never your name or email.
+        Partners' corner is only visible to partners and supporters. Moderators can hide posts, and remove people who
+        break the community guidelines. They only see Partners' corner posts that have been reported. You can delete
+        your own posts and replies at any time.
       </p>
 
       <h2>How long we keep it</h2>

@@ -556,6 +556,11 @@ export async function downloadMyData(): Promise<string | null> {
   const me = myId();
   if (!me) return "Please log in first.";
   await pushPending();
+  const [{ data: forumProfile }, { data: forumPosts }, { data: forumReplies }] = await Promise.all([
+    supabase.from("forum_profiles").select("nickname,role,created_at").eq("user_id", me).maybeSingle(),
+    supabase.from("forum_posts").select("topic,title,body,created_at").eq("author_id", me),
+    supabase.from("forum_replies").select("post_id,body,created_at").eq("author_id", me),
+  ]);
   const [{ data: rows, error }, { data: profile }, { data: links }, { data: share }] = await Promise.all([
     supabase.from("user_data").select("key,data,updated_at").eq("owner_id", me),
     supabase.from("profiles").select("display_name,created_at").eq("id", me).maybeSingle(),
@@ -585,6 +590,9 @@ export async function downloadMyData(): Promise<string | null> {
       })),
     },
     savedInformation: saved,
+    communityForum: forumProfile
+      ? { nickname: forumProfile.nickname, role: forumProfile.role, joined: forumProfile.created_at, posts: forumPosts ?? [], replies: forumReplies ?? [] }
+      : null,
   };
   const name = `ivf-support-my-data-${new Date().toISOString().slice(0, 10)}.json`;
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });

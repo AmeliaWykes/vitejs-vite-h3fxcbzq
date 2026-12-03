@@ -5,6 +5,8 @@ import { CATEGORY_STYLE, RecipeArt, openRecipe } from "./RecipesPage";
 
 interface CommunityPageProps {
   onNavigate: (page: string) => void;
+  /** Show the forum card (only for people who can use the forum). */
+  forumAvailable?: boolean;
 }
 
 const DISPLAY = "'DM Serif Text', Georgia, serif";
@@ -14,7 +16,7 @@ function hideBrokenImage(e: React.SyntheticEvent<HTMLImageElement>) {
   e.currentTarget.style.visibility = "hidden";
 }
 
-export default function CommunityPage({ onNavigate }: CommunityPageProps) {
+export default function CommunityPage({ onNavigate, forumAvailable }: CommunityPageProps) {
   const [featured, ...rest] = communityArticles;
 
   const open = (id: string) => onNavigate(id);
@@ -73,6 +75,42 @@ export default function CommunityPage({ onNavigate }: CommunityPageProps) {
         >
           A quiet space with support, guidance, and comfort for your journey.
         </p>
+
+        {forumAvailable && (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => open("forum")}
+            onKeyDown={keyOpen("forum")}
+            className="community-card"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              padding: "18px 18px",
+              marginBottom: 16,
+              borderRadius: 24,
+              background: "linear-gradient(155deg, #fbf1ee 0%, #fffdf9 70%)",
+              border: "1px solid rgba(181,99,111,0.18)",
+              boxShadow: "0 10px 26px -18px rgba(51,41,31,0.4)",
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true" style={{ flex: "0 0 auto", width: 52, height: 52, borderRadius: 18, display: "grid", placeItems: "center", background: "#fffdf9", fontSize: "1.5rem" }}>
+              💬
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "#a65d68" }}>
+                Community forum
+              </span>
+              <span style={{ display: "block", fontFamily: DISPLAY, fontSize: "1.25rem", color: "#33291f", margin: "2px 0" }}>
+                Talk to people who get it
+              </span>
+              <span style={{ display: "block", fontSize: "0.88rem", color: "#766858" }}>Share, ask and support each other</span>
+            </span>
+            <span aria-hidden="true" style={{ color: "#a65d68", fontSize: "1.4rem" }}>›</span>
+          </div>
+        )}
 
         {/* Start here: the beginner's guide */}
         <div

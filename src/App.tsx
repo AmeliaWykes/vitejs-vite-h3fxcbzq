@@ -26,6 +26,8 @@ import RecipesPage from "./components/RecipesPage";
 import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import { NotificationsPage, ReminderStatusLine, usePushOn } from "./components/ReminderCard";
+import ForumPage from "./components/ForumPage";
+import { hasForumAccess } from "./lib/forum";
 import { DEMO } from "./lib/demo";
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
@@ -46,7 +48,8 @@ type Page =
   | "recipes"
   | "sharing"
   | "account"
-  | "notifications";
+  | "notifications"
+  | "forum";
 
   const activePages: Page[] = [
     "home",
@@ -64,6 +67,7 @@ type Page =
     "sharing",
     "account",
     "notifications",
+    "forum",
   ];
   
   interface Profile {
@@ -215,6 +219,7 @@ function isPage(value: string): value is Page {
     "sharing",
     "account",
     "notifications",
+    "forum",
   ].includes(value);
 }
 
@@ -755,6 +760,12 @@ export default function App() {
 
   const sync = useSync();
   const pushOn = usePushOn();
+  // The forum is only shown to people who've been given access (until it opens to everyone).
+  const [forumAvailable, setForumAvailable] = useState(DEMO);
+  useEffect(() => {
+    if (DEMO || !sync.session) return;
+    void hasForumAccess().then(setForumAvailable);
+  }, [sync.session]);
   const partnerView = isPartnerMode(sync);
   const sharerName = sync.joined?.name || "Your partner";
   const [dataVersion, setDataVersion] = useState(0);
@@ -2451,7 +2462,11 @@ export default function App() {
   </section>
 )}
 
-{currentPage === "community" && <CommunityPage onNavigate={(page) => navigate(page as Page)} />}
+{currentPage === "community" && (
+  <CommunityPage onNavigate={(page) => navigate(page as Page)} forumAvailable={forumAvailable} />
+)}
+
+{currentPage === "forum" && <ForumPage onBack={() => navigate("community")} />}
 
 {currentPage === "recipes" && <RecipesPage onBack={() => navigate("community")} />}
 
