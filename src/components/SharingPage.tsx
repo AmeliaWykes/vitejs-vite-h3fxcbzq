@@ -3,6 +3,7 @@ import { DEMO } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import { askConfirm, tell } from "./ConfirmSheet";
 import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
+import { useThemeChoice, type ThemeChoice } from "../lib/theme";
 import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
@@ -735,6 +736,59 @@ export function WelcomeScreen() {
 }
 
 /** Account page: who's logged in, change password, log out. */
+const THEME_OPTIONS: { id: ThemeChoice; label: string; sub: string }[] = [
+  { id: "auto", label: "Match my phone", sub: "Dark when your phone is in dark mode" },
+  { id: "light", label: "Always light", sub: "" },
+  { id: "dark", label: "Always dark", sub: "Easier on the eyes for late injections" },
+];
+
+function NightModeCard() {
+  const [choice, setChoice] = useThemeChoice();
+  return (
+    <div className="share-card">
+      <h2>Night mode</h2>
+      <p style={{ marginBottom: 12 }}>A darker look that's gentler on your eyes in the evening. This only changes this phone.</p>
+      <div role="radiogroup" aria-label="Night mode" style={{ display: "grid", gap: 8 }}>
+        {THEME_OPTIONS.map((o) => {
+          const on = choice === o.id;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setChoice(o.id)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                width: "100%",
+                minHeight: 52,
+                padding: "10px 14px",
+                borderRadius: 16,
+                border: on ? "1.5px solid #6c7150" : "1px solid rgba(125,129,93,0.25)",
+                background: on ? "#eef0e3" : "#fffdf9",
+                font: "inherit",
+                textAlign: "left",
+                cursor: "pointer",
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{ flex: "0 0 auto", width: 20, height: 20, borderRadius: 999, border: on ? "6px solid #6c7150" : "2px solid #a9b08a", background: "#fffdf9", boxSizing: "border-box" }}
+              />
+              <span style={{ flex: 1 }}>
+                <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>{o.label}</strong>
+                {o.sub && <span style={{ display: "block", fontSize: 13, color: "#6f6457" }}>{o.sub}</span>}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function AccountPage() {
   const [busy, setBusy] = useState(false);
   return (
@@ -746,6 +800,7 @@ export function AccountPage() {
         <p className="page-intro">Everything you add is backed up to this account, so it's safe if you change phones.</p>
       </header>
       {DEMO ? <div className="share-card"><p className="share-note" style={{ marginTop: 0 }}>This isn't available in the preview. It works in your real app.</p></div> : <AccountCard />}
+      <NightModeCard />
       <div className="share-card">
         <h2>Password</h2>
         <p style={{ marginBottom: 14 }}>Change the password you use to log in.</p>

@@ -16,6 +16,7 @@ export type Page =
   | "sharing"
   | "account"
   | "notifications"
+  | "summary"
   | "forum";
 
 interface BottomNavProps {

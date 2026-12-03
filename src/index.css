@@ -151,3 +151,25 @@ html { font-synthesis-weight: none; }
     font-size: max(16px, 1em) !important;
   }
 }
+
+/*
+ * Night mode: flip the whole screen's colours (the app's colours are set in many
+ * places), keeping hues the same, then flip photos and pictures back so they look normal.
+ * Flipping twice cancels out exactly: invert then rotate, undone by rotate then invert.
+ */
+html.night {
+  filter: invert(0.93) hue-rotate(180deg);
+  background-color: #f3efe5;
+}
+html.night img,
+html.night video,
+html.night canvas,
+html.night .keep-colours {
+  filter: hue-rotate(180deg) invert(1);
+}
+/* Shadows would turn into glows, so drop them at night. */
+html.night *,
+html.night *::before,
+html.night *::after {
+  box-shadow: none !important;
+}

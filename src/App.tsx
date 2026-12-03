@@ -71,8 +71,10 @@ const ArticlePage = lazyPage(loadArticlePage);
 const loadRecipesPage = () => import("./components/RecipesPage");
 const RecipesPage = lazyPage(loadRecipesPage);
 const loadForumPage = () => import("./components/ForumPage");
+const loadTreatmentSummary = () => import("./components/TreatmentSummary");
+const TreatmentSummary = lazyPage(loadTreatmentSummary);
 const ForumPage = lazyPage(loadForumPage);
-const ALL_PAGE_LOADERS = [loadMedicationTracker, loadCalendarPage, loadAppointmentTracker, loadCommunityPage, loadIvfGuidePage, loadEmbryoBank, loadResults, loadExpenses, loadArticlePage, loadRecipesPage, loadForumPage];
+const ALL_PAGE_LOADERS = [loadMedicationTracker, loadCalendarPage, loadAppointmentTracker, loadCommunityPage, loadIvfGuidePage, loadEmbryoBank, loadResults, loadExpenses, loadArticlePage, loadRecipesPage, loadForumPage, loadTreatmentSummary];
 
 /** Once the app is up and idle, quietly fetch the other pages so they open instantly later. */
 function preloadPagesWhenIdle() {
@@ -107,6 +109,7 @@ type Page =
   | "sharing"
   | "account"
   | "notifications"
+  | "summary"
   | "forum";
 
   const activePages: Page[] = [
@@ -125,6 +128,7 @@ type Page =
     "sharing",
     "account",
     "notifications",
+    "summary",
     "forum",
   ];
   
@@ -318,6 +322,7 @@ function isPage(value: string): value is Page {
     "sharing",
     "account",
     "notifications",
+    "summary",
     "forum",
   ].includes(value);
 }
@@ -572,6 +577,11 @@ const ABOUT_STYLES = `
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .about-v2 .about-hero-sub { margin: 4px 0 0; font-size: 0.9rem; color: #766858; }
+  .about-v2 .about-summary-link {
+    display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 12px 14px; border-radius: 18px;
+    background: rgba(255, 253, 249, 0.92); border: 1px solid rgba(125, 129, 93, 0.16); font: inherit; text-align: left; cursor: pointer;
+  }
+  .about-v2 .about-summary-link .about-tile-text { flex: 1; }
   .about-v2 .about-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .about-v2 .about-tile {
     display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px; border-radius: 18px;
@@ -2253,10 +2263,23 @@ export default function App() {
                       </span>
                       <span className="about-tile-text">
                         <strong>Account</strong>
-                        <span>Log out</span>
+                        <span>Night mode</span>
                       </span>
                     </button>
                   </div>
+                  <button type="button" className="about-summary-link" onClick={() => navigate("summary")}>
+                    <span className="about-tile-icon about-tile-icon--blush" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a65d68" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="5" y="3.5" width="14" height="17" rx="2.5" />
+                        <path d="M9 8.5h6M9 12h6M9 15.5h3.5" />
+                      </svg>
+                    </span>
+                    <span className="about-tile-text">
+                      <strong>Treatment summary</strong>
+                      <span>One page to show a doctor or nurse</span>
+                    </span>
+                    <span aria-hidden="true" style={{ marginLeft: "auto", color: "#776a5a" }}>→</span>
+                  </button>
                 </header>
               );
             })()}
@@ -2629,6 +2652,8 @@ export default function App() {
 {currentPage === "recipes" && <RecipesPage onBack={() => navigate("community")} />}
 
 {currentPage === "account" && <AccountPage />}
+
+{currentPage === "summary" && <TreatmentSummary canEditNotes={!partnerView} />}
 
 {currentPage === "notifications" && <NotificationsPage onSetUpAccount={() => navigate("sharing")} />}
 

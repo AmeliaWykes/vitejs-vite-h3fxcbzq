@@ -5,10 +5,12 @@ import App from './App.tsx'
 import { startSync } from './lib/sync'
 import { DEMO, seedDemoData } from './lib/demo'
 import { startTapTargets } from './lib/tapTargets'
+import { startTheme } from './lib/theme'
 
 if (DEMO) seedDemoData();
 else startSync();
 startTapTargets();
+startTheme();
 
 // Pick up new versions of the app: check whenever it's opened, and reload once
 // the new version has taken over (only if an older version was running).
