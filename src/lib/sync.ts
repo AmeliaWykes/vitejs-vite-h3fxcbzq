@@ -64,8 +64,10 @@ export function keySection(key: string): SectionId | "notes" | "private" {
     case "ivf-symptom-logs":
       return "cycle";
     case "ivf-results":
+    case "ivf-hcg-readings":
       return "results";
     case "ivf-embryo-bank":
+    case "ivf-embryo-updates":
       return "embryos";
     case "ivf-expenses":
       return "expenses";

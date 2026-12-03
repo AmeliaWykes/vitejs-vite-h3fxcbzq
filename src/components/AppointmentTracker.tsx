@@ -1,5 +1,6 @@
 import { AppointmentQuestions } from "./ClinicQuestions";
 import ProcedureDayCard from "./ProcedureDayCard";
+import { addToPhoneCalendar } from "../lib/calendarFile";
 import { nextProcedure } from "../lib/treatmentDates";
 import { DateField, TimeField } from "./Pickers";
 import { askConfirm } from "./ConfirmSheet";
@@ -861,6 +862,15 @@ export default function AppointmentTracker({
             Edit
           </button>
 
+          {!isPast && (
+            <button
+              type="button"
+              onClick={() => void addToPhoneCalendar([appointment], appointment.type)}
+            >
+              Add to calendar
+            </button>
+          )}
+
           <button
             type="button"
             className="appointments__remove-button"
@@ -1395,6 +1405,21 @@ export default function AppointmentTracker({
           cursor: pointer;
         }
 
+        .appointments__calendar-all {
+          display: block;
+          width: 100%;
+          min-height: 46px;
+          margin: 0 0 14px;
+          border: 1px solid rgba(125, 129, 93, 0.3);
+          border-radius: 999px;
+          background: #fffdf9;
+          color: #5f6447;
+          font: inherit;
+          font-size: 0.92rem;
+          font-weight: 800;
+          cursor: pointer;
+        }
+
         .appointments__actions .appointments__remove-button {
           color: #8a5349;
         }
@@ -1907,6 +1932,16 @@ export default function AppointmentTracker({
               {upcoming.length}
             </span>
           </div>
+
+          {upcoming.length > 1 && (
+            <button
+              type="button"
+              className="appointments__calendar-all"
+              onClick={() => void addToPhoneCalendar(upcoming, "ivf-appointments")}
+            >
+              Add all {upcoming.length} to my phone's calendar
+            </button>
+          )}
 
           {upcoming.length === 0 ? (
             <div className="appointments__empty">
