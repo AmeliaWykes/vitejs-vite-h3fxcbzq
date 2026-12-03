@@ -18,7 +18,8 @@ export const GUIDELINES = [
   "Share experiences, not medical advice. Always check with your clinic.",
   "Keep it anonymous: no full names, clinic staff names or photos of people.",
   "Respect every path, outcome and decision.",
-  "No selling, adverts or asking for money.",
+  "No selling, swapping or asking to buy medicines (including leftover fertility medicines), eggs, sperm, embryos or surrogacy. Accounts that do will be removed from the community.",
+  "No adverts or asking for money.",
   "Report anything that worries you. Posts that break these guidelines may be removed.",
 ];
 
