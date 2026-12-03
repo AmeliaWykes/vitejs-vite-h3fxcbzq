@@ -331,7 +331,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
 
   const doneCount = items.filter((item) => item.checked).length;
   // Collapsed: just the next few steps still to do.
-  const NEXT_COUNT = 4;
+  const NEXT_COUNT = 2;
   const nextSteps = new Set(
     items
       .map((item, i) => ({ item, i }))

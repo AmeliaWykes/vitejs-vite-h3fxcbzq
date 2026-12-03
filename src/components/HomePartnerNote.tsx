@@ -33,14 +33,14 @@ function loadNote(): string {
 const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
   const [note, setNote] = useState<string>(loadNote);
   const [draft, setDraft] = useState<string>(note);
-  const [isEditing, setIsEditing] = useState<boolean>(!note);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
   const [savedAt, setSavedAt] = useState<string>(loadNoteDate);
 
   const handleSave = () => {
     const trimmed = draft.trim();
     const changed = trimmed !== note;
     setNote(trimmed);
-    setIsEditing(!trimmed);
+    setIsEditing(false);
     const when = changed ? new Date().toISOString() : savedAt;
     if (changed) setSavedAt(when);
     try {
@@ -53,14 +53,25 @@ const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
 
   return (
     <div className="partner-note-card">
-      <div className="partner-note-icon" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="26" height="26">
-          <rect x="3.5" y="8" width="25" height="17" rx="3.5" fill="#fffdf9" stroke="#c98fa0" strokeWidth="1.6" />
-          <path d="M4.5 9.5 16 18l11.5-8.5" fill="none" stroke="#c98fa0" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M16 23.2s-3.6-2.2-3.6-4.8a2 2 0 0 1 3.6-1.2 2 2 0 0 1 3.6 1.2c0 2.6-3.6 4.8-3.6 4.8z" fill="#d77b8f" />
-        </svg>
+      <div className="partner-note-head">
+        <div className="partner-note-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="20" height="20">
+            <rect x="3.5" y="8" width="25" height="17" rx="3.5" fill="#fffdf9" stroke="#c98fa0" strokeWidth="1.6" />
+            <path d="M4.5 9.5 16 18l11.5-8.5" fill="none" stroke="#c98fa0" strokeWidth="1.6" strokeLinejoin="round" />
+            <path d="M16 23.2s-3.6-2.2-3.6-4.8a2 2 0 0 1 3.6-1.2 2 2 0 0 1 3.6 1.2c0 2.6-3.6 4.8-3.6 4.8z" fill="#d77b8f" />
+          </svg>
+        </div>
+        <h3 className="partner-note-title">{title ?? 'A note from your support person'}</h3>
+        {!isEditing && (
+          <button
+            type="button"
+            className="partner-note-edit"
+            onClick={() => { setDraft(note); setIsEditing(true); }}
+          >
+            {note ? 'Edit' : 'Write one'}
+          </button>
+        )}
       </div>
-      <h3 className="partner-note-title">{title ?? 'A note from your support person'}</h3>
       {isEditing ? (
         <>
           <textarea
@@ -68,53 +79,55 @@ const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Leave an encouraging note here…"
+            aria-label="Note"
             rows={3}
+            autoFocus
           />
-          <button type="button" className="partner-note-save" onClick={handleSave}>
-            Save note
-          </button>
+          <div className="partner-note-actions">
+            <button type="button" className="partner-note-save" onClick={handleSave}>
+              Save note
+            </button>
+            <button type="button" className="partner-note-edit" onClick={() => setIsEditing(false)}>
+              Cancel
+            </button>
+          </div>
         </>
-      ) : (
+      ) : note ? (
         <>
           <p className="partner-note-text">{note}</p>
           {savedAt && <p className="partner-note-when">{describeWhen(savedAt)}</p>}
-          <button
-            type="button"
-            className="partner-note-edit"
-            onClick={() => { setDraft(note); setIsEditing(true); }}
-          >
-            Edit note
-          </button>
         </>
-      )}
+      ) : null}
       <style>{`
         .partner-note-card {
-          padding: 18px 18px 16px;
+          padding: 14px 16px;
           background: rgba(255, 253, 249, 0.85);
           border: 1px solid rgba(125, 129, 93, 0.16);
           border-radius: 24px;
           box-shadow: 0 8px 24px -18px rgba(51, 41, 31, 0.35);
-          text-align: center;
         }
+        .partner-note-head { display: flex; align-items: center; gap: 12px; }
+        .partner-note-actions { display: flex; align-items: center; gap: 16px; }
         .partner-note-icon {
-          width: 48px;
-          height: 48px;
+          flex: none;
+          width: 38px;
+          height: 38px;
           display: grid;
           place-items: center;
-          margin: 0 auto 10px;
           border-radius: 50%;
           background: #fbeff0;
           border: none;
         }
         .partner-note-title {
-          margin: 0 0 12px;
+          flex: 1;
+          margin: 0;
           font-family: "DM Serif Text", serif;
           font-weight: 600;
           font-size: 1.05rem;
           color: #33291f;
         }
         .partner-note-text {
-          margin: 0 0 10px;
+          margin: 10px 0 4px;
           font-family: "DM Serif Text", serif;
           font-size: 1rem;
           line-height: 1.6;
@@ -133,8 +146,7 @@ const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
           color: #33291f;
           resize: vertical;
           box-sizing: border-box;
-          margin-bottom: 12px;
-          text-align: left;
+          margin: 12px 0 10px;
         }
         .partner-note-input:focus {
           outline: none;
@@ -153,7 +165,7 @@ const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
           cursor: pointer;
         }
         .partner-note-when {
-          margin: -4px 0 8px;
+          margin: 0;
           font-size: 0.8rem;
           color: #776a5a;
         }

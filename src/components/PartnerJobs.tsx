@@ -93,6 +93,7 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
   const [draft, setDraft] = useState("");
   const [ideas, setIdeas] = useState(false);
   const [showDone, setShowDone] = useState(false);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     const refresh = () => setJobs(readJobs());
@@ -168,20 +169,27 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
           </span>
         )}
       </div>
-      <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
-        {forPartner ? "Little ways you can help. Tick them off as you go." : "Little jobs to share the load. They show on both your phones."}
-      </p>
+      {jobs.length === 0 && !adding && (
+        <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
+          {forPartner ? "Little ways you can help." : "Little jobs to share the load, on both your phones."}
+        </p>
+      )}
 
       {todo.length > 0 && <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0 }}>{todo.map(row)}</ul>}
       {todo.length === 0 && jobs.length > 0 && <p style={{ margin: "12px 0 0", fontSize: 15, color: "#5f6447", fontWeight: 700 }}>All done. Thank you. 🌿</p>}
 
-      <form onSubmit={(e) => { e.preventDefault(); add(draft); }} style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a job…" aria-label="Add a job" enterKeyHint="done" style={S.input} />
-        <button type="submit" style={S.add} disabled={!draft.trim()}>Add</button>
-      </form>
+      {adding && (
+        <form onSubmit={(e) => { e.preventDefault(); add(draft); }} style={{ display: "flex", gap: 8, marginTop: 12 }}>
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Add a job…" aria-label="Add a job" enterKeyHint="done" autoFocus style={S.input} />
+          <button type="submit" style={S.add} disabled={!draft.trim()}>Add</button>
+        </form>
+      )}
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0 18px", marginTop: 4 }}>
-        {unusedIdeas.length > 0 && (
+        <button type="button" style={S.link} aria-expanded={adding} onClick={() => { setAdding((v) => !v); if (adding) setIdeas(false); }}>
+          {adding ? "Close" : "+ Add a job"}
+        </button>
+        {adding && unusedIdeas.length > 0 && (
           <button type="button" style={S.link} aria-expanded={ideas} onClick={() => setIdeas((v) => !v)}>
             {ideas ? "Hide ideas" : "Need ideas?"}
           </button>
@@ -193,7 +201,7 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
         )}
       </div>
 
-      {ideas && (
+      {adding && ideas && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
           {unusedIdeas.map((i) => (
             <button key={i} type="button" style={S.chip} onClick={() => add(i)}>
