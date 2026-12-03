@@ -1,3 +1,4 @@
+import { stageLabel } from "./JourneyMap";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { readAppointments } from "./HomeAppointmentSummary";
 import { showMessage } from "./ConfirmSheet";
@@ -112,6 +113,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes?: boolean }) {
   const today = todayKey();
   const profile = read<Record<string, string>>("ivf-profile", {});
+  const rawProfile = read<{ reasons?: unknown; reasonsOther?: unknown }>("ivf-profile", {});
+  const reasons = [
+    ...(Array.isArray(rawProfile.reasons) ? rawProfile.reasons.filter((r): r is string => typeof r === "string" && r !== "Other") : []),
+    ...(typeof rawProfile.reasonsOther === "string" && rawProfile.reasonsOther.trim() ? [rawProfile.reasonsOther.trim()] : []),
+  ];
+  const conditions = typeof profile.healthConditions === "string" ? profile.healthConditions.trim() : "";
   const meds = read<Med[]>("ivf-medications", []).filter((m) => m && m.name && (!m.endDate || m.endDate >= today));
   const appts = readAppointments();
   const upcoming = appts.filter((a) => a.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
@@ -147,7 +154,9 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
     const lines: string[] = [];
     lines.push(`IVF treatment summary${profile.preferredName ? ` for ${profile.preferredName}` : ""} (${longDate(today)})`);
     if (profile.clinic) lines.push(`Clinic: ${profile.clinic}`);
-    if (profile.cycleStage) lines.push(`Stage: ${profile.cycleStage}${protocol ? ` (${protocol})` : ""}${cycleDay ? `, cycle day ${cycleDay}` : ""}`);
+    if (profile.cycleStage) lines.push(`Stage: ${stageLabel(profile.cycleStage)}${protocol ? ` (${protocol})` : ""}${cycleDay ? `, cycle day ${cycleDay}` : ""}`);
+    if (reasons.length) lines.push("", "REASONS FOR IVF", ...reasons.map((r) => `- ${r}`));
+    if (conditions) lines.push("", "OTHER HEALTH CONDITIONS", conditions);
     lines.push("", "CURRENT MEDICATION");
     if (!meds.length) lines.push("None recorded");
     meds.forEach((m) => lines.push(`- ${m.name}: ${[m.dose, m.route?.toLowerCase(), m.frequency?.toLowerCase()].filter(Boolean).join(", ")}${m.times?.length ? ` at ${m.times.map(niceTime).join(", ")}` : ""}`));
@@ -217,12 +226,33 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
           {profile.clinic || profile.cycleStage ? (
             <dl>
               {row("Clinic", profile.clinic)}
-              {row("Stage", profile.cycleStage)}
+              {row("Stage", profile.cycleStage ? stageLabel(profile.cycleStage) : "")}
               {row("Protocol", protocol)}
               {row("Cycle day", cycleDay)}
             </dl>
           ) : (
             <p className="tsum-empty">Add your clinic and stage in About me.</p>
+          )}
+        </Section>
+
+        <Section title="Reasons for IVF and health conditions">
+          {reasons.length || conditions ? (
+            <>
+              {reasons.length > 0 && (
+                <ul className="tsum-list">
+                  {reasons.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              )}
+              {conditions && (
+                <p style={{ margin: reasons.length ? "8px 0 0" : 0, whiteSpace: "pre-wrap" }}>
+                  <strong>Other health conditions:</strong> {conditions}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="tsum-empty">Add your reasons for IVF and any health conditions in About me.</p>
           )}
         </Section>
 

@@ -153,6 +153,8 @@ type Page =
     clinic: string;
     reasons: string[];
     reasonsOther: string;
+    /** Other health conditions, allergies aside (e.g. thyroid, asthma, past surgery). */
+    healthConditions: string;
     stimulationProtocol: string;
     frozenTransferProtocol: string;
   }
@@ -170,6 +172,7 @@ const emptyProfile: Profile = {
   clinic: "",
   reasons: [],
 reasonsOther: "",
+healthConditions: "",
 stimulationProtocol: "",
 frozenTransferProtocol: "",
 };
@@ -839,6 +842,8 @@ function readProfile(): Profile {
         typeof parsed.reasonsOther === "string"
           ? parsed.reasonsOther
           : "",
+      healthConditions:
+        typeof parsed.healthConditions === "string" ? parsed.healthConditions : "",
       stimulationProtocol:
         typeof parsed.stimulationProtocol === "string"
           ? parsed.stimulationProtocol
@@ -1059,6 +1064,7 @@ export default function App() {
       reasonsOther: profileDraft.reasons.includes("Other")
         ? profileDraft.reasonsOther.trim()
         : "",
+      healthConditions: profileDraft.healthConditions.trim(),
       stimulationProtocol: profileDraft.stimulationProtocol,
       frozenTransferProtocol: profileDraft.frozenTransferProtocol,
     };
@@ -2619,6 +2625,23 @@ export default function App() {
     />
   )}
   
+</div>
+
+<div className="form-field">
+  <label htmlFor="health-conditions">Other health conditions</label>
+  <textarea
+    id="health-conditions"
+    className="form-input"
+    rows={3}
+    value={profileDraft.healthConditions}
+    onChange={(event) => {
+      setProfileDraft((prev) => ({ ...prev, healthConditions: event.target.value }));
+      setProfileSaved(false);
+    }}
+    placeholder="e.g. Underactive thyroid, asthma, had my appendix out in 2019"
+    style={{ resize: "vertical", fontFamily: "inherit" }}
+  />
+  <p className="form-help">Anything a doctor should know. This shows on your treatment summary. Allergies can go on the summary itself.</p>
 </div>
 
 
