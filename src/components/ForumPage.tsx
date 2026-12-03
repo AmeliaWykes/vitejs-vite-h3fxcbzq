@@ -1,0 +1,602 @@
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { DEMO } from "../lib/demo";
+import { useSync } from "../lib/sync";
+import {
+  GUIDELINES,
+  TOPICS,
+  banUser,
+  blockUser,
+  createPost,
+  createProfile,
+  createReply,
+  deletePost,
+  deleteReply,
+  getMyLove,
+  getMyProfile,
+  getNicknames,
+  getPost,
+  getReplyById,
+  hasForumAccess,
+  isModerator,
+  listPosts,
+  listReports,
+  myUserId,
+  report,
+  resolveReports,
+  setHidden,
+  setLove,
+  timeAgo,
+  type ForumPost,
+  type ForumProfile,
+  type ForumReply,
+  type ForumRole,
+  type TopicId,
+} from "../lib/forum";
+
+const STYLES = `
+  .forum { max-width: 560px; margin: 0 auto; padding: 28px 0 120px; font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; color: #4a3f33; }
+  .forum .eyebrow { margin: 0 0 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9f6d47; }
+  .forum h1 { margin: 0 0 8px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2rem; line-height: 1.15; color: #33291f; }
+  .forum h2 { margin: 0 0 6px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.3rem; color: #33291f; }
+  .forum .intro { margin: 0 0 20px; font-size: 0.98rem; line-height: 1.55; color: #766858; }
+  .forum-back { display: inline-flex; align-items: center; min-height: 40px; margin-bottom: 8px; padding: 0; border: none; background: none; font: inherit; font-weight: 700; color: #5f6447; cursor: pointer; }
+  .forum-card { background: #fffdf9; border-radius: 24px; padding: 18px; border: 1px solid rgba(125, 129, 93, 0.12); box-shadow: 0 14px 30px -26px rgba(51, 41, 31, 0.5); }
+  .forum-list { display: grid; gap: 12px; }
+  .forum-topic { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer; font: inherit; }
+  .forum-topic__emoji { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: #f4efe6; font-size: 1.4rem; }
+  .forum-topic__text { flex: 1; min-width: 0; }
+  .forum-topic__text strong { display: block; font-size: 1rem; color: #33291f; }
+  .forum-topic__text span { display: block; margin-top: 2px; font-size: 0.85rem; line-height: 1.4; color: #8a7c6b; }
+  .forum-topic__arrow { color: #5f6447; font-size: 1.3rem; }
+  .forum-post { display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; }
+  .forum-post h3 { margin: 0 0 4px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.15rem; line-height: 1.3; color: #33291f; }
+  .forum-post p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #766858; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .forum-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 0.8rem; font-weight: 600; color: #8a7c6b; }
+  .forum-btn { min-height: 48px; padding: 0 22px; border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+  .forum-btn:disabled { opacity: 0.55; cursor: default; }
+  .forum-btn--ghost { background: #fffdf9; color: #33291f; border: 1px solid rgba(125, 129, 93, 0.3); }
+  .forum-btn--full { width: 100%; }
+  .forum-link { min-height: 40px; padding: 0 4px; border: none; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: #8a7c6b; cursor: pointer; }
+  .forum-link--danger { color: #a65d68; }
+  .forum-field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .forum-field span { font-size: 0.86rem; font-weight: 700; color: #33291f; }
+  .forum-field input, .forum-field textarea {
+    width: 100%; box-sizing: border-box; border-radius: 16px; border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9;
+    font: inherit; font-size: 1rem; color: #33291f; padding: 12px 14px;
+  }
+  .forum-field textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+  .forum-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .forum-choice button { min-height: 56px; padding: 8px 10px; border-radius: 16px; border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9; font: inherit; font-size: 0.88rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
+  .forum-choice button[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
+  .forum-rules { margin: 0 0 14px; padding: 0 0 0 18px; display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.5; color: #5c4f40; }
+  .forum-agree { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; font-size: 0.9rem; line-height: 1.5; color: #4a3f33; }
+  .forum-agree input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; accent-color: #6c7150; }
+  .forum-error { margin: 10px 0 0; padding: 10px 14px; border-radius: 14px; background: #fbeeee; color: #9a3d4a; font-size: 0.9rem; font-weight: 600; }
+  .forum-full { margin: 0 0 6px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.5rem; line-height: 1.25; color: #33291f; }
+  .forum-body { margin: 12px 0 0; font-size: 1rem; line-height: 1.65; color: #4a3f33; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .forum-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  .forum-love { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(181, 99, 111, 0.3); background: #fffdf9; font: inherit; font-size: 0.88rem; font-weight: 700; color: #a65d68; cursor: pointer; }
+  .forum-love[aria-pressed="true"] { background: #fbf1ee; border-color: #b5636f; }
+  .forum-reply { padding: 14px 0; border-top: 1px solid rgba(125, 129, 93, 0.14); }
+  .forum-reply:first-child { border-top: none; padding-top: 4px; }
+  .forum-reply p { margin: 6px 0 0; font-size: 0.95rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: #4a3f33; }
+  .forum-who { font-size: 0.85rem; font-weight: 700; color: #33291f; }
+  .forum-who span { font-weight: 500; color: #8a7c6b; }
+  .forum-hidden { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: #f3efe5; font-size: 0.82rem; color: #8a7c6b; }
+  .forum-support { background: #f2f3ea; }
+  .forum-support p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: #5c4f40; }
+  .forum-empty { text-align: center; padding: 28px 18px; color: #8a7c6b; font-size: 0.95rem; }
+`;
+
+type View = { name: "home" } | { name: "topic"; topic: TopicId } | { name: "post"; id: string } | { name: "new"; topic: TopicId } | { name: "mod" };
+
+function readView(): View {
+  const parts = window.location.hash.replace(/^#\/?/, "").split("/");
+  if (parts[1] === "t" && TOPICS.some((t) => t.id === parts[2])) return { name: "topic", topic: parts[2] as TopicId };
+  if (parts[1] === "new" && TOPICS.some((t) => t.id === parts[2])) return { name: "new", topic: parts[2] as TopicId };
+  if (parts[1] === "p" && parts[2]) return { name: "post", id: parts[2] };
+  if (parts[1] === "mod") return { name: "mod" };
+  return { name: "home" };
+}
+function go(path: string) {
+  window.location.hash = `#/forum${path}`;
+  window.scrollTo({ top: 0 });
+}
+
+function SupportCard() {
+  return (
+    <div className="forum-card forum-support">
+      <p>
+        <strong>If you're struggling,</strong> you don't have to cope alone. Fertility Network UK's support line is free on
+        01424 732 361, and Samaritans are there any time on 116 123. In an emergency, call 999.
+      </p>
+    </div>
+  );
+}
+
+function Join({ onJoined }: { onJoined: (p: ForumProfile) => void }) {
+  const sync = useSync();
+  const [nickname, setNickname] = useState("");
+  const [role, setRole] = useState<ForumRole>(sync.joined ? "supporter" : "treatment");
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (nickname.trim().length < 2) return setError("Please choose a nickname of at least 2 characters.");
+    if (!agreed) return setError("Please tick to agree to the community guidelines.");
+    setBusy(true);
+    setError(null);
+    const err = await createProfile(nickname, role);
+    setBusy(false);
+    if (err) return setError(err);
+    const profile = await getMyProfile();
+    if (profile) onJoined(profile);
+  };
+  return (
+    <form className="forum-card" onSubmit={submit} noValidate>
+      <h2>Join the community</h2>
+      <p className="intro" style={{ marginBottom: 16 }}>
+        Choose a nickname. It's the only thing other people will see, never your real name or email.
+      </p>
+      <label className="forum-field">
+        <span>Your nickname</span>
+        <input value={nickname} onChange={(e) => setNickname(e.target.value)} maxLength={24} placeholder="e.g. HopefulHeart" autoComplete="off" />
+      </label>
+      <p className="forum-field" style={{ margin: "0 0 8px" }}>
+        <span>I'm…</span>
+      </p>
+      <div className="forum-choice" role="group" aria-label="Who are you">
+        <button type="button" aria-pressed={role === "treatment"} onClick={() => setRole("treatment")}>
+          Going through treatment
+        </button>
+        <button type="button" aria-pressed={role === "supporter"} onClick={() => setRole("supporter")}>
+          Supporting a partner
+        </button>
+      </div>
+      <p className="forum-field" style={{ margin: "0 0 8px" }}>
+        <span>Community guidelines</span>
+      </p>
+      <ul className="forum-rules">
+        {GUIDELINES.map((g) => (
+          <li key={g}>{g}</li>
+        ))}
+      </ul>
+      <label className="forum-agree">
+        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        <span>I agree to the community guidelines.</span>
+      </label>
+      <button type="submit" className="forum-btn forum-btn--full" disabled={busy}>
+        {busy ? "One moment…" : "Join the community"}
+      </button>
+      {error && <p className="forum-error" role="alert">{error}</p>}
+    </form>
+  );
+}
+
+function PostList({ posts, names }: { posts: ForumPost[]; names: Map<string, string> }) {
+  if (!posts.length) return <div className="forum-card forum-empty">No posts yet. Be the first to start a conversation 💛</div>;
+  return (
+    <div className="forum-list">
+      {posts.map((p) => (
+        <button key={p.id} type="button" className="forum-card forum-post" onClick={() => go(`/p/${p.id}`)}>
+          <h3>{p.title}</h3>
+          <p>{p.body}</p>
+          <div className="forum-meta">
+            <span>{names.get(p.author_id) ?? "Member"}</span>
+            <span>{timeAgo(p.last_activity_at)}</span>
+            <span>💬 {p.reply_count}</span>
+            <span>💛 {p.love_count}</span>
+            {p.hidden && <span style={{ color: "#a65d68" }}>Hidden</span>}
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod: boolean }) {
+  const [post, setPost] = useState<ForumPost | null | undefined>(undefined);
+  const [replies, setReplies] = useState<ForumReply[]>([]);
+  const [names, setNames] = useState(new Map<string, string>());
+  const [loved, setLoved] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const meId = myUserId();
+
+  const load = useCallback(async () => {
+    const res = await getPost(id);
+    setPost(res.post);
+    setReplies(res.replies);
+    setNames(await getNicknames([res.post?.author_id ?? "", ...res.replies.map((r) => r.author_id)]));
+    setLoved(await getMyLove(id));
+  }, [id]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (post === undefined) return null;
+  if (!post) {
+    return (
+      <div className="forum-card forum-empty">
+        This post isn't available any more.
+        <div style={{ marginTop: 12 }}>
+          <button type="button" className="forum-btn forum-btn--ghost" onClick={() => go("")}>Back to the forum</button>
+        </div>
+      </div>
+    );
+  }
+  const topic = TOPICS.find((t) => t.id === post.topic)!;
+  const doReport = async (target: { postId?: string; replyId?: string }) => {
+    const reason = window.prompt("What's the problem? (optional)") ;
+    if (reason === null) return;
+    const err = await report(target, reason);
+    setNotice(err ?? "Thank you. A moderator will take a look.");
+  };
+  const doBlock = async (userId: string) => {
+    if (!window.confirm(`Block ${names.get(userId) ?? "this member"}? You won't see their posts or replies.`)) return;
+    await blockUser(userId);
+    if (userId === post.author_id) go(`/t/${post.topic}`);
+    else void load();
+  };
+  const sendReply = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setBusy(true);
+    setError(null);
+    const err = await createReply(id, text);
+    setBusy(false);
+    if (err) return setError(err);
+    setText("");
+    void load();
+  };
+
+  return (
+    <>
+      <button type="button" className="forum-back" onClick={() => go(`/t/${post.topic}`)}>← {topic.title}</button>
+      <article className="forum-card">
+        <p className="forum-who">
+          {names.get(post.author_id) ?? "Member"} <span>· {timeAgo(post.created_at)}</span>
+        </p>
+        <h1 className="forum-full" style={{ marginTop: 6 }}>{post.title}</h1>
+        {post.hidden && <p className="forum-hidden">Hidden while a moderator reviews it.</p>}
+        <p className="forum-body">{post.body}</p>
+        <div className="forum-actions">
+          <button
+            type="button"
+            className="forum-love"
+            aria-pressed={loved}
+            onClick={async () => {
+              await setLove(id, !loved);
+              setLoved(!loved);
+              setPost({ ...post, love_count: post.love_count + (loved ? -1 : 1) });
+            }}
+          >
+            💛 {loved ? "Love sent" : "Send love"} · {post.love_count}
+          </button>
+          <span style={{ flex: 1 }} />
+          {post.author_id === meId ? (
+            <button
+              type="button"
+              className="forum-link forum-link--danger"
+              onClick={async () => {
+                if (!window.confirm("Delete your post and its replies?")) return;
+                await deletePost(id);
+                go(`/t/${post.topic}`);
+              }}
+            >
+              Delete
+            </button>
+          ) : (
+            <>
+              <button type="button" className="forum-link" onClick={() => void doReport({ postId: id })}>Report</button>
+              <button type="button" className="forum-link" onClick={() => void doBlock(post.author_id)}>Block</button>
+            </>
+          )}
+          {mod && post.author_id !== meId && (
+            <button
+              type="button"
+              className="forum-link forum-link--danger"
+              onClick={async () => {
+                await setHidden({ postId: id }, !post.hidden);
+                void load();
+              }}
+            >
+              {post.hidden ? "Unhide" : "Hide"}
+            </button>
+          )}
+        </div>
+        {notice && <p className="forum-hidden" role="status">{notice}</p>}
+      </article>
+
+      <h2 style={{ margin: "22px 4px 10px", fontSize: "1.15rem" }}>
+        {replies.length ? `${replies.length} ${replies.length === 1 ? "reply" : "replies"}` : "Replies"}
+      </h2>
+      <div className="forum-card">
+        {replies.length === 0 && <p style={{ margin: 0, color: "#8a7c6b" }}>No replies yet. Your words could really help.</p>}
+        {replies.map((r) => (
+          <div key={r.id} className="forum-reply">
+            <p className="forum-who" style={{ margin: 0 }}>
+              {names.get(r.author_id) ?? "Member"} <span>· {timeAgo(r.created_at)}</span>
+            </p>
+            {r.hidden && <p className="forum-hidden">Hidden while a moderator reviews it.</p>}
+            <p>{r.body}</p>
+            <div className="forum-actions" style={{ marginTop: 4 }}>
+              {r.author_id === meId ? (
+                <button
+                  type="button"
+                  className="forum-link forum-link--danger"
+                  onClick={async () => {
+                    if (!window.confirm("Delete your reply?")) return;
+                    await deleteReply(r.id);
+                    void load();
+                  }}
+                >
+                  Delete
+                </button>
+              ) : (
+                <>
+                  <button type="button" className="forum-link" onClick={() => void doReport({ replyId: r.id })}>Report</button>
+                  <button type="button" className="forum-link" onClick={() => void doBlock(r.author_id)}>Block</button>
+                  {mod && (
+                    <button
+                      type="button"
+                      className="forum-link forum-link--danger"
+                      onClick={async () => {
+                        await setHidden({ replyId: r.id }, !r.hidden);
+                        void load();
+                      }}
+                    >
+                      {r.hidden ? "Unhide" : "Hide"}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+        {!profile.banned && (
+          <form onSubmit={sendReply} style={{ marginTop: replies.length ? 12 : 16 }}>
+            <label className="forum-field" style={{ marginBottom: 10 }}>
+              <span>Write a reply</span>
+              <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Be kind 💛" style={{ minHeight: 90 }} />
+            </label>
+            <button type="submit" className="forum-btn" disabled={busy || !text.trim()}>
+              {busy ? "Posting…" : "Reply"}
+            </button>
+            {error && <p className="forum-error" role="alert">{error}</p>}
+          </form>
+        )}
+      </div>
+    </>
+  );
+}
+
+function NewPost({ topic, profile }: { topic: TopicId; profile: ForumProfile }) {
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const info = TOPICS.find((t) => t.id === topic)!;
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (title.trim().length < 3) return setError("Please give your post a short title.");
+    if (!body.trim()) return setError("Please write a little about what's on your mind.");
+    setBusy(true);
+    setError(null);
+    const res = await createPost(topic, title, body);
+    setBusy(false);
+    if (res.error) return setError(res.error);
+    go(`/p/${res.id}`);
+  };
+  if (profile.banned) return <div className="forum-card forum-empty">You can't post in the community at the moment.</div>;
+  return (
+    <>
+      <button type="button" className="forum-back" onClick={() => go(`/t/${topic}`)}>← {info.title}</button>
+      <form className="forum-card" onSubmit={submit} noValidate>
+        <h2>New post in {info.title}</h2>
+        <p className="intro" style={{ marginBottom: 16 }}>You're posting as <strong>{profile.nickname}</strong>.</p>
+        <label className="forum-field">
+          <span>Title</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="e.g. First day of stims tomorrow" />
+        </label>
+        <label className="forum-field">
+          <span>What's on your mind?</span>
+          <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} style={{ minHeight: 160 }} />
+        </label>
+        <p style={{ margin: "0 0 14px", fontSize: "0.82rem", color: "#8a7c6b" }}>
+          Please don't include full names, clinic staff names or anything that could identify you.
+        </p>
+        <button type="submit" className="forum-btn forum-btn--full" disabled={busy}>
+          {busy ? "Posting…" : "Post"}
+        </button>
+        {error && <p className="forum-error" role="alert">{error}</p>}
+      </form>
+    </>
+  );
+}
+
+function ModView() {
+  const [items, setItems] = useState<
+    { key: string; target: { postId?: string; replyId?: string }; title: string; body: string; author: string; authorId: string; reasons: string[]; hidden: boolean }[]
+  >([]);
+  const [loading, setLoading] = useState(true);
+  const load = useCallback(async () => {
+    setLoading(true);
+    const reports = await listReports();
+    const groups = new Map<string, { target: { postId?: string; replyId?: string }; reasons: string[] }>();
+    for (const r of reports) {
+      const key = r.post_id ? `p:${r.post_id}` : `r:${r.reply_id}`;
+      const g = groups.get(key) ?? { target: r.post_id ? { postId: r.post_id } : { replyId: r.reply_id! }, reasons: [] };
+      if (r.reason) g.reasons.push(r.reason);
+      groups.set(key, g);
+    }
+    const out = [];
+    for (const [key, g] of groups) {
+      if (g.target.postId) {
+        const { post } = await getPost(g.target.postId);
+        if (post) out.push({ key, target: g.target, title: post.title, body: post.body, author: "", authorId: post.author_id, reasons: g.reasons, hidden: post.hidden });
+      } else {
+        const reply = await getReplyById(g.target.replyId!);
+        if (reply) out.push({ key, target: g.target, title: "Reply", body: reply.body, author: "", authorId: reply.author_id, reasons: g.reasons, hidden: reply.hidden });
+      }
+    }
+    const names = await getNicknames(out.map((o) => o.authorId));
+    setItems(out.map((o) => ({ ...o, author: names.get(o.authorId) ?? "Member" })));
+    setLoading(false);
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  return (
+    <>
+      <button type="button" className="forum-back" onClick={() => go("")}>← Forum</button>
+      <h1>Reports</h1>
+      <p className="intro">Posts and replies people have reported. Anything reported by three people is hidden until you decide.</p>
+      {loading ? null : items.length === 0 ? (
+        <div className="forum-card forum-empty">Nothing to review. 🌿</div>
+      ) : (
+        <div className="forum-list">
+          {items.map((it) => (
+            <div key={it.key} className="forum-card">
+              <p className="forum-who">{it.author} <span>· {it.hidden ? "hidden" : "visible"}</span></p>
+              <h3 style={{ margin: "6px 0 4px", fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, color: "#33291f" }}>{it.title}</h3>
+              <p style={{ margin: 0, fontSize: "0.92rem", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{it.body}</p>
+              {it.reasons.length > 0 && <p className="forum-hidden">Reasons: {it.reasons.join(" · ")}</p>}
+              <div className="forum-actions">
+                <button type="button" className="forum-btn forum-btn--ghost" onClick={async () => { await setHidden(it.target, false); await resolveReports(it.target); void load(); }}>
+                  Keep it
+                </button>
+                <button type="button" className="forum-btn" onClick={async () => { await setHidden(it.target, true); await resolveReports(it.target); void load(); }}>
+                  Hide it
+                </button>
+                <button
+                  type="button"
+                  className="forum-link forum-link--danger"
+                  onClick={async () => {
+                    if (!window.confirm(`Remove ${it.author} from the forum? They won't be able to post again.`)) return;
+                    await banUser(it.authorId);
+                    await setHidden(it.target, true);
+                    await resolveReports(it.target);
+                    void load();
+                  }}
+                >
+                  Remove member
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function ForumPage({ onBack }: { onBack: () => void }) {
+  const [view, setView] = useState<View>(readView);
+  const [access, setAccess] = useState<boolean | null>(null);
+  const [profile, setProfile] = useState<ForumProfile | null | undefined>(undefined);
+  const [mod, setMod] = useState(false);
+  const [posts, setPosts] = useState<ForumPost[]>([]);
+  const [names, setNames] = useState(new Map<string, string>());
+
+  useEffect(() => {
+    const onHash = () => setView(readView());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  useEffect(() => {
+    void (async () => {
+      const ok = await hasForumAccess();
+      setAccess(ok);
+      if (!ok) return;
+      setProfile(await getMyProfile());
+      setMod(await isModerator());
+    })();
+  }, []);
+  useEffect(() => {
+    if (!profile || (view.name !== "home" && view.name !== "topic")) return;
+    void (async () => {
+      const list = await listPosts(view.name === "topic" ? view.topic : undefined);
+      setPosts(list);
+      setNames(await getNicknames(list.map((p) => p.author_id)));
+    })();
+  }, [profile, view]);
+
+  let content;
+  if (access === null || (access && profile === undefined)) content = null;
+  else if (!access) {
+    content = (
+      <div className="forum-card forum-empty">
+        The community forum is coming soon. 💛
+      </div>
+    );
+  } else if (!profile) {
+    content = <Join onJoined={setProfile} />;
+  } else if (view.name === "post") {
+    content = <PostView id={view.id} profile={profile} mod={mod} />;
+  } else if (view.name === "new") {
+    content = <NewPost topic={view.topic} profile={profile} />;
+  } else if (view.name === "mod" && mod) {
+    content = <ModView />;
+  } else if (view.name === "topic") {
+    const info = TOPICS.find((t) => t.id === view.topic)!;
+    content = (
+      <>
+        <button type="button" className="forum-back" onClick={() => go("")}>← Forum</button>
+        <p className="eyebrow">{info.emoji} Topic</p>
+        <h1>{info.title}</h1>
+        <p className="intro">{info.blurb}</p>
+        {!profile.banned && (
+          <button type="button" className="forum-btn forum-btn--full" style={{ marginBottom: 16 }} onClick={() => go(`/new/${view.topic}`)}>
+            + New post
+          </button>
+        )}
+        <PostList posts={posts} names={names} />
+      </>
+    );
+  } else {
+    const topics = TOPICS.filter((t) => t.id !== "partners" || profile.role === "supporter");
+    content = (
+      <>
+        <button type="button" className="forum-back" onClick={onBack}>← Community</button>
+        <p className="eyebrow">Community forum</p>
+        <h1>Talk to people who get it</h1>
+        <p className="intro">
+          You're here as <strong>{profile.nickname}</strong>. Share how you're doing, ask questions and support each other.
+        </p>
+        {mod && (
+          <button type="button" className="forum-btn forum-btn--ghost forum-btn--full" style={{ marginBottom: 14 }} onClick={() => go("/mod")}>
+            Moderator: review reports
+          </button>
+        )}
+        <div className="forum-list" style={{ marginBottom: 24 }}>
+          {topics.map((t) => (
+            <button key={t.id} type="button" className="forum-card forum-topic" onClick={() => go(`/t/${t.id}`)}>
+              <span className="forum-topic__emoji" aria-hidden="true">{t.emoji}</span>
+              <span className="forum-topic__text">
+                <strong>{t.title}</strong>
+                <span>{t.blurb}</span>
+              </span>
+              <span className="forum-topic__arrow" aria-hidden="true">›</span>
+            </button>
+          ))}
+        </div>
+        <h2 style={{ margin: "0 4px 10px", fontSize: "1.2rem" }}>Latest conversations</h2>
+        <PostList posts={posts.slice(0, 8)} names={names} />
+        <div style={{ height: 18 }} />
+        <SupportCard />
+      </>
+    );
+  }
+
+  return (
+    <section className="forum" aria-label="Community forum">
+      <style>{STYLES}</style>
+      {DEMO && <p className="forum-hidden" style={{ marginTop: 0, marginBottom: 12 }}>Preview: sample posts, nothing is shared.</p>}
+      {content}
+    </section>
+  );
+}
