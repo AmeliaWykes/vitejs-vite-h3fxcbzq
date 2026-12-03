@@ -24,6 +24,8 @@ import WelcomeTour from "./components/WelcomeTour";
 import { ConfirmHost } from "./components/ConfirmSheet";
 import TwoWeekWait from "./components/TwoWeekWait";
 import ProcedureDayCard from "./components/ProcedureDayCard";
+import PartnerJobs from "./components/PartnerJobs";
+import { AppLockGate } from "./components/AppLock";
 import { countForNextAppointment, useQuestions } from "./components/ClinicQuestions";
 import { currentWait } from "./lib/treatmentDates";
 
@@ -73,8 +75,10 @@ const RecipesPage = lazyPage(loadRecipesPage);
 const loadForumPage = () => import("./components/ForumPage");
 const loadTreatmentSummary = () => import("./components/TreatmentSummary");
 const TreatmentSummary = lazyPage(loadTreatmentSummary);
+const loadTimeOffPlanner = () => import("./components/TimeOffPlanner");
+const TimeOffPlanner = lazyPage(loadTimeOffPlanner);
 const ForumPage = lazyPage(loadForumPage);
-const ALL_PAGE_LOADERS = [loadMedicationTracker, loadCalendarPage, loadAppointmentTracker, loadCommunityPage, loadIvfGuidePage, loadEmbryoBank, loadResults, loadExpenses, loadArticlePage, loadRecipesPage, loadForumPage, loadTreatmentSummary];
+const ALL_PAGE_LOADERS = [loadMedicationTracker, loadCalendarPage, loadAppointmentTracker, loadCommunityPage, loadIvfGuidePage, loadEmbryoBank, loadResults, loadExpenses, loadArticlePage, loadRecipesPage, loadForumPage, loadTreatmentSummary, loadTimeOffPlanner];
 
 /** Once the app is up and idle, quietly fetch the other pages so they open instantly later. */
 function preloadPagesWhenIdle() {
@@ -110,6 +114,7 @@ type Page =
   | "account"
   | "notifications"
   | "summary"
+  | "time-off"
   | "forum";
 
   const activePages: Page[] = [
@@ -129,6 +134,7 @@ type Page =
     "account",
     "notifications",
     "summary",
+    "time-off",
     "forum",
   ];
   
@@ -323,6 +329,7 @@ function isPage(value: string): value is Page {
     "account",
     "notifications",
     "summary",
+    "time-off",
     "forum",
   ].includes(value);
 }
@@ -2005,6 +2012,7 @@ export default function App() {
         </div>
       )}
       <ConfirmHost />
+      <AppLockGate />
       {showTour && (
         <WelcomeTour
           name={sync.myName}
@@ -2190,6 +2198,15 @@ export default function App() {
           {!partnerView && <HomeMoodCheckin />}
           <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
         </div>
+        <div style={{ marginTop: 14 }}>
+          <PartnerJobs
+            forPartner={partnerView}
+            title={partnerView ? "Your jobs" : (() => {
+              const p = sync.partners.find((l) => l.status === "accepted");
+              return p?.name ? `${p.name}'s jobs` : "Partner's jobs";
+            })()}
+          />
+        </div>
       </section>
 
       <aside className="support-note">
@@ -2263,7 +2280,7 @@ export default function App() {
                       </span>
                       <span className="about-tile-text">
                         <strong>Account</strong>
-                        <span>Night mode</span>
+                        <span>Lock, night mode</span>
                       </span>
                     </button>
                   </div>
@@ -2654,6 +2671,8 @@ export default function App() {
 {currentPage === "account" && <AccountPage />}
 
 {currentPage === "summary" && <TreatmentSummary canEditNotes={!partnerView} />}
+
+{currentPage === "time-off" && <TimeOffPlanner onBack={() => navigate("appointments")} />}
 
 {currentPage === "notifications" && <NotificationsPage onSetUpAccount={() => navigate("sharing")} />}
 

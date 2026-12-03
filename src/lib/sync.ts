@@ -76,6 +76,7 @@ export function keySection(key: string): SectionId | "notes" | "private" {
       return "recipes";
     case "ivf-partner-note":
     case "ivf-partner-note-date":
+    case "ivf-partner-jobs":
       return "notes";
     default:
       return "private";

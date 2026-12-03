@@ -17,6 +17,7 @@ export type Page =
   | "account"
   | "notifications"
   | "summary"
+  | "time-off"
   | "forum";
 
 interface BottomNavProps {

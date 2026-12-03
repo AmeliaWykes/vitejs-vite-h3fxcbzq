@@ -4,6 +4,7 @@ import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import { askConfirm, tell } from "./ConfirmSheet";
 import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
 import { useThemeChoice, type ThemeChoice } from "../lib/theme";
+import { AppLockCard } from "./AppLock";
 import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
@@ -801,6 +802,7 @@ export function AccountPage() {
       </header>
       {DEMO ? <div className="share-card"><p className="share-note" style={{ marginTop: 0 }}>This isn't available in the preview. It works in your real app.</p></div> : <AccountCard />}
       <NightModeCard />
+      <AppLockCard />
       <div className="share-card">
         <h2>Password</h2>
         <p style={{ marginBottom: 14 }}>Change the password you use to log in.</p>

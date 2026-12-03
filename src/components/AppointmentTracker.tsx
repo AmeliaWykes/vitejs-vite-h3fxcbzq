@@ -924,6 +924,16 @@ export default function AppointmentTracker({
           line-height: 1.55;
         }
 
+        .appointments__time-off-link {
+          display: inline-block;
+          margin-top: 10px;
+          padding: 6px 0;
+          color: #5f6447;
+          font-size: 0.92rem;
+          font-weight: 700;
+          text-decoration: none;
+        }
+
         .appointments__add-button {
           flex: 0 0 auto;
           border: 0;
@@ -1480,6 +1490,9 @@ export default function AppointmentTracker({
               Keep your upcoming visits, results, notes, and clinic
               documents together.
             </p>
+            <a href="#time-off" className="appointments__time-off-link">
+              Ask for time off work →
+            </a>
           </div>
 
           <button
