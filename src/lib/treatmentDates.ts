@@ -88,7 +88,8 @@ export function nextProcedure(today = todayKey()): (Appointment & { kind: Proced
  * The two-week wait we're in right now, if any: the most recent transfer (from appointments
  * or the countdown date) and the test date (saved test date, or an hCG blood test after it).
  */
-export function currentWait(today = todayKey()): { transfer: string; test: string | null } | null {
+/** The most recent transfer (within `withinDays`) and its test date, whether or not test day has passed. */
+export function lastWait(today = todayKey(), withinDays = 60): { transfer: string; test: string | null } | null {
   const transfers = readAppointments()
     .filter((a) => isKey(a.date) && TRANSFER_MATCH.test(a.type) && a.date <= today)
     .map((a) => a.date);
@@ -96,7 +97,7 @@ export function currentWait(today = todayKey()): { transfer: string; test: strin
   if (kd && /transfer/i.test(kd.label) && kd.date <= today) transfers.push(kd.date);
   if (!transfers.length) return null;
   const transfer = transfers.sort().pop()!;
-  if (daysBetween(transfer, today) > 21) return null;
+  if (daysBetween(transfer, today) > withinDays) return null;
 
   let test = readTestDate();
   if (!test || test <= transfer) {
@@ -106,7 +107,13 @@ export function currentWait(today = todayKey()): { transfer: string; test: strin
       .sort()[0];
     test = hcg ?? null;
   }
-  if (test && test < today) return null;
-  if (!test && daysBetween(transfer, today) > 14) return null;
   return { transfer, test };
+}
+
+export function currentWait(today = todayKey()): { transfer: string; test: string | null } | null {
+  const wait = lastWait(today, 21);
+  if (!wait) return null;
+  if (wait.test && wait.test < today) return null;
+  if (!wait.test && daysBetween(wait.transfer, today) > 14) return null;
+  return wait;
 }

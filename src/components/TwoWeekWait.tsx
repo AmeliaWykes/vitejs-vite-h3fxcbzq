@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { DateField } from "./Pickers";
+import TestDayResult from "./TestDayResult";
 import { addDays, currentWait, daysBetween, niceDate, parseKey, todayKey } from "../lib/treatmentDates";
 
 /** What may be happening, day by day after a day-5 (blastocyst) transfer. */
@@ -113,10 +114,13 @@ export default function TwoWeekWait({ partnerView = false }: { partnerView?: boo
       )}
 
       {isTestDay ? (
-        <p style={{ ...p, marginTop: 14 }}>
-          Whatever today brings, you've done something incredibly brave to get here. Follow your clinic's instructions for testing, and be gentle with
-          {partnerView ? " each other" : " yourself"}. 🤍
-        </p>
+        <>
+          <p style={{ ...p, marginTop: 14 }}>
+            Whatever today brings, you've done something incredibly brave to get here. Follow your clinic's instructions for testing, and be gentle with
+            {partnerView ? " each other" : " yourself"}. 🤍
+          </p>
+          <TestDayResult inWait partnerView={partnerView} />
+        </>
       ) : (
         <>
           <div style={{ marginTop: 16 }}>

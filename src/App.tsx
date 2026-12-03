@@ -25,6 +25,9 @@ import { ConfirmHost } from "./components/ConfirmSheet";
 import TwoWeekWait from "./components/TwoWeekWait";
 import ProcedureDayCard from "./components/ProcedureDayCard";
 import PartnerJobs from "./components/PartnerJobs";
+import ClinicContacts from "./components/ClinicContacts";
+import TriggerCountdown from "./components/TriggerCountdown";
+import TestDayResult from "./components/TestDayResult";
 import { AppLockGate } from "./components/AppLock";
 import { countForNextAppointment, useQuestions } from "./components/ClinicQuestions";
 import { currentWait } from "./lib/treatmentDates";
@@ -2079,6 +2082,10 @@ export default function App() {
         </button>
       )}
 
+      {show("countdown") && <TestDayResult partnerView={partnerView} />}
+
+      {show("medication") && <TriggerCountdown soon partnerView={partnerView} />}
+
       {show("countdown") && (currentWait() ? <TwoWeekWait partnerView={partnerView} /> : <HomeKeyDate banner />)}
 
       {show("appointments") && <ProcedureDayCard soon />}
@@ -2201,6 +2208,9 @@ export default function App() {
         <div className="home-support-grid">
           {!partnerView && <HomeMoodCheckin />}
           <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
+        </div>
+        <div style={{ marginTop: 14 }}>
+          <ClinicContacts />
         </div>
         <div style={{ marginTop: 14 }}>
           <PartnerJobs
@@ -2623,7 +2633,14 @@ export default function App() {
           <section className="medication-page" aria-label="Medication">
             {show("medication") ? (
               <MedicationTracker
-                reminderSlot={<ReminderStatusLine onOpen={() => navigate("notifications")} />}
+                reminderSlot={
+                  <>
+                    <div style={{ marginBottom: 14 }}>
+                      <TriggerCountdown partnerView={partnerView} />
+                    </div>
+                    <ReminderStatusLine onOpen={() => navigate("notifications")} />
+                  </>
+                }
                 onOpenInjectionTips={() => navigate("injection-tips")}
                 onLogSideEffects={() => {
                   setCalendarSelectedDateKey(localDateKey());

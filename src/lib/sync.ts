@@ -55,9 +55,11 @@ export function keySection(key: string): SectionId | "notes" | "private" {
     case "ivf-medications":
     case "ivf-dose-history":
     case "ivf-injection-sites":
+    case "ivf-trigger":
       return "medication";
     case "ivf-key-date":
     case "ivf-test-date":
+    case "ivf-test-result":
       return "countdown";
     case "ivf-cycle-logs":
     case "ivf-period-ranges":
@@ -79,6 +81,7 @@ export function keySection(key: string): SectionId | "notes" | "private" {
     case "ivf-partner-note":
     case "ivf-partner-note-date":
     case "ivf-partner-jobs":
+    case "ivf-clinic-contacts":
       return "notes";
     default:
       return "private";

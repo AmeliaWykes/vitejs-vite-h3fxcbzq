@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     db
       .from("user_data")
       .select("owner_id,key,data")
-      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments"]),
+      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments", "ivf-trigger"]),
     db.from("partner_links").select("owner_id,partner_id").eq("status", "accepted"),
     db.from("share_settings").select("owner_id,sections"),
     db.from("profiles").select("id,display_name"),
@@ -177,6 +177,43 @@ Deno.serve(async (req) => {
           tag: `${dose.occurrenceKey}|${kind}`,
           at,
           build: (forPartner, ownerName) => message(dose, kind, forPartner, ownerName),
+        });
+      }
+    }
+
+    // ----- Trigger injection: 1 hour and 15 minutes before, and a nudge 20 minutes after if not marked done -----
+    const trig = data["ivf-trigger"] as { date?: unknown; time?: unknown; medicine?: unknown; takenAt?: unknown } | null | undefined;
+    if (
+      trig &&
+      typeof trig.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(trig.date) &&
+      typeof trig.time === "string" && /^\d{1,2}:\d{2}/.test(trig.time) &&
+      !trig.takenAt
+    ) {
+      const time = trig.time.slice(0, 5).padStart(5, "0");
+      const trigAt = zonedInstant(trig.date, time, "Europe/London").getTime();
+      const name = hideNames || typeof trig.medicine !== "string" || !trig.medicine.trim() ? "trigger injection" : `${trig.medicine.trim()} trigger`;
+      const t = formatTime(time);
+      const events: ["hour" | "quarter" | "late", number][] = [["hour", trigAt - 60 * 60_000], ["quarter", trigAt - 15 * 60_000], ["late", trigAt + 20 * 60_000]];
+      for (const [kind, at] of events) {
+        if (!inWindow(at)) continue;
+        outgoing.push({
+          id: `${ownerId}|trigger|${trig.date}|${time}|${kind}`,
+          ownerId,
+          recipients: [ownerId, ...medPartners],
+          url: "#/home",
+          tag: `trigger|${kind}`,
+          at,
+          build: (forPartner, ownerName) => {
+            if (kind === "late") {
+              return forPartner
+                ? { title: `Check in with ${ownerName}`, body: `Their ${name} (${t}) isn't marked as done yet.` }
+                : { title: "Did you have your trigger?", body: `It was due at ${t}. Tap Done in the app, or call your clinic if something went wrong.` };
+            }
+            const when = kind === "hour" ? "in 1 hour" : "in 15 minutes";
+            return forPartner
+              ? { title: `${ownerName}'s trigger ${when}`, body: `${name[0].toUpperCase()}${name.slice(1)} at ${t} exactly.` }
+              : { title: `Trigger injection ${when}`, body: `${name[0].toUpperCase()}${name.slice(1)} at ${t} exactly. Get everything ready.` };
+          },
         });
       }
     }
