@@ -24,7 +24,7 @@ import WelcomeTour from "./components/WelcomeTour";
 import { ConfirmHost } from "./components/ConfirmSheet";
 import TwoWeekWait from "./components/TwoWeekWait";
 import ProcedureDayCard from "./components/ProcedureDayCard";
-import { useQuestions } from "./components/ClinicQuestions";
+import { countForNextAppointment, useQuestions } from "./components/ClinicQuestions";
 import { currentWait } from "./lib/treatmentDates";
 
 /**
@@ -889,7 +889,7 @@ export default function App() {
   );
   const show = (section: Parameters<typeof canSee>[0]) => canSee(section, sync);
   const [clinicQuestions] = useQuestions();
-  const openQuestionCount = clinicQuestions.filter((q) => !q.askedOn).length;
+  const openQuestionCount = countForNextAppointment(clinicQuestions);
 
   // Welcome tour: once, for a brand new account with nothing set up yet.
   // Remembered on the account (not the phone), so it shows once per person.

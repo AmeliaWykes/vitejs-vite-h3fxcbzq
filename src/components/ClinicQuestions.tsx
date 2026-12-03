@@ -1,7 +1,12 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { askConfirm, showMessage } from "./ConfirmSheet";
-import { readAppointments } from "./HomeAppointmentSummary";
-import { niceDate, niceTime, todayKey, upcomingAppointments } from "../lib/treatmentDates";
+import { useEffect, useState, type CSSProperties } from "react";
+import { askConfirm } from "./ConfirmSheet";
+import { todayKey, upcomingAppointments } from "../lib/treatmentDates";
+
+/**
+ * Questions for the clinic, kept under each appointment.
+ * Before the appointment you tick the ones you want to ask (or add your own);
+ * on the day and afterwards you open it again and add the answers.
+ */
 
 export const QUESTIONS_KEY = "ivf-clinic-questions";
 const CHANGED = "ivf-clinic-questions-updated";
@@ -10,11 +15,13 @@ export interface ClinicQuestion {
   id: string;
   text: string;
   answer: string;
-  /** Date it was asked (YYYY-MM-DD), or null while still to ask. */
+  /** Older versions only: when it was ticked off as asked. */
   askedOn: string | null;
-  /** The appointment it was asked at, if we could tell. */
+  /** The appointment it's for. null = not linked yet (treated as the next appointment). */
   appointmentId: string | null;
   createdAt: string;
+  /** True for questions picked from the suggestions. */
+  suggested?: boolean;
 }
 
 export function readQuestions(): ClinicQuestion[] {
@@ -50,37 +57,131 @@ export function useQuestions(): [ClinicQuestion[], (next: ClinicQuestion[]) => v
   return [list, (next) => { setList(next); writeQuestions(next); }];
 }
 
+/** Questions belonging to an appointment. Unlinked ones go with the next upcoming appointment. */
+export function questionsFor(list: ClinicQuestion[], appointmentId: string, nextId: string | null) {
+  return list.filter((q) => q.appointmentId === appointmentId || (!q.appointmentId && appointmentId === nextId));
+}
+
+/** How many questions are waiting for the next appointment (for the home screen). */
+export function countForNextAppointment(list: ClinicQuestion[]): number {
+  const next = upcomingAppointments(todayKey())[0];
+  return next ? questionsFor(list, next.id, next.id).length : 0;
+}
+
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-const IDEAS = [
-  "How many follicles are growing, and what size are they?",
-  "When should I take my trigger injection?",
-  "What should I do if I miss or mix up a dose?",
-  "How many embryos would you suggest transferring?",
-  "What grade is our embryo, and what does that mean?",
-  "How many embryos might we be able to freeze?",
-  "Should I keep taking progesterone, and until when?",
-  "Is there anything I should avoid until test day?",
-  "Who do I call out of hours if I'm worried?",
-  "What happens next if this round doesn't work?",
-];
+const ALWAYS = ["What happens next, and when?", "Who do I call out of hours if I'm worried?"];
+
+/** Suggested questions for each kind of appointment. */
+export function suggestionsFor(type: string): string[] {
+  const t = type.toLowerCase();
+  let list: string[];
+  if (/consult/.test(t)) {
+    list = [
+      "What do you think is making it hard for us to conceive?",
+      "Which treatment plan do you recommend, and why?",
+      "What are our chances with this plan?",
+      "What will it cost overall, and what's included?",
+      "Are there any tests we should have first?",
+      "Is there anything we should change: diet, supplements, alcohol, exercise?",
+    ];
+  } else if (/egg collection|oocyte|retrieval/.test(t)) {
+    list = [
+      "How many eggs were collected, and how many were mature?",
+      "When will we hear how many have fertilised?",
+      "Will you use IVF or ICSI?",
+      "What pain relief can I take afterwards?",
+      "When do I start progesterone, and how?",
+      "What signs of OHSS should I look out for?",
+    ];
+  } else if (/transfer|\bfet\b/.test(t)) {
+    list = [
+      "What grade is our embryo, and what does that mean?",
+      "How many embryos are you transferring?",
+      "Can we have a photo of our embryo?",
+      "How many embryos will we have left frozen?",
+      "Which medication do I keep taking, and until when?",
+      "When is my test day?",
+      "Is there anything I should avoid until test day?",
+    ];
+  } else if (/hcg|pregnancy test|beta/.test(t)) {
+    list = [
+      "What does my hCG level mean?",
+      "When is my next blood test or scan?",
+      "Should I keep taking all my medication?",
+      "What should I do if I have bleeding or pain?",
+    ];
+  } else if (/scan|ultrasound|sonogram/.test(t)) {
+    list = [
+      "How many follicles are growing, and what size are they?",
+      "How thick is my lining, and is that on track?",
+      "Do any of my doses need changing?",
+      "When is my next scan?",
+      "When do you think egg collection or transfer might be?",
+    ];
+  } else if (/blood|screening|labs/.test(t)) {
+    list = [
+      "What is this test checking for?",
+      "When and how will I get the results?",
+      "Could the results change my treatment plan?",
+    ];
+  } else if (/follow/.test(t)) {
+    list = [
+      "What do you think happened this cycle?",
+      "Would you change anything next time?",
+      "How long should we wait before trying again?",
+      "What are our options from here?",
+    ];
+  } else if (/semen|sperm|ssr/.test(t)) {
+    list = [
+      "What do the results show?",
+      "Is there anything that could improve them?",
+      "Will this change how our eggs are fertilised (IVF or ICSI)?",
+    ];
+  } else {
+    list = ["Do I need to change any of my medication?", "When is my next appointment?"];
+  }
+  return [...list, ...ALWAYS];
+}
 
 const S = {
-  card: {
-    borderRadius: 24,
-    background: "#fffdf9",
-    border: "1px solid rgba(125,129,93,0.16)",
-    padding: 18,
-    boxShadow: "0 10px 24px -22px rgba(51,41,31,0.5)",
+  toggle: {
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    width: "100%",
+    boxSizing: "border-box",
+    minHeight: 48,
+    marginTop: 12,
+    padding: "10px 14px",
+    border: "1px solid rgba(125,129,93,0.2)",
+    borderRadius: 16,
+    background: "#f7f3ea",
+    color: "#33291f",
+    font: "inherit",
+    fontSize: 15,
+    fontWeight: 700,
+    textAlign: "left",
+    cursor: "pointer",
   } as CSSProperties,
-  title: { margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.3rem", color: "#33291f" } as CSSProperties,
-  sub: { margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6f6457" } as CSSProperties,
+  count: {
+    minWidth: 24,
+    padding: "2px 8px",
+    borderRadius: 999,
+    background: "#eef0e3",
+    color: "#5f6447",
+    fontSize: 13,
+    fontWeight: 800,
+    textAlign: "center",
+  } as CSSProperties,
+  panel: { marginTop: 8, padding: 14, borderRadius: 18, background: "#fbf8f2", border: "1px solid rgba(125,129,93,0.16)" } as CSSProperties,
+  hint: { margin: "0 0 10px", fontSize: 14, lineHeight: 1.5, color: "#6f6457" } as CSSProperties,
   input: {
     flex: 1,
     minWidth: 0,
     boxSizing: "border-box",
-    padding: "12px 14px",
+    padding: "11px 13px",
     borderRadius: 14,
     border: "1px solid rgba(125,129,93,0.3)",
     background: "#fffdf9",
@@ -88,9 +189,9 @@ const S = {
     fontSize: 16,
     color: "#33291f",
   } as CSSProperties,
-  primary: {
-    minHeight: 46,
-    padding: "0 18px",
+  add: {
+    minHeight: 44,
+    padding: "0 16px",
     border: "none",
     borderRadius: 999,
     background: "#6c7150",
@@ -101,227 +202,172 @@ const S = {
     cursor: "pointer",
   } as CSSProperties,
   link: { border: "none", background: "none", padding: "8px 0", font: "inherit", fontSize: 14, fontWeight: 700, color: "#5f6447", cursor: "pointer" } as CSSProperties,
-  chip: {
-    border: "1px solid rgba(125,129,93,0.25)",
-    borderRadius: 14,
-    padding: "9px 12px",
-    background: "#f7f3ea",
-    color: "#4a3f33",
-    font: "inherit",
-    fontSize: 14,
-    lineHeight: 1.35,
-    textAlign: "left",
-    cursor: "pointer",
-  } as CSSProperties,
+  row: { display: "flex", gap: 10, alignItems: "flex-start", width: "100%", padding: "8px 2px", border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" } as CSSProperties,
 };
 
-/** "Questions for my clinic": a running list that goes with you to your next appointment. */
-export default function ClinicQuestions({ readOnly = false }: { readOnly?: boolean }) {
+function Tick({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        flex: "0 0 auto",
+        width: 22,
+        height: 22,
+        marginTop: 1,
+        borderRadius: 7,
+        border: on ? "none" : "2px solid #a9b08a",
+        background: on ? "#6c7150" : "#fffdf9",
+        color: "#fffdf9",
+        display: "grid",
+        placeItems: "center",
+        fontSize: 14,
+        fontWeight: 800,
+      }}
+    >
+      {on ? "✓" : ""}
+    </span>
+  );
+}
+
+/** The questions section inside one appointment card. */
+export function AppointmentQuestions({ appointmentId, type, date }: { appointmentId: string; type: string; date: string }) {
   const [list, save] = useQuestions();
+  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
-  const [showIdeas, setShowIdeas] = useState(false);
-  const [showAsked, setShowAsked] = useState(false);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [editText, setEditText] = useState("");
-  const [editAnswer, setEditAnswer] = useState("");
-
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [choosing, setChoosing] = useState(false);
   const today = todayKey();
-  const next = useMemo(() => upcomingAppointments(today)[0] ?? null, [today, list]);
-  const open = list.filter((q) => !q.askedOn);
-  const asked = list.filter((q) => q.askedOn).sort((a, b) => (b.askedOn! + b.createdAt).localeCompare(a.askedOn! + a.createdAt));
-  const ideas = IDEAS.filter((idea) => !list.some((q) => q.text === idea));
+  const nextId = upcomingAppointments(today)[0]?.id ?? null;
+  const mine = questionsFor(list, appointmentId, nextId);
+  const answerTime = date <= today;
+  const picking = !answerTime || choosing;
 
-  const add = (text: string) => {
+  const suggestions = suggestionsFor(type);
+  const own = mine.filter((q) => !suggestions.includes(q.text));
+  const answered = mine.filter((q) => q.answer.trim()).length;
+
+  const add = (text: string, suggested = false) => {
     const t = text.trim();
-    if (!t) return;
-    save([...list, { id: newId(), text: t, answer: "", askedOn: null, appointmentId: null, createdAt: new Date().toISOString() }]);
-    setDraft("");
+    if (!t || mine.some((q) => q.text === t)) return;
+    save([
+      ...readQuestions(),
+      { id: newId(), text: t, answer: "", askedOn: null, appointmentId, createdAt: new Date().toISOString(), suggested },
+    ]);
   };
 
-  const toggleAsked = (q: ClinicQuestion) => {
-    if (q.askedOn) {
-      save(list.map((x) => (x.id === q.id ? { ...x, askedOn: null, appointmentId: null } : x)));
-      return;
+  const removeQ = async (q: ClinicQuestion) => {
+    if (q.answer.trim()) {
+      const ok = await askConfirm({ title: "Remove this question?", body: "Its answer will be removed too.", yes: "Remove", danger: true });
+      if (!ok) return;
     }
-    // Link it to today's appointment, if there is one.
-    const at = readAppointments().find((a) => a.date === today) ?? null;
-    save(list.map((x) => (x.id === q.id ? { ...x, askedOn: today, appointmentId: at?.id ?? null } : x)));
-    showMessage("Ticked off. You can add the answer whenever you like.");
+    save(readQuestions().filter((x) => x.id !== q.id));
   };
 
-  const startEdit = (q: ClinicQuestion) => {
-    setEditing(q.id);
-    setEditText(q.text);
-    setEditAnswer(q.answer || "");
+  const toggleSuggestion = (text: string) => {
+    const existing = mine.find((q) => q.text === text);
+    if (existing) void removeQ(existing);
+    else add(text, true);
   };
 
-  const saveEdit = () => {
-    const t = editText.trim();
-    if (!t || !editing) return;
-    save(list.map((x) => (x.id === editing ? { ...x, text: t, answer: editAnswer.trim() } : x)));
-    setEditing(null);
+  const saveAnswer = (q: ClinicQuestion) => {
+    const value = answers[q.id];
+    if (value === undefined || value.trim() === q.answer) return;
+    save(readQuestions().map((x) => (x.id === q.id ? { ...x, answer: value.trim(), appointmentId } : x)));
   };
 
-  const remove = async (q: ClinicQuestion) => {
-    const ok = await askConfirm({ title: "Remove this question?", body: q.text, yes: "Remove", danger: true });
-    if (ok) {
-      save(list.filter((x) => x.id !== q.id));
-      setEditing(null);
-    }
-  };
-
-  const apptName = (id: string | null) => {
-    if (!id) return "";
-    const a = readAppointments().find((x) => x.id === id);
-    return a ? a.type : "";
-  };
-
-  const item = (q: ClinicQuestion) => {
-    const isAsked = !!q.askedOn;
-    if (editing === q.id) {
-      return (
-        <li key={q.id} style={{ borderRadius: 16, background: "#f7f3ea", padding: 12, display: "grid", gap: 10 }}>
-          <label style={{ fontSize: 13, fontWeight: 700, color: "#6f6457" }}>
-            Question
-            <textarea value={editText} onChange={(e) => setEditText(e.target.value)} rows={2} style={{ ...S.input, display: "block", width: "100%", marginTop: 6, resize: "vertical" }} />
-          </label>
-          <label style={{ fontSize: 13, fontWeight: 700, color: "#6f6457" }}>
-            Answer <span style={{ fontWeight: 500 }}>(add or change it any time)</span>
-            <textarea
-              value={editAnswer}
-              onChange={(e) => setEditAnswer(e.target.value)}
-              rows={3}
-              placeholder="What did they say?"
-              style={{ ...S.input, display: "block", width: "100%", marginTop: 6, resize: "vertical" }}
-            />
-          </label>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <button type="button" style={S.primary} onClick={saveEdit} disabled={!editText.trim()}>Save</button>
-            <button type="button" style={S.link} onClick={() => setEditing(null)}>Cancel</button>
-            <button type="button" style={{ ...S.link, marginLeft: "auto", color: "#a65d68" }} onClick={() => void remove(q)}>Remove</button>
-          </div>
-        </li>
-      );
-    }
-    return (
-      <li key={q.id} style={{ borderRadius: 16, background: isAsked ? "#fffdf9" : "#f7f3ea", border: isAsked ? "1px solid rgba(125,129,93,0.16)" : "1px solid transparent", padding: "10px 12px" }}>
-        <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={isAsked}
-            aria-label={`Asked: ${q.text}`}
-            disabled={readOnly}
-            onClick={() => toggleAsked(q)}
-            style={{
-              flex: "0 0 auto",
-              width: 26,
-              height: 26,
-              marginTop: 1,
-              borderRadius: 999,
-              border: isAsked ? "none" : "2px solid #8f9b5d",
-              background: isAsked ? "#6c7150" : "#fffdf9",
-              color: "#fffdf9",
-              fontSize: 14,
-              fontWeight: 800,
-              display: "grid",
-              placeItems: "center",
-              cursor: readOnly ? "default" : "pointer",
-            }}
-          >
-            {isAsked ? "✓" : ""}
-          </button>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            {isAsked && (
-              <p style={{ margin: "0 0 2px", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", color: "#6c7150" }}>
-                Asked {niceDate(q.askedOn!)}{apptName(q.appointmentId) ? ` · ${apptName(q.appointmentId)}` : ""}
-              </p>
-            )}
-            <p style={{ margin: isAsked ? 0 : "3px 0 0", fontSize: 15, lineHeight: 1.45, color: "#33291f", fontWeight: isAsked ? 600 : 400 }}>{q.text}</p>
-            {q.answer && (
-              <p style={{ margin: "6px 0 0", padding: "8px 10px", borderRadius: 12, background: "#eef0e3", fontSize: 14, lineHeight: 1.5, color: "#4a3f33", whiteSpace: "pre-line" }}>
-                {q.answer}
-              </p>
-            )}
-            {!readOnly && (
-              <button type="button" style={{ ...S.link, padding: "6px 0 0", fontSize: 13 }} onClick={() => startEdit(q)}>
-                {q.answer ? "Edit" : "Add answer"}
-              </button>
-            )}
-          </div>
-        </div>
-      </li>
-    );
-  };
+  const summary = answerTime
+    ? mine.length
+      ? `${answered} of ${mine.length} answered`
+      : "None added"
+    : mine.length
+      ? `${mine.length} to ask`
+      : "Tap to choose some";
 
   return (
-    <section style={S.card} aria-labelledby="clinic-questions-title">
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-        <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 14, background: "#eef0e3", display: "grid", placeItems: "center", flex: "0 0 auto" }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6c7150" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" />
-            <path d="M10 9.4a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4M12 14.4v.1" />
-          </svg>
+    <div>
+      <button type="button" style={S.toggle} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span aria-hidden="true">💬</span>
+        <span style={{ flex: 1 }}>
+          {answerTime ? "Questions and answers" : "Questions to ask"}
+          <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#6f6457" }}>{summary}</span>
         </span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 id="clinic-questions-title" style={S.title}>Questions for my clinic</h2>
-          <p style={S.sub}>
-            {next
-              ? <>For your next appointment: <strong style={{ color: "#4a3f33" }}>{next.type}</strong>, {niceDate(next.date)}{next.time ? ` at ${niceTime(next.time)}` : ""}</>
-              : "Jot them down as they come to you, so nothing gets forgotten on the day."}
-          </p>
+        {mine.length > 0 && <span style={S.count}>{mine.length}</span>}
+        <span aria-hidden="true" style={{ color: "#776a5a", fontSize: 20, transform: open ? "rotate(90deg)" : "none", transition: "transform .15s" }}>›</span>
+      </button>
+
+      {open && (
+        <div style={S.panel}>
+          {picking ? (
+            <>
+              <p style={S.hint}>Tick the questions you'd like to ask, or add your own.</p>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
+                {own.map((q) => (
+                  <li key={q.id}>
+                    <button type="button" role="checkbox" aria-checked={true} onClick={() => void removeQ(q)} style={S.row}>
+                      <Tick on />
+                      <span style={{ fontSize: 15, lineHeight: 1.45, color: "#33291f" }}>{q.text}</span>
+                    </button>
+                  </li>
+                ))}
+                {suggestions.map((text) => {
+                  const on = mine.some((q) => q.text === text);
+                  return (
+                    <li key={text}>
+                      <button type="button" role="checkbox" aria-checked={on} onClick={() => toggleSuggestion(text)} style={S.row}>
+                        <Tick on={on} />
+                        <span style={{ fontSize: 15, lineHeight: 1.45, color: on ? "#33291f" : "#4a3f33" }}>{text}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <form
+                onSubmit={(e) => { e.preventDefault(); add(draft); setDraft(""); }}
+                style={{ display: "flex", gap: 8, marginTop: 10 }}
+              >
+                <input
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Add your own question…"
+                  aria-label={`Add your own question for ${type}`}
+                  enterKeyHint="done"
+                  style={S.input}
+                />
+                <button type="submit" style={S.add} disabled={!draft.trim()}>Add</button>
+              </form>
+              {answerTime && (
+                <button type="button" style={S.link} onClick={() => setChoosing(false)}>
+                  Done, back to answers
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <p style={S.hint}>
+                {mine.length ? "Add what they said, whenever you're ready. It saves as you go." : "You didn't add any questions for this one."}
+              </p>
+              <div style={{ display: "grid", gap: 14 }}>
+                {mine.map((q) => (
+                  <label key={q.id} style={{ display: "block" }}>
+                    <span style={{ display: "block", fontSize: 15, lineHeight: 1.45, fontWeight: 700, color: "#33291f" }}>{q.text}</span>
+                    <textarea
+                      value={answers[q.id] ?? q.answer}
+                      onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                      onBlur={() => saveAnswer(q)}
+                      rows={2}
+                      placeholder="What did they say?"
+                      style={{ ...S.input, display: "block", width: "100%", marginTop: 6, resize: "vertical" }}
+                    />
+                  </label>
+                ))}
+              </div>
+              <button type="button" style={S.link} onClick={() => setChoosing(true)}>
+                {mine.length ? "Add or change questions" : "Add questions"}
+              </button>
+            </>
+          )}
         </div>
-      </div>
-
-      {open.length > 0 && (
-        <ul style={{ listStyle: "none", margin: "16px 0 0", padding: 0, display: "grid", gap: 8 }}>
-          {open.map(item)}
-        </ul>
       )}
-
-      {!readOnly && (
-        <form onSubmit={(e) => { e.preventDefault(); add(draft); }} style={{ display: "flex", gap: 8, marginTop: 14 }}>
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Add a question…"
-            aria-label="Add a question for your clinic"
-            enterKeyHint="done"
-            style={S.input}
-          />
-          <button type="submit" style={S.primary} disabled={!draft.trim()}>Add</button>
-        </form>
-      )}
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0 18px", marginTop: 6 }}>
-        {!readOnly && ideas.length > 0 && (
-          <button type="button" style={S.link} aria-expanded={showIdeas} onClick={() => setShowIdeas((v) => !v)}>
-            {showIdeas ? "Hide ideas" : "Need ideas?"}
-          </button>
-        )}
-        {asked.length > 0 && (
-          <button type="button" style={S.link} aria-expanded={showAsked} onClick={() => setShowAsked((v) => !v)}>
-            {showAsked ? "Hide asked questions" : `Asked (${asked.length})`}
-          </button>
-        )}
-      </div>
-
-      {showIdeas && !readOnly && (
-        <div style={{ display: "grid", gap: 6, marginTop: 4 }}>
-          <p style={{ ...S.sub, margin: "0 0 2px", fontSize: 13 }}>Tap one to add it to your list.</p>
-          {ideas.map((idea) => (
-            <button key={idea} type="button" style={S.chip} onClick={() => add(idea)}>
-              + {idea}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {showAsked && (
-        <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0, display: "grid", gap: 8 }}>
-          {asked.map(item)}
-        </ul>
-      )}
-    </section>
+    </div>
   );
 }

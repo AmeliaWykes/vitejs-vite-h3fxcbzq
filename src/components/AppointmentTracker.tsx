@@ -1,5 +1,6 @@
-import ClinicQuestions from "./ClinicQuestions";
+import { AppointmentQuestions } from "./ClinicQuestions";
 import ProcedureDayCard from "./ProcedureDayCard";
+import { nextProcedure } from "../lib/treatmentDates";
 import { DateField, TimeField } from "./Pickers";
 import { askConfirm } from "./ConfirmSheet";
 import { useEffect, useMemo, useState } from "react";
@@ -850,6 +851,8 @@ export default function AppointmentTracker({
           </div>
         )}
 
+        <AppointmentQuestions appointmentId={appointment.id} type={appointment.type} date={appointment.date} />
+
         <div className="appointments__actions">
           <button
             type="button"
@@ -1488,10 +1491,11 @@ export default function AppointmentTracker({
           </button>
         </header>
 
-        <div style={{ display: "grid", gap: 14, marginBottom: 22 }}>
-          <ProcedureDayCard />
-          <ClinicQuestions />
-        </div>
+        {nextProcedure() && (
+          <div style={{ marginBottom: 22 }}>
+            <ProcedureDayCard />
+          </div>
+        )}
 
         {savedMessage && (
           <p
