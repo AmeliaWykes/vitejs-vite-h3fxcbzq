@@ -150,7 +150,7 @@ const REASON_CATEGORIES: ReasonCategory[] = [
   {
     label: "Ovaries and eggs",
     options: [
-      { label: "PCOS", hint: "polycystic ovary syndrome" },
+      { label: "PMOS (formerly PCOS)", hint: "polyendocrine metabolic ovarian syndrome" },
       { label: "Low ovarian reserve", hint: "DOR" },
       { label: "Premature ovarian insufficiency", hint: "POI" },
       { label: "Ovulation problems" },
@@ -210,7 +210,8 @@ const REASON_CATEGORIES: ReasonCategory[] = [
 
 /** Names used before the list was reorganised, so saved choices carry over. */
 const OLD_REASON_NAMES: Record<string, string> = {
-  "PMOS (Polyendorine Metabolic Ovarian Syndrome)": "PCOS",
+  "PMOS (Polyendorine Metabolic Ovarian Syndrome)": "PMOS (formerly PCOS)",
+  PCOS: "PMOS (formerly PCOS)",
   "POI (Premature Ovarian Insufficiency)": "Premature ovarian insufficiency",
   "DOR (Diminished Ovarian Reserve)": "Low ovarian reserve",
   "Tubal Factor Infertility": "Blocked or damaged tubes",
