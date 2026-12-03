@@ -1,3 +1,4 @@
+import { tell } from './ConfirmSheet';
 import {
   useEffect,
   useMemo,
@@ -2116,7 +2117,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       const message =
         error instanceof Error ? error.message : String(error);
     
-      window.alert(`Unable to save: ${message}`);
+      void tell("That couldn't be saved", message);
       return false;
     }
   }

@@ -1,4 +1,5 @@
 import { DateField } from "./Pickers";
+import { askConfirm } from "./ConfirmSheet";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import "./EmbryoBank.css";
 
@@ -478,13 +479,16 @@ export default function EmbryoBank({
     resetForm();
   };
 
-  const removeEmbryo = (
+  const removeEmbryo = async (
     embryo: Embryo,
     embryoNumber: number,
   ) => {
-    const confirmed = window.confirm(
-      `Remove Embryo ${embryoNumber} from your embryo bank?`,
-    );
+    const confirmed = await askConfirm({
+      title: `Remove Embryo ${embryoNumber}?`,
+      body: "It will be removed from your embryo bank.",
+      yes: "Remove",
+      danger: true,
+    });
 
     if (!confirmed) {
       return;

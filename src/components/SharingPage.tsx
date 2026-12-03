@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { DEMO } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
+import { askConfirm, tell } from "./ConfirmSheet";
 import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
@@ -466,9 +467,11 @@ function JoinCard() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (code.replace(/[^a-z0-9]/gi, "").length < 8) return setError("The code has 8 letters and numbers, like ABCD-2345.");
-    const ok = window.confirm(
-      "Once your partner accepts, this phone will show the information they choose to share with you, instead of anything you've added yourself. Carry on?",
-    );
+    const ok = await askConfirm({
+      title: "Join your partner?",
+      body: "Once your partner accepts, this phone will show the information they choose to share with you, instead of anything you've added yourself.",
+      yes: "Send request",
+    });
     if (!ok) return;
     setBusy(true);
     setError(null);
@@ -522,8 +525,8 @@ function RequestCard({ link }: { link: Link }) {
               className="share-btn share-btn--ghost"
               style={{ flex: 1 }}
               disabled={busy}
-              onClick={() => {
-                if (window.confirm(`Decline ${link.name}'s request?`)) run(() => removeLink(link));
+              onClick={async () => {
+                if (await askConfirm({ title: `Decline ${link.name}'s request?`, yes: "Decline", danger: true })) run(() => removeLink(link));
               }}
             >
               Decline
@@ -556,8 +559,15 @@ function LinkedPartnerCard({ link }: { link: Link }) {
         <button
           type="button"
           className="share-btn share-btn--text"
-          onClick={() => {
-            if (window.confirm(`Stop sharing with ${link.name}? They won't see any of your information.`)) {
+          onClick={async () => {
+            if (
+              await askConfirm({
+                title: `Stop sharing with ${link.name}?`,
+                body: "They won't see any of your information any more.",
+                yes: "Stop sharing",
+                danger: true,
+              })
+            ) {
               void removeLink(link).then(setError);
             }
           }}
@@ -598,9 +608,13 @@ function JoinedCard({ link, onOpenSection }: { link: Link; onOpenSection?: (sect
         <button
           type="button"
           className="share-btn share-btn--text"
-          onClick={() => {
-            const msg = pending ? "Cancel your request?" : `Unlink from ${link.name}? Their information will be removed from this phone.`;
-            if (window.confirm(msg)) void removeLink(link);
+          onClick={async () => {
+            const ok = await askConfirm(
+              pending
+                ? { title: "Cancel your request?", yes: "Cancel request", no: "Keep it", danger: true }
+                : { title: `Unlink from ${link.name}?`, body: "Their information will be removed from this phone.", yes: "Unlink", danger: true },
+            );
+            if (ok) void removeLink(link);
           }}
         >
           {pending ? "Cancel request" : `Unlink from ${link.name}`}
@@ -744,7 +758,7 @@ export function AccountPage() {
             setBusy(true);
             void downloadMyData().then((err) => {
               setBusy(false);
-              if (err) window.alert(err);
+              if (err) void tell("Download didn't work", err);
             });
           }}
         >
@@ -762,12 +776,12 @@ export function AccountPage() {
           className="share-btn share-btn--ghost share-btn--full"
           style={{ color: "#a65d68" }}
           disabled={busy}
-          onClick={() => {
-            if (!window.confirm("Log out on this phone?")) return;
+          onClick={async () => {
+            if (!(await askConfirm({ title: "Log out on this phone?", yes: "Log out" }))) return;
             setBusy(true);
             void logOut().then((err) => {
               setBusy(false);
-              if (err) window.alert(err);
+              if (err) void tell("Not logged out yet", err);
             });
           }}
         >

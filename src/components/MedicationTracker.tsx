@@ -1135,33 +1135,6 @@ stockUsedPerDose:
     }
   }
 
-  function handleRemove(id: string) {
-    const entryToRemove = entries.find((entry) => entry.id === id);
-  
-    if (!entryToRemove) {
-      return;
-    }
-  
-    const confirmed = window.confirm(
-      `Remove ${entryToRemove.name} from your medication schedule?`
-    );
-  
-    if (!confirmed) {
-      return;
-    }
-  
-    setEntries((previousEntries) =>
-      previousEntries.filter((entry) => entry.id !== id)
-    );
-  
-    if (editingId === id) {
-      setForm(createDefaultForm());
-      setEditingId(null);
-      setErrors([]);
-      setIsFormOpen(false);
-    }
-  }
-  
   return (
     <main className="tracker">
       <header className="tracker__header">

@@ -1,4 +1,5 @@
 import { DateField } from "./Pickers";
+import { askConfirm } from "./ConfirmSheet";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
@@ -125,10 +126,13 @@ export default function Expenses() {
     setShowSavedMessage(false);
   }
 
-  function handleRemove(expenseId: string) {
-    const shouldRemove = window.confirm(
-      "Remove this expense from your records?",
-    );
+  async function handleRemove(expenseId: string) {
+    const shouldRemove = await askConfirm({
+      title: "Remove this expense?",
+      body: "It will be removed from your records.",
+      yes: "Remove",
+      danger: true,
+    });
 
     if (!shouldRemove) {
       return;

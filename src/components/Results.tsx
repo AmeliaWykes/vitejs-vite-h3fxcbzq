@@ -1,4 +1,5 @@
 import { DateField } from "./Pickers";
+import { askConfirm } from "./ConfirmSheet";
 import { useEffect, useState, type FormEvent } from "react";
 import { readEggCollectionAppointments } from "../utils/treatmentRounds";
 import "./Results.css";
@@ -724,10 +725,13 @@ export default function Results({ onEditAppointment }: ResultsProps) {
     resetForm();
   };
 
-  const removeResult = (result: SavedResult) => {
-    const confirmed = window.confirm(
-      `Remove ${getResultName(result)} from your results?`,
-    );
+  const removeResult = async (result: SavedResult) => {
+    const confirmed = await askConfirm({
+      title: `Remove ${getResultName(result)}?`,
+      body: "It will be removed from your results.",
+      yes: "Remove",
+      danger: true,
+    });
 
     if (!confirmed) {
       return;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { DEMO } from "../lib/demo";
+import { askConfirm, showMessage } from "./ConfirmSheet";
 import { useSync } from "../lib/sync";
 import {
   GUIDELINES,
@@ -94,8 +95,6 @@ const STYLES = `
   .forum-reason-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .forum-reason-chips span { padding: 5px 11px; border-radius: 999px; background: #fbf1ee; color: #9a4f5a; font-size: 0.8rem; font-weight: 700; }
   .forum-reason-chips span.auto { background: #f3efe5; color: #7a6a55; }
-  .forum-toast { position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 10001; width: max-content; max-width: calc(100% - 40px); box-sizing: border-box; padding: 14px 20px; border-radius: 18px; background: #33291f; color: #fbf8f2; font-size: 0.95rem; font-weight: 600; line-height: 1.4; text-align: center; box-shadow: 0 18px 40px -18px rgba(51, 41, 31, 0.7); animation: forum-toast-in 0.2s ease-out; }
-  @keyframes forum-toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
   .forum-empty { text-align: center; padding: 28px 18px; color: #8a7c6b; font-size: 0.95rem; }
 `;
 
@@ -172,63 +171,11 @@ function ReportSheet({ onSend, onClose }: { onSend: (reason: string) => Promise<
   );
 }
 
-type ConfirmAsk = { title: string; body?: string; yes: string; danger?: boolean };
-
-/** In-app confirm panel (pop-up boxes don't work everywhere). */
+/** In-app confirm panel (shared with the rest of the app). */
 function useConfirm() {
-  const [ask, setAsk] = useState<(ConfirmAsk & { done: (ok: boolean) => void }) | null>(null);
-  const confirm = useCallback((a: ConfirmAsk) => new Promise<boolean>((done) => setAsk({ ...a, done })), []);
-  const close = (ok: boolean) => {
-    ask?.done(ok);
-    setAsk(null);
-  };
-  const element = ask ? (
-    <div className="forum-sheet-bg" onClick={() => close(false)}>
-      <div className="forum-sheet" role="alertdialog" aria-modal="true" aria-label={ask.title} onClick={(e) => e.stopPropagation()}>
-        <div className="forum-sheet__grab" />
-        <h2>{ask.title}</h2>
-        {ask.body && <p style={{ margin: "0 0 18px", fontSize: "0.95rem", lineHeight: 1.55, color: "#766858" }}>{ask.body}</p>}
-        <div style={{ display: "grid", gap: 8, marginTop: ask.body ? 0 : 14 }}>
-          <button
-            type="button"
-            className="forum-btn forum-btn--full"
-            style={ask.danger ? { background: "#a65d68" } : undefined}
-            onClick={() => close(true)}
-          >
-            {ask.yes}
-          </button>
-          <button type="button" className="forum-btn forum-btn--ghost forum-btn--full" onClick={() => close(false)}>
-            Cancel
-          </button>
-        </div>
-      </div>
-    </div>
-  ) : null;
-  return [confirm, element] as const;
+  return [askConfirm, null] as const;
 }
-
-/** A message that pops up at the bottom for a few seconds, even if the page changes. */
-function showToast(msg: string) {
-  window.dispatchEvent(new CustomEvent("forum-toast", { detail: msg }));
-}
-function ForumToast() {
-  const [msg, setMsg] = useState<string | null>(null);
-  useEffect(() => {
-    const on = (e: Event) => setMsg((e as CustomEvent<string>).detail);
-    window.addEventListener("forum-toast", on);
-    return () => window.removeEventListener("forum-toast", on);
-  }, []);
-  useEffect(() => {
-    if (!msg) return;
-    const t = window.setTimeout(() => setMsg(null), 3500);
-    return () => window.clearTimeout(t);
-  }, [msg]);
-  return msg ? (
-    <div className="forum-toast" role="status">
-      {msg}
-    </div>
-  ) : null;
-}
+const showToast = showMessage;
 
 function SupportCard() {
   return (
@@ -736,7 +683,6 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
 
   return (
     <section className="forum" aria-label="Community forum">
-      <ForumToast />
       <style>{STYLES}</style>
       {DEMO && <p className="forum-hidden" style={{ marginTop: 0, marginBottom: 12 }}>Preview: sample posts, nothing is shared.</p>}
       {content}

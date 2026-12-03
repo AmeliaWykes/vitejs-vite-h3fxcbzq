@@ -1,4 +1,5 @@
 import { DateField, TimeField } from "./Pickers";
+import { askConfirm } from "./ConfirmSheet";
 import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
@@ -606,12 +607,12 @@ export default function AppointmentTracker({
     }
   };
 
-  const removeAppointment = (appointment: Appointment) => {
-    const shouldRemove = window.confirm(
-      `Remove ${appointment.type} on ${formatDate(
-        appointment.date
-      )}?`
-    );
+  const removeAppointment = async (appointment: Appointment) => {
+    const shouldRemove = await askConfirm({
+      title: `Remove ${appointment.type} on ${formatDate(appointment.date)}?`,
+      yes: "Remove",
+      danger: true,
+    });
 
     if (!shouldRemove) {
       return;

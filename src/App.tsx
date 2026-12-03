@@ -32,6 +32,7 @@ import { DEMO } from "./lib/demo";
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
+import { ConfirmHost } from "./components/ConfirmSheet";
 
 type Page =
   | "home"
@@ -1857,6 +1858,7 @@ export default function App() {
           Preview · sample data
         </div>
       )}
+      <ConfirmHost />
       {showTour && (
         <WelcomeTour
           name={sync.myName}
