@@ -1,7 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { askConfirm } from "./ConfirmSheet";
-import { DateField } from "./Pickers";
-import { addDays, COLLECTION_MATCH, niceDate, todayKey } from "../lib/treatmentDates";
+import { addDays, niceDate, todayKey } from "../lib/treatmentDates";
 
 /**
  * Embryo updates diary: the calls from the lab after egg collection (day 1, 3, 5, 6),
@@ -15,6 +13,7 @@ type StepId = "collected" | "mature" | "fertilised" | "day3" | "day5" | "day6" |
 
 interface Round {
   id: string;
+  appointmentId?: string;
   collectionDate: string;
   counts: Partial<Record<StepId, string>>;
   notes: Partial<Record<StepId, string>>;
@@ -53,19 +52,6 @@ function writeRounds(list: Round[]) {
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-/** Most recent egg collection appointment, to start a round from (with any numbers already noted there). */
-function latestCollection(): Record<string, string> | undefined {
-  try {
-    const raw = JSON.parse(localStorage.getItem("ivf-appointments") || "[]");
-    const list: Record<string, string>[] = (Array.isArray(raw) ? raw : raw?.appointments ?? []).filter(
-      (a: Record<string, unknown>) => a && typeof a.type === "string" && typeof a.date === "string",
-    );
-    return list.filter((a) => COLLECTION_MATCH.test(a.type)).sort((a, b) => b.date.localeCompare(a.date))[0];
-  } catch {
-    return undefined;
-  }
-}
-
 const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v) : "");
 
 const S = {
@@ -97,11 +83,42 @@ function Funnel({ round }: { round: Round }) {
   );
 }
 
-export default function EmbryoUpdates() {
+export interface CollectionAppointment {
+  id: string;
+  date: string;
+  eggsCollected?: string;
+  eggsMature?: string;
+  eggsFertilised?: string;
+  blastocysts?: string;
+}
+
+/** Keeps the appointment's own egg numbers in step, so the treatment summary and rounds still see them. */
+function copyToAppointment(appointmentId: string, counts: Round["counts"]) {
+  try {
+    const raw = JSON.parse(localStorage.getItem("ivf-appointments") || "[]");
+    const wrapped = !Array.isArray(raw) && Array.isArray(raw?.appointments);
+    const list: Record<string, unknown>[] = wrapped ? raw.appointments : Array.isArray(raw) ? raw : [];
+    let changed = false;
+    const next = list.map((a) => {
+      if (a?.id !== appointmentId) return a;
+      const blasts = counts.day6?.trim() || counts.day5?.trim() || "";
+      const patch = { eggsCollected: counts.collected ?? "", eggsMature: counts.mature ?? "", eggsFertilised: counts.fertilised ?? "", blastocysts: blasts };
+      if (Object.entries(patch).every(([k, v]) => (a[k] ?? "") === v)) return a;
+      changed = true;
+      return { ...a, ...patch, updatedAt: new Date().toISOString() };
+    });
+    if (!changed) return;
+    localStorage.setItem("ivf-appointments", JSON.stringify(wrapped ? { ...raw, appointments: next } : next));
+    window.dispatchEvent(new Event("ivf-appointments-updated"));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Embryo updates for one egg collection, shown on that appointment's card. */
+export default function EmbryoUpdates({ appointment }: { appointment: CollectionAppointment }) {
   const [rounds, setRounds] = useState<Round[]>(readRounds);
-  const [openId, setOpenId] = useState<string | null>(() => readRounds().sort((a, b) => b.collectionDate.localeCompare(a.collectionDate))[0]?.id ?? null);
-  const [starting, setStarting] = useState(false);
-  const [newDate, setNewDate] = useState(() => latestCollection()?.date ?? "");
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const refresh = () => setRounds(readRounds());
@@ -113,131 +130,105 @@ export default function EmbryoUpdates() {
     };
   }, []);
 
-  const save = (next: Round[]) => {
-    setRounds(next);
-    writeRounds(next);
+  const findRound = (list: Round[]) =>
+    list.find((r) => r.appointmentId === appointment.id) ?? list.find((r) => !r.appointmentId && r.collectionDate === appointment.date);
+
+  const fromAppointment = (): Round => ({
+    id: newId(),
+    appointmentId: appointment.id,
+    collectionDate: appointment.date,
+    counts: {
+      collected: str(appointment.eggsCollected),
+      mature: str(appointment.eggsMature),
+      fertilised: str(appointment.eggsFertilised),
+      day5: str(appointment.blastocysts),
+    },
+    notes: {},
+    createdAt: new Date().toISOString(),
+  });
+
+  const round = findRound(rounds) ?? fromAppointment();
+
+  const update = (field: "counts" | "notes", step: StepId, value: string) => {
+    const list = readRounds();
+    const existing = findRound(list);
+    const base = existing ?? round;
+    const next: Round = { ...base, appointmentId: appointment.id, collectionDate: appointment.date, [field]: { ...base[field], [step]: value } };
+    const saved = existing ? list.map((r) => (r === existing ? next : r)) : [...list, next];
+    setRounds(saved);
+    writeRounds(saved);
+    if (field === "counts") copyToAppointment(appointment.id, next.counts);
   };
 
-  const start = () => {
-    if (!newDate) return;
-    const appt = latestCollection();
-    const fromAppt = appt && appt.date === newDate;
-    const round: Round = {
-      id: newId(),
-      collectionDate: newDate,
-      counts: fromAppt
-        ? { collected: str(appt.eggsCollected), mature: str(appt.eggsMature), fertilised: str(appt.eggsFertilised), day5: str(appt.blastocysts) }
-        : {},
-      notes: {},
-      createdAt: new Date().toISOString(),
-    };
-    save([...readRounds(), round]);
-    setOpenId(round.id);
-    setStarting(false);
-  };
-
-  const update = (id: string, field: "counts" | "notes", step: StepId, value: string) =>
-    save(readRounds().map((r) => (r.id === id ? { ...r, [field]: { ...r[field], [step]: value } } : r)));
-
-  const remove = async (r: Round) => {
-    const ok = await askConfirm({ title: "Delete this round's updates?", body: `Egg collection ${niceDate(r.collectionDate)}`, yes: "Delete", danger: true });
-    if (ok) save(readRounds().filter((x) => x.id !== r.id));
-  };
-
-  const sorted = [...rounds].sort((a, b) => b.collectionDate.localeCompare(a.collectionDate));
   const today = todayKey();
+  const latest = [...STEPS].reverse().find((s) => round.counts[s.id]?.trim());
+  const r = round;
 
   return (
-    <section style={S.card} aria-labelledby="embryo-updates-title">
-      <h2 id="embryo-updates-title" style={S.title}>Embryo updates</h2>
-      <p style={S.sub}>After egg collection, the lab calls with updates. Note the numbers here as they come in.</p>
+    <div style={{ marginTop: 12, borderRadius: 18, border: "1px solid rgba(125,129,93,0.2)", background: "#fbf8f2" }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 14px", border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
+      >
+        <span aria-hidden="true" style={{ fontSize: 18 }}>🧫</span>
+        <span style={{ flex: 1 }}>
+          <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>Embryo updates</strong>
+          <span style={{ display: "block", fontSize: 13, color: "#6f6457" }}>
+            {latest ? `${latest.label}: ${r.counts[latest.id]}` : "Note the lab's calls as they come in"}
+          </span>
+        </span>
+        <span aria-hidden="true" style={{ color: "#776a5a", fontSize: 20, transform: open ? "rotate(90deg)" : "none" }}>›</span>
+      </button>
 
-      {sorted.map((r) => {
-        const open = openId === r.id;
-        const latest = [...STEPS].reverse().find((s) => r.counts[s.id]?.trim());
-        return (
-          <div key={r.id} style={{ marginTop: 14, borderTop: "1px solid rgba(125,129,93,0.16)", paddingTop: 12 }}>
-            <button
-              type="button"
-              aria-expanded={open}
-              onClick={() => setOpenId(open ? null : r.id)}
-              style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "4px 0", border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
-            >
-              <span style={{ flex: 1 }}>
-                <strong style={{ display: "block", fontSize: 16, color: "#33291f" }}>Egg collection {niceDate(r.collectionDate)}</strong>
-                <span style={{ display: "block", fontSize: 13, color: "#6f6457" }}>
-                  {latest ? `${latest.label}: ${r.counts[latest.id]}` : "No updates yet"}
-                </span>
-              </span>
-              <span aria-hidden="true" style={{ color: "#776a5a", fontSize: 20, transform: open ? "rotate(90deg)" : "none" }}>›</span>
-            </button>
-
-            {open && (
-              <>
-                <Funnel round={r} />
-                <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0, display: "grid", gap: 12 }}>
-                  {STEPS.map((s) => {
-                    const date = s.day !== null ? addDays(r.collectionDate, s.day) : null;
-                    const due = date === today;
-                    return (
-                      <li key={s.id} style={{ padding: "10px 12px", borderRadius: 16, background: due ? "#eef0e3" : "#f7f3ea" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                          <label htmlFor={`${r.id}-${s.id}`} style={{ flex: 1 }}>
-                            <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>{s.label}</strong>
-                            <span style={{ display: "block", fontSize: 13, color: "#6f6457" }}>
-                              {s.hint}
-                              {date ? ` · ${niceDate(date)}` : ""}
-                              {due ? " · today" : ""}
-                            </span>
-                          </label>
-                          <input
-                            id={`${r.id}-${s.id}`}
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            value={r.counts[s.id] ?? ""}
-                            onChange={(e) => update(r.id, "counts", s.id, e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
-                            placeholder="–"
-                            style={S.num}
-                          />
-                        </div>
-                        {(r.counts[s.id] || r.notes[s.id]) && (
-                          <input
-                            value={r.notes[s.id] ?? ""}
-                            onChange={(e) => update(r.id, "notes", s.id, e.target.value)}
-                            placeholder="Anything else they said? (grades, etc.)"
-                            aria-label={`Notes for ${s.label}`}
-                            style={S.note}
-                          />
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p style={{ ...S.sub, marginTop: 12 }}>
-                  It's normal for numbers to drop at each stage. Your embryologist can explain what yours mean.
-                </p>
-                <button type="button" style={{ ...S.link, color: "#a65d68" }} onClick={() => void remove(r)}>
-                  Delete this round
-                </button>
-              </>
-            )}
-          </div>
-        );
-      })}
-
-      {starting ? (
-        <div style={{ marginTop: 14, display: "grid", gap: 10 }}>
-          <DateField label="Egg collection date" value={newDate} onChange={setNewDate} max={today} placeholder="When was egg collection?" />
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <button type="button" style={S.btn} onClick={start} disabled={!newDate}>Start</button>
-            <button type="button" style={S.link} onClick={() => setStarting(false)}>Cancel</button>
-          </div>
+      {open && (
+        <div style={{ padding: "0 12px 12px" }}>
+          <Funnel round={r} />
+          <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0, display: "grid", gap: 10 }}>
+            {STEPS.map((s) => {
+              const date = s.day !== null ? addDays(r.collectionDate, s.day) : null;
+              const due = date === today;
+              const inputId = `${appointment.id}-${s.id}`;
+              return (
+                <li key={s.id} style={{ padding: "10px 12px", borderRadius: 16, background: due ? "#eef0e3" : "#fffdf9" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <label htmlFor={inputId} style={{ flex: 1 }}>
+                      <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>{s.label}</strong>
+                      <span style={{ display: "block", fontSize: 13, color: "#6f6457" }}>
+                        {s.hint}
+                        {date ? ` · ${niceDate(date)}` : ""}
+                        {due ? " · today" : ""}
+                      </span>
+                    </label>
+                    <input
+                      id={inputId}
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      value={r.counts[s.id] ?? ""}
+                      onChange={(e) => update("counts", s.id, e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+                      placeholder="–"
+                      style={S.num}
+                    />
+                  </div>
+                  {(r.counts[s.id] || r.notes[s.id]) && (
+                    <input
+                      value={r.notes[s.id] ?? ""}
+                      onChange={(e) => update("notes", s.id, e.target.value)}
+                      placeholder="Anything else they said? (grades, etc.)"
+                      aria-label={`Notes for ${s.label}`}
+                      style={S.note}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p style={{ ...S.sub, marginTop: 12 }}>
+            It's normal for numbers to drop at each stage. Your embryologist can explain what yours mean.
+          </p>
         </div>
-      ) : (
-        <button type="button" style={{ ...S.btn, marginTop: 14, width: "100%" }} onClick={() => { setNewDate(latestCollection()?.date ?? ""); setStarting(true); }}>
-          {rounds.length ? "Start updates for another round" : "Start embryo updates"}
-        </button>
       )}
-    </section>
+    </div>
   );
 }

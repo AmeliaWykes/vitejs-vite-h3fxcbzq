@@ -1,4 +1,5 @@
 import { AppointmentQuestions } from "./ClinicQuestions";
+import EmbryoUpdates from "./EmbryoUpdates";
 import ProcedureDayCard from "./ProcedureDayCard";
 import { addToPhoneCalendar } from "../lib/calendarFile";
 import { nextProcedure } from "../lib/treatmentDates";
@@ -702,6 +703,12 @@ export default function AppointmentTracker({
     }));
   };
 
+  const isCollectionType = (type: string) => /egg collection|oocyte aspiration|egg retrieval/i.test(type);
+  const todayDateKey = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+
   const renderAppointment = (
     appointment: Appointment,
     isPast: boolean
@@ -779,7 +786,9 @@ export default function AppointmentTracker({
           </div>
         )}
 
-        {hasEggResults && (
+        {isCollectionType(appointment.type) && appointment.date <= todayDateKey() ? (
+          <EmbryoUpdates appointment={appointment} />
+        ) : hasEggResults && (
           <div className="appointments__results">
             <h4>Collection results</h4>
 
@@ -1756,87 +1765,9 @@ export default function AppointmentTracker({
     </option>
   </select>
 </label>
-                  <h3>Collection results</h3>
-
-                  <div className="appointments__field">
-                    <label htmlFor="appointment-eggs-collected">
-                      Eggs collected
-                    </label>
-
-                    <input
-                      id="appointment-eggs-collected"
-                      type="number"
-                      min="0"
-                      inputMode="numeric"
-                      value={draft.eggsCollected}
-                      onChange={(event) =>
-                        setDraft((current) => ({
-                          ...current,
-                          eggsCollected: event.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="appointments__field">
-                    <label htmlFor="appointment-eggs-mature">
-                      Mature eggs
-                    </label>
-
-                    <input
-                      id="appointment-eggs-mature"
-                      type="number"
-                      min="0"
-                      inputMode="numeric"
-                      value={draft.eggsMature}
-                      onChange={(event) =>
-                        setDraft((current) => ({
-                          ...current,
-                          eggsMature: event.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="appointments__field">
-                    <label htmlFor="appointment-eggs-fertilised">
-                      Fertilised eggs
-                    </label>
-
-                    <input
-                      id="appointment-eggs-fertilised"
-                      type="number"
-                      min="0"
-                      inputMode="numeric"
-                      value={draft.eggsFertilised}
-                      onChange={(event) =>
-                        setDraft((current) => ({
-                          ...current,
-                          eggsFertilised: event.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="appointments__field">
-                    <label htmlFor="appointment-blastocysts">
-                      Blastocysts
-                    </label>
-
-                    <input
-                      id="appointment-blastocysts"
-                      type="number"
-                      min="0"
-                      inputMode="numeric"
-                      value={draft.blastocysts}
-                      onChange={(event) =>
-                        setDraft((current) => ({
-                          ...current,
-                          blastocysts: event.target.value,
-                        }))
-                      }
-                    />
-                  </div>
+                  <p className="appointments__hint" style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
+                    After collection, record the egg and embryo numbers in <strong>Embryo updates</strong> on this appointment.
+                  </p>
                 </div>
               )}
 
