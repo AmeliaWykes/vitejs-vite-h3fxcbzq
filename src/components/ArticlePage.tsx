@@ -933,7 +933,7 @@ function OwnQuestions({ accent, soft, border }: { accent: string; soft: string; 
                 type="button"
                 onClick={() => save(own.filter((_, j) => j !== i))}
                 aria-label={`Remove: ${q}`}
-                style={{ border: "none", background: "none", color: "#a09382", cursor: "pointer", fontSize: "0.9rem", padding: 4 }}
+                style={{ border: "none", background: "none", color: "#776a5a", cursor: "pointer", fontSize: "0.9rem", padding: 4 }}
               >
                 ✕
               </button>

@@ -332,7 +332,7 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
           </button>
         )}
 
-        <p style={{ margin: "0 6px", fontSize: "0.82rem", lineHeight: 1.6, color: "#a09382", textAlign: "center" }}>
+        <p style={{ margin: "0 6px", fontSize: "0.82rem", lineHeight: 1.6, color: "#776a5a", textAlign: "center" }}>
           General information based on NHS and HFEA guidance. Every clinic and every cycle is different, so always follow
           your own clinic's plan.
         </p>

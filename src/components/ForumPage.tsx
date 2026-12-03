@@ -55,17 +55,17 @@ const STYLES = `
   .forum-topic__emoji { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: #f4efe6; font-size: 1.4rem; }
   .forum-topic__text { flex: 1; min-width: 0; }
   .forum-topic__text strong { display: block; font-size: 1rem; color: #33291f; }
-  .forum-topic__text span { display: block; margin-top: 2px; font-size: 0.85rem; line-height: 1.4; color: #8a7c6b; }
+  .forum-topic__text span { display: block; margin-top: 2px; font-size: 0.85rem; line-height: 1.4; color: #776a5a; }
   .forum-topic__arrow { color: #5f6447; font-size: 1.3rem; }
   .forum-post { display: block; width: 100%; text-align: left; cursor: pointer; font: inherit; }
   .forum-post h3 { margin: 0 0 4px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.15rem; line-height: 1.3; color: #33291f; }
   .forum-post p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #766858; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .forum-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 0.8rem; font-weight: 600; color: #8a7c6b; }
+  .forum-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 0.8rem; font-weight: 600; color: #776a5a; }
   .forum-btn { min-height: 48px; padding: 0 22px; border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
   .forum-btn:disabled { opacity: 0.55; cursor: default; }
   .forum-btn--ghost { background: #fffdf9; color: #33291f; border: 1px solid rgba(125, 129, 93, 0.3); }
   .forum-btn--full { width: 100%; }
-  .forum-link { min-height: 40px; padding: 0 4px; border: none; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: #8a7c6b; cursor: pointer; }
+  .forum-link { min-height: 40px; padding: 0 4px; border: none; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: #776a5a; cursor: pointer; }
   .forum-link--danger { color: #a65d68; }
   .forum-field { display: grid; gap: 6px; margin-bottom: 14px; }
   .forum-field span { font-size: 0.86rem; font-weight: 700; color: #33291f; }
@@ -90,8 +90,8 @@ const STYLES = `
   .forum-reply:first-child { border-top: none; padding-top: 4px; }
   .forum-reply p { margin: 6px 0 0; font-size: 0.95rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: #4a3f33; }
   .forum-who { font-size: 0.85rem; font-weight: 700; color: #33291f; }
-  .forum-who span { font-weight: 500; color: #8a7c6b; }
-  .forum-hidden { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: #f3efe5; font-size: 0.82rem; color: #8a7c6b; }
+  .forum-who span { font-weight: 500; color: #776a5a; }
+  .forum-hidden { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: #f3efe5; font-size: 0.82rem; color: #776a5a; }
   .forum-support { background: #f2f3ea; }
   .forum-support p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: #5c4f40; }
   .forum-sheet-bg { position: fixed; inset: 0; z-index: 10000; background: rgba(51, 41, 31, 0.45); display: flex; align-items: flex-end; justify-content: center; }
@@ -105,7 +105,7 @@ const STYLES = `
   .forum-reason-chips span.auto { background: #f3efe5; color: #7a6a55; }
   .forum-switch-row { display: flex; align-items: center; gap: 14px; }
   .forum-switch-row strong { display: block; font-size: 1rem; color: #33291f; }
-  .forum-switch-row span.sub { display: block; margin-top: 2px; font-size: 0.86rem; line-height: 1.45; color: #8a7c6b; }
+  .forum-switch-row span.sub { display: block; margin-top: 2px; font-size: 0.86rem; line-height: 1.45; color: #776a5a; }
   .forum-switch { flex: 0 0 auto; position: relative; width: 52px; height: 32px; border-radius: 999px; border: none; background: #d8cfbf; cursor: pointer; transition: background 0.15s; }
   .forum-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fffdf9; box-shadow: 0 1px 3px rgba(51, 41, 31, 0.3); transition: transform 0.15s; }
   .forum-switch[aria-checked="true"] { background: #6c7150; }
@@ -117,7 +117,7 @@ const STYLES = `
   .forum-add input { flex: 1; min-width: 0; box-sizing: border-box; min-height: 48px; border-radius: 16px; border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9; font: inherit; font-size: 1rem; color: #33291f; padding: 0 14px; }
   .forum-section-title { margin: 26px 4px 10px !important; font-size: 1.15rem !important; }
   .forum-paused { margin: 0 0 14px; padding: 12px 16px; border-radius: 16px; background: #f9eeda; color: #7a5a2e; font-size: 0.92rem; font-weight: 600; line-height: 1.45; }
-  .forum-empty { text-align: center; padding: 28px 18px; color: #8a7c6b; font-size: 0.95rem; }
+  .forum-empty { text-align: center; padding: 28px 18px; color: #776a5a; font-size: 0.95rem; }
 `;
 
 type View = { name: "home" } | { name: "topic"; topic: TopicId } | { name: "post"; id: string } | { name: "new"; topic: TopicId } | { name: "mod" };
@@ -416,7 +416,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
         {replies.length ? `${replies.length} ${replies.length === 1 ? "reply" : "replies"}` : "Replies"}
       </h2>
       <div className="forum-card">
-        {replies.length === 0 && <p style={{ margin: 0, color: "#8a7c6b" }}>No replies yet. Your words could really help.</p>}
+        {replies.length === 0 && <p style={{ margin: 0, color: "#776a5a" }}>No replies yet. Your words could really help.</p>}
         {replies.map((r) => (
           <div key={r.id} className="forum-reply">
             <p className="forum-who" style={{ margin: 0 }}>
@@ -507,7 +507,7 @@ function NewPost({ topic, profile }: { topic: TopicId; profile: ForumProfile }) 
           <span>What's on your mind?</span>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} style={{ minHeight: 160 }} />
         </label>
-        <p style={{ margin: "0 0 14px", fontSize: "0.82rem", color: "#8a7c6b" }}>
+        <p style={{ margin: "0 0 14px", fontSize: "0.82rem", color: "#776a5a" }}>
           Please don't include full names, clinic staff names or anything that could identify you.
         </p>
         <button type="submit" className="forum-btn forum-btn--full" disabled={busy}>
@@ -658,7 +658,7 @@ function ModView() {
         <ul className="forum-people">
           {mods.map((m) => (
             <li key={m.user_id}>
-              <span>{m.nickname}{m.user_id === meId && <span style={{ fontWeight: 500, color: "#8a7c6b" }}> (you)</span>}</span>
+              <span>{m.nickname}{m.user_id === meId && <span style={{ fontWeight: 500, color: "#776a5a" }}> (you)</span>}</span>
               {m.user_id !== meId && (
                 <button
                   type="button"
@@ -681,7 +681,7 @@ function ModView() {
           <button type="submit" className="forum-btn" disabled={!newMod.trim()}>Add</button>
         </form>
         {modError && <p className="forum-error">{modError}</p>}
-        <p style={{ margin: "10px 0 0", fontSize: "0.84rem", lineHeight: 1.45, color: "#8a7c6b" }}>
+        <p style={{ margin: "10px 0 0", fontSize: "0.84rem", lineHeight: 1.45, color: "#776a5a" }}>
           Moderators can see reports, hide posts and remove members. Only add people you trust.
         </p>
       </div>

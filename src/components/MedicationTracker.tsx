@@ -1136,7 +1136,7 @@ stockUsedPerDose:
   }
 
   return (
-    <main className="tracker">
+    <div className="tracker">
       <header className="tracker__header">
         <p className="tracker__eyebrow">Your routine</p>
         <h1>Medication</h1>
@@ -1975,7 +1975,7 @@ stockUsedPerDose:
     margin: 0 4px 22px;
     font-size: 0.8rem;
     line-height: 1.5;
-    color: #a09382;
+    color: #776a5a;
   }
 
   .tracker__form {
@@ -2087,7 +2087,7 @@ stockUsedPerDose:
   }
   .stock-toggle__text { flex: 1; min-width: 0; }
   .stock-toggle__text strong { display: block; font-size: 0.95rem; color: #33291f; }
-  .stock-toggle__text span { display: block; margin-top: 2px; font-size: 0.82rem; line-height: 1.4; color: #8a7c6b; }
+  .stock-toggle__text span { display: block; margin-top: 2px; font-size: 0.82rem; line-height: 1.4; color: #776a5a; }
   .stock-toggle__switch {
     position: relative; flex: 0 0 auto; width: 50px; height: 30px; border-radius: 999px; border: none;
     background: #ddd6c9; cursor: pointer; transition: background 0.2s; padding: 0;
@@ -2100,7 +2100,7 @@ stockUsedPerDose:
   .stock-toggle__switch[aria-checked="true"]::after { transform: translateX(20px); }
 
   .tracker__form-actions button[type="submit"] {
-    background: #8f9b5d;
+    background: #6c7150;
     color: #f3efe5;
     border: none;
     border-radius: 999px;
@@ -2155,7 +2155,7 @@ stockUsedPerDose:
   .med-card__head { display: flex; align-items: center; gap: 14px; }
   .med-card__tile { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; }
   .med-card__tile svg { width: 26px; height: 26px; }
-  .med-card__eyebrow { flex: 1; min-width: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9f6d47; }
+  .med-card__eyebrow { flex: 1; min-width: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #8a5a37; }
   .med-card__edit { flex: 0 0 auto; min-height: 44px; padding: 0 4px; border: none; background: none; font: inherit; font-size: 0.95rem; font-weight: 700; color: #5f6447; cursor: pointer; }
   .med-card__name { margin: 16px 0 4px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.6rem; line-height: 1.2; color: #33291f; overflow-wrap: anywhere; }
   .med-card__sub { margin: 0 0 14px; font-size: 0.95rem; color: #766858; }
@@ -2168,17 +2168,17 @@ stockUsedPerDose:
   .med-dose__time { font-size: 1rem; font-weight: 700; color: #33291f; }
   .med-dose__right { display: inline-flex; align-items: center; gap: 14px; }
   .med-dose__done { font-size: 0.92rem; font-weight: 700; color: #5f6447; }
-  .med-dose__skipped { font-size: 0.92rem; font-weight: 600; color: #8a7c6b; }
-  .med-dose__undo { min-height: 40px; padding: 0 2px; border: none; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: #8a7c6b; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .med-dose__skipped { font-size: 0.92rem; font-weight: 600; color: #776a5a; }
+  .med-dose__undo { min-height: 40px; padding: 0 2px; border: none; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: #776a5a; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .med-dose__take { min-height: 40px; padding: 0 20px; border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
-  .med-card__quiet { margin: 12px 0 0; font-size: 0.9rem; line-height: 1.5; color: #8a7c6b; font-weight: 600; }
+  .med-card__quiet { margin: 12px 0 0; font-size: 0.9rem; line-height: 1.5; color: #776a5a; font-weight: 600; }
   .med-card__quiet-group { margin-top: 12px; display: grid; gap: 2px; }
   .med-card__quiet-group .med-card__quiet { margin: 0; }
   .med-card__quiet--italic { font-style: italic; font-weight: 400; }
   .med-card__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
   .med-card__se, .med-card__skip { min-height: 44px; padding: 0; border: none; background: none; font: inherit; font-size: 0.9rem; cursor: pointer; }
   .med-card__se { font-weight: 700; color: #5f6447; }
-  .med-card__skip { font-weight: 600; color: #8a7c6b; padding-left: 16px; }
+  .med-card__skip { font-weight: 600; color: #776a5a; padding-left: 16px; }
   .med-remove { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(125, 129, 93, 0.16); }
   .med-remove p { margin: 0 0 10px; font-size: 0.92rem; font-weight: 600; color: #33291f; }
   .med-remove div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -2191,7 +2191,7 @@ stockUsedPerDose:
   .med-site__option { min-height: 40px; padding: 6px 10px; border-radius: 14px; border: 1px solid rgba(181, 99, 111, 0.22); background: #fffdf9; font: inherit; font-size: 0.86rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
   .med-site__option span { font-weight: 600; color: #a65d68; font-size: 0.78rem; }
   .med-site__foot { display: flex; justify-content: space-between; margin-top: 8px; }
-  .med-site__foot button { border: none; background: none; padding: 4px; font: inherit; font-size: 0.84rem; font-weight: 700; color: #8a7c6b; cursor: pointer; }
+  .med-site__foot button { border: none; background: none; padding: 4px; font: inherit; font-size: 0.84rem; font-weight: 700; color: #776a5a; cursor: pointer; }
   .med-site__foot button:last-child { color: #a65d68; }
   .tracker__card {
     background: #ffffff;
@@ -2276,7 +2276,7 @@ stockUsedPerDose:
   }
 
   .tracker__taken-button {
-    background: #8f9b5d;
+    background: #6c7150;
     color: #f3efe5;
     border: none;
     border-radius: 999px;
@@ -2318,7 +2318,7 @@ stockUsedPerDose:
     }
   }
 `}</style>
-    </main>
+    </div>
   );
 }
 

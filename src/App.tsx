@@ -415,7 +415,7 @@ const HOME_STYLES = `
   }
   .home-v2 .support-note p {
     margin: 0; text-align: center;
-    color: #a09382; font-size: 0.82rem; line-height: 1.55;
+    color: #776a5a; font-size: 0.82rem; line-height: 1.55;
   }
 `;
 
@@ -521,8 +521,8 @@ const ABOUT_STYLES = `
   .about-v2 .about-tile-icon--sage { background: #eceee2; }
   .about-v2 .about-tile-text { min-width: 0; }
   .about-v2 .about-tile-text strong { display: block; font-size: 0.92rem; color: #33291f; }
-  .about-v2 .about-tile-text span { display: block; font-size: 0.78rem; color: #8a7c6b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .about-v2 .about-tab-intro { margin: -4px 4px 14px; font-size: 0.88rem; line-height: 1.5; color: #8a7c6b; }
+  .about-v2 .about-tile-text span { display: block; font-size: 0.78rem; color: #776a5a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .about-v2 .about-tab-intro { margin: -4px 4px 14px; font-size: 0.88rem; line-height: 1.5; color: #776a5a; }
   .about-v2 .about-share-link {
     display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 14px; padding: 12px 16px 12px 12px;
     border-radius: 20px; border: 1px solid rgba(181, 99, 111, 0.18); background: #fbf1ee;
@@ -531,7 +531,7 @@ const ABOUT_STYLES = `
   .about-v2 .about-share-icon { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: #fffdf9; }
   .about-v2 .about-share-text { flex: 1; min-width: 0; }
   .about-v2 .about-share-text strong { display: block; font-size: 0.95rem; color: #33291f; }
-  .about-v2 .about-share-text span { display: block; font-size: 0.82rem; color: #8a7c6b; }
+  .about-v2 .about-share-text span { display: block; font-size: 0.82rem; color: #776a5a; }
   .about-v2 .about-share-arrow { font-size: 1.5rem; color: #a65d68; line-height: 1; }
   .about-v2 .about-share-link + .about-share-link { margin-top: -6px; }
   .about-v2 .about-share-link--account { background: #f2f3ea; border-color: rgba(125, 129, 93, 0.22); }
@@ -686,7 +686,7 @@ const ABOUT_STYLES = `
   .about-v2 .embryo-card__summary { display: block !important; min-width: 0 !important; }
   .about-v2 .embryo-card__number {
     margin: 0 0 4px !important; font-size: 0.72rem !important; letter-spacing: 0.08em !important;
-    text-transform: uppercase !important; color: #8a7c6b !important; font-weight: 700 !important;
+    text-transform: uppercase !important; color: #776a5a !important; font-weight: 700 !important;
   }
   .about-v2 .embryo-card__summary h3 { margin: 0 !important; font-size: 1.15rem !important; line-height: 1.3 !important; overflow-wrap: anywhere; }
   .about-v2 .embryo-card__status-area {
@@ -698,7 +698,7 @@ const ABOUT_STYLES = `
   }
   .about-v2 .embryo-card__status--transferred { background: #f6e6e2 !important; color: #a65d68 !important; }
   .about-v2 .embryo-card__status--pregnancy { background: #f9dfe4 !important; color: #9a3d4a !important; }
-  .about-v2 .embryo-card__status--not-viable { background: #efebe4 !important; color: #8a7c6b !important; }
+  .about-v2 .embryo-card__status--not-viable { background: #efebe4 !important; color: #776a5a !important; }
   .about-v2 .embryo-card__view-button { padding: 5px 14px !important; }
   .about-v2 .embryo-card__heading h3, .about-v2 .result-card__heading h3, .about-v2 .expense-card-title {
     font-family: "DM Serif Text", Georgia, serif !important; color: #33291f !important;
@@ -1558,7 +1558,7 @@ export default function App() {
             font: inherit; font-size: 14px; font-weight: 600; color: #33291f; text-align: left; line-height: 1.3; cursor: pointer;
           }
           .reason-chip[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
-          .reason-chip-hint { font-weight: 500; color: #8a7c6b; }
+          .reason-chip-hint { font-weight: 500; color: #776a5a; }
           .reason-chip[aria-pressed="true"] .reason-chip-hint { color: rgba(251, 248, 242, 0.8); }
 
           .reasons-select-wrap {
@@ -2255,7 +2255,7 @@ export default function App() {
                 </div>
                
                 <div className="form-field">
-                  <label htmlFor="clinic">My Clinic</label>
+                  <label htmlFor="clinic">My clinic</label>
 
                   <input
                     id="clinic"
@@ -2277,7 +2277,7 @@ export default function App() {
                   </p>
                 </div>
                 <div className="form-field">
-  <label htmlFor="cycle-stage">Cycle Stage</label>
+  <label htmlFor="cycle-stage">Cycle stage</label>
 
   <select
     id="cycle-stage"
@@ -2304,7 +2304,7 @@ export default function App() {
 {profileDraft.cycleStage === "Stimulation" && (
   <div className="form-field">
     <label htmlFor="stimulation-protocol">
-      Stimulation Protocol
+      Stimulation protocol
     </label>
 
     <select
@@ -2333,7 +2333,7 @@ export default function App() {
 {profileDraft.cycleStage === "Frozen embryo transfer" && (
   <div className="form-field">
     <label htmlFor="frozen-transfer-protocol">
-      Frozen Embryo Transfer Protocol
+      Frozen embryo transfer protocol
     </label>
 
     <select
@@ -2359,7 +2359,7 @@ export default function App() {
   </div>
 )}
                 <div className="form-field">
-                  <label htmlFor="cycle-day">Cycle Day</label>
+                  <label htmlFor="cycle-day">Cycle day</label>
 
                   <input
                     id="cycle-day"
@@ -2451,7 +2451,7 @@ export default function App() {
     <input
       type="text"
       className="form-input"
-      placeholder="Please specify..."
+      placeholder="Please tell us more…"
       value={profileDraft.reasonsOther}
       onChange={(event) =>
         setProfileDraft((prev) => ({ ...prev, reasonsOther: event.target.value }))

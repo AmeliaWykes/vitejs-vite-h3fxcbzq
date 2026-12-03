@@ -754,7 +754,7 @@ export default function HomeMedicationSummary({
               type="button"
               onPointerDown={stopPointerEvent}
               onClick={(event) => updateDoseStatus(event, "skipped")}
-              style={{ border: "none", background: "none", padding: 0, fontFamily: "inherit", fontSize: "0.88rem", fontWeight: 700, color: "#a09382", cursor: "pointer" }}
+              style={{ border: "none", background: "none", padding: 0, fontFamily: "inherit", fontSize: "0.88rem", fontWeight: 700, color: "#776a5a", cursor: "pointer" }}
             >
               Skip
             </button>

@@ -255,6 +255,6 @@ const summaryStyles = `
   .home-appointment-summary__when {
     padding: 5px 12px; border-radius: 999px; background: #fbeff0; color: #9a5560; font-size: 0.82rem; font-weight: 800;
   }
-  .home-appointment-summary__additional { margin: 12px 0 0; color: #a09382; font-size: 0.82rem; font-weight: 700; }
+  .home-appointment-summary__additional { margin: 12px 0 0; color: #776a5a; font-size: 0.82rem; font-weight: 700; }
   .home-appointment-summary__empty { margin: 4px 0 0; color: #766858; font-size: 0.92rem; line-height: 1.5; }
 `;

@@ -206,7 +206,7 @@ const styles = {
     display: 'grid',
     gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
     padding: '4px 0 8px',
-    color: '#a09382',
+    color: '#776a5a',
     fontSize: 11,
     fontWeight: 800,
     textAlign: 'center',
@@ -2124,13 +2124,13 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
   }
   
   return (
-    <section className="calendar-page" aria-label="Calendar">
+    <div className="calendar-page">
       <div style={styles.page}>
         <header>
           <p style={{ margin: '0 0 8px', fontSize: 12, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#9f6d47' }}>
             Your plan
           </p>
-          <h2 style={styles.heading}>Calendar</h2>
+          <h1 style={styles.heading}>Calendar</h1>
           <p style={styles.intro}>
             Your medications and appointments, all in one place.
           </p>
@@ -2447,7 +2447,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           >
             Open daily log
           </button>
-          <p style={{ margin: '8px 0 0', textAlign: 'center', fontSize: 12, color: '#a09382' }}>
+          <p style={{ margin: '8px 0 0', textAlign: 'center', fontSize: 12, color: '#776a5a' }}>
             Log symptoms, tests, period and notes for this day.
           </p>
         </section>
@@ -2487,7 +2487,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         textTransform: 'uppercase',
       }}
     >
-      Daily Overview
+      Daily overview
     </p>
 
     {/* === DATE WITH ARROWS ON EITHER SIDE === */}
@@ -3273,7 +3273,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                           }}
                           aria-pressed={active}
                         >
-                          {opt}
+                          {opt === 'Raw Egg white' ? 'Raw egg white' : opt}
                         </button>
                       );
                     })}
@@ -3582,7 +3582,7 @@ trackingObservations.sustainedTemperatureRise ? (
                         marginBottom: 6,
                       }}
                     >
-                      Flow color
+                      Flow colour
                     </label>
 
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -3849,6 +3849,7 @@ trackingObservations.sustainedTemperatureRise ? (
                     Notes
                   </label>
                   <textarea
+                    aria-label="Notes for this day"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={3}
@@ -4296,6 +4297,6 @@ trackingObservations.sustainedTemperatureRise ? (
           onClose={() => setProgressionKind(null)}
         />
       )}
-    </section>
+    </div>
   );
 }

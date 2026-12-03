@@ -24,7 +24,7 @@ const STYLES = `
   .tour-dots { display: flex; gap: 6px; }
   .tour-dot { width: 7px; height: 7px; border-radius: 999px; background: #d8cfbf; transition: width 0.2s, background 0.2s; }
   .tour-dot--on { width: 22px; background: #6c7150; }
-  .tour-skip { border: none; background: none; font: inherit; font-weight: 700; color: #8a7c6b; padding: 8px; cursor: pointer; }
+  .tour-skip { border: none; background: none; font: inherit; font-weight: 700; color: #776a5a; padding: 8px; cursor: pointer; }
   .tour-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 0; }
   .tour-art { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 22px; }
   .tour h1 { margin: 0 0 10px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2rem; line-height: 1.15; color: #33291f; }
@@ -37,7 +37,7 @@ const STYLES = `
   .tour-choice button { display: flex; gap: 14px; align-items: center; width: 100%; padding: 16px; border-radius: 22px; text-align: left; cursor: pointer;
     background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.2); box-shadow: 0 10px 24px -22px rgba(51, 41, 31, 0.5); font: inherit; }
   .tour-choice strong { display: block; font-size: 1.02rem; color: #33291f; }
-  .tour-choice span.sub { display: block; font-size: 0.86rem; color: #8a7c6b; margin-top: 2px; }
+  .tour-choice span.sub { display: block; font-size: 0.86rem; color: #776a5a; margin-top: 2px; }
   .tour-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
   .tour-chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.28); background: #fffdf9;
     font: inherit; font-size: 0.9rem; font-weight: 700; color: #5c4f40; cursor: pointer; }

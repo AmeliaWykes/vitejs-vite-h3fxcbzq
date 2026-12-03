@@ -326,7 +326,7 @@ export function InfoLinks({ onOpen, style }: { onOpen: (kind: InfoKind) => void;
     </button>
   );
   return (
-    <p style={{ margin: 0, textAlign: "center", fontSize: "0.82rem", color: "#a09382", ...style }}>
+    <p style={{ margin: 0, textAlign: "center", fontSize: "0.82rem", color: "#776a5a", ...style }}>
       {link("terms", "Terms of use")} · {link("privacy", "Privacy policy")} · {link("medical", "Not medical advice")}
     </p>
   );

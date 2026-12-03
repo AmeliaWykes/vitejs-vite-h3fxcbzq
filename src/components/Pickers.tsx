@@ -197,7 +197,7 @@ export function DateField({
       <div style={{ position: "relative" }}>
         <button id={id} type="button" onClick={() => setOpen(true)} style={fieldBox} aria-label={`${label}: ${value ? formatDateFriendly(value) : "not set"}`}>
           <Glyph kind="date" />
-          <span style={{ flex: 1, color: value ? "#33291f" : "#a09382", fontWeight: value ? 700 : 600 }}>
+          <span style={{ flex: 1, color: value ? "#33291f" : "#776a5a", fontWeight: value ? 700 : 600 }}>
             {value ? formatDateFriendly(value) : placeholder}
           </span>
         </button>
@@ -206,7 +206,7 @@ export function DateField({
             type="button"
             onClick={() => onChange("")}
             aria-label="Clear date"
-            style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", border: "none", background: "none", color: "#a09382", fontSize: 14, cursor: "pointer", padding: 6 }}
+            style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", border: "none", background: "none", color: "#776a5a", fontSize: 14, cursor: "pointer", padding: 6 }}
           >
             ✕
           </button>
@@ -348,7 +348,7 @@ function DateSheet({
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", marginBottom: 4 }}>
             {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-              <span key={i} style={{ textAlign: "center", fontSize: 11.5, fontWeight: 800, color: "#a09382", padding: "4px 0" }}>
+              <span key={i} style={{ textAlign: "center", fontSize: 11.5, fontWeight: 800, color: "#776a5a", padding: "4px 0" }}>
                 {d}
               </span>
             ))}
@@ -503,7 +503,7 @@ export function TimeField({ value, onChange, label = "Time", placeholder = "Choo
     <>
       <button type="button" onClick={() => setOpen(true)} style={fieldBox} aria-label={`${label}: ${value ? formatTimeFriendly(value) : "not set"}`}>
         <Glyph kind="time" />
-        <span style={{ flex: 1, color: value ? "#33291f" : "#a09382", fontWeight: value ? 700 : 600 }}>
+        <span style={{ flex: 1, color: value ? "#33291f" : "#776a5a", fontWeight: value ? 700 : 600 }}>
           {value ? formatTimeFriendly(value) : placeholder}
         </span>
       </button>

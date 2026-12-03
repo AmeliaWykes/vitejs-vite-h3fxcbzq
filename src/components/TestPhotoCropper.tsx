@@ -238,7 +238,7 @@ export default function TestPhotoCropper({ src, title, accent, onCancel, onDone 
             ↻ Rotate
           </button>
         </div>
-        <p style={{ margin: "0 0 14px", fontSize: 12.5, color: "#a09382" }}>
+        <p style={{ margin: "0 0 14px", fontSize: 12.5, color: "#776a5a" }}>
           Tip: lay the test flat in good light, and turn it sideways so the lines run up and down.
         </p>
 

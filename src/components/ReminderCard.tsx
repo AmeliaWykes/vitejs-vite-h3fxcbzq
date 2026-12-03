@@ -36,7 +36,7 @@ const STYLES = `
   .remind-chip[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
   .remind-row { display: flex; align-items: center; gap: 14px; }
   .remind-row .remind-text strong { display: block; font-size: 0.88rem; color: #33291f; }
-  .remind-row .remind-text span { display: block; font-size: 0.8rem; line-height: 1.4; color: #8a7c6b; }
+  .remind-row .remind-text span { display: block; font-size: 0.8rem; line-height: 1.4; color: #776a5a; }
 `;
 
 function BellIcon() {
@@ -253,7 +253,7 @@ const LINE_STYLES = `
     font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; font-size: 0.9rem; color: #5c4f40; text-align: left; cursor: pointer;
   }
   .remind-line-icon { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #eef0e3; color: #5f6447; }
-  .remind-line--off .remind-line-icon { background: #efebe4; color: #8a7c6b; }
+  .remind-line--off .remind-line-icon { background: #efebe4; color: #776a5a; }
   .remind-line-text { flex: 1; min-width: 0; }
   .remind-line-link { flex: 0 0 auto; font-weight: 700; color: #6c7150; }
 `;

@@ -248,7 +248,7 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
             </button>
           </div>
           {keyDate && (
-            <button type="button" onClick={clear} style={{ ...linkButton, justifySelf: "start", color: "#a09382", fontWeight: 600 }}>
+            <button type="button" onClick={clear} style={{ ...linkButton, justifySelf: "start", color: "#776a5a", fontWeight: 600 }}>
               Remove this date
             </button>
           )}

@@ -67,7 +67,7 @@ const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
             className="partner-note-input"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Leave an encouraging note here..."
+            placeholder="Leave an encouraging note here…"
             rows={3}
           />
           <button type="button" className="partner-note-save" onClick={handleSave}>
@@ -155,7 +155,7 @@ const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
         .partner-note-when {
           margin: -4px 0 8px;
           font-size: 0.8rem;
-          color: #a09382;
+          color: #776a5a;
         }
         .partner-note-edit {
           padding: 4px 0;

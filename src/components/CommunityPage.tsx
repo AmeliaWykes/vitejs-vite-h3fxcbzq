@@ -258,7 +258,7 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
           <h2 style={{ fontFamily: DISPLAY, fontSize: "1.25rem", fontWeight: 600, margin: 0, color: "#33291f" }}>
             More to read
           </h2>
-          <span style={{ fontSize: "0.8rem", color: "#a09382" }}>{rest.length} articles</span>
+          <span style={{ fontSize: "0.8rem", color: "#776a5a" }}>{rest.length} articles</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

@@ -128,7 +128,7 @@ export default function TestLineProgression({ title, accent, soft, entries, onCl
             </ol>
           </>
         )}
-        <p style={{ margin: "14px 0 0", fontSize: 12, lineHeight: 1.5, color: "#a09382", textAlign: "center" }}>
+        <p style={{ margin: "14px 0 0", fontSize: 12, lineHeight: 1.5, color: "#776a5a", textAlign: "center" }}>
           Photos can look different in different light, so use your clinic's blood test as the final answer.
         </p>
       </div>

@@ -100,7 +100,7 @@ const MOOD_WEEK_STYLES = `
   .mood-week__day { min-width: 30px; }
   .mood-week__day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .mood-week__dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px dashed #d8cfbf; box-sizing: border-box; }
-  .mood-week__letter { font-size: 9.5px; font-weight: 700; color: #a09382; }
+  .mood-week__letter { font-size: 9.5px; font-weight: 700; color: #776a5a; }
 `;
 
 function moodFill(label: string | undefined): string | null {
