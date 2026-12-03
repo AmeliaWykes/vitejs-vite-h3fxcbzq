@@ -7,6 +7,22 @@ const STEPS: { label: string; stages: string[] }[] = [
   { label: "Wait", stages: ["Two-week wait"] },
 ];
 
+/** The name shown for each saved stage, matching the dots above (saved values stay the same). */
+const STAGE_LABELS: Record<string, string> = {
+  Preparing: "Prep",
+  Stimulation: "Stims (stimulation)",
+  "Egg collection": "Collection",
+  Fertilisation: "Embryos (fertilisation)",
+  "Fresh embryo transfer": "Transfer (fresh)",
+  "Frozen embryo transfer": "Transfer (frozen)",
+  "Two-week wait": "Wait (two-week wait)",
+  Recovery: "Recovery (after a cycle)",
+};
+
+export function stageLabel(stage: string): string {
+  return STAGE_LABELS[stage] ?? stage;
+}
+
 /** A small row of dots showing where the current stage sits in the whole IVF journey. */
 export default function JourneyMap({ stage }: { stage: string }) {
   const current = STEPS.findIndex((s) => s.stages.includes(stage));

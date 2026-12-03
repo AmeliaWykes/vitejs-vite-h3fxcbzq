@@ -1,3 +1,4 @@
+import { stageLabel } from "./JourneyMap";
 import { useState, type ReactNode } from "react";
 
 /**
@@ -156,7 +157,7 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
             <div className="tour-chips" role="group" aria-label="Treatment stage">
               {stages.map((s) => (
                 <button key={s} type="button" className="tour-chip" aria-pressed={stage === s} onClick={() => setStage(stage === s ? "" : s)}>
-                  {s}
+                  {stageLabel(s)}
                 </button>
               ))}
             </div>

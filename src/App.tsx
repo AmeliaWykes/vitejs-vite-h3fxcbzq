@@ -11,7 +11,7 @@ import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
-import JourneyMap from './components/JourneyMap';
+import JourneyMap, { stageLabel } from './components/JourneyMap';
 import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
 import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
@@ -2100,7 +2100,7 @@ export default function App() {
         <p className="journey-card-label">Your current stage</p>
 
         <h2 className="journey-stage">
-          {profile.cycleStage || "Your journey"}
+          {profile.cycleStage ? stageLabel(profile.cycleStage) : "Your journey"}
         </h2>
 
         {(() => {
@@ -2270,7 +2270,7 @@ export default function App() {
                     : "Invite partner";
               const who = partnerView ? sharerName : profile.preferredName || sync.myName || "You";
               const stageLine = show("journey")
-                ? [profile.cycleStage, profile.cycleDay ? `Cycle day ${profile.cycleDay}` : ""].filter(Boolean).join(" · ")
+                ? [stageLabel(profile.cycleStage), profile.cycleDay ? `Cycle day ${profile.cycleDay}` : ""].filter(Boolean).join(" · ")
                 : "";
               return (
                 <header className="about-hero">
@@ -2453,7 +2453,7 @@ export default function App() {
 
     {cycleStages.map((stage) => (
       <option key={stage} value={stage}>
-        {stage}
+        {stageLabel(stage)}
       </option>
     ))}
   </select>
