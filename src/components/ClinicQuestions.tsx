@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { askConfirm } from "./ConfirmSheet";
+import { askConfirm, showMessage } from "./ConfirmSheet";
 import { todayKey, upcomingAppointments } from "../lib/treatmentDates";
 
 /**
@@ -240,7 +240,8 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
   const nextId = upcomingAppointments(today)[0]?.id ?? null;
   const mine = questionsFor(list, appointmentId, nextId);
   const answerTime = date <= today;
-  const picking = !answerTime || choosing;
+  // Choose questions first; once saved, opening it shows just those, ready for answers.
+  const picking = choosing || mine.length === 0;
 
   const suggestions = suggestionsFor(type);
   const own = mine.filter((q) => !suggestions.includes(q.text));
@@ -275,17 +276,40 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
     save(readQuestions().map((x) => (x.id === q.id ? { ...x, answer: value.trim(), appointmentId } : x)));
   };
 
-  const summary = answerTime
-    ? mine.length
+  const saveAllAnswers = () => {
+    save(
+      readQuestions().map((x) =>
+        answers[x.id] !== undefined && mine.some((q) => q.id === x.id) ? { ...x, answer: answers[x.id].trim(), appointmentId } : x,
+      ),
+    );
+    showMessage("Answers saved");
+  };
+
+  const saveChoices = () => {
+    // Keep these questions with this appointment for good.
+    save(readQuestions().map((x) => (mine.some((q) => q.id === x.id) ? { ...x, appointmentId } : x)));
+    setChoosing(false);
+    showMessage("Questions saved");
+  };
+
+  const summary = !mine.length
+    ? answerTime ? "None added" : "Tap to choose some"
+    : answered > 0 || answerTime
       ? `${answered} of ${mine.length} answered`
-      : "None added"
-    : mine.length
-      ? `${mine.length} to ask`
-      : "Tap to choose some";
+      : `${mine.length} to ask`;
 
   return (
     <div>
-      <button type="button" style={S.toggle} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button
+        type="button"
+        style={S.toggle}
+        aria-expanded={open}
+        onClick={() => {
+          // With nothing chosen yet, open straight onto the list to pick from.
+          if (!open) setChoosing(mine.length === 0);
+          setOpen((v) => !v);
+        }}
+      >
         <span aria-hidden="true">💬</span>
         <span style={{ flex: 1 }}>
           {answerTime ? "Questions and answers" : "Questions to ask"}
@@ -335,16 +359,18 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
                 />
                 <button type="submit" style={S.add} disabled={!draft.trim()}>Add</button>
               </form>
-              {answerTime && (
-                <button type="button" style={S.link} onClick={() => setChoosing(false)}>
-                  Done, back to answers
+              {mine.length > 0 && (
+                <button type="button" style={{ ...S.add, width: "100%", marginTop: 12 }} onClick={saveChoices}>
+                  Save {mine.length} {mine.length === 1 ? "question" : "questions"}
                 </button>
               )}
             </>
           ) : (
             <>
               <p style={S.hint}>
-                {mine.length ? "Add what they said, whenever you're ready. It saves as you go." : "You didn't add any questions for this one."}
+                {answerTime
+                  ? "Write down what they said. You can come back and add to it any time."
+                  : "Your questions for this appointment. Afterwards, write what they said in the boxes."}
               </p>
               <div style={{ display: "grid", gap: 14 }}>
                 {mine.map((q) => (
@@ -361,8 +387,11 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
                   </label>
                 ))}
               </div>
+              <button type="button" style={{ ...S.add, width: "100%", marginTop: 14 }} onClick={saveAllAnswers}>
+                Save answers
+              </button>
               <button type="button" style={S.link} onClick={() => setChoosing(true)}>
-                {mine.length ? "Add or change questions" : "Add questions"}
+                Add or change questions
               </button>
             </>
           )}
