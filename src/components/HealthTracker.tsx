@@ -91,6 +91,71 @@ const fmtHeight = (cm: number, units: Health["units"]) => {
   return `${ft} ft ${inch} in`;
 };
 
+/** Remembers whether a card or section is open on this phone (not synced). */
+function useRemembered(key: string, initial: boolean): [boolean, (v: boolean) => void] {
+  const [v, setV] = useState<boolean>(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? initial : raw === "1";
+    } catch {
+      return initial;
+    }
+  });
+  const set = (next: boolean) => {
+    setV(next);
+    try {
+      localStorage.setItem(key, next ? "1" : "0");
+    } catch {
+      /* fine */
+    }
+  };
+  return [v, set];
+}
+
+function CardHeader({ id, title, open, onToggle, summary }: { id: string; title: string; open: boolean; onToggle: () => void; summary?: string }) {
+  return (
+    <h2 id={id} style={{ margin: 0, fontSize: "inherit", fontWeight: "inherit" }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: 0, border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
+      >
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ ...S.h2, display: "block" }}>{title}</span>
+          {!open && summary && <span style={{ display: "block", marginTop: 2, fontSize: 14, fontFamily: "\"DM Sans\", ui-sans-serif, system-ui, sans-serif", fontWeight: 500, color: "#6f6457" }}>{summary}</span>}
+        </span>
+        <span aria-hidden="true" style={{ color: "#6c7150", fontSize: 18, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}>⌄</span>
+      </button>
+    </h2>
+  );
+}
+
+function MoreButton({ open, onClick, label }: { open: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      style={{
+        width: "100%",
+        minHeight: 48,
+        marginTop: 14,
+        border: open ? "1px solid rgba(125,129,93,0.3)" : "none",
+        borderRadius: 999,
+        background: open ? "#fffdf9" : "#33291f",
+        color: open ? "#5f6544" : "#fbf8f2",
+        font: "inherit",
+        fontSize: 15,
+        fontWeight: 700,
+        cursor: "pointer",
+      }}
+    >
+      {open ? "Close ▴" : label}
+    </button>
+  );
+}
+
 /* ---------- styles ---------- */
 const S = {
   card: { padding: 18, borderRadius: 24, background: "#fffdf9", border: "1px solid rgba(125,129,93,0.16)", boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)" } as CSSProperties,
@@ -271,6 +336,11 @@ export default function HealthTracker() {
   const kg19 = kgAt(19);
   const inRange = bmi !== null && bmi >= 19 && bmi <= 30;
 
+  const [weightOpen, setWeightOpen] = useRemembered("ui-health-weight-open", true);
+  const [weightMore, setWeightMore] = useState(false);
+  const [stepsOpen, setStepsOpen] = useRemembered("ui-health-steps-open", true);
+  const [stepsMore, setStepsMore] = useState(false);
+
   /* ---- steps ---- */
   const [sDate, setSDate] = useState(todayKey());
   const [steps, setSteps] = useState("");
@@ -293,11 +363,21 @@ export default function HealthTracker() {
     <div style={{ display: "grid", gap: 16 }}>
       {/* ---------- weight & BMI ---------- */}
       <section style={S.card} aria-labelledby="health-weight-title">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-          <h2 id="health-weight-title" style={S.h2}>Weight and BMI</h2>
-          <UnitSwitch units={h.units} onChange={(units) => update({ ...h, units })} />
-        </div>
-
+        <CardHeader
+          id="health-weight-title"
+          title="Weight and BMI"
+          open={weightOpen}
+          onToggle={() => setWeightOpen(!weightOpen)}
+          summary={
+            h.hideNumbers
+              ? "Numbers hidden"
+              : latest
+                ? `${fmtWeight(latest.kg, h.units)}${bmi !== null ? ` · BMI ${bmi.toFixed(1)}` : ""} · ${niceDate(latest.date, false)}`
+                : "No weights yet"
+          }
+        />
+        {weightOpen && (
+        <>
         <p style={S.small}>
           BMI is here because NHS funding rules use it. It's one number, worked out from height and weight. It doesn't measure how healthy you are or how hard you're trying.
         </p>
@@ -327,6 +407,15 @@ export default function HealthTracker() {
                 )}
               </div>
             )}
+          </>
+        )}
+
+        <MoreButton open={weightMore} onClick={() => setWeightMore(!weightMore)} label={latest ? "Update weight" : "Add your weight"} />
+
+        {weightMore && (
+        <>
+        {!h.hideNumbers && (
+          <>
 
             {bmi !== null && (
               <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 16, background: inRange ? "#eef0e3" : "#f6f2ea" }}>
@@ -368,6 +457,9 @@ export default function HealthTracker() {
             )}
           </>
         )}
+        <div style={{ marginTop: 12 }}>
+          <UnitSwitch units={h.units} onChange={(units) => update({ ...h, units })} />
+        </div>
         <p style={S.small}>
           Funding rules for IVF and IUI vary by area, and some also look at your partner's BMI. Your GP or clinic can tell you your local criteria.
         </p>
@@ -463,11 +555,27 @@ export default function HealthTracker() {
             </ul>
           </details>
         )}
+        </>
+        )}
+        </>
+        )}
       </section>
 
       {/* ---------- steps ---------- */}
       <section style={S.card} aria-labelledby="health-steps-title">
-        <h2 id="health-steps-title" style={S.h2}>Steps</h2>
+        <CardHeader
+          id="health-steps-title"
+          title="Steps"
+          open={stepsOpen}
+          onToggle={() => setStepsOpen(!stepsOpen)}
+          summary={
+            todaySteps !== undefined || avg !== null
+              ? [todaySteps !== undefined ? `${todaySteps.toLocaleString("en-GB")} today` : "", avg !== null ? `${avg.toLocaleString("en-GB")} a day on average` : ""].filter(Boolean).join(" · ")
+              : "No steps yet"
+          }
+        />
+        {stepsOpen && (
+        <>
         <p style={S.p}>Gentle, regular movement like walking is good for you before and during treatment, unless your clinic says otherwise.</p>
 
         <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
@@ -481,6 +589,10 @@ export default function HealthTracker() {
           </div>
         </div>
 
+        <MoreButton open={stepsMore} onClick={() => setStepsMore(!stepsMore)} label={h.steps.length ? "Update steps" : "Add your steps"} />
+
+        {stepsMore && (
+        <>
         <StepsChart entries={h.steps} goal={h.stepGoal} />
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 6 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "#6f6457" }}>
@@ -538,6 +650,10 @@ export default function HealthTracker() {
             Phones don't let apps like this one read your step count directly. You'll find it in the Health app on an iPhone, or Google Fit or Samsung Health on Android, and can copy the number here.
           </p>
         </div>
+        </>
+        )}
+        </>
+        )}
       </section>
 
       <MedicalHistory />
