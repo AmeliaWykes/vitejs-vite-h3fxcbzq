@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of two baked apples filled with oats and raisins on a dish, with a spoon of yoghurt and cinnamon sticks">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5ece1"/><stop offset="1" stop-color="#e4d2bb"/></linearGradient>
+    
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#ecdfcd" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#ecdfcd" opacity="0.6"/>
+
+  <g transform="translate(334 258) rotate(-62) scale(1.0)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(76 58) scale(1.0)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#c99a74"/><path transform="translate(326 46) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#c99a74"/><circle cx="104" cy="116" r="3" fill="#c99a74"/>
+  <ellipse cx="200" cy="252" rx="128" ry="14" fill="#000" opacity="0.07"/>
+  <ellipse cx="200" cy="200" rx="128" ry="46" fill="#e9e1d6"/>
+  <ellipse cx="200" cy="196" rx="116" ry="38" fill="#fffaf2"/>
+  <ellipse cx="200" cy="198" rx="96" ry="26" fill="#d9a46a" opacity="0.5"/>
+  <g transform="translate(160 176) scale(1)"><path d="M0 -36 C 24 -38, 36 -18, 34 2 C 32 26, 14 36, 0 32 C -14 36, -32 26, -34 2 C -36 -18, -24 -38, 0 -36 Z" fill="#b8423a"/><ellipse cx="-12" cy="-14" rx="7" ry="11" fill="#d76a5e" opacity="0.6"/><ellipse cx="0" cy="-30" rx="15" ry="7" fill="#e9c48a"/><g fill="#8a5a33"><circle cx="-6" cy="-32" r="2"/><circle cx="4" cy="-30" r="2"/><circle cx="-1" cy="-27" r="1.6"/></g><path d="M-6 -40 C -2 -46, 6 -46, 10 -42" stroke="#b8763a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g transform="translate(240 180) scale(0.95)"><path d="M0 -36 C 24 -38, 36 -18, 34 2 C 32 26, 14 36, 0 32 C -14 36, -32 26, -34 2 C -36 -18, -24 -38, 0 -36 Z" fill="#b8423a"/><ellipse cx="-12" cy="-14" rx="7" ry="11" fill="#d76a5e" opacity="0.6"/><ellipse cx="0" cy="-30" rx="15" ry="7" fill="#e9c48a"/><g fill="#8a5a33"><circle cx="-6" cy="-32" r="2"/><circle cx="4" cy="-30" r="2"/><circle cx="-1" cy="-27" r="1.6"/></g><path d="M-6 -40 C -2 -46, 6 -46, 10 -42" stroke="#b8763a" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+  <path d="M182 210 C 196 200, 214 202, 222 212 C 212 222, 192 222, 182 210 Z" fill="#fffdf8"/>
+  <g transform="translate(100 120) rotate(-30)"><rect x="-30" y="-5" width="60" height="10" rx="5" fill="#a8693a"/><rect x="-26" y="5" width="56" height="10" rx="5" fill="#8f5a2f"/></g><g transform="translate(306 236) rotate(-12)"><rect x="-30" y="-5" width="60" height="10" rx="5" fill="#a8693a"/><rect x="-26" y="5" width="56" height="10" rx="5" fill="#8f5a2f"/></g>
+
+</svg>

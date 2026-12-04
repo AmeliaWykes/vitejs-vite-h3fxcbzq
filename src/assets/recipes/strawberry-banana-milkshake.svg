@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a tall glass of pink strawberry and banana milkshake with a straw, strawberries and a banana">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4eef2"/><stop offset="1" stop-color="#e2d2df"/></linearGradient>
+    
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#ecdde8" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#ecdde8" opacity="0.6"/>
+
+  <g transform="translate(334 258) rotate(-62) scale(1.0)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(76 58) scale(1.0)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#b98fae"/><path transform="translate(326 46) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#b98fae"/><circle cx="104" cy="116" r="3" fill="#b98fae"/>
+  <ellipse cx="200" cy="262" rx="70" ry="10" fill="#000" opacity="0.07"/>
+  <rect x="214" y="44" width="9" height="90" rx="4.5" fill="#f3f0ea" stroke="#d98aa4" stroke-width="2" transform="rotate(14 218 90)"/>
+  <path d="M154 92 L 246 92 L 236 248 C 235 256, 228 260, 220 260 L 180 260 C 172 260, 165 256, 164 248 Z" fill="#fffaf2" opacity="0.55" stroke="#d8c9b2" stroke-width="3"/>
+  <path d="M159 112 L 241 112 L 232 244 C 231 250, 226 252, 220 252 L 180 252 C 174 252, 169 250, 168 244 Z" fill="#f2b3c2"/>
+  <path d="M161 140 L 239 140 L 233 230 L 167 230 Z" fill="#f5c3cf"/>
+  <path d="M156 112 C 164 94, 186 98, 192 104 C 200 92, 224 92, 230 104 C 240 100, 250 108, 244 116 L 158 118 Z" fill="#fffdf8"/>
+  <g transform="translate(200 98) rotate(10)"><path d="M0 -10 C 10 -10, 13 0, 0 14 C -13 0, -10 -10, 0 -10 Z" fill="#d9495d"/><path d="M-6 -10 L0 -14 L6 -10 L0 -8 Z" fill="#7d8f4a"/><circle cx="-3" cy="-2" r="1" fill="#f6d9a0"/><circle cx="3" cy="1" r="1" fill="#f6d9a0"/><circle cx="0" cy="6" r="1" fill="#f6d9a0"/></g>
+  <g transform="translate(300 230) rotate(-20)"><path d="M-36 6 C -20 -16, 20 -16, 38 -2 C 28 6, -14 14, -36 6 Z" fill="#f4d56a"/><path d="M-36 6 C -20 -4, 18 -8, 38 -2" stroke="#e0b93f" stroke-width="2" fill="none"/><path d="M38 -2 l 6 -3" stroke="#6e4430" stroke-width="3" stroke-linecap="round"/></g>
+  <g transform="translate(104 236) rotate(-20)"><path d="M0 -10 C 10 -10, 13 0, 0 14 C -13 0, -10 -10, 0 -10 Z" fill="#d9495d"/><path d="M-6 -10 L0 -14 L6 -10 L0 -8 Z" fill="#7d8f4a"/><circle cx="-3" cy="-2" r="1" fill="#f6d9a0"/><circle cx="3" cy="1" r="1" fill="#f6d9a0"/><circle cx="0" cy="6" r="1" fill="#f6d9a0"/></g><g transform="translate(124 248) rotate(15)"><path d="M0 -10 C 10 -10, 13 0, 0 14 C -13 0, -10 -10, 0 -10 Z" fill="#d9495d"/><path d="M-6 -10 L0 -14 L6 -10 L0 -8 Z" fill="#7d8f4a"/><circle cx="-3" cy="-2" r="1" fill="#f6d9a0"/><circle cx="3" cy="1" r="1" fill="#f6d9a0"/><circle cx="0" cy="6" r="1" fill="#f6d9a0"/></g>
+
+</svg>
