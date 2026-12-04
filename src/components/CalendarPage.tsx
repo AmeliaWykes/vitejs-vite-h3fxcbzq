@@ -19,7 +19,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 
-import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, MiniRise, MiniOvulation, MiniPeriodDay, bbtRiseDates } from './LogIcons';
+import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, MiniRise, MiniOvulation, MiniPeriodDay, PeriodDropBehind, bbtRiseDates } from './LogIcons';
 import { basisText, niceDay, ovulationEstimates } from '../lib/ovulation';
 import { DateField, TimeField, formatTimeFriendly } from './Pickers';
 import BbtTrendChart from './BbtChart';
@@ -2033,14 +2033,16 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                       height: 30,
                       placeItems: 'center',
                       borderRadius: '50%',
-                      background: today ? '#7d815d' : hasPeriodMarker ? '#f7d9e1' : extras.ovulation ? '#d6e3f0' : 'transparent',
-                      boxShadow: hasPeriodMarker ? `inset 0 0 0 ${today ? 2.5 : 1.5}px #d77b8f` : extras.ovulation ? `inset 0 0 0 ${today ? 2.5 : 1.5}px #8fa9c4` : undefined,
+                      position: 'relative',
+                      background: hasPeriodMarker ? 'transparent' : today ? '#7d815d' : extras.ovulation ? '#d6e3f0' : 'transparent',
+                      boxShadow: !hasPeriodMarker && extras.ovulation ? `inset 0 0 0 ${today ? 2.5 : 1.5}px #8fa9c4` : undefined,
                       color: today ? '#fffdf9' : '#33291f',
                       fontSize: 14,
                       fontWeight: today || selected ? 800 : 600,
                     }}
                   >
-                    {format(date, 'd')}
+                    {hasPeriodMarker && <PeriodDropBehind today={today} width={30} />}
+                    <span style={{ position: 'relative', zIndex: 1, paddingTop: hasPeriodMarker ? 3 : 0 }}>{format(date, 'd')}</span>
                   </span>
                   <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2, minHeight: 12, maxWidth: 44, alignItems: 'center' }}>
                     {hasMedication && <span title="Medication" style={{ display: 'flex' }}><MiniSyringe size={12} /></span>}

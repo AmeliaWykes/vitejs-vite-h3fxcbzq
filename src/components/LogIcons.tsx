@@ -109,11 +109,29 @@ export function bbtRiseDates(logs: Record<string, { bbt?: string; bbtUnit?: stri
   return new Set(bbtShifts(logs).map((s) => s.confirmed));
 }
 
-/** A soft pink circle, matching the highlight behind period dates. */
+const DROP_PATH = "M12 1.2C12 1.2 22 12.6 22 19a10 10 0 0 1-20 0C2 12.6 12 1.2 12 1.2z";
+
+/** A small pink teardrop, matching the shape behind period dates. */
 export function MiniPeriodDay({ size = 12 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11" fill="#f7d9e1" stroke="#d77b8f" strokeWidth="1.5" />
+    <svg width={size * 0.8} height={size} viewBox="0 0 24 30" aria-hidden="true">
+      <path d={DROP_PATH} fill="#f7d9e1" stroke="#d77b8f" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+/** The teardrop drawn behind a period date's number. Place inside a position: relative box. */
+export function PeriodDropBehind({ today = false, width = 30 }: { today?: boolean; width?: number }) {
+  const height = width * 1.25;
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 24 30"
+      aria-hidden="true"
+      style={{ position: "absolute", left: "50%", bottom: 0, transform: "translateX(-50%)", zIndex: 0, pointerEvents: "none" }}
+    >
+      <path d={DROP_PATH} fill={today ? "#7d815d" : "#f7d9e1"} stroke="#d77b8f" strokeWidth={today ? 2.6 : 1.6} />
     </svg>
   );
 }
