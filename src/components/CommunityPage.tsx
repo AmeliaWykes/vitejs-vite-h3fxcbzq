@@ -12,6 +12,13 @@ interface CommunityPageProps {
 const DISPLAY = "'DM Serif Text', Georgia, serif";
 const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 
+const FOOD_LINKS = [
+  { href: "#/recipes", icon: "🍲", title: "Recipes", sub: "Breakfasts to smoothies, with air fryer and soup maker ways" },
+  { href: "#/recipes/meal-plan", icon: "🗓️", title: "Meal planner", sub: "Plan your week's meals together" },
+  { href: "#/recipes/shopping-list", icon: "🛒", title: "Shopping list", sub: "Everything you need, sorted by aisle" },
+  { href: "#/recipes/eating-well", icon: "🥗", title: "Eating for fertility", sub: "What the evidence supports, and what to skip" },
+];
+
 function hideBrokenImage(e: React.SyntheticEvent<HTMLImageElement>) {
   e.currentTarget.style.visibility = "hidden";
 }
@@ -346,75 +353,69 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
           ))}
         </div>
 
-        {/* Recipes */}
-        <div
+        {/* Food and cooking: everything food-related in one place */}
+        <section
+          aria-labelledby="food-title"
           style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            margin: "36px 0 4px",
+            margin: "36px 0 0",
+            padding: "20px 20px 6px",
+            borderRadius: 28,
+            background: "linear-gradient(165deg, #f3ecdf 0%, #fbf8f2 100%)",
+            border: "1px solid rgba(125,129,93,0.14)",
           }}
         >
-          <h2 style={{ fontFamily: DISPLAY, fontSize: "1.25rem", fontWeight: 600, margin: 0, color: "#33291f" }}>
-            Fertility-Friendly Recipes
+          <p style={{ margin: "0 0 4px", fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "#9f6d47" }}>
+            Food and cooking
+          </p>
+          <h2 id="food-title" style={{ fontFamily: DISPLAY, fontSize: "1.3rem", fontWeight: 600, margin: "0 0 14px", color: "#33291f" }}>
+            Eat well together
           </h2>
-          <button
-            type="button"
-            onClick={() => open("recipes")}
-            style={{
-              border: "none",
-              background: "none",
-              padding: 0,
-              color: "#9f6d47",
-              fontFamily: SANS,
-              fontSize: "0.85rem",
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            See all →
-          </button>
-        </div>
-        <p style={{ fontSize: "0.9rem", color: "#766858", margin: "0 0 14px", lineHeight: 1.5 }}>
-          From nourishing bowls to cosy comfort food.
-        </p>
-        <a
-          href="#/recipes/eating-well"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: "13px 15px",
-            margin: "0 0 14px",
-            borderRadius: 18,
-            background: "linear-gradient(160deg, #eceee0 0%, #fffdf9 100%)",
-            border: "1px solid rgba(125,129,93,0.16)",
-            textDecoration: "none",
-            color: "#33291f",
-            fontFamily: SANS,
-          }}
-        >
-          <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>🥗</span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontWeight: 700, fontSize: "0.95rem" }}>Food for egg and sperm health</span>
-            <span style={{ display: "block", fontSize: "0.82rem", color: "#766858" }}>What the evidence supports, and why to skip internet fads</span>
-          </span>
-          <span aria-hidden="true" style={{ color: "#6c7150", fontWeight: 700 }}>→</span>
-        </a>
-
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {FOOD_LINKS.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className="community-card"
+                style={{
+                  display: "grid",
+                  gap: 4,
+                  padding: "13px 14px",
+                  borderRadius: 18,
+                  background: "rgba(255,255,255,0.85)",
+                  border: "1px solid rgba(125,129,93,0.14)",
+                  textDecoration: "none",
+                  color: "#33291f",
+                }}
+              >
+                <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>{l.icon}</span>
+                <span style={{ fontWeight: 700, fontSize: "0.93rem" }}>{l.title}</span>
+                <span style={{ fontSize: "0.78rem", lineHeight: 1.4, color: "#766858" }}>{l.sub}</span>
+              </a>
+            ))}
+          </div>
+          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", margin: "20px 0 0" }}>
+            <h3 style={{ fontFamily: DISPLAY, fontSize: "1.05rem", fontWeight: 600, margin: 0, color: "#33291f" }}>Recipe ideas</h3>
+            <button
+              type="button"
+              onClick={() => open("recipes")}
+              style={{ border: "none", background: "none", padding: "6px 0", color: "#9f6d47", fontFamily: SANS, fontSize: "0.85rem", fontWeight: 700, cursor: "pointer" }}
+            >
+              See all {recipes.length} →
+            </button>
+          </div>
         <div
           style={{
             display: "flex",
             gap: 12,
             overflowX: "auto",
             margin: "0 -20px",
-            padding: "4px 20px 16px",
+            padding: "10px 20px 16px",
             scrollSnapType: "x mandatory",
             scrollPaddingLeft: 20,
             scrollbarWidth: "none",
           }}
         >
-          {recipes.map((recipe) => {
+          {recipes.slice(0, 10).map((recipe) => {
             const style = CATEGORY_STYLE[recipe.category];
             return (
               <div
@@ -473,6 +474,7 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
             );
           })}
         </div>
+        </section>
       </div>
     </div>
   );

@@ -1,0 +1,242 @@
+import { useState, type CSSProperties } from "react";
+
+/**
+ * Conversation cards and short exercises for the "Talking to Each Other" guide.
+ * Pick a deck, take turns drawing a card. Nothing is saved.
+ */
+
+const DECKS = [
+  {
+    id: "light",
+    label: "Light and fun",
+    icon: "☀️",
+    colour: "#fbf0dc",
+    ink: "#9f6d47",
+    cards: [
+      "What's a meal you'd happily eat every week for the rest of your life?",
+      "If we could teleport anywhere for one afternoon, where would we go?",
+      "What's the silliest thing that's made you laugh this month?",
+      "Which song always reminds you of us?",
+      "What would your perfect lazy Sunday look like?",
+      "If we started a tiny business together, what would it sell?",
+      "What's a small thing I do that you secretly love?",
+      "Which of our friends would survive longest on a desert island?",
+      "What's a hobby you'd love to try if time and money didn't matter?",
+      "What's your favourite memory of a trip we took together?",
+      "If our week had a theme tune, what would it be?",
+      "What did you want to be when you were 8?",
+    ],
+  },
+  {
+    id: "closer",
+    label: "Getting closer",
+    icon: "💛",
+    colour: "#f4e4e0",
+    ink: "#9a4a55",
+    cards: [
+      "When did you last feel really close to me?",
+      "What's something you've never quite said out loud to me?",
+      "What makes you feel most loved: words, touch, time or help?",
+      "What's one thing about us you're really proud of?",
+      "When I'm having a hard day, what helps you know what I need?",
+      "What's a moment from our early days you still think about?",
+      "What's something you'd like us to do more of?",
+      "What do you think I find hardest to ask for?",
+      "What's something I've done recently that meant a lot to you?",
+      "How can I make you feel more looked after this week?",
+    ],
+  },
+  {
+    id: "treatment",
+    label: "Treatment talk",
+    icon: "🌱",
+    colour: "#eef0e3",
+    ink: "#5f6544",
+    cards: [
+      "What part of treatment has surprised you most so far?",
+      "Is there anything you're worried about that we haven't talked about?",
+      "What's one thing that would make the next appointment easier?",
+      "How are you really doing, on a scale of 1 to 10? What would move it up 1?",
+      "Is there anything you'd like me to stop asking about?",
+      "What's helped you cope that we should keep doing?",
+      "Who do you feel comfortable talking to about this, apart from me?",
+      "How do you want us to spend the evening after test day, whatever happens?",
+      "Do you feel we're in this together? What would help it feel more that way?",
+      "What do you need from me on injection days?",
+    ],
+  },
+  {
+    id: "future",
+    label: "Dreams and plans",
+    icon: "✨",
+    colour: "#e9e6f2",
+    ink: "#5b5480",
+    cards: [
+      "What's something you're looking forward to that has nothing to do with treatment?",
+      "Where would you love us to be living in 5 years?",
+      "What's a tradition from your childhood you'd love to keep?",
+      "What's a trip we should plan for later this year?",
+      "What's one thing on your bucket list I don't know about?",
+      "What does a really good ordinary day look like for us?",
+      "What's something new you'd like us to learn together?",
+      "What are you most grateful for in our life right now?",
+    ],
+  },
+] as const;
+
+const EXERCISES = [
+  {
+    icon: "🌹",
+    title: "Rose, thorn, bud",
+    time: "5 minutes",
+    how: "Each share a rose (something good from today), a thorn (something hard) and a bud (something you're looking forward to). Just listen, no fixing.",
+  },
+  {
+    icon: "🙏",
+    title: "Three good things",
+    time: "3 minutes, at bedtime",
+    how: "Take turns naming three good things from the day, however small. A nice cup of tea counts. It gently trains your brain to notice the good bits.",
+  },
+  {
+    icon: "⏱️",
+    title: "The 2-minute vent",
+    time: "4 minutes",
+    how: "Set a timer for 2 minutes. One of you lets it all out, the other only listens and says “That sounds really hard.” Then swap. When the timer ends, it's done for today.",
+  },
+  {
+    icon: "💌",
+    title: "Appreciation swap",
+    time: "2 minutes",
+    how: "Finish this sentence for each other: “Something you did this week that I really appreciated was…”. Be specific. It means more than you'd think.",
+  },
+  {
+    icon: "🚶",
+    title: "Walk and talk",
+    time: "20 minutes",
+    how: "Some conversations are easier side by side than face to face. Go for a walk and pick one card from the deck above to talk about on the way.",
+  },
+  {
+    icon: "🎲",
+    title: "Would you rather",
+    time: "As long as you like",
+    how: "Take turns making up silly “Would you rather…” questions. Would you rather only whisper or only shout for a week? Laughing together is a great reset on a heavy day.",
+  },
+];
+
+const S = {
+  wrap: { marginTop: 14, display: "grid", gap: 14 } as CSSProperties,
+  chip: { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 40, padding: "0 14px", borderRadius: 999, border: "1px solid rgba(125,129,93,0.25)", background: "#fffdf9", font: "inherit", fontSize: 14, fontWeight: 700, color: "#4a3f33", cursor: "pointer", whiteSpace: "nowrap" } as CSSProperties,
+  btn: { minHeight: 46, padding: "0 20px", border: "none", borderRadius: 999, background: "#33291f", color: "#fbf8f2", font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer" } as CSSProperties,
+  ghost: { minHeight: 46, padding: "0 16px", border: "1px solid rgba(125,129,93,0.3)", borderRadius: 999, background: "#fffdf9", color: "#5f6544", font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer" } as CSSProperties,
+};
+
+const shuffled = (n: number) => {
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+export default function TalkingGames() {
+  const [deckId, setDeckId] = useState<string>(DECKS[0].id);
+  const deck = DECKS.find((d) => d.id === deckId) ?? DECKS[0];
+  const [order, setOrder] = useState<number[]>(() => shuffled(DECKS[0].cards.length));
+  const [pos, setPos] = useState(0);
+  const [turn, setTurn] = useState(0);
+  const [openEx, setOpenEx] = useState<number | null>(null);
+
+  const pick = (id: string) => {
+    const d = DECKS.find((x) => x.id === id) ?? DECKS[0];
+    setDeckId(id);
+    setOrder(shuffled(d.cards.length));
+    setPos(0);
+  };
+  const next = () => {
+    if (pos + 1 >= order.length) {
+      setOrder(shuffled(deck.cards.length));
+      setPos(0);
+    } else setPos(pos + 1);
+    setTurn((t) => 1 - t);
+  };
+
+  return (
+    <div style={S.wrap}>
+      <div style={{ display: "flex", gap: 8, overflowX: "auto", scrollbarWidth: "none", paddingBottom: 2 }} role="group" aria-label="Choose a deck">
+        {DECKS.map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            aria-pressed={d.id === deckId}
+            onClick={() => pick(d.id)}
+            style={{ ...S.chip, ...(d.id === deckId ? { background: "#33291f", color: "#fbf8f2", borderColor: "#33291f" } : {}) }}
+          >
+            <span aria-hidden="true">{d.icon}</span>
+            {d.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        aria-live="polite"
+        style={{
+          position: "relative",
+          minHeight: 190,
+          padding: "22px 22px 18px",
+          borderRadius: 26,
+          background: `linear-gradient(160deg, ${deck.colour} 0%, #fffdf9 100%)`,
+          border: "1px solid rgba(125,129,93,0.16)",
+          boxShadow: "0 14px 30px -20px rgba(51,41,31,0.45)",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          gap: 16,
+        }}
+      >
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: deck.ink }}>
+          {turn === 0 ? "Your turn to answer" : "Your partner's turn"} · card {pos + 1} of {order.length}
+        </p>
+        <p style={{ margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontSize: "1.35rem", lineHeight: 1.35, color: "#33291f" }}>
+          {deck.cards[order[pos]]}
+        </p>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button type="button" style={S.btn} onClick={next}>
+            Next card
+          </button>
+          <button type="button" style={S.ghost} onClick={() => pick(deck.id)}>
+            Shuffle
+          </button>
+        </div>
+      </div>
+      <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: "#6f6457" }}>
+        Take turns. It's fine to skip a card. There are no right answers, and it's not a test.
+      </p>
+
+      <h3 style={{ margin: "6px 0 0", fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.15rem", color: "#33291f" }}>Quick exercises</h3>
+      <div style={{ display: "grid", gap: 8 }}>
+        {EXERCISES.map((ex, i) => {
+          const isOpen = openEx === i;
+          return (
+            <div key={ex.title} style={{ borderRadius: 18, background: "rgba(255,255,255,0.75)", border: "1px solid rgba(125,129,93,0.14)", overflow: "hidden" }}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenEx(isOpen ? null : i)}
+                style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 16px", border: "none", background: "none", textAlign: "left", font: "inherit", cursor: "pointer" }}
+              >
+                <span aria-hidden="true" style={{ fontSize: 22 }}>{ex.icon}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontWeight: 700, fontSize: 15, color: "#33291f" }}>{ex.title}</span>
+                  <span style={{ display: "block", fontSize: 13, color: "#776a5a" }}>{ex.time}</span>
+                </span>
+                <span aria-hidden="true" style={{ color: "#6c7150", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}>⌄</span>
+              </button>
+              {isOpen && <p style={{ margin: 0, padding: "0 16px 14px 50px", fontSize: 14.5, lineHeight: 1.6, color: "#4a3f33" }}>{ex.how}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

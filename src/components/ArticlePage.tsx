@@ -1,6 +1,7 @@
 import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
 import InjectionMap from "./InjectionMap";
+import TalkingGames from "./TalkingGames";
 import { getReadingMinutes, type Article } from "../data/communityArticles";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
@@ -1324,6 +1325,8 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
               )}
 
               {article.id === "injection-tips" && section.heading === "Where to Inject" && <SiteRotationTracker />}
+
+              {article.id === "talking-together" && section.heading === "Try This: Conversation Cards" && <TalkingGames />}
 
               {isTWW && section.heading === "Things That Might Help" && <TwwChecklist />}
 

@@ -74,74 +74,185 @@ const newId = () =>
 const ALWAYS = ["What happens next, and when?", "Who do I call out of hours if I'm worried?"];
 
 /** Suggested questions for each kind of appointment. */
+/**
+ * Suggested questions for each kind of appointment, most specific match first.
+ * Each entry: a pattern to match the appointment type, and the questions for it.
+ */
+const SUGGESTIONS: [RegExp, string[]][] = [
+  [/smear|cervical/, [
+    "Is it OK to have this done during treatment, or should we wait?",
+    "When and how will I get my results?",
+    "Does my clinic need a copy of the result?",
+    "If it needs a follow-up (like a colposcopy), will that delay treatment?",
+    "Is a little spotting afterwards normal?",
+  ]],
+  [/mock|trial transfer/, [
+    "Was the catheter easy to pass, and does anything need to change for the real transfer?",
+    "Do I need a full bladder on transfer day?",
+    "Did you measure my womb, and is everything as expected?",
+    "When will we plan the real transfer?",
+  ]],
+  [/egg collection|oocyte|retrieval/, [
+    "How many eggs were collected, and how many were mature?",
+    "When will we hear how many have fertilised?",
+    "Will you use IVF or ICSI?",
+    "What pain relief can I take afterwards?",
+    "When do I start progesterone, and how?",
+    "What signs of OHSS should I look out for?",
+  ]],
+  [/transfer|\bfet\b/, [
+    "What grade is our embryo, and what does that mean?",
+    "How many embryos are you transferring?",
+    "Can we have a photo of our embryo?",
+    "How many embryos will we have left frozen?",
+    "Which medication do I keep taking, and until when?",
+    "When is my test day?",
+    "Is there anything I should avoid until test day?",
+  ]],
+  [/\biui\b|insemination/, [
+    "What was the sperm count after washing, and is that good for IUI?",
+    "Should I lie down afterwards, and for how long?",
+    "Do I need progesterone or any other medication afterwards?",
+    "When should I do a pregnancy test?",
+    "Is mild cramping or spotting normal?",
+  ]],
+  [/sperm sample|sample drop|produce/, [
+    "How many days without ejaculating should there be beforehand?",
+    "Can the sample be produced at home, and how quickly must it arrive?",
+    "Is there a private room at the clinic?",
+    "What should we do if there's a problem on the day?",
+  ]],
+  [/pregnancy scan|viability|early scan|7 week|heartbeat/, [
+    "Can you see a heartbeat?",
+    "Is everything measuring as expected for the dates?",
+    "How long do I keep taking progesterone and other medication?",
+    "When is my next scan, and when do I move to the NHS maternity team?",
+    "Who do I contact if I have bleeding or pain?",
+  ]],
+  [/hcg|pregnancy test|beta/, [
+    "What does my hCG level mean?",
+    "When is my next blood test or scan?",
+    "Should I keep taking all my medication?",
+    "What should I do if I have bleeding or pain?",
+  ]],
+  [/baseline/, [
+    "Is my lining thin enough to start?",
+    "Are there any cysts, and could they delay treatment?",
+    "Can I start my stimulation injections today?",
+    "When is my next scan?",
+  ]],
+  [/lining/, [
+    "How thick is my lining, and what pattern is it?",
+    "Is it thick enough for transfer?",
+    "Do I need to change my oestrogen dose?",
+    "When will you confirm my transfer date?",
+  ]],
+  [/monitoring|follicle/, [
+    "How many follicles are growing, and what size are they?",
+    "How thick is my lining?",
+    "Do any of my doses need changing?",
+    "When do you think I'll trigger, and when is egg collection likely?",
+    "Is there any risk of OHSS?",
+  ]],
+  [/ovulation tracking|tracking scan/, [
+    "How big is my lead follicle?",
+    "When do you expect me to ovulate?",
+    "Do I need a trigger injection, and when?",
+    "When should the IUI (or timed intercourse) be?",
+  ]],
+  [/hycosy|hsg|hysterosalpingo|tube/, [
+    "Are both of my tubes open?",
+    "Should I take painkillers beforehand?",
+    "Do I need antibiotics afterwards?",
+    "Can we try naturally this cycle afterwards?",
+  ]],
+  [/hysteroscopy|laparoscopy|sis|shg|saline/, [
+    "What did you find, and did you treat anything?",
+    "How long is the recovery, and when can I go back to work?",
+    "Will this change our treatment plan or timings?",
+    "When will we get the full results?",
+  ]],
+  [/amh|hormone|day 2|day 3/, [
+    "What does my AMH (egg reserve) result mean for us?",
+    "How will these results affect my medication doses?",
+    "Do I need to repeat any of these tests?",
+  ]],
+  [/virology|sexual health|hiv|hepatitis/, [
+    "Which tests are you doing for each of us?",
+    "How long are the results valid for at this clinic?",
+    "When will you have the results back?",
+    "Can we use recent results from our GP or another clinic?",
+  ]],
+  [/clotting|immune/, [
+    "What exactly are you testing, and why?",
+    "Is there good evidence this test helps?",
+    "If something shows up, what treatment would you suggest?",
+    "What will it cost?",
+  ]],
+  [/carrier|genetic/, [
+    "Which conditions are you screening for?",
+    "What happens if we're both carriers of the same condition?",
+    "How long do the results take?",
+  ]],
+  [/semen|sperm|ssr/, [
+    "What do the results show?",
+    "Is there anything that could improve them?",
+    "Will this change how our eggs are fertilised (IVF or ICSI)?",
+    "Should the test be repeated?",
+  ]],
+  [/blood|screening|labs/, [
+    "What is this test checking for?",
+    "When and how will I get the results?",
+    "Could the results change my treatment plan?",
+  ]],
+  [/id check|identity|consent/, [
+    "Which ID documents do we both need to bring?",
+    "Are there any consent forms we still need to sign?",
+    "How long do these checks last before they need redoing?",
+  ]],
+  [/nurse|planning|teach/, [
+    "Can you show me how to do each injection?",
+    "What time of day should I do them?",
+    "What do I do if I miss a dose or make a mistake?",
+    "How should I store my medication, and where do I get a sharps bin?",
+    "Who do I call if I'm unsure about anything?",
+  ]],
+  [/counsel/, [
+    "Is this session just for me, or can we come together?",
+    "How many free sessions are included?",
+    "Can we come back during or after treatment if we need to?",
+    "Is there a support group you'd recommend?",
+  ]],
+  [/consult/, [
+    "What do you think is making it hard for us to conceive?",
+    "Which treatment plan do you recommend, and why?",
+    "What are our chances with this plan?",
+    "What will it cost overall, and what's included?",
+    "Are there any tests we should have first?",
+    "Is there anything we should change: diet, supplements, alcohol, exercise?",
+  ]],
+  [/follow|review|wtf/, [
+    "What do you think happened this cycle?",
+    "Would you change anything next time?",
+    "How long should we wait before trying again?",
+    "What are our options from here?",
+  ]],
+  [/\bgp\b|doctor/, [
+    "Can you refer us for NHS fertility treatment, if we're eligible?",
+    "Can you share my recent test results with the clinic?",
+    "Can you help with time off work, or a fit note if I need one?",
+  ]],
+  [/scan|ultrasound|sonogram/, [
+    "What can you see today, and is it on track?",
+    "Do any of my doses need changing?",
+    "When is my next scan?",
+  ]],
+];
+
 export function suggestionsFor(type: string): string[] {
   const t = type.toLowerCase();
-  let list: string[];
-  if (/consult/.test(t)) {
-    list = [
-      "What do you think is making it hard for us to conceive?",
-      "Which treatment plan do you recommend, and why?",
-      "What are our chances with this plan?",
-      "What will it cost overall, and what's included?",
-      "Are there any tests we should have first?",
-      "Is there anything we should change: diet, supplements, alcohol, exercise?",
-    ];
-  } else if (/egg collection|oocyte|retrieval/.test(t)) {
-    list = [
-      "How many eggs were collected, and how many were mature?",
-      "When will we hear how many have fertilised?",
-      "Will you use IVF or ICSI?",
-      "What pain relief can I take afterwards?",
-      "When do I start progesterone, and how?",
-      "What signs of OHSS should I look out for?",
-    ];
-  } else if (/transfer|\bfet\b/.test(t)) {
-    list = [
-      "What grade is our embryo, and what does that mean?",
-      "How many embryos are you transferring?",
-      "Can we have a photo of our embryo?",
-      "How many embryos will we have left frozen?",
-      "Which medication do I keep taking, and until when?",
-      "When is my test day?",
-      "Is there anything I should avoid until test day?",
-    ];
-  } else if (/hcg|pregnancy test|beta/.test(t)) {
-    list = [
-      "What does my hCG level mean?",
-      "When is my next blood test or scan?",
-      "Should I keep taking all my medication?",
-      "What should I do if I have bleeding or pain?",
-    ];
-  } else if (/scan|ultrasound|sonogram/.test(t)) {
-    list = [
-      "How many follicles are growing, and what size are they?",
-      "How thick is my lining, and is that on track?",
-      "Do any of my doses need changing?",
-      "When is my next scan?",
-      "When do you think egg collection or transfer might be?",
-    ];
-  } else if (/blood|screening|labs/.test(t)) {
-    list = [
-      "What is this test checking for?",
-      "When and how will I get the results?",
-      "Could the results change my treatment plan?",
-    ];
-  } else if (/follow/.test(t)) {
-    list = [
-      "What do you think happened this cycle?",
-      "Would you change anything next time?",
-      "How long should we wait before trying again?",
-      "What are our options from here?",
-    ];
-  } else if (/semen|sperm|ssr/.test(t)) {
-    list = [
-      "What do the results show?",
-      "Is there anything that could improve them?",
-      "Will this change how our eggs are fertilised (IVF or ICSI)?",
-    ];
-  } else {
-    list = ["Do I need to change any of my medication?", "When is my next appointment?"];
-  }
+  const match = SUGGESTIONS.find(([re]) => re.test(t));
+  const list = match ? match[1] : ["Do I need to change any of my medication?", "When is my next appointment?"];
   return [...list, ...ALWAYS];
 }
 

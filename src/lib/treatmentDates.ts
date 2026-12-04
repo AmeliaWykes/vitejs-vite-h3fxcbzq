@@ -38,7 +38,8 @@ export function niceTime(time: string): string {
 
 const isKey = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-export const TRANSFER_MATCH = /embryo transfer|\bfet\b|\btransfer\b/i;
+/** A real embryo transfer (not a mock or trial one). */
+export const TRANSFER_MATCH = /^(?!.*\b(mock|trial)\b).*(embryo transfer|\bfet\b|\btransfer\b)/i;
 export const COLLECTION_MATCH = /egg collection|oocyte aspiration|egg retrieval/i;
 const TEST_MATCH = /\bhcg\b|pregnancy test|\bbeta\b/i;
 /** IUI (intrauterine insemination) appointments start a two-week wait too. */

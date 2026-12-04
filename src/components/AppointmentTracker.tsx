@@ -1,5 +1,6 @@
 import { AppointmentQuestions } from "./ClinicQuestions";
 import ClinicBag from "./ClinicBag";
+import RetestReminders from "./RetestReminders";
 import EmbryoUpdates from "./EmbryoUpdates";
 import ProcedureDayCard from "./ProcedureDayCard";
 import { addToPhoneCalendar } from "../lib/calendarFile";
@@ -52,27 +53,39 @@ type StoredProfile = {
 
 const appointmentTypes = [
   "Consultation",
+  "Nurse Planning / Injection Teach",
+  "Counselling",
+  "ID Check",
+  "Consent Forms",
+  "GP Appointment",
   "Ultrasound (Baseline)",
-  "Ultrasound (Lining Scan)",
   "Ultrasound (Monitoring Scan)",
+  "Ultrasound (Ovulation Tracking Scan)",
+  "Ultrasound (Lining Scan)",
+  "Scan",
   "Blood test (Labs)",
+  "Blood test (AMH / Hormone levels)",
+  "Blood test (Virology & Sexual Health Screening)",
   "Blood test (Screening)",
   "Blood test (HCG)",
   "Blood test (Blood Clotting test)",
   "Blood test (Immune testing)",
-  "Scan",
-  "Embryo Transfer",
-  "Egg Collection",
-  "IUI (Insemination)",
+  "Cervical Screening (Smear test)",
+  "Semen Analysis",
+  "Sperm Sample Drop-off",
+  "Carrier Screening",
   "HyCoSy (tube check scan)",
+  "Hysterosalpingogram (HSG)",
+  "Hysteroscopy",
+  "Laparoscopy",
+  "Saline Infusion Sonogram (SIS/SHG)",
+  "Mock Embryo Transfer",
+  "Egg Collection",
   "Oocyte Aspiration (Surgical egg collection)",
   "Surgical Sperm Retrieval (SSR)",
-  "ID Check",
-  "Hysteroscopy",
-  "Saline Infusion Sonogram (SIS/SHG)",
-  "Hysterosalpingogram (HSG)",
-  "Semen Analysis",
-  "Carrier Screening",
+  "IUI (Insemination)",
+  "Embryo Transfer",
+  "Early Pregnancy Scan",
   "Follow-up",
 
   "Other",
@@ -429,13 +442,12 @@ export default function AppointmentTracker({
     [appointments]
   );
 
-  const openNewAppointmentForm = () => {
+  const openNewAppointmentForm = (type = "") => {
     const latestClinic = readProfileClinic();
 
-    
     setDefaultClinic(latestClinic);
     setEditingId(null);
-    setDraft(createEmptyDraft(latestClinic));
+    setDraft({ ...createEmptyDraft(latestClinic), type });
     setClinicMode(latestClinic ? "saved" : "other");
     setFormError("");
     setSavedMessage("");
@@ -1536,7 +1548,7 @@ export default function AppointmentTracker({
           <button
             type="button"
             className="appointments__add-button"
-            onClick={openNewAppointmentForm}
+            onClick={() => openNewAppointmentForm()}
           >
             Add +
           </button>
@@ -1552,6 +1564,13 @@ export default function AppointmentTracker({
             <span aria-hidden="true" style={{ fontWeight: 800, color: "#5f6447" }}>→</span>
           </a>
           <ClinicBag otherName={bagOtherName} forPartner={bagForPartner} collapsible />
+          <RetestReminders
+            key={appointments.length}
+            onBook={(type) => {
+              openNewAppointmentForm(type);
+              window.setTimeout(() => document.querySelector(".appointments__form, form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+            }}
+          />
         </div>
 
         {nextProcedure() && (

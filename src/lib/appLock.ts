@@ -34,6 +34,7 @@ export function lockIsOn(): boolean {
 export async function setPin(pin: string) {
   const salt = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
   localStorage.setItem(KEY, JSON.stringify({ salt, hash: await fingerprint(pin, salt) }));
+  unlocked = true; // whoever just set the PIN is already in
   window.dispatchEvent(new Event(EVENT));
 }
 
@@ -55,4 +56,30 @@ export async function checkPin(pin: string): Promise<boolean> {
 export function onLockChange(fn: () => void) {
   window.addEventListener(EVENT, fn);
   return () => window.removeEventListener(EVENT, fn);
+}
+
+/*
+ * Whether the PIN has been entered since the app was opened. Kept outside React so that
+ * parts of the app reloading (e.g. while switching pages) don't ask for the PIN again.
+ * It's only forgotten when the app is closed, or left in the background for a minute.
+ */
+let unlocked = false;
+let hiddenAt: number | null = null;
+
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") hiddenAt = Date.now();
+    else {
+      if (hiddenAt && Date.now() - hiddenAt > LOCK_AFTER_MS) unlocked = false;
+      hiddenAt = null;
+    }
+  });
+}
+
+export function needsUnlock(): boolean {
+  return lockIsOn() && !unlocked;
+}
+
+export function markUnlocked() {
+  unlocked = true;
 }

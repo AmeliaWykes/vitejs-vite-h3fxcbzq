@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { askConfirm, showMessage } from "./ConfirmSheet";
-import { checkPin, LOCK_AFTER_MS, lockIsOn, onLockChange, setPin, turnOffLock } from "../lib/appLock";
+import { checkPin, lockIsOn, markUnlocked, needsUnlock, onLockChange, setPin, turnOffLock } from "../lib/appLock";
 import { logOut } from "../lib/sync";
 import { DEMO } from "../lib/demo";
 
@@ -80,17 +80,16 @@ export function PinPad({ onDone, message, shake, extraKey }: { onDone: (pin: str
 
 /** Covers the app until the right PIN is entered. Mount once. */
 export function AppLockGate() {
-  const [locked, setLocked] = useState(lockIsOn);
+  const [locked, setLocked] = useState(needsUnlock);
   const [msg, setMsg] = useState("");
   const [shake, setShake] = useState(0);
   const [wrong, setWrong] = useState(0);
   const [waitUntil, setWaitUntil] = useState(0);
-  const hiddenAt = useRef<number | null>(null);
 
   useEffect(() => {
+    // The lock module decides (on returning to the app) whether a minute has passed.
     const onVis = () => {
-      if (document.visibilityState === "hidden") hiddenAt.current = Date.now();
-      else if (hiddenAt.current && Date.now() - hiddenAt.current > LOCK_AFTER_MS && lockIsOn()) setLocked(true);
+      if (document.visibilityState === "visible" && needsUnlock()) setLocked(true);
     };
     document.addEventListener("visibilitychange", onVis);
     const off = onLockChange(() => { if (!lockIsOn()) setLocked(false); });
@@ -109,6 +108,7 @@ export function AppLockGate() {
       return;
     }
     if (await checkPin(pin)) {
+      markUnlocked();
       setLocked(false);
       setMsg("");
       setWrong(0);

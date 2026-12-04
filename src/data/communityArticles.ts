@@ -314,6 +314,12 @@ export const communityArticles: Article[] = [
         ],
       },
       {
+        heading: "Try This: Conversation Cards",
+        paragraphs: [
+          "A gentle way to talk about more than treatment. Pick a deck, then take turns drawing a card and answering. Start with Light and fun if you're both tired.",
+        ],
+      },
+      {
         heading: "Try This: Listen, Then Repeat Back",
         summary: "A simple way to feel really heard.",
         paragraphs: [

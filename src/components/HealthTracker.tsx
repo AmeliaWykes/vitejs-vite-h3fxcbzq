@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
 import { DateField } from "./Pickers";
+import CervicalScreening from "./CervicalScreening";
 import { addDays, niceDate, todayKey } from "../lib/treatmentDates";
 
 /**
@@ -537,6 +538,8 @@ export default function HealthTracker() {
           </p>
         </div>
       </section>
+
+      <CervicalScreening />
 
       <p style={{ ...S.small, textAlign: "center" }}>Your weight and steps are only on your account. They aren't shared with your partner.</p>
     </div>

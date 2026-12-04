@@ -64,7 +64,7 @@ interface ShownDate extends KeyDate {
 
 /** Appointment types that are worth counting down to, and what to call them. */
 const MILESTONES: { match: RegExp; label: string }[] = [
-  { match: /embryo transfer|\bfet\b/i, label: "Transfer day" },
+  { match: /^(?!.*\bmock\b).*(embryo transfer|\bfet\b)/i, label: "Transfer day" },
   { match: /egg collection|oocyte aspiration/i, label: "Egg collection" },
   { match: /\bhcg\b|pregnancy test|beta/i, label: "Test day" },
   { match: /baseline/i, label: "Baseline scan" },

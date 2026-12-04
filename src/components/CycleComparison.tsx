@@ -144,20 +144,65 @@ function Bar({ value, max }: { value: number | null; max: number }) {
   );
 }
 
+/** Only worth showing once there are two egg collections, or a round in the embryo bank. */
+function worthShowing(): boolean {
+  const collections = readArray("ivf-appointments").filter((a) => COLLECTION_MATCH.test(str(a.type))).length;
+  const bankRounds = readArray("ivf-embryo-bank").some((e) => Number(e.roundNumber) > 0);
+  return collections >= 2 || bankRounds;
+}
+
+const OPEN_KEY = "ui-compare-rounds-open";
+
 export default function CycleComparison() {
   const [rounds] = useState(buildRounds);
-  if (rounds.length === 0) {
+  const [open, setOpen] = useState(() => {
+    try {
+      return localStorage.getItem(OPEN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  if (!worthShowing() || rounds.length === 0) return null;
+  const toggle = () => {
+    setOpen((v) => {
+      try {
+        localStorage.setItem(OPEN_KEY, v ? "0" : "1");
+      } catch {
+        /* fine */
+      }
+      return !v;
+    });
+  };
+
+  const header = (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-expanded={open}
+      aria-controls="compare-body"
+      style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: 0, border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
+    >
+      <span aria-hidden="true" style={{ width: 42, height: 42, flex: "0 0 42px", borderRadius: 14, background: "#eef0e3", display: "grid", placeItems: "center" }}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c7150" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M5 20V11M12 20V5M19 20v-7" />
+        </svg>
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span id="compare-title" style={{ display: "block", fontFamily: '"DM Serif Text", Georgia, serif', fontSize: "1.2rem", color: "#33291f" }}>
+          {rounds.length > 1 ? "Compare your rounds" : "Your round at a glance"}
+        </span>
+        <span style={{ display: "block", fontSize: 13.5, color: "#6f6457" }}>
+          {rounds.length > 1 ? `${rounds.length} rounds side by side` : "Eggs, embryos and medication"}
+        </span>
+      </span>
+      <span aria-hidden="true" style={{ color: "#776a5a", fontSize: 22, transform: open ? "rotate(90deg)" : "none", transition: "transform 0.2s" }}>›</span>
+    </button>
+  );
+
+  if (!open) {
     return (
-      <section style={S.card} aria-labelledby="compare-title">
-        <h2 id="compare-title" style={{ margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.35rem", color: "#33291f" }}>
-          Compare your rounds
-        </h2>
-        <p style={{ margin: "6px 0 0", fontSize: 14.5, lineHeight: 1.6, color: "#6f6457" }}>
-          Once you've had an egg collection, your rounds will show here side by side: follicles, eggs, embryos and medication.
-        </p>
-        <p style={{ margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.6, color: "#6f6457" }}>
-          To fill it in, add the egg numbers to your egg collection appointment (on the Appointments page), or add embryos below with their round number.
-        </p>
+      <section style={{ ...S.card, padding: 14 }} aria-labelledby="compare-title">
+        {header}
       </section>
     );
   }
@@ -189,10 +234,8 @@ export default function CycleComparison() {
 
   return (
     <section style={S.card} aria-labelledby="compare-title">
-      <h2 id="compare-title" style={{ margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.35rem", color: "#33291f" }}>
-        {rounds.length > 1 ? "Compare your rounds" : "Your round at a glance"}
-      </h2>
-      <p style={{ margin: "4px 0 12px", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
+      {header}
+      <p id="compare-body" style={{ margin: "12px 0 12px", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
         {rounds.length > 1
           ? "Side by side, from what you've saved. Every round is different, and numbers are only part of the story."
           : "When you've had more than one round, they'll show here side by side."}
