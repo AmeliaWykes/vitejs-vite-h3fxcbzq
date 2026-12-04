@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { DateField, TimeField } from './Pickers';
 import MedPhotos from './MedPhotos';
 import { InjectionSitePicker, quickName } from './InjectionMap';
+import { useRemembered } from './CollapsibleCard';
 import { SITES_EVENT, describeDay, loadSiteLog, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
@@ -786,6 +787,7 @@ function MedicationTracker({
 } = {}) {
   const [siteLog, setSiteLog] = useState<SiteLogEntry[]>(loadSiteLog);
   const [askSiteFor, setAskSiteFor] = useState<string | null>(null);
+  const [showPast, setShowPast] = useRemembered('ui-med-past-open', false);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   useEffect(() => {
     const refresh = () => setSiteLog(loadSiteLog());
@@ -1732,20 +1734,11 @@ stockUsedPerDose:
         </form>
       </div>
 
-      {entries.length > 0 && (
-        <section className="med-shelf" aria-labelledby="med-shelf-title">
-          <div className="med-shelf__head">
-            <h2 id="med-shelf-title" className="med-shelf__title">Your medicines</h2>
-            <span className="med-shelf__count">{entries.length}</span>
-          </div>
-          {MEDICATION_STAGE_ORDER.map((stage) => {
-            const stageEntries = entries.filter((entry) => getMedicationStage(entry.name) === stage);
-            if (stageEntries.length === 0) return null;
-            return (
-              <div key={stage} className="med-shelf__group">
-                <h3 className="med-shelf__stage">{stage}</h3>
-                <ul className="med-shelf__list">
-                  {stageEntries.map((entry) => {
+      {entries.length > 0 && (() => {
+        const isEnded = (e: MedicationEntry) => Boolean(e.endDate) && e.endDate < todayDateString;
+        const current = entries.filter((e) => !isEnded(e));
+        const past = entries.filter(isEnded).sort((a, b) => b.endDate.localeCompare(a.endDate));
+        const renderRow = (entry: MedicationEntry, isPast = false) => {
                     const stockQuantity =
                       entry.stockTrackingEnabled && typeof entry.stockQuantity === 'number' && Number.isFinite(entry.stockQuantity)
                         ? Math.max(0, entry.stockQuantity)
@@ -1758,8 +1751,8 @@ stockUsedPerDose:
                     const times = entry.times.map(formatTime);
                     const timeText = times.length > 1 ? `${times.slice(0, -1).join(', ')} & ${times[times.length - 1]}` : times[0] ?? '';
                     const today = todayDateString;
-                    const dateText = entry.startDate > today ? `starts ${formatDate(entry.startDate)}` : entry.endDate ? `until ${formatDate(entry.endDate)}` : 'ongoing';
-                    const lastSite = form === 'injection' && siteLog.length ? siteLog[siteLog.length - 1] : null;
+                    const dateText = isPast ? `ended ${formatDate(entry.endDate)}` : entry.startDate > today ? `starts ${formatDate(entry.startDate)}` : entry.endDate ? `until ${formatDate(entry.endDate)}` : 'ongoing';
+                    const lastSite = !isPast && form === 'injection' && siteLog.length ? siteLog[siteLog.length - 1] : null;
                     return (
                       <li key={entry.id}>
                         <button type="button" className="med-shelf__row" onClick={() => handleEdit(entry)} aria-label={`Edit ${title}`}>
@@ -1770,7 +1763,7 @@ stockUsedPerDose:
                             <strong>{title}</strong>
                             <span className="med-shelf__meta">{[entry.dose, subtitle || entry.route].filter(Boolean).join(' · ')}</span>
                             <span className="med-shelf__meta">{[timeText, dateText].filter(Boolean).join(' · ')}</span>
-                            {(stockLevel || needsFridge(entry.name) || lastSite) && (
+                            {!isPast && (stockLevel || needsFridge(entry.name) || lastSite) && (
                               <span className="med-shelf__tags">
                                 {stockLevel && stockQuantity !== null && (
                                   <span className={`med-tag med-tag--${stockLevel}`}>
@@ -1787,13 +1780,39 @@ stockUsedPerDose:
                         </button>
                       </li>
                     );
-                  })}
+        };
+        return (
+        <section className="med-shelf" aria-labelledby="med-shelf-title">
+          <div className="med-shelf__head">
+            <h2 id="med-shelf-title" className="med-shelf__title">Your medicines</h2>
+            <span className="med-shelf__count">{current.length}</span>
+          </div>
+          {current.length === 0 && <p className="med-shelf__empty">Nothing to take at the moment. Tap + Add when your clinic gives you something new.</p>}
+          {MEDICATION_STAGE_ORDER.map((stage) => {
+            const stageEntries = current.filter((entry) => getMedicationStage(entry.name) === stage);
+            if (stageEntries.length === 0) return null;
+            return (
+              <div key={stage} className="med-shelf__group">
+                <h3 className="med-shelf__stage">{stage}</h3>
+                <ul className="med-shelf__list">
+                  {stageEntries.map((entry) => renderRow(entry))}
                 </ul>
               </div>
             );
           })}
+          {past.length > 0 && (
+            <div className="med-shelf__past">
+              <button type="button" className="med-shelf__past-toggle" aria-expanded={showPast} onClick={() => setShowPast(!showPast)}>
+                <span>Past medications</span>
+                <span className="med-shelf__count">{past.length}</span>
+                <span aria-hidden="true" className="med-shelf__past-chev" style={{ transform: showPast ? 'rotate(180deg)' : 'none' }}>⌄</span>
+              </button>
+              {showPast && <ul className="med-shelf__list is-past">{past.map((entry) => renderRow(entry, true))}</ul>}
+            </div>
+          )}
         </section>
-      )}
+        );
+      })()}
 
       <section className="med-more" aria-label="More">
         {extrasSlot}
@@ -2213,6 +2232,11 @@ stockUsedPerDose:
   .med-tl__check.is-on { border-color: #6c7150; background: #6c7150; color: #fffdf9; }
   .med-tl__site { padding: 4px 0 12px; }
   /* ---------- clean and light ---------- */
+  .med-shelf__empty { margin: 8px 2px 10px; font-size: 0.9rem; color: #6f6457; }
+  .med-shelf__past { margin-top: 8px; border-top: 1px solid rgba(125,129,93,0.14); }
+  .med-shelf__past-toggle { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 2px; border: none; background: none; font: inherit; font-size: 0.95rem; font-weight: 700; color: #4a3f33; text-align: left; cursor: pointer; }
+  .med-shelf__past-chev { margin-left: auto; color: #6c7150; font-size: 18px; transition: transform 0.2s ease; }
+  .med-shelf__list.is-past .med-shelf__row { opacity: 0.62; }
   .med-today__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; padding: 4px 4px 6px; border-top: 1px solid rgba(125,129,93,0.12); }
   .med-today__foot .med-today__se { margin: 0; padding: 0; }
   .med-remind { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-left: auto; padding: 0; border: none; background: none; font: inherit; font-size: 0.86rem; color: #6f6457; cursor: pointer; }
