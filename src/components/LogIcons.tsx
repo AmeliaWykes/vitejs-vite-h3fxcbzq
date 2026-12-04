@@ -109,6 +109,15 @@ export function bbtRiseDates(logs: Record<string, { bbt?: string; bbtUnit?: stri
   return new Set(bbtShifts(logs).map((s) => s.confirmed));
 }
 
+/** A soft pink circle, matching the highlight behind period dates. */
+export function MiniPeriodDay({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#f7d9e1" stroke="#d77b8f" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 /** A soft blue circle, matching the highlight behind the likely ovulation date. */
 export function MiniOvulation({ size = 12 }: { size?: number }) {
   return (

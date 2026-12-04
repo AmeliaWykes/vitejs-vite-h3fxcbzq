@@ -19,7 +19,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 
-import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, MiniRise, MiniOvulation, bbtRiseDates } from './LogIcons';
+import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, MiniRise, MiniOvulation, MiniPeriodDay, bbtRiseDates } from './LogIcons';
 import { basisText, niceDay, ovulationEstimates } from '../lib/ovulation';
 import { DateField, TimeField, formatTimeFriendly } from './Pickers';
 import BbtTrendChart from './BbtChart';
@@ -2033,8 +2033,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                       height: 30,
                       placeItems: 'center',
                       borderRadius: '50%',
-                      background: today ? '#7d815d' : extras.ovulation ? '#d6e3f0' : 'transparent',
-                      boxShadow: extras.ovulation ? 'inset 0 0 0 1.5px #8fa9c4' : undefined,
+                      background: today ? '#7d815d' : hasPeriodMarker ? '#f7d9e1' : extras.ovulation ? '#d6e3f0' : 'transparent',
+                      boxShadow: hasPeriodMarker ? `inset 0 0 0 ${today ? 2.5 : 1.5}px #d77b8f` : extras.ovulation ? `inset 0 0 0 ${today ? 2.5 : 1.5}px #8fa9c4` : undefined,
                       color: today ? '#fffdf9' : '#33291f',
                       fontSize: 14,
                       fontWeight: today || selected ? 800 : 600,
@@ -2043,7 +2043,6 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                     {format(date, 'd')}
                   </span>
                   <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2, minHeight: 12, maxWidth: 44, alignItems: 'center' }}>
-                    {hasPeriodMarker && <span title="Period" style={{ display: 'flex' }}><MiniDrop size={12} /></span>}
                     {hasMedication && <span title="Medication" style={{ display: 'flex' }}><MiniSyringe size={12} /></span>}
                     {hasAppointment && <span title="Appointment" style={{ display: 'flex' }}><MiniCalendar size={12} /></span>}
                     {sex === 'Unprotected' && <span title="Unprotected sex" style={{ display: "flex" }}><MiniHeart size={12} /></span>}
@@ -2109,7 +2108,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#8fa9c4" size={11} /> Ovulation (LH) test</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#e58aa3" size={11} /> Pregnancy test</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <MiniDrop size={12} /> Period
+              <MiniPeriodDay size={12} /> Period
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSymptom size={12} /> Symptoms</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSupplement size={12} /> Supplements</span>

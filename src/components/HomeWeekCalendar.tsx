@@ -1,7 +1,7 @@
 import { addDays, format, startOfWeek } from 'date-fns';
 import { getDosesForDate } from './HomeMedicationSummary';
 import { readAppointments } from './HomeAppointmentSummary';
-import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniOvulation, MiniRise, MiniTest, readBbtRiseDates, readOvulationDates, readSymptomDates } from './LogIcons';
+import { MiniCalendar, MiniPeriodDay, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniOvulation, MiniRise, MiniTest, readBbtRiseDates, readOvulationDates, readSymptomDates } from './LogIcons';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
@@ -240,7 +240,7 @@ export default function HomeWeekCalendar({
               </span>
 
               <span
-                title={weekExtras[dayIndex].ovulation ? 'Likely ovulation' : undefined}
+                title={hasPeriod ? 'Period day' : weekExtras[dayIndex].ovulation ? 'Likely ovulation' : undefined}
                 style={{
                   display: 'grid',
                   placeItems: 'center',
@@ -248,8 +248,8 @@ export default function HomeWeekCalendar({
                   height: 26,
                   margin: '0 auto 2px',
                   borderRadius: '50%',
-                  background: weekExtras[dayIndex].ovulation ? '#d6e3f0' : 'transparent',
-                  boxShadow: weekExtras[dayIndex].ovulation ? 'inset 0 0 0 1.5px #8fa9c4' : undefined,
+                  background: hasPeriod ? '#f7d9e1' : weekExtras[dayIndex].ovulation ? '#d6e3f0' : 'transparent',
+                  boxShadow: hasPeriod ? 'inset 0 0 0 1.5px #d77b8f' : weekExtras[dayIndex].ovulation ? 'inset 0 0 0 1.5px #8fa9c4' : undefined,
                   fontSize: 15,
                   fontWeight: isToday ? 700 : 600,
                 }}
@@ -273,11 +273,6 @@ export default function HomeWeekCalendar({
                 )}
                 {dayInfo[dayIndex].appointment && (
                   <span title="Appointment" style={{ display: 'flex' }}><MiniCalendar size={12} /></span>
-                )}
-                {hasPeriod && (
-                  <span title="Period day" style={{ display: 'flex' }}>
-                    <MiniDrop size={12} />
-                  </span>
                 )}
                 {sexualActivity === 'Unprotected' && (
                   <span title="Unprotected" style={{ display: 'flex' }}>
@@ -333,7 +328,7 @@ export default function HomeWeekCalendar({
             <MiniCalendar size={11} /> Appointment
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <MiniDrop size={10} /> Period
+            <MiniPeriodDay size={10} /> Period
           </span>
           {weekExtras.some((e) => e.symptoms) && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
