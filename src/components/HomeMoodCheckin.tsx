@@ -136,6 +136,19 @@ export default function HomeMoodCheckin({ showWeek = true }: { showWeek?: boolea
   }, [todayKey]);
 
   function handleMoodClick(selected: string) {
+    if (selected === mood) {
+      // Tapping the chosen face again clears today's mood.
+      setMood('');
+      setShowWriteBox(false);
+      const logs = readLogs();
+      const existing = { ...(logs[todayKey] || {}) };
+      delete existing.mood;
+      logs[todayKey] = existing;
+      writeLogs(logs);
+      setSaveStatus('Mood cleared');
+      setTimeout(() => setSaveStatus(''), 2500);
+      return;
+    }
     setMood(selected);
     setShowWriteBox(true);
   

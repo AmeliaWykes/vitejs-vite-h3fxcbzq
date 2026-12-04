@@ -2,7 +2,7 @@ import type React from 'react';
 import { Fragment } from 'react';
 import { DateField, TimeField } from './Pickers';
 import MedPhotos from './MedPhotos';
-import InjectionMap, { InjectionSitePicker } from './InjectionMap';
+import { InjectionSitePicker, lastAndNext, quickName } from './InjectionMap';
 import { SITES_EVENT, describeDay, loadSiteLog, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
@@ -1236,18 +1236,18 @@ stockUsedPerDose:
                 </div>
                 {todayDoses.length > 0 && (
                   <svg className="med-hero__ring" viewBox="0 0 72 72" role="img" aria-label={`${taken} of ${todayDoses.length} doses taken`}>
-                    <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(251,248,242,0.16)" strokeWidth="5" />
+                    <circle cx="36" cy="36" r="30" fill="none" stroke="#eceadb" strokeWidth="5" />
                     {taken > 0 && (
                       <circle cx="36" cy="36" r="30" fill="none" stroke="url(#medGold)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 36 36)" />
                     )}
                     <defs>
                       <linearGradient id="medGold" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stopColor="#f6e3b8" />
-                        <stop offset="1" stopColor="#d9a86c" />
+                        <stop offset="0" stopColor="#a9b285" />
+                        <stop offset="1" stopColor="#5f6a3c" />
                       </linearGradient>
                     </defs>
-                    <text x="36" y="35" textAnchor="middle" fontSize="17" fontWeight="700" fill="#fbf8f2" fontFamily="DM Serif Text, Georgia, serif">{taken}/{todayDoses.length}</text>
-                    <text x="36" y="48" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="rgba(251,248,242,0.7)" letterSpacing="1">TAKEN</text>
+                    <text x="36" y="35" textAnchor="middle" fontSize="17" fontWeight="700" fill="#33291f" fontFamily="DM Serif Text, Georgia, serif">{taken}/{todayDoses.length}</text>
+                    <text x="36" y="48" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#8a7a68" letterSpacing="1">TAKEN</text>
                   </svg>
                 )}
               </div>
@@ -1771,7 +1771,7 @@ stockUsedPerDose:
                                   </span>
                                 )}
                                 {needsFridge(entry.name) && <span className="med-tag med-tag--fridge">❄ Fridge</span>}
-                                {lastSite && <span className="med-tag">Last site: {siteLabel(lastSite.siteId).toLowerCase()}</span>}
+                                {lastSite && <span className="med-tag">Last site: {quickName(lastSite.siteId).toLowerCase()}</span>}
                               </span>
                             )}
                             {entry.notes && <span className="med-shelf__note">{entry.notes}</span>}
@@ -1788,7 +1788,19 @@ stockUsedPerDose:
         </section>
       )}
 
-      {(siteLog.length > 0 || entries.some((e) => medicationForm(e) === 'injection')) && <InjectionMap />}
+      {(siteLog.length > 0 || entries.some((e) => medicationForm(e) === 'injection')) && (() => {
+        const { last, next } = lastAndNext(siteLog);
+        return (
+          <section className="med-sites-line" aria-label="Injection sites">
+            <span aria-hidden="true" className="med-sites-line__icon">💉</span>
+            <p>
+              {last ? <>Last injection: <strong>{last}</strong><br /></> : null}
+              Next, try <strong>{next.toLowerCase()}</strong>
+            </p>
+            {onOpenInjectionTips && <button type="button" onClick={onOpenInjectionTips}>Tips ›</button>}
+          </section>
+        );
+      })()}
 
       <MedPhotos />
 
@@ -2204,7 +2216,21 @@ stockUsedPerDose:
   .med-tl__check:active { transform: scale(0.94); }
   .med-tl__check.is-on { border-color: #6c7150; background: #6c7150; color: #fffdf9; }
   .med-tl__site { padding: 4px 0 12px; }
-  .med-today__se { display: block; min-height: 44px; margin: 6px auto 0; border: none; background: none; font: inherit; font-size: 0.9rem; font-weight: 700; color: #f1d9a8; cursor: pointer; }
+  /* ---------- clean and light ---------- */
+  .med-today { background: #fffdf9; color: #33291f; border: 1px solid rgba(125, 129, 93, 0.14); box-shadow: 0 18px 36px -30px rgba(51, 41, 31, 0.45); padding: 22px 14px 8px; }
+  .med-hero { padding: 0 6px 14px; }
+  .med-hero__eyebrow { color: #a08a6e; }
+  .med-hero__label { color: #6c7150; }
+  .med-hero__big { color: #33291f; }
+  .med-hero__sub { color: #6f6457; }
+  .med-hero__late { color: #a86a2c; }
+  .med-tl { padding: 0 4px; border-radius: 0; background: transparent; box-shadow: none; border-top: 1px solid rgba(125, 129, 93, 0.12); }
+  .med-tl__time small { color: #a86a2c; letter-spacing: 0.04em; }
+  .med-tl__row.is-late .med-tl__time { color: #5f6447; }
+  .med-tl__row.is-next { background: #f6f3e8; }
+  .med-tl__check { border-color: #d3d5bf; color: #c4c7a8; }
+  .med-tl__row.is-next .med-tl__check { border-color: #6c7150; color: #6c7150; }
+  .med-today__se { display: block; min-height: 44px; margin: 6px auto 0; border: none; background: none; font: inherit; font-size: 0.9rem; font-weight: 700; color: #6c7150; cursor: pointer; }
 
   .med-shelf { margin: 22px 0 18px; padding: 18px 16px 8px; border-radius: 28px; background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.12); box-shadow: 0 16px 34px -28px rgba(51, 41, 31, 0.5); font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; }
   .med-shelf__head { display: flex; align-items: center; gap: 10px; padding: 0 2px 4px; }
@@ -2251,11 +2277,18 @@ stockUsedPerDose:
   .med-remove button { min-height: 48px; border-radius: 999px; border: 1px solid rgba(125, 129, 93, 0.3); background: #fffdf9; font: inherit; font-size: 0.95rem; font-weight: 700; color: #33291f; cursor: pointer; }
   .med-remove .med-remove__open { width: 100%; border-color: rgba(166, 93, 104, 0.35); color: #a65d68; }
   .med-remove .med-remove__yes { background: #33291f; border-color: #33291f; color: #fbf8f2; }
-  .med-site { margin-top: 12px; padding: 12px; border-radius: 16px; background: #fbf1ee; }
-  .med-site__q { margin: 0 0 8px; font-size: 0.88rem; font-weight: 700; color: #33291f; }
-  .med-site__options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .med-site__option { min-height: 40px; padding: 6px 10px; border-radius: 14px; border: 1px solid rgba(181, 99, 111, 0.22); background: #fffdf9; font: inherit; font-size: 0.86rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
-  .med-site__option span { font-weight: 600; color: #a65d68; font-size: 0.78rem; }
+  .med-site { margin-top: 8px; padding: 14px; border-radius: 18px; background: #fbf6ee; border: 1px solid rgba(125,129,93,0.14); }
+  .med-site__q { margin: 0; font-size: 0.95rem; font-weight: 700; color: #33291f; }
+  .med-site__last { margin: 2px 0 0; font-size: 0.82rem; color: #776a5a; }
+  .med-site__options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .med-site__option { min-height: 54px; padding: 8px 10px; border-radius: 16px; border: 1px solid rgba(125,129,93,0.24); background: #fffdf9; font: inherit; font-size: 0.95rem; font-weight: 700; color: #33291f; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .med-site__option.is-suggested { border: 2px solid #7d815d; background: #f3f0e4; }
+  .med-site__option span { font-weight: 600; color: #5f6544; font-size: 0.75rem; }
+  .med-sites-line { display: flex; align-items: center; gap: 12px; margin: 18px 0; padding: 14px 16px; border-radius: 20px; background: #fffdf9; border: 1px solid rgba(125,129,93,0.16); }
+  .med-sites-line__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #f3f0e4; font-size: 18px; flex: none; }
+  .med-sites-line p { flex: 1; margin: 0; font-size: 0.9rem; line-height: 1.45; color: #6f6457; }
+  .med-sites-line strong { color: #33291f; }
+  .med-sites-line button { border: none; background: none; font: inherit; font-size: 0.88rem; font-weight: 700; color: #6c7150; cursor: pointer; white-space: nowrap; }
   .med-site__foot { display: flex; justify-content: space-between; margin-top: 8px; }
   .med-site__foot button { border: none; background: none; padding: 4px; font: inherit; font-size: 0.84rem; font-weight: 700; color: #776a5a; cursor: pointer; }
   .med-site__foot button:last-child { color: #a65d68; }

@@ -151,18 +151,60 @@ const linkButton: CSSProperties = {
   cursor: "pointer",
 };
 
-/** Shown on a medicine card after "Take": tap where you injected. */
+/** The four everyday spots, as simple buttons. Tummy means the lower tummy, either side of the belly button. */
+export const QUICK_SITES = [
+  { id: "stomach-lower-left", label: "Tummy left" },
+  { id: "stomach-lower-right", label: "Tummy right" },
+  { id: "thigh-left", label: "Thigh left" },
+  { id: "thigh-right", label: "Thigh right" },
+] as const;
+
+export const quickName = (id: string) => QUICK_SITES.find((q) => q.id === id)?.label ?? siteLabel(id);
+
+/** The quick spot that has rested longest (never-used first), never the one used last time. */
+export function suggestedQuickSite(log: SiteLogEntry[]) {
+  const last = log[log.length - 1]?.siteId;
+  const lastIndex: Record<string, number> = {};
+  log.forEach((e, i) => (lastIndex[e.siteId] = i));
+  return [...QUICK_SITES].filter((q) => q.id !== last).sort((a, b) => (lastIndex[a.id] ?? -1) - (lastIndex[b.id] ?? -1))[0];
+}
+
+/** One line for the Medication page: where you went last and where to go next. */
+export function lastAndNext(log: SiteLogEntry[]) {
+  const last = log[log.length - 1];
+  return {
+    last: last ? `${quickName(last.siteId)}, ${describeDay(last.dateKey)}` : "",
+    next: suggestedQuickSite(log).label,
+  };
+}
+
+/** Shown under an injection after you tick it: four quick buttons. */
 export function InjectionSitePicker({ medication, onDone, onOpenTips }: { medication: string; onDone: () => void; onOpenTips?: () => void }) {
   const log = useSiteLog();
-  const [showBack, setShowBack] = useState(() => log.some((e) => e.siteId.startsWith("bottom")));
+  const next = suggestedQuickSite(log);
+  const { last } = lastAndNext(log);
   return (
     <div className="med-site">
-      <p className="med-site__q">Where did you inject? Tap the spot.</p>
-      <BodyMap log={log} showBack={showBack} onPick={(id) => { logInjectionSite(id, medication); onDone(); }} />
-      <Legend />
+      <p className="med-site__q">Where did you inject?</p>
+      {last && <p className="med-site__last">Last time: {last}</p>}
+      <div className="med-site__options">
+        {QUICK_SITES.map((q) => (
+          <button
+            key={q.id}
+            type="button"
+            className={`med-site__option${q.id === next.id ? " is-suggested" : ""}`}
+            onClick={() => {
+              logInjectionSite(q.id, medication);
+              onDone();
+            }}
+          >
+            {q.label}
+            {q.id === next.id && <span>Try this one</span>}
+          </button>
+        ))}
+      </div>
       <div className="med-site__foot">
-        <button type="button" onClick={onDone}>Not now</button>
-        <button type="button" onClick={() => setShowBack((v) => !v)}>{showBack ? "Hide back" : "Into the bottom? Show back"}</button>
+        <button type="button" onClick={onDone}>Skip</button>
         {onOpenTips && <button type="button" onClick={onOpenTips}>Injection tips ›</button>}
       </div>
     </div>
