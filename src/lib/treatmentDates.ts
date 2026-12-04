@@ -41,6 +41,8 @@ const isKey = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2
 export const TRANSFER_MATCH = /embryo transfer|\bfet\b|\btransfer\b/i;
 export const COLLECTION_MATCH = /egg collection|oocyte aspiration|egg retrieval/i;
 const TEST_MATCH = /\bhcg\b|pregnancy test|\bbeta\b/i;
+/** IUI (intrauterine insemination) appointments start a two-week wait too. */
+export const IUI_MATCH = /\biui\b|insemination/i;
 
 export type ProcedureKind = "collection" | "transfer";
 
@@ -89,14 +91,22 @@ export function nextProcedure(today = todayKey()): (Appointment & { kind: Proced
  * or the countdown date) and the test date (saved test date, or an hCG blood test after it).
  */
 /** The most recent transfer (within `withinDays`) and its test date, whether or not test day has passed. */
-export function lastWait(today = todayKey(), withinDays = 60): { transfer: string; test: string | null } | null {
-  const transfers = readAppointments()
-    .filter((a) => isKey(a.date) && TRANSFER_MATCH.test(a.type) && a.date <= today)
-    .map((a) => a.date);
+export type WaitKind = "transfer" | "iui";
+
+/**
+ * The most recent transfer or IUI, and its test day. `transfer` is the date the wait started
+ * (kept as "transfer" so saved results still match), `kind` says which it was.
+ */
+export function lastWait(today = todayKey(), withinDays = 60): { transfer: string; test: string | null; kind: WaitKind } | null {
+  const starts: { date: string; kind: WaitKind }[] = readAppointments()
+    .filter((a) => isKey(a.date) && a.date <= today && (TRANSFER_MATCH.test(a.type) || IUI_MATCH.test(a.type)))
+    .map((a) => ({ date: a.date, kind: IUI_MATCH.test(a.type) ? "iui" : "transfer" }));
   const kd = keyDate();
-  if (kd && /transfer/i.test(kd.label) && kd.date <= today) transfers.push(kd.date);
-  if (!transfers.length) return null;
-  const transfer = transfers.sort().pop()!;
+  if (kd && kd.date <= today && /transfer/i.test(kd.label)) starts.push({ date: kd.date, kind: "transfer" });
+  if (kd && kd.date <= today && IUI_MATCH.test(kd.label)) starts.push({ date: kd.date, kind: "iui" });
+  if (!starts.length) return null;
+  const latest = starts.sort((a, b) => a.date.localeCompare(b.date)).pop()!;
+  const transfer = latest.date;
   if (daysBetween(transfer, today) > withinDays) return null;
 
   let test = readTestDate();
@@ -107,10 +117,10 @@ export function lastWait(today = todayKey(), withinDays = 60): { transfer: strin
       .sort()[0];
     test = hcg ?? null;
   }
-  return { transfer, test };
+  return { transfer, test, kind: latest.kind };
 }
 
-export function currentWait(today = todayKey()): { transfer: string; test: string | null } | null {
+export function currentWait(today = todayKey()): { transfer: string; test: string | null; kind: WaitKind } | null {
   const wait = lastWait(today, 21);
   if (!wait) return null;
   if (wait.test && wait.test < today) return null;

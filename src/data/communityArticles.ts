@@ -2,6 +2,8 @@ import injectionTipsArt from "../assets/illustrations/injection-tips.svg";
 import twoWeekWaitArt from "../assets/illustrations/two-week-wait.svg";
 import familyFriendsArt from "../assets/illustrations/family-friends.svg";
 import clinicQuestionsArt from "../assets/illustrations/clinic-questions.svg";
+import talkingTogetherArt from "../assets/illustrations/talking-together.svg";
+import iuiGuideArt from "../assets/illustrations/iui-guide.svg";
 
 export interface ArticleSection {
   heading?: string;
@@ -283,6 +285,183 @@ export const communityArticles: Article[] = [
           "It's okay to step back from conversations, events, or even relationships that feel too heavy right now. Protecting your peace during this time isn't selfish. It's necessary.",
         ],
       }
+    ],
+  },
+  {
+    id: "talking-together",
+    title: "Talking to Each Other",
+    subtitle: "Ways to say what you need, and really hear each other, through treatment.",
+    image: talkingTogetherArt,
+    sections: [
+      {
+        heading: "Why It Can Feel Hard",
+        paragraphs: [
+          "Fertility treatment puts a lot of pressure on a couple. One of you goes through the injections, scans and procedures, while the other can feel helpless or shut out. You might cope in very different ways: one wants to talk about it all, the other wants a break from it. Neither way is wrong.",
+          "Feeling distant, irritable or misunderstood at times is really common. It doesn't mean something is wrong with your relationship. It usually means you're both under strain and need a bit of help talking about it.",
+        ],
+      },
+      {
+        heading: "Try This: A Weekly Check-In",
+        paragraphs: [
+          "Pick a regular time, like Sunday evening, for about 20 minutes. Put your phones away. Take turns answering these, while the other person just listens:",
+        ],
+        list: [
+          "“This week I've felt…”",
+          "“Something that helped me was…”",
+          "“Something that was hard was…”",
+          "“One thing I'd love from you this week is…”",
+          "“Something I appreciated about you was…”",
+        ],
+      },
+      {
+        heading: "Try This: Listen, Then Repeat Back",
+        summary: "A simple way to feel really heard.",
+        paragraphs: [
+          "When something feels big, try this. One person talks for 3 to 5 minutes. The other doesn't answer, fix or explain. They just listen, then say back what they heard, starting with “What I'm hearing is…”. Then ask, “Did I get that right?” and “Is there more?”. When the speaker feels heard, swap over.",
+          "It feels a bit awkward at first, but it stops conversations turning into arguments, and helps you both feel understood.",
+        ],
+      },
+      {
+        heading: "Saying What You Need",
+        summary: "Sentence starters for the hard bits.",
+        paragraphs: [
+          "It's easier for your partner to help when you tell them exactly what would help. These can make it easier to start:",
+        ],
+        list: [
+          "“I feel ___ when ___. It would really help if ___.”",
+          "“I don't need you to fix this. I just need you to listen.”",
+          "“Can we talk about something that's on my mind? It doesn't have to be now.”",
+          "“I'm finding today hard. Could we have a quiet night in?”",
+          "“I'm scared about ___. Are you worried about it too?”",
+          "“I know you're trying to help. What I need right now is ___.”",
+        ],
+      },
+      {
+        heading: "If You're the Partner Not Having Treatment",
+        summary: "Ideas for feeling useful, and looking after yourself too.",
+        list: [
+          "Learn the plan: know the medication times, appointment dates and test day. Ask to help with injections if they'd like that.",
+          "Go to appointments when you can, especially scans, egg collection and transfer.",
+          "Ask “How are you feeling?” rather than “Any symptoms?”.",
+          "Your feelings matter too. It's okay to say you're worried, sad or exhausted.",
+          "Find someone of your own to talk to, like a friend, a support group or a counsellor.",
+        ],
+      },
+      {
+        heading: "Try This: IVF-Free Time",
+        summary: "Protecting your relationship from treatment taking over.",
+        paragraphs: [
+          "Treatment can take over every conversation. Try agreeing on IVF-free time, like a walk, a meal or a film night where you don't talk about treatment at all. Some couples also agree on a set “worry time” of 15 to 20 minutes a day for treatment talk, so it doesn't spill into everything.",
+        ],
+      },
+      {
+        heading: "Making Big Decisions Together",
+        summary: "Money, how many rounds, who to tell, and what if it doesn't work.",
+        paragraphs: [
+          "Big decisions can be easier if you each think them through on your own first. Write down your answers separately, then compare and talk through where you differ:",
+        ],
+        list: [
+          "How much are we comfortable spending, and on what?",
+          "How many rounds feel right for us to try?",
+          "Who do we want to tell, and how much?",
+          "What would we do with any frozen embryos?",
+          "If treatment doesn't work, what might we want to think about next?",
+        ],
+      },
+      {
+        heading: "Closeness and Sex",
+        summary: "Keeping intimacy that isn't about treatment.",
+        paragraphs: [
+          "Treatment can make sex feel like a task, or something to avoid. Keep some closeness that has nothing to do with trying for a baby: cuddles on the sofa, holding hands, a bath together. Follow your clinic's advice about sex during treatment, and talk honestly about what feels okay for each of you.",
+        ],
+      },
+      {
+        heading: "When to Get Extra Support",
+        summary: "Counselling and support lines in the UK.",
+        paragraphs: [
+          "If you keep having the same argument, feel very low, or feel like you can't reach each other, talking to someone can really help. UK fertility clinics must offer you access to a counsellor, so ask yours. Fertility Network UK has a free support line and groups, and Relate offers couples counselling. If you ever feel unable to cope, speak to your GP, or call Samaritans on 116 123, any time.",
+        ],
+      }
+    ],
+  },
+  {
+    id: "iui-guide",
+    title: "IUI Explained",
+    subtitle: "What intrauterine insemination is, and what to expect, step by step.",
+    image: iuiGuideArt,
+    sections: [
+      {
+        heading: "What Is IUI?",
+        paragraphs: [
+          "IUI stands for intrauterine insemination. Sperm is washed and concentrated in the lab, then placed straight into the womb through a thin, soft tube, around the time an egg is released. Fertilisation then happens inside the body, just as it would naturally.",
+          "It's simpler and less intensive than IVF: there's no egg collection and no anaesthetic, and the procedure itself only takes a few minutes.",
+          "If you're having IUI, choose IUI in About me. The app will show IUI stages and hide the egg and embryo parts.",
+        ],
+      },
+      {
+        heading: "Who It's Used For",
+        summary: "Including same-sex couples and people using donor sperm.",
+        list: [
+          "Same-sex female couples and single people using donor sperm",
+          "People who can't have, or find it very difficult to have, vaginal sex",
+          "When sperm needs to be washed first, for example because of a health condition",
+          "Some clinics also offer it for mild sperm problems or unexplained infertility",
+        ],
+        paragraphs: [
+          "NHS funding for IUI varies by area, and some areas ask same-sex couples to try a number of self-funded cycles first. Your GP or clinic can tell you the rules where you live.",
+        ],
+      },
+      {
+        heading: "Before You Start",
+        summary: "Tests to check everything's ready.",
+        list: [
+          "A scan to check your tubes are open (often called HyCoSy or HSG), as the sperm needs to reach the egg",
+          "A semen analysis, or choosing donor sperm with your clinic",
+          "Screening blood tests, and signing consent forms",
+          "A plan for whether the cycle will be natural or use fertility medicine",
+        ],
+      },
+      {
+        heading: "The Steps",
+        paragraphs: [
+          "Every clinic does things a little differently, but a typical IUI cycle looks like this:",
+        ],
+        list: [
+          "Day 1 of your period: you call the clinic to start the cycle",
+          "Medicine, if you're having it: tablets like letrozole or clomifene, or low-dose injections, to help 1 or 2 eggs grow",
+          "Monitoring: scans (and sometimes blood or ovulation tests) to track the follicles growing",
+          "Trigger: once a follicle is ready, you may have a trigger injection to time the release of the egg",
+          "IUI day: usually around a day and a half after the trigger, or when an ovulation test turns positive",
+          "The two-week wait, then a pregnancy test on the date your clinic gives you",
+        ],
+      },
+      {
+        heading: "On the Day",
+        summary: "What the insemination itself is like.",
+        paragraphs: [
+          "If you're using your partner's sperm, they'll give a sample at the clinic (or bring one from home) that morning. Your clinic will tell you how many days to avoid ejaculating beforehand. Donor sperm is thawed by the lab.",
+          "The insemination feels a lot like a smear test. A speculum is used, and a thin tube passes through the cervix to place the sperm in the womb. It takes a few minutes, and most people only feel mild cramping. You can usually go about your normal day afterwards.",
+        ],
+      },
+      {
+        heading: "Afterwards",
+        summary: "What's normal, and the two-week wait.",
+        list: [
+          "Mild cramping or light spotting for a day or two is common",
+          "You don't need bed rest: normal, gentle activity is fine",
+          "Take any medication, like progesterone, exactly as prescribed",
+          "Test on the day your clinic gives you, usually about two weeks later. Testing early can be misleading, especially after a trigger injection",
+          "Call your clinic if you have a fever, severe pain or heavy bleeding",
+        ],
+      },
+      {
+        heading: "Your Chances",
+        summary: "Why several cycles are often needed.",
+        paragraphs: [
+          "The chance of pregnancy in each IUI cycle is lower than with IVF, and depends a lot on age and the reason for treatment. Because of this, clinics often plan several cycles. Ask your clinic for its own success rates. The HFEA (the UK fertility regulator) website also lets you compare clinics.",
+          "If fertility medicine makes too many eggs grow, the clinic may cancel the cycle to avoid the risk of twins or triplets. That can be disappointing, but it's done to keep you safe.",
+        ],
+      },
     ],
   },
   {

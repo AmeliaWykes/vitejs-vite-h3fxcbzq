@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of two mugs side by side with a small heart rising between them">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6efe3"/>
+      <stop offset="1" stop-color="#eadfcd"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg5)"/>
+  <circle cx="110" cy="110" r="78" fill="#dfe1d2" opacity="0.8"/>
+  <circle cx="300" cy="190" r="84" fill="#ecd2c6" opacity="0.7"/>
+  <ellipse cx="200" cy="246" rx="150" ry="14" fill="#000" opacity="0.06"/>
+  <!-- left mug (sage) -->
+  <g>
+    <path d="M92 150 h86 v62 a24 24 0 0 1 -24 24 h-38 a24 24 0 0 1 -24 -24 z" fill="#a4a883"/>
+    <path d="M92 150 h86 v12 h-86 z" fill="#8f9470"/>
+    <path d="M92 168 c-22 0 -26 34 0 34" fill="none" stroke="#a4a883" stroke-width="10" stroke-linecap="round"/>
+    <rect x="108" y="184" width="40" height="6" rx="3" fill="#f6efe3" opacity="0.7"/>
+  </g>
+  <!-- right mug (rose) -->
+  <g>
+    <path d="M222 150 h86 v62 a24 24 0 0 1 -24 24 h-38 a24 24 0 0 1 -24 -24 z" fill="#d9a3ad"/>
+    <path d="M222 150 h86 v12 h-86 z" fill="#c98f9b"/>
+    <path d="M308 168 c22 0 26 34 0 34" fill="none" stroke="#d9a3ad" stroke-width="10" stroke-linecap="round"/>
+    <rect x="252" y="184" width="40" height="6" rx="3" fill="#fffaf2" opacity="0.7"/>
+  </g>
+  <!-- steam meeting in a heart -->
+  <path d="M135 140 c-8 -14 8 -22 0 -36 M150 140 c-8 -14 8 -26 22 -40" fill="none" stroke="#c9bfae" stroke-width="5" stroke-linecap="round"/>
+  <path d="M265 140 c8 -14 -8 -22 0 -36 M250 140 c8 -14 -8 -26 -22 -40" fill="none" stroke="#c9bfae" stroke-width="5" stroke-linecap="round"/>
+  <path d="M200 104 C 197 88, 172 86, 173 104 C 174 117, 190 125, 200 134 C 210 125, 226 117, 227 104 C 228 86, 203 88, 200 104 z" fill="#d77b8f"/>
+  <path d="M60 74 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#c99a74"/>
+  <path d="M338 70 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 z" fill="#a4a883"/>
+</svg>

@@ -5,7 +5,7 @@ const STORAGE_KEY = "ivf-key-date";
 const DISPLAY = "'DM Serif Text', Georgia, serif";
 const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 
-const LABELS = ["Transfer day", "Egg collection", "Test day", "Baseline scan", "Start of treatment"];
+const LABELS = ["Transfer day", "IUI day", "Egg collection", "Test day", "Baseline scan", "Start of treatment"];
 
 interface KeyDate {
   label: string;

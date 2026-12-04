@@ -55,8 +55,9 @@ function useResult() {
  * Pregnancy dates after a day-5 (blastocyst) transfer. Pregnancy is counted from an imagined
  * "first day of last period" 19 days before a day-5 transfer, so transfer day is 2 weeks 5 days.
  */
-export function pregnancyDates(transfer: string, today = todayKey()) {
-  const start = addDays(transfer, -19);
+export function pregnancyDates(transfer: string, today = todayKey(), kind: "transfer" | "iui" = "transfer") {
+  // After IUI, conception is around the day of insemination, so the count starts 14 days before.
+  const start = addDays(transfer, kind === "iui" ? -14 : -19);
   const days = daysBetween(start, today);
   return {
     weeks: Math.floor(days / 7),
@@ -99,8 +100,8 @@ const S = {
   box: { marginTop: 14, padding: "12px 14px", borderRadius: 16, background: "#fffdf9" } as CSSProperties,
 };
 
-function Positive({ transfer, partnerView }: { transfer: string; partnerView: boolean }) {
-  const d = pregnancyDates(transfer);
+function Positive({ transfer, partnerView, kind }: { transfer: string; partnerView: boolean; kind: "transfer" | "iui" }) {
+  const d = pregnancyDates(transfer, todayKey(), kind);
   const long = (k: string) => new Date(`${k}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   return (
     <>
@@ -116,7 +117,10 @@ function Positive({ transfer, partnerView }: { transfer: string; partnerView: bo
           today
         </p>
         <p style={S.small}>
-          Pregnancy is counted from about 2 weeks before conception, so a day-5 embryo transfer counts as 2 weeks 5 days. Estimated due date: {new Date(`${d.due}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+          {kind === "iui"
+            ? "Pregnancy is counted from about 2 weeks before conception, so IUI day counts as about 2 weeks."
+            : "Pregnancy is counted from about 2 weeks before conception, so a day-5 embryo transfer counts as 2 weeks 5 days."}{" "}
+          Estimated due date: {new Date(`${d.due}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
         </p>
       </div>
       <h3 style={S.h3}>What usually happens next</h3>
@@ -236,7 +240,7 @@ export default function TestDayResult({ inWait = false, partnerView = false }: {
     )
   ) : (
     <>
-      {result.outcome === "positive" && <Positive transfer={wait.transfer} partnerView={partnerView} />}
+      {result.outcome === "positive" && <Positive transfer={wait.transfer} partnerView={partnerView} kind={wait.kind} />}
       {result.outcome === "negative" && <Negative partnerView={partnerView} />}
       {result.outcome === "unsure" && <Unsure />}
       {readContacts().length > 0 && (

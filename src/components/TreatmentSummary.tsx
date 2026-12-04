@@ -2,7 +2,7 @@ import { stageLabel } from "./JourneyMap";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { readAppointments } from "./HomeAppointmentSummary";
 import { showMessage } from "./ConfirmSheet";
-import { niceTime, readTestDate, todayKey, TRANSFER_MATCH, COLLECTION_MATCH, daysBetween } from "../lib/treatmentDates";
+import { niceTime, readTestDate, todayKey, TRANSFER_MATCH, COLLECTION_MATCH, IUI_MATCH, daysBetween } from "../lib/treatmentDates";
 
 /**
  * One page to show a GP, out-of-hours doctor, A&E or a new nurse:
@@ -123,7 +123,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
   const appts = readAppointments();
   const upcoming = appts.filter((a) => a.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
   const keyPast = appts
-    .filter((a) => a.date < today && (TRANSFER_MATCH.test(a.type) || COLLECTION_MATCH.test(a.type)))
+    .filter((a) => a.date < today && (TRANSFER_MATCH.test(a.type) || COLLECTION_MATCH.test(a.type) || IUI_MATCH.test(a.type)))
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 3);
   const results = read<Result[]>("ivf-results", [])
@@ -155,6 +155,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
     const lines: string[] = [];
     lines.push(`IVF treatment summary${profile.preferredName ? ` for ${profile.preferredName}` : ""} (${longDate(today)})`);
     if (profile.clinic) lines.push(`Clinic: ${profile.clinic}`);
+    lines.push(`Treatment: ${profile.treatmentType === "IUI" ? "IUI" : "IVF"}`);
     if (profile.cycleStage) lines.push(`Stage: ${stageLabel(profile.cycleStage)}${protocol ? ` (${protocol})` : ""}${cycleDay ? `, cycle day ${cycleDay}` : ""}`);
     if (reasons.length) lines.push("", "REASONS FOR IVF", ...reasons.map((r) => `- ${r}`));
     if (conditions) lines.push("", "OTHER HEALTH CONDITIONS", conditions);
@@ -227,6 +228,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
           {profile.clinic || profile.cycleStage ? (
             <dl>
               {row("Clinic", profile.clinic)}
+              {row("Treatment", profile.treatmentType === "IUI" ? "IUI (intrauterine insemination)" : "IVF")}
               {row("Stage", profile.cycleStage ? stageLabel(profile.cycleStage) : "")}
               {row("Protocol", protocol)}
               {row("Cycle day", cycleDay)}

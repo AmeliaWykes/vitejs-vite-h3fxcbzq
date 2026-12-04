@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { stagesFor } from './JourneyMap';
 
 interface Props {
   cycleStage: string;
   onAdvanceStage: (nextStage: string) => void;
   /** Partner's view: show progress but allow no changes. */
   readOnly?: boolean;
+  /** "IVF" (default) or "IUI": decides which stage comes next. */
+  treatmentType?: string;
 }
 
 interface ChecklistItem {
@@ -14,16 +17,6 @@ interface ChecklistItem {
 
 const STORAGE_KEY = 'ivf-stage-checklist';
 
-const STAGE_ORDER = [
-  'Preparing',
-  'Stimulation',
-  'Egg collection',
-  'Fertilisation',
-  'Fresh embryo transfer',
-  'Frozen embryo transfer',
-  'Two-week wait',
-  'Recovery',
-];
 
 // Standard starting checklist — fully editable, removable, and reorderable per stage.
 // These are general examples of common appointments/tasks, not medical advice —
@@ -106,6 +99,32 @@ const DEFAULT_ITEMS: Record<string, string[]> = {
     'Attended follow-up appointment with clinic',
     'Talked to someone if we needed support',
     'Allowed time to rest and recover',
+  ],
+  'IUI preparing': [
+    'Initial consultation with the clinic',
+    'Checked the tubes are open (HyCoSy or HSG scan), if asked',
+    'Semen analysis done, or donor sperm chosen',
+    'Screening bloods done',
+    'Signed consent forms',
+    'Funding confirmed (NHS or self-funded) and costs agreed',
+    'Received our treatment plan',
+    'Medication ordered, if it\'s a medicated cycle',
+    'Called the clinic on day 1 of my period',
+  ],
+  Monitoring: [
+    'Started medication, if prescribed (e.g. letrozole, clomifene or injections)',
+    'First monitoring scan',
+    'Follicle tracking scans attended',
+    'Ovulation tests or blood tests done, if asked',
+    'Got trigger injection instructions and time, if needed',
+    'Trigger injection taken at the exact time',
+  ],
+  Insemination: [
+    'IUI time confirmed',
+    'Partner\'s sample produced on the day, or donor sperm confirmed',
+    'Attended the IUI appointment',
+    'Started progesterone, if prescribed',
+    'Pregnancy test date given',
   ],
 };
 
@@ -202,10 +221,13 @@ function addNewSteps(all: Record<string, ChecklistItem[]>): Record<string, Check
   return next;
 }
 
-function getNextStage(stage: string): string | null {
-  const index = STAGE_ORDER.indexOf(stage);
-  if (index === -1 || index === STAGE_ORDER.length - 1) return null;
-  return STAGE_ORDER[index + 1];
+function getNextStage(stage: string, treatmentType?: string): string | null {
+  const order = stagesFor(treatmentType);
+  const index = order.indexOf(stage);
+  if (index === -1 || index === order.length - 1) return null;
+  // After a fresh transfer, the wait comes next (frozen transfer is a separate path).
+  if (stage === 'Fresh embryo transfer') return 'Two-week wait';
+  return order[index + 1];
 }
 
 function loadAllStages(): Record<string, ChecklistItem[]> {
@@ -237,7 +259,7 @@ function getItemsForStage(
   return defaults.map((text) => ({ text, checked: false }));
 }
 
-export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly = false }: Props) {
+export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly = false, treatmentType }: Props) {
   const [allStages, setAllStages] = useState<Record<string, ChecklistItem[]>>(() => {
     const loaded = loadAllStages();
     if (readOnly) return loaded;
@@ -276,7 +298,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
     updateItems(nextItems);
 
     if (nextItems.length > 0 && nextItems.every((item) => item.checked)) {
-      const nextStage = getNextStage(cycleStage);
+      const nextStage = getNextStage(cycleStage, treatmentType);
       window.setTimeout(() => {
         const resetItems = nextItems.map((item) => ({ ...item, checked: false }));
         const nextAll = { ...allStages, [cycleStage]: resetItems };
@@ -341,13 +363,35 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
   );
   const collapsed = !showAll && !manage && items.length > NEXT_COUNT;
   const rowButton: React.CSSProperties = {
-    background: 'none',
-    border: 'none',
+    flex: '0 0 auto',
+    minWidth: 40,
+    minHeight: 40,
+    padding: '0 12px',
+    border: '1px solid rgba(125,129,93,0.25)',
+    borderRadius: 999,
+    background: '#fffdf9',
     cursor: 'pointer',
-    padding: 4,
     lineHeight: 1,
-    fontSize: 13,
-    color: '#8a7d68',
+    fontFamily: 'inherit',
+    fontSize: 15,
+    fontWeight: 700,
+    color: '#6c7150',
+  };
+  /** Full-size pill buttons for the actions under the list. */
+  const pillButton: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    padding: '0 18px',
+    border: '1px solid rgba(125,129,93,0.3)',
+    borderRadius: 999,
+    background: '#fffdf9',
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+    fontSize: 15,
+    fontWeight: 700,
+    color: '#5f6544',
   };
 
   return (
@@ -369,7 +413,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
                 }}
               />
             </div>
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#5f6544', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#5f6544', whiteSpace: 'nowrap' }}>
               {doneCount} of {items.length} done
             </span>
           </div>
@@ -401,10 +445,10 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
                         style={{
                           flex: 1,
                           minWidth: 0,
-                          padding: '7px 10px',
+                          padding: '9px 12px',
                           borderRadius: 10,
                           border: '1px solid rgba(125,129,93,0.35)',
-                          fontSize: 14,
+                          fontSize: 16,
                           fontFamily: 'inherit',
                         }}
                         onKeyDown={(e) => {
@@ -484,14 +528,14 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
-              style={{ ...rowButton, padding: '2px 0', marginTop: 4, color: '#6c7150', fontWeight: 700 }}
+              style={{ ...pillButton, marginTop: 10, width: '100%' }}
             >
               {showAll ? 'Show fewer' : `Show all ${items.length} steps`}
             </button>
           )}
 
           {!readOnly && (
-          <div style={{ display: 'flex', gap: 16, marginTop: 6 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
             <button
               type="button"
               onClick={() => {
@@ -499,19 +543,19 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
                 setEditingIndex(null);
                 setIsAdding(false);
               }}
-              style={{ ...rowButton, padding: 0, color: '#6c7150', fontWeight: 700 }}
+              style={{ ...pillButton, flex: 1, ...(manage ? { background: '#33291f', color: '#fbf8f2', border: 'none' } : {}) }}
             >
               {manage ? 'Done editing' : 'Edit steps'}
             </button>
             {manage && !isAdding && (
-              <button type="button" onClick={openAddForm} style={{ ...rowButton, padding: 0, color: '#6c7150', fontWeight: 700 }}>
+              <button type="button" onClick={openAddForm} style={{ ...pillButton, flex: 1 }}>
                 + Add a step
               </button>
             )}
           </div>
           )}
           {manage && (
-            <p style={{ margin: '6px 0 0', fontSize: 12, color: '#a99c89', lineHeight: 1.4 }}>
+            <p style={{ margin: '8px 0 0', fontSize: 13, color: '#8a7d68', lineHeight: 1.45 }}>
               These steps are for your own tracking, not medical advice. Edit them to match your clinic's plan.
             </p>
           )}
@@ -526,9 +570,10 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
             background: '#fffdf9',
             border: '1px dashed #a4a883',
             borderRadius: 999,
-            padding: '7px 14px',
+            minHeight: 44,
+            padding: '0 18px',
             color: '#4f5a2f',
-            fontSize: 13,
+            fontSize: 15,
             fontWeight: 600,
             cursor: 'pointer',
           }}
@@ -558,10 +603,10 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
               style={{
                 flex: 1,
                 minWidth: 160,
-                padding: '6px 10px',
-                borderRadius: 8,
+                padding: '10px 12px',
+                borderRadius: 10,
                 border: '1px solid #d8cdb8',
-                fontSize: 13,
+                fontSize: 16,
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') addItem();
@@ -573,17 +618,18 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
             />
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <label style={{ fontSize: 13, color: '#8a7d68' }}>
+            <label style={{ fontSize: 15, color: '#6f6457' }}>
               Insert at position:
             </label>
             <select
               value={newItemPosition}
               onChange={(e) => setNewItemPosition(Number(e.target.value))}
               style={{
-                padding: '5px 8px',
-                borderRadius: 8,
+                minHeight: 40,
+                padding: '6px 10px',
+                borderRadius: 10,
                 border: '1px solid #d8cdb8',
-                fontSize: 13,
+                fontSize: 16,
               }}
             >
               {Array.from({ length: items.length + 1 }, (_, i) => i).map((pos) => (
@@ -597,12 +643,13 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
               type="button"
               onClick={addItem}
               style={{
-                background: '#7f9a6b',
-                color: '#fff',
+                background: '#33291f',
+                color: '#fbf8f2',
                 border: 'none',
-                borderRadius: 8,
-                padding: '6px 12px',
-                fontSize: 13,
+                borderRadius: 999,
+                minHeight: 44,
+                padding: '0 22px',
+                fontSize: 15,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
@@ -618,8 +665,11 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#8a7d68',
-                fontSize: 13,
+                minHeight: 44,
+                padding: '0 8px',
+                color: '#6f6457',
+                fontSize: 15,
+                fontWeight: 700,
                 cursor: 'pointer',
               }}
             >
@@ -639,14 +689,15 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
             background: 'none',
             border: 'none',
             padding: 0,
-            color: '#7f9a6b',
-            fontSize: 13,
-            fontWeight: 600,
+            minHeight: 44,
+            color: '#5f6544',
+            fontSize: 15,
+            fontWeight: 700,
             textDecoration: 'underline',
             cursor: 'pointer',
           }}
         >
-          Not doing a fresh transfer? Skip to Frozen embryo transfer →
+          Not doing a fresh transfer? Skip to Transfer (frozen) →
         </button>
       )}
     </div>

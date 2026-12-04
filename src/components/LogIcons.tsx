@@ -35,6 +35,46 @@ export function MiniTest({ result, color, size = 9 }: { result: 'Positive' | 'Ne
   );
 }
 
+/** A small sparkle: symptoms were logged. */
+export function MiniSymptom({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.5l2.3 6.4 6.7.3-5.3 4.1 1.9 6.5L12 16l-5.6 3.8 1.9-6.5L3 9.2l6.7-.3z" fill="#d6a15f" />
+    </svg>
+  );
+}
+
+/** A small capsule: supplements were logged. */
+export function MiniSupplement({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <g transform="rotate(-40 12 12)">
+        <rect x="3" y="8" width="18" height="8" rx="4" fill="#cfe0d8" stroke="#6f9a88" strokeWidth="1.6" />
+        <path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="#6f9a88" />
+      </g>
+    </svg>
+  );
+}
+
+/** A small soft wave: cervical mucus was logged. */
+export function MiniMucus({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5" fill="#dfe8f3" />
+      <path d="M5.5 12.5c1.6-2.4 3.2-2.4 4.4 0s2.8 2.4 4.2 0 3-2.4 4.4 0" fill="none" stroke="#6f8fb4" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Which of the newer log types have something on this day. */
+export function readSymptomDates(): Set<string> {
+  try {
+    const raw = JSON.parse(localStorage.getItem("ivf-symptom-logs") || "[]");
+    return new Set(Array.isArray(raw) ? raw.map((l: { date?: unknown }) => (typeof l?.date === "string" ? l.date : "")).filter(Boolean) : []);
+  } catch {
+    return new Set();
+  }
+}
 
 /** A soft two-tone capsule, for medication. */
 export function CapsuleArt({ size = 30 }: { size?: number }) {

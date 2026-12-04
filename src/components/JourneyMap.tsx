@@ -1,3 +1,29 @@
+export type TreatmentType = "IVF" | "IUI";
+
+/** The stages someone can choose, by treatment type. Saved values never change, only the names shown. */
+export const IVF_STAGES = [
+  "Preparing",
+  "Stimulation",
+  "Egg collection",
+  "Fertilisation",
+  "Fresh embryo transfer",
+  "Frozen embryo transfer",
+  "Two-week wait",
+  "Recovery",
+];
+export const IUI_STAGES = ["IUI preparing", "Monitoring", "Insemination", "Two-week wait", "Recovery"];
+
+export function stagesFor(type?: string): string[] {
+  return type === "IUI" ? IUI_STAGES : IVF_STAGES;
+}
+
+const IUI_STEPS: { label: string; stages: string[] }[] = [
+  { label: "Prep", stages: ["IUI preparing"] },
+  { label: "Monitoring", stages: ["Monitoring"] },
+  { label: "IUI", stages: ["Insemination"] },
+  { label: "Wait", stages: ["Two-week wait"] },
+];
+
 const STEPS: { label: string; stages: string[] }[] = [
   { label: "Prep", stages: ["Preparing"] },
   { label: "Stims", stages: ["Stimulation"] },
@@ -17,6 +43,9 @@ const STAGE_LABELS: Record<string, string> = {
   "Frozen embryo transfer": "Transfer (frozen)",
   "Two-week wait": "Wait (two-week wait)",
   Recovery: "Recovery (after a cycle)",
+  "IUI preparing": "Prep",
+  Monitoring: "Monitoring (scans and medication)",
+  Insemination: "IUI (insemination)",
 };
 
 export function stageLabel(stage: string): string {
@@ -24,14 +53,15 @@ export function stageLabel(stage: string): string {
 }
 
 /** A small row of dots showing where the current stage sits in the whole IVF journey. */
-export default function JourneyMap({ stage }: { stage: string }) {
-  const current = STEPS.findIndex((s) => s.stages.includes(stage));
+export default function JourneyMap({ stage, treatmentType }: { stage: string; treatmentType?: string }) {
+  const steps = treatmentType === "IUI" ? IUI_STEPS : STEPS;
+  const current = steps.findIndex((s) => s.stages.includes(stage));
   if (current === -1) return null;
 
   return (
     <div
       role="img"
-      aria-label={`Step ${current + 1} of ${STEPS.length}: ${stage}`}
+      aria-label={`Step ${current + 1} of ${steps.length}: ${stage}`}
       style={{ position: "relative", marginTop: 18, padding: "0 4px" }}
     >
       {/* track */}
@@ -40,8 +70,8 @@ export default function JourneyMap({ stage }: { stage: string }) {
         style={{
           position: "absolute",
           top: 7,
-          left: `calc(${100 / (STEPS.length * 2)}% + 4px)`,
-          right: `calc(${100 / (STEPS.length * 2)}% + 4px)`,
+          left: `calc(${100 / (steps.length * 2)}% + 4px)`,
+          right: `calc(${100 / (steps.length * 2)}% + 4px)`,
           height: 2,
           borderRadius: 2,
           background: "rgba(125,129,93,0.18)",
@@ -49,7 +79,7 @@ export default function JourneyMap({ stage }: { stage: string }) {
       >
         <div
           style={{
-            width: `${(current / (STEPS.length - 1)) * 100}%`,
+            width: `${(current / (steps.length - 1)) * 100}%`,
             height: "100%",
             borderRadius: 2,
             background: "#7d815d",
@@ -58,7 +88,7 @@ export default function JourneyMap({ stage }: { stage: string }) {
       </div>
 
       <ol aria-hidden="true" style={{ position: "relative", display: "flex", listStyle: "none", margin: 0, padding: 0 }}>
-        {STEPS.map((step, i) => {
+        {steps.map((step, i) => {
           const done = i < current;
           const isCurrent = i === current;
           const size = isCurrent ? 16 : 10;

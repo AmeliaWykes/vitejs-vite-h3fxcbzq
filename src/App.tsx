@@ -11,8 +11,10 @@ import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
-import JourneyMap, { stageLabel } from './components/JourneyMap';
+import JourneyMap, { stageLabel, stagesFor } from './components/JourneyMap';
 import PageBack from './components/PageBack';
+import HealthTracker from './components/HealthTracker';
+import HomeBbtCard, { hasBbtReadings } from './components/HomeBbtCard';
 import MinimiseSection, { MinimiseToggle, useMinimised } from './components/Minimise';
 import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
 import { communityArticles } from "./data/communityArticles";
@@ -115,6 +117,8 @@ type Page =
   | "injection-tips"
   | "two-week-wait"
   | "family-friends"
+  | "talking-together"
+  | "iui-guide"
   | "clinic-questions"
   | "recipes"
   | "sharing"
@@ -135,6 +139,8 @@ type Page =
     "injection-tips",
     "two-week-wait",
     "family-friends",
+    "talking-together",
+    "iui-guide",
     "clinic-questions",
     "recipes",
     "sharing",
@@ -155,6 +161,8 @@ type Page =
     clinic: string;
     reasons: string[];
     reasonsOther: string;
+    /** "IVF" (the default when blank) or "IUI". Changes the stages and hides IVF-only parts. */
+    treatmentType: string;
     /** Other health conditions, allergies aside (e.g. thyroid, asthma, past surgery). */
     healthConditions: string;
     stimulationProtocol: string;
@@ -175,20 +183,11 @@ const emptyProfile: Profile = {
   reasons: [],
 reasonsOther: "",
 healthConditions: "",
+treatmentType: "",
 stimulationProtocol: "",
 frozenTransferProtocol: "",
 };
 
-const cycleStages = [
-  "Preparing",
-  "Stimulation",
-  "Egg collection",
-  "Fertilisation",
-  "Fresh embryo transfer",
-  "Frozen embryo transfer",
-  "Two-week wait",
-  "Recovery",
-];
 /** Pages not on the bottom menu get a back button at the top. */
 const BACK_PAGES: string[] = ["about", "account", "summary", "notifications", "sharing"];
 const PAGE_NAMES: Record<string, string> = {
@@ -209,7 +208,7 @@ const PAGE_NAMES: Record<string, string> = {
 };
 
 /** Which "right now" panels can show for the stage chosen in About me. No stage chosen: go by dates alone. */
-const WAIT_STAGES = ["", "Fresh embryo transfer", "Frozen embryo transfer", "Two-week wait"];
+const WAIT_STAGES = ["", "Fresh embryo transfer", "Frozen embryo transfer", "Two-week wait", "Insemination"];
 const RECOVERY_STAGES = ["", "Egg collection", "Fertilisation", "Fresh embryo transfer", "Two-week wait", "Recovery"];
 
 const stimulationProtocols = [
@@ -356,6 +355,8 @@ function isPage(value: string): value is Page {
     "injection-tips",
     "two-week-wait",
     "family-friends",
+    "talking-together",
+    "iui-guide",
     "clinic-questions",
     "recipes",
     "sharing",
@@ -467,9 +468,10 @@ const HOME_STYLES = `
     font-size: 0.78rem; font-weight: 700;
   }
   .home-v2 .journey-link {
-    position: relative; z-index: 1; margin-top: 14px; padding: 0;
-    border: none; background: none; cursor: pointer;
-    font: inherit; font-size: 0.88rem; font-weight: 700; color: #6c7150;
+    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 46px; margin-top: 12px; padding: 0 18px;
+    border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; cursor: pointer;
+    font: inherit; font-size: 1rem; font-weight: 700;
   }
   .home-v2 .journey-button {
     min-height: 40px; margin-top: 18px; padding: 0 18px;
@@ -585,10 +587,11 @@ function UpcomingCard({
 }
 
 
-type AboutTab = "profile" | "embryos" | "results" | "expenses";
+type AboutTab = "profile" | "health" | "embryos" | "results" | "expenses";
 
 const ABOUT_TABS: { id: AboutTab; label: string; title: string; intro: string }[] = [
   { id: "profile", label: "Profile", title: "Your details", intro: "The name the app uses and where you are in your cycle." },
+  { id: "health", label: "Health", title: "Weight and steps", intro: "Your weight, BMI and daily steps. Only you can see these." },
   { id: "embryos", label: "Embryos", title: "Embryo bank", intro: "Keep the details and status of each embryo together." },
   { id: "results", label: "Results", title: "Results", intro: "Your blood, scan and treatment results in one place." },
   { id: "expenses", label: "Expenses", title: "Expenses", intro: "Keep track of what treatment costs, and what's due." },
@@ -651,14 +654,14 @@ const ABOUT_STYLES = `
   .about-v2 .about-share-link--account .about-share-arrow { color: #6c7150; }
   .about-v2 .about-tabs {
     position: sticky; top: 8px; z-index: 5;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;
     padding: 4px; margin-bottom: 16px; border-radius: 999px;
     background: rgba(255, 253, 249, 0.95); border: 1px solid rgba(125, 129, 93, 0.16);
     box-shadow: 0 8px 20px -16px rgba(51, 41, 31, 0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .about-v2 .about-tab {
-    min-height: 38px; border: none; border-radius: 999px; background: transparent;
-    font: inherit; font-size: 0.86rem; font-weight: 700; color: #766858; cursor: pointer;
+    min-height: 40px; padding: 0 2px; border: none; border-radius: 999px; background: transparent;
+    font: inherit; font-size: 0.8rem; font-weight: 700; color: #766858; cursor: pointer;
   }
   .about-v2 .about-tab--active { background: #33291f; color: #fbf8f2; }
 
@@ -865,6 +868,7 @@ function readProfile(): Profile {
           : "",
       healthConditions:
         typeof parsed.healthConditions === "string" ? parsed.healthConditions : "",
+      treatmentType: parsed.treatmentType === "IUI" ? "IUI" : parsed.treatmentType === "IVF" ? "IVF" : "",
       stimulationProtocol:
         typeof parsed.stimulationProtocol === "string"
           ? parsed.stimulationProtocol
@@ -955,7 +959,7 @@ export default function App() {
     sync.session.user.user_metadata?.tour_done !== true &&
     !profile.preferredName &&
     !profile.cycleStage;
-  const finishTour = (details?: { cycleStage: string; clinic: string }) => {
+  const finishTour = (details?: { cycleStage: string; clinic: string; treatmentType: string }) => {
     setTourDone(true);
     void supabase.auth.updateUser({ data: { tour_done: true } });
     const updated = {
@@ -963,6 +967,7 @@ export default function App() {
       preferredName: readProfile().preferredName || sync.myName,
       ...(details?.cycleStage ? { cycleStage: details.cycleStage } : {}),
       ...(details?.clinic ? { clinic: details.clinic } : {}),
+      ...(details?.treatmentType ? { treatmentType: details.treatmentType } : {}),
     };
     if (updated.preferredName || details) {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updated));
@@ -971,8 +976,10 @@ export default function App() {
     }
   };
   // A partner never sees the Profile tab (personal details stay private).
-  const aboutTabs = partnerView ? ABOUT_TABS.filter((t) => t.id !== "profile") : ABOUT_TABS;
-  const shownAboutTab: AboutTab = partnerView && aboutTab === "profile" ? "embryos" : aboutTab;
+  const aboutTabs = ABOUT_TABS.filter(
+    (t) => !(partnerView && (t.id === "profile" || t.id === "health")) && !(t.id === "embryos" && profile.treatmentType === "IUI"),
+  );
+  const shownAboutTab: AboutTab = aboutTabs.some((t) => t.id === aboutTab) ? aboutTab : aboutTabs[0].id;
 
   const advanceCycleStage = (nextStage: string) => {
     const updatedProfile = { ...profile, cycleStage: nextStage };
@@ -1104,6 +1111,7 @@ export default function App() {
         ? profileDraft.reasonsOther.trim()
         : "",
       healthConditions: profileDraft.healthConditions.trim(),
+      treatmentType: profileDraft.treatmentType,
       stimulationProtocol: profileDraft.stimulationProtocol,
       frozenTransferProtocol: profileDraft.frozenTransferProtocol,
     };
@@ -2070,7 +2078,6 @@ export default function App() {
       {showTour && (
         <WelcomeTour
           name={sync.myName}
-          stages={cycleStages}
           onFinish={(details) => {
             finishTour(details);
             navigate("home");
@@ -2190,12 +2197,13 @@ export default function App() {
           );
         })()}
 
-        <JourneyMap stage={profile.cycleStage} />
+        <JourneyMap stage={profile.cycleStage} treatmentType={profile.treatmentType} />
 
         <HomeStageTracker
           cycleStage={profile.cycleStage}
           onAdvanceStage={advanceCycleStage}
           readOnly={partnerView}
+          treatmentType={profile.treatmentType}
         />
 
         {partnerView ? null : profile.preferredName ? (
@@ -2260,6 +2268,17 @@ export default function App() {
           navigate("calendar");
         }}
       />
+      </MinimiseSection>
+      )}
+
+      {show("cycle") && hasBbtReadings() && (
+      <MinimiseSection id="bbt" title="Your temperature (BBT)">
+        <HomeBbtCard
+          onOpenCalendar={() => {
+            setCalendarSelectedDateKey(todayKey());
+            navigate("calendar");
+          }}
+        />
       </MinimiseSection>
       )}
 
@@ -2489,6 +2508,48 @@ export default function App() {
                   </p>
                 </div>
                 <div className="form-field">
+  <span className="form-label-text" id="treatment-type-label" style={{ display: "block", fontWeight: 700, marginBottom: 8 }}>Type of treatment</span>
+  <div role="group" aria-labelledby="treatment-type-label" style={{ display: "flex", gap: 8 }}>
+    {(["IVF", "IUI"] as const).map((t) => {
+      const on = (profileDraft.treatmentType || "IVF") === t;
+      return (
+        <button
+          key={t}
+          type="button"
+          aria-pressed={on}
+          onClick={() => {
+            setProfileDraft((current) => ({
+              ...current,
+              treatmentType: t,
+              cycleStage: stagesFor(t).includes(current.cycleStage) ? current.cycleStage : "",
+            }));
+            setProfileSaved(false);
+          }}
+          style={{
+            flex: 1,
+            minHeight: 46,
+            borderRadius: 999,
+            border: on ? "none" : "1px solid rgba(125,129,93,0.35)",
+            background: on ? "#33291f" : "#fffdf9",
+            color: on ? "#fbf8f2" : "#33291f",
+            font: "inherit",
+            fontSize: 15,
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+        >
+          {t}
+        </button>
+      );
+    })}
+  </div>
+  <p className="form-help">
+    {(profileDraft.treatmentType || "IVF") === "IUI"
+      ? "IUI (intrauterine insemination): sperm is placed in the womb around ovulation. The app shows IUI stages and hides the egg and embryo parts."
+      : "IVF, including frozen embryo transfers."}
+  </p>
+</div>
+                <div className="form-field">
   <label htmlFor="cycle-stage">Cycle stage</label>
 
   <select
@@ -2505,7 +2566,7 @@ export default function App() {
   >
     <option value="">Choose a stage</option>
 
-    {cycleStages.map((stage) => (
+    {stagesFor(profileDraft.treatmentType).map((stage) => (
       <option key={stage} value={stage}>
         {stageLabel(stage)}
       </option>
@@ -2705,6 +2766,7 @@ export default function App() {
               </form>
             </div>
             )}
+            {shownAboutTab === "health" && <HealthTracker />}
             {shownAboutTab === "embryos" && (show("embryos") ? <EmbryoBank savedClinic={profile.clinic} /> : <NotShared what="their embryo bank" name={sharerName} />)}
             {shownAboutTab === "results" && !show("results") && <NotShared what="their results" name={sharerName} />}
             {shownAboutTab === "results" && show("results") && (

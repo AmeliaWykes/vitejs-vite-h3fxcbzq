@@ -244,30 +244,29 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
   const picking = choosing || mine.length === 0;
 
   const suggestions = suggestionsFor(type);
-  const own = mine.filter((q) => !suggestions.includes(q.text));
   const answered = mine.filter((q) => q.answer.trim()).length;
 
-  const add = (text: string, suggested = false) => {
+  /** While choosing, ticks and new questions wait here until Save is pressed. */
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const selection = picked ?? mine.map((q) => q.text);
+  const ownTexts = [...new Set([...mine.map((q) => q.text), ...selection])].filter((t) => !suggestions.includes(t));
+  const changed =
+    draft.trim() !== "" ||
+    (picked !== null && (picked.length !== mine.length || picked.some((t) => !mine.some((q) => q.text === t))));
+
+  const toggleText = (text: string) =>
+    setPicked((cur) => {
+      const base = cur ?? mine.map((q) => q.text);
+      return base.includes(text) ? base.filter((t) => t !== text) : [...base, text];
+    });
+
+  const addOwn = (text: string) => {
     const t = text.trim();
-    if (!t || mine.some((q) => q.text === t)) return;
-    save([
-      ...readQuestions(),
-      { id: newId(), text: t, answer: "", askedOn: null, appointmentId, createdAt: new Date().toISOString(), suggested },
-    ]);
-  };
-
-  const removeQ = async (q: ClinicQuestion) => {
-    if (q.answer.trim()) {
-      const ok = await askConfirm({ title: "Remove this question?", body: "Its answer will be removed too.", yes: "Remove", danger: true });
-      if (!ok) return;
-    }
-    save(readQuestions().filter((x) => x.id !== q.id));
-  };
-
-  const toggleSuggestion = (text: string) => {
-    const existing = mine.find((q) => q.text === text);
-    if (existing) void removeQ(existing);
-    else add(text, true);
+    if (!t) return;
+    setPicked((cur) => {
+      const base = cur ?? mine.map((q) => q.text);
+      return base.includes(t) ? base : [...base, t];
+    });
   };
 
   const saveAnswer = (q: ClinicQuestion) => {
@@ -285,11 +284,41 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
     showMessage("Answers saved");
   };
 
-  const saveChoices = () => {
-    // Keep these questions with this appointment for good.
-    save(readQuestions().map((x) => (mine.some((q) => q.id === x.id) ? { ...x, appointmentId } : x)));
+  const finishChoosing = () => {
+    setPicked(null);
     setChoosing(false);
-    showMessage("Questions saved");
+    if (mine.length === 0) setOpen(false);
+  };
+
+  const saveChoices = async () => {
+    // A typed question counts even if Add wasn't tapped first.
+    const typed = draft.trim();
+    const chosen = typed && !selection.includes(typed) ? [...selection, typed] : selection;
+    const toRemove = mine.filter((q) => !chosen.includes(q.text));
+    if (toRemove.some((q) => q.answer.trim())) {
+      const ok = await askConfirm({
+        title: "Remove answered questions?",
+        body: "Some of the questions you've unticked have answers. Their answers will be removed too.",
+        yes: "Remove",
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    const now = new Date().toISOString();
+    const added = chosen
+      .filter((t) => !mine.some((q) => q.text === t))
+      .map((t) => ({ id: newId(), text: t, answer: "", askedOn: null, appointmentId, createdAt: now, suggested: suggestions.includes(t) }));
+    // Keep these questions with this appointment for good.
+    save([
+      ...readQuestions()
+        .filter((x) => !toRemove.some((r) => r.id === x.id))
+        .map((x) => (mine.some((q) => q.id === x.id) ? { ...x, appointmentId } : x)),
+      ...added,
+    ]);
+    setPicked(null);
+    setDraft("");
+    setChoosing(false);
+    showMessage(chosen.length ? "Questions saved" : "Questions removed");
   };
 
   const summary = !mine.length
@@ -325,19 +354,22 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
             <>
               <p style={S.hint}>Tick the questions you'd like to ask, or add your own.</p>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
-                {own.map((q) => (
-                  <li key={q.id}>
-                    <button type="button" role="checkbox" aria-checked={true} onClick={() => void removeQ(q)} style={S.row}>
-                      <Tick on />
-                      <span style={{ fontSize: 15, lineHeight: 1.45, color: "#33291f" }}>{q.text}</span>
-                    </button>
-                  </li>
-                ))}
-                {suggestions.map((text) => {
-                  const on = mine.some((q) => q.text === text);
+                {ownTexts.map((text) => {
+                  const on = selection.includes(text);
                   return (
                     <li key={text}>
-                      <button type="button" role="checkbox" aria-checked={on} onClick={() => toggleSuggestion(text)} style={S.row}>
+                      <button type="button" role="checkbox" aria-checked={on} onClick={() => toggleText(text)} style={S.row}>
+                        <Tick on={on} />
+                        <span style={{ fontSize: 15, lineHeight: 1.45, color: "#33291f" }}>{text}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+                {suggestions.map((text) => {
+                  const on = selection.includes(text);
+                  return (
+                    <li key={text}>
+                      <button type="button" role="checkbox" aria-checked={on} onClick={() => toggleText(text)} style={S.row}>
                         <Tick on={on} />
                         <span style={{ fontSize: 15, lineHeight: 1.45, color: on ? "#33291f" : "#4a3f33" }}>{text}</span>
                       </button>
@@ -346,7 +378,7 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
                 })}
               </ul>
               <form
-                onSubmit={(e) => { e.preventDefault(); add(draft); setDraft(""); }}
+                onSubmit={(e) => { e.preventDefault(); addOwn(draft); setDraft(""); }}
                 style={{ display: "flex", gap: 8, marginTop: 10 }}
               >
                 <input
@@ -359,11 +391,21 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
                 />
                 <button type="submit" style={S.add} disabled={!draft.trim()}>Add</button>
               </form>
-              {mine.length > 0 && (
-                <button type="button" style={{ ...S.add, width: "100%", marginTop: 12 }} onClick={saveChoices}>
-                  Save {mine.length} {mine.length === 1 ? "question" : "questions"}
+              <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 12 }}>
+                <button
+                  type="button"
+                  style={{ ...S.add, flex: 1, opacity: changed || (mine.length > 0 && choosing) ? 1 : 0.5 }}
+                  onClick={() => void saveChoices()}
+                  disabled={!changed && !(mine.length > 0 && choosing)}
+                >
+                  {selection.length
+                    ? `Save ${selection.length} ${selection.length === 1 ? "question" : "questions"}`
+                    : "Save questions"}
                 </button>
-              )}
+                <button type="button" style={{ ...S.link, marginTop: 0 }} onClick={finishChoosing}>
+                  Cancel
+                </button>
+              </div>
             </>
           ) : (
             <>

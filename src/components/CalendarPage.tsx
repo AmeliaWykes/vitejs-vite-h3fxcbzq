@@ -19,8 +19,9 @@ import {
   startOfWeek,
 } from 'date-fns';
 
-import { MiniDrop, MiniHeart, MiniShield, MiniTest } from './LogIcons';
+import { MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniTest } from './LogIcons';
 import { DateField } from './Pickers';
+import BbtTrendChart from './BbtChart';
 import TestPhotoCropper, { STRIP_RATIO } from './TestPhotoCropper';
 import { TestCard } from './TestCard';
 import TestLineProgression from './TestLineProgression';
@@ -637,283 +638,6 @@ type DailyLog = {
   mood?: string;
   moodNote?: string;
 };
-
-type BbtTrendChartProps = {
-  dailyLogs: Record<string, DailyLog>;
-  unit: 'C' | 'F';
-};
-
-function formatBbtTrendDate(dateKey: string): string {
-  const [year, month, day] = dateKey.split('-').map(Number);
-
-  if (!year || !month || !day) {
-    return dateKey;
-  }
-
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: '2-digit',
-  }).format(new Date(year, month - 1, day));
-}
-
-function BbtTrendChart({
-  dailyLogs,
-  unit,
-}: BbtTrendChartProps) {
-  const WINDOW_SIZE = 7;
-
-  const allReadings = Object.entries(dailyLogs)
-    .flatMap(([date, log]) => {
-      if (!log?.bbt) {
-        return [];
-      }
-
-      const value = Number(log.bbt.trim().replace(',', '.'));
-
-      if (!Number.isFinite(value)) {
-        return [];
-      }
-
-      const savedUnit = log.bbtUnit === 'F' ? 'F' : 'C';
-
-      if (savedUnit !== unit) {
-        return [];
-      }
-
-      return [{ date, value }];
-    })
-    .sort((a, b) => a.date.localeCompare(b.date));
-
-  const maxStart = Math.max(0, allReadings.length - WINDOW_SIZE);
-
-  const [rawStart, setRawStart] = useState<number>(maxStart);
-
-  // Keep the window valid if the data changes
-  const windowStart = Math.min(rawStart, maxStart);
-
-  const readings = allReadings.slice(windowStart, windowStart + WINDOW_SIZE);
-
-  const canGoEarlier = windowStart > 0;
-  const canGoLater = windowStart < maxStart;
-  
-
-
-  const goEarlier = () => {
-    setRawStart((prev) => Math.max(0, Math.min(prev, maxStart) - 1));
-  };
-
-  const goLater = () => {
-    setRawStart((prev) => Math.min(maxStart, Math.min(prev, maxStart) + 1));
-  };
-
-  if (allReadings.length === 0) {
-    return (
-      <div
-        style={{
-          marginTop: 14,
-          padding: '18px 16px',
-          border: '1px dashed rgba(125,129,93,0.3)',
-          borderRadius: 20,
-          background: '#fffdf9',
-          color: '#766858',
-          fontSize: 13,
-          lineHeight: 1.5,
-          textAlign: 'center',
-        }}
-      >
-        No saved °{unit} BBT readings yet. Once you save a reading,
-        it will appear here.
-      </div>
-    );
-  }
-
-  const width = 340;
-  const height = 220;
-  const paddingLeft = 40;
-  const paddingRight = 16;
-  const paddingTop = 22;
-  const paddingBottom = 36;
-
-  const values = readings.map((reading) => reading.value);
-  const lowestValue = Math.min(...values);
-  const highestValue = Math.max(...values);
-
-  // Pick a tidy step so there are plenty of numbers up the side (about 5–9).
-  const minSpan = unit === 'C' ? 0.6 : 1.2;
-  const rawSpan = Math.max(highestValue - lowestValue, minSpan);
-  const steps = unit === 'C' ? [0.1, 0.2, 0.25, 0.5, 1] : [0.2, 0.25, 0.5, 1, 2];
-  const step = steps.find((st) => rawSpan / st <= 8) ?? steps[steps.length - 1];
-  const middle = (highestValue + lowestValue) / 2;
-  let chartMinimum = Math.floor((middle - rawSpan / 2 - step / 2) / step) * step;
-  let chartMaximum = Math.ceil((middle + rawSpan / 2 + step / 2) / step) * step;
-  if (chartMaximum - chartMinimum < step * 4) {
-    chartMinimum -= step;
-    chartMaximum += step;
-  }
-  const chartRange = chartMaximum - chartMinimum;
-  const tickCount = Math.round(chartRange / step);
-  const ticks = Array.from({ length: tickCount + 1 }, (_, i) => Number((chartMinimum + i * step).toFixed(2)));
-  const decimals = step < 0.1 ? 2 : step < 1 ? (step === 0.25 ? 2 : 1) : 0;
-
-  const chartWidth = width - paddingLeft - paddingRight;
-  const chartHeight = height - paddingTop - paddingBottom;
-  const yFor = (v: number) => paddingTop + ((chartMaximum - v) / chartRange) * chartHeight;
-
-  const points = readings.map((reading, index) => {
-    const x =
-      readings.length === 1
-        ? paddingLeft + chartWidth / 2
-        : paddingLeft + 10 + (index / (readings.length - 1)) * (chartWidth - 20);
-    return { ...reading, x, y: yFor(reading.value) };
-  });
-
-  const linePath = points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x},${pt.y}`).join(' ');
-  const areaPath =
-    points.length > 1
-      ? `${linePath} L${points[points.length - 1].x},${height - paddingBottom} L${points[0].x},${height - paddingBottom} Z`
-      : '';
-
-  const arrowButtonStyle = (enabled: boolean): React.CSSProperties => ({
-    width: 34,
-    height: 34,
-    borderRadius: '50%',
-    border: '1px solid rgba(125,129,93,0.25)',
-    background: '#fffdf9',
-    color: enabled ? '#33291f' : '#cfc6b8',
-    fontSize: 18,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: enabled ? 'pointer' : 'default',
-  });
-
-  return (
-    <div style={{ marginTop: 14 }}>
-      <div
-        style={{
-          border: '1px solid rgba(125,129,93,0.16)',
-          borderRadius: 20,
-          background: '#fffdf9',
-          padding: '12px 8px 6px',
-          overflow: 'hidden',
-          boxShadow: '0 8px 24px -18px rgba(51,41,31,0.35)',
-        }}
-      >
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          role="img"
-          aria-label={`BBT trend in degrees ${unit}`}
-          style={{ display: 'block', width: '100%', height: 'auto' }}
-        >
-          <defs>
-            <linearGradient id="bbtArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#a4a883" stopOpacity="0.35" />
-              <stop offset="1" stopColor="#a4a883" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {ticks.map((tick) => (
-            <g key={tick}>
-              <line
-                x1={paddingLeft}
-                y1={yFor(tick)}
-                x2={width - paddingRight}
-                y2={yFor(tick)}
-                stroke="#efe8dc"
-                strokeWidth="1"
-              />
-              <text x={paddingLeft - 8} y={yFor(tick) + 3.5} textAnchor="end" fill="#a09382" fontSize="9.5" fontWeight="600">
-                {tick.toFixed(decimals)}
-              </text>
-            </g>
-          ))}
-
-          <text x={paddingLeft - 8} y={paddingTop - 10} textAnchor="end" fill="#a09382" fontSize="9" fontWeight="700">
-            °{unit}
-          </text>
-
-          {areaPath && <path d={areaPath} fill="url(#bbtArea)" />}
-          {points.length > 1 && (
-            <path d={linePath} fill="none" stroke="#7d815d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          )}
-
-          {points.map((point, index) => {
-            const above = index % 2 === 0 || point.y > height - paddingBottom - 22;
-            return (
-              <g key={point.date}>
-                <circle cx={point.x} cy={point.y} r="5" fill="#fffdf9" stroke="#7d815d" strokeWidth="2.5">
-                  <title>
-                    {formatBbtTrendDate(point.date)}: {point.value}°{unit}
-                  </title>
-                </circle>
-                <text
-                  x={point.x}
-                  y={above ? point.y - 10 : point.y + 17}
-                  textAnchor="middle"
-                  fill="#33291f"
-                  fontSize="9"
-                  fontWeight="700"
-                  style={{ paintOrder: 'stroke', stroke: '#fffdf9', strokeWidth: 3, strokeLinejoin: 'round' }}
-                >
-                  {point.value}
-                </text>
-                <text x={point.x} y={height - 20} textAnchor="middle" fill="#766858" fontSize="9" fontWeight="700">
-                  {Number(point.date.slice(8, 10))}
-                </text>
-                <text x={point.x} y={height - 9} textAnchor="middle" fill="#a09382" fontSize="8">
-                  {new Date(`${point.date}T12:00:00`).toLocaleDateString('en-GB', { month: 'short' })}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 16,
-          marginTop: 10,
-        }}
-      >
-        <button
-          type="button"
-          onClick={goEarlier}
-          disabled={!canGoEarlier}
-          aria-label="Show earlier readings"
-          style={arrowButtonStyle(canGoEarlier)}
-        >
-          ‹
-        </button>
-
-        <span
-          style={{
-            fontSize: 12,
-            color: '#766858',
-          }}
-        >
-          {formatBbtTrendDate(readings[0].date)}
-          {readings.length > 1
-            ? ` – ${formatBbtTrendDate(readings[readings.length - 1].date)}`
-            : ''}
-        </span>
-
-        <button
-          type="button"
-          onClick={goLater}
-          disabled={!canGoLater}
-          aria-label="Show later readings"
-          style={arrowButtonStyle(canGoLater)}
-        >
-          ›
-        </button>
-      </div>
-    </div>
-  );
-}
 
 function readDailyLogs(): Record<string, DailyLog> {
   try {
@@ -2218,6 +1942,11 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               const sex = dailyLog?.sexualActivity;
               const ovu = dailyLog?.ovulationTest;
               const preg = dailyLog?.pregnancyTest;
+              const extras = {
+                symptoms: Boolean(dailyLog?.symptoms?.length) || symptomLogs.some((l) => l.date === dateKey),
+                supplements: Boolean(dailyLog?.supplements?.length),
+                mucus: Boolean(dailyLog?.cervicalMucus),
+              };
 
               return (
                 <button
@@ -2271,6 +2000,21 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                     {(preg === 'Positive' || preg === 'Negative') && (
                       <span title={`${preg} pregnancy test`}><MiniTest result={preg} color="#e58aa3" size={11} /></span>
                     )}
+                    {extras.symptoms && (
+                      <span title="Symptoms" style={{ display: 'flex' }}>
+                        <MiniSymptom size={12} />
+                      </span>
+                    )}
+                    {extras.supplements && (
+                      <span title="Supplements" style={{ display: 'flex' }}>
+                        <MiniSupplement size={12} />
+                      </span>
+                    )}
+                    {extras.mucus && (
+                      <span title="Cervical mucus" style={{ display: 'flex' }}>
+                        <MiniMucus size={12} />
+                      </span>
+                    )}
                   </span>
                 </button>
               );
@@ -2314,6 +2058,9 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <MiniDrop size={12} /> Period
             </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSymptom size={12} /> Symptoms</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSupplement size={12} /> Supplements</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniMucus size={12} /> Cervical mucus</span>
           </div>
           )}
         </div>

@@ -1,7 +1,7 @@
 import { addDays, format, startOfWeek } from 'date-fns';
 import { getDosesForDate } from './HomeMedicationSummary';
 import { readAppointments } from './HomeAppointmentSummary';
-import { MiniDrop, MiniHeart, MiniShield, MiniTest } from './LogIcons';
+import { MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniTest, readSymptomDates } from './LogIcons';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
@@ -15,6 +15,9 @@ type DailyLog = {
   sexualActivity?: 'Unprotected' | 'Protected';
   ovulationTest?: 'Negative' | 'Positive' | string;
   pregnancyTest?: 'Negative' | 'Positive' | string;
+  symptoms?: string[];
+  supplements?: string[];
+  cervicalMucus?: string;
 };
 
 type HomeWeekCalendarProps = {
@@ -141,7 +144,17 @@ export default function HomeWeekCalendar({
     const key = format(date, 'yyyy-MM-dd');
     return { meds: getDosesForDate(key).length > 0, appointment: appointmentDates.has(key) };
   });
-  const showKey = dayInfo.some((d) => d.meds || d.appointment);
+  const symptomDates = readSymptomDates();
+  const extrasFor = (key: string) => {
+    const log = dailyLogs[key];
+    return {
+      symptoms: Boolean(log?.symptoms?.length) || symptomDates.has(key),
+      supplements: Boolean(log?.supplements?.length),
+      mucus: Boolean(log?.cervicalMucus),
+    };
+  };
+  const weekExtras = weekDates.map((date) => extrasFor(format(date, 'yyyy-MM-dd')));
+  const showKey = dayInfo.some((d) => d.meds || d.appointment) || weekExtras.some((e) => e.symptoms || e.supplements || e.mucus);
 
   return (
     <section
@@ -275,13 +288,28 @@ export default function HomeWeekCalendar({
                     <MiniTest result={dailyLog.pregnancyTest} color="#e58aa3" size={11} />
                   </span>
                 )}
+                {weekExtras[dayIndex].symptoms && (
+                  <span title="Symptoms" style={{ display: 'flex' }}>
+                    <MiniSymptom size={12} />
+                  </span>
+                )}
+                {weekExtras[dayIndex].supplements && (
+                  <span title="Supplements" style={{ display: 'flex' }}>
+                    <MiniSupplement size={12} />
+                  </span>
+                )}
+                {weekExtras[dayIndex].mucus && (
+                  <span title="Cervical mucus" style={{ display: 'flex' }}>
+                    <MiniMucus size={12} />
+                  </span>
+                )}
               </span>
             </button>
           );
         })}
       </div>
       {showKey && (
-        <div style={{ display: 'flex', gap: 14, margin: '10px 4px 0', fontSize: 11.5, color: '#766858' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '10px 4px 0', fontSize: 11.5, color: '#766858' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} /> Medication
           </span>
@@ -291,6 +319,21 @@ export default function HomeWeekCalendar({
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <MiniDrop size={10} /> Period
           </span>
+          {weekExtras.some((e) => e.symptoms) && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <MiniSymptom size={10} /> Symptoms
+            </span>
+          )}
+          {weekExtras.some((e) => e.supplements) && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <MiniSupplement size={10} /> Supplements
+            </span>
+          )}
+          {weekExtras.some((e) => e.mucus) && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <MiniMucus size={10} /> Cervical mucus
+            </span>
+          )}
         </div>
       )}
     </section>

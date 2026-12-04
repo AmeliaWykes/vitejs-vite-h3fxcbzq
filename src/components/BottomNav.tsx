@@ -11,6 +11,8 @@ export type Page =
   | "injection-tips"
   | "two-week-wait"
   | "family-friends"
+  | "talking-together"
+  | "iui-guide"
   | "clinic-questions"
   | "recipes"
   | "sharing"

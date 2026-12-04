@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a calendar page with a circled day and a small heart, surrounded by leaves">
+  <defs>
+    <linearGradient id="bg6" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6efe3"/>
+      <stop offset="1" stop-color="#e9e2d0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg6)"/>
+  <circle cx="300" cy="96" r="76" fill="#dfe1d2" opacity="0.85"/>
+  <circle cx="104" cy="206" r="82" fill="#ecd2c6" opacity="0.7"/>
+  <rect x="122" y="70" width="156" height="164" rx="22" fill="#000" opacity="0.06" transform="translate(0 6)"/>
+  <rect x="122" y="70" width="156" height="164" rx="22" fill="#fffaf2"/>
+  <path d="M122 92a22 22 0 0 1 22-22h112a22 22 0 0 1 22 22v14H122z" fill="#a4a883"/>
+  <rect x="152" y="58" width="10" height="26" rx="5" fill="#7d815d"/>
+  <rect x="238" y="58" width="10" height="26" rx="5" fill="#7d815d"/>
+  <g fill="#e4dccb">
+    <circle cx="150" cy="128" r="7"/><circle cx="183" cy="128" r="7"/><circle cx="216" cy="128" r="7"/><circle cx="249" cy="128" r="7"/>
+    <circle cx="150" cy="160" r="7"/><circle cx="183" cy="160" r="7"/><circle cx="249" cy="160" r="7"/>
+    <circle cx="150" cy="192" r="7"/><circle cx="183" cy="192" r="7"/><circle cx="216" cy="192" r="7"/><circle cx="249" cy="192" r="7"/>
+  </g>
+  <circle cx="216" cy="160" r="17" fill="none" stroke="#d77b8f" stroke-width="4"/>
+  <path d="M216 167 C 214 161, 205 160, 205 155 C 205 150, 213 149, 216 154 C 219 149, 227 150, 227 155 C 227 160, 218 161, 216 167 z" fill="#d77b8f"/>
+  <path d="M330 206 c-26 -6 -40 -30 -34 -56 c24 6 40 28 34 56 z" fill="#a4a883"/>
+  <path d="M330 206 c-10 -18 -22 -34 -34 -56" stroke="#7d815d" stroke-width="3" fill="none"/>
+  <path d="M70 74 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#c99a74"/>
+  <path d="M342 250 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 z" fill="#c99a74"/>
+</svg>

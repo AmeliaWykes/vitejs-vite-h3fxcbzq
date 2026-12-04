@@ -62,6 +62,8 @@ const appointmentTypes = [
   "Scan",
   "Embryo Transfer",
   "Egg Collection",
+  "IUI (Insemination)",
+  "HyCoSy (tube check scan)",
   "Oocyte Aspiration (Surgical egg collection)",
   "Surgical Sperm Retrieval (SSR)",
   "ID Check",

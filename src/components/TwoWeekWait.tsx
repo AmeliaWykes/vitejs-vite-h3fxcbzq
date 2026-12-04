@@ -17,6 +17,24 @@ const EMBRYO_DAYS = [
   "hCG would be rising. The clinic's test day is still the most reliable time to find out.",
 ];
 
+/** What may be happening, day by day after IUI. */
+const IUI_DAYS = [
+  "IUI day. The sperm has been placed close to where it needs to be. Gentle, normal activity is fine.",
+  "If an egg has been released, fertilisation usually happens around now, in the fallopian tube.",
+  "A fertilised egg would be dividing and slowly moving down the tube towards the womb.",
+  "A fertilised egg would still be travelling, dividing as it goes.",
+  "A fertilised egg would be nearing the womb, growing into a ball of cells.",
+  "It would be reaching the womb around now, as a blastocyst.",
+  "It may begin to attach to the lining of the womb.",
+  "If implantation happens, it's usually around days 6 to 10.",
+  "If implantation happens, it's usually around days 6 to 10.",
+  "Cells that will become the placenta start making hCG, the pregnancy hormone.",
+  "If you're pregnant, hCG would just be starting to reach your blood, still far too low for any test.",
+  "hCG would be slowly rising, but it's still very likely too early to show on a home test.",
+  "hCG would be slowly rising, but it's still very likely too early to show on a home test.",
+  "hCG would be rising. The clinic's test day is still the most reliable time to find out.",
+];
+
 const KINDNESS = [
   "Plan one small thing to look forward to this evening.",
   "A short walk outside, if you feel like it. Fresh air helps the hours pass.",
@@ -77,7 +95,9 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
   const total = wait.test ? daysBetween(wait.transfer, wait.test) : null;
   const left = wait.test ? daysBetween(today, wait.test) : null;
   const isTestDay = left === 0;
-  const embryoNote = EMBRYO_DAYS[Math.min(day, EMBRYO_DAYS.length - 1)];
+  const isIui = wait.kind === "iui";
+  const notes = isIui ? IUI_DAYS : EMBRYO_DAYS;
+  const embryoNote = notes[Math.min(day, notes.length - 1)];
   const tip = partnerView ? PARTNER_TIPS[day % PARTNER_TIPS.length] : KINDNESS[day % KINDNESS.length];
 
   const saveTestDate = (v: string) => {
@@ -132,9 +152,13 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
       ) : (
         <>
           <div style={{ marginTop: 16 }}>
-            <h3 style={h3}>{day === 0 ? "Today" : `Day ${day} after transfer`}</h3>
+            <h3 style={h3}>{day === 0 ? "Today" : `Day ${day} after ${isIui ? "IUI" : "transfer"}`}</h3>
             <p style={p}>{embryoNote}</p>
-            <p style={small}>Based on a day-5 embryo (blastocyst). Every embryo is different, and none of this can be felt.</p>
+            <p style={small}>
+              {isIui
+                ? "A rough guide, as ovulation timing varies. None of this can be felt."
+                : "Based on a day-5 embryo (blastocyst). Every embryo is different, and none of this can be felt."}
+            </p>
           </div>
           <div style={{ marginTop: 14, padding: "12px 14px", borderRadius: 16, background: "#fffdf9" }}>
             <h3 style={{ ...h3, color: "#5f6447" }}>{partnerView ? "A way to help today" : "Something kind for today"}</h3>

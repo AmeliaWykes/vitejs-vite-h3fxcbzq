@@ -1,4 +1,4 @@
-import { stageLabel } from "./JourneyMap";
+import { stageLabel, stagesFor } from "./JourneyMap";
 import { useState, type ReactNode } from "react";
 
 /**
@@ -7,9 +7,9 @@ import { useState, type ReactNode } from "react";
  */
 interface WelcomeTourProps {
   name: string;
-  stages: string[];
+  stages?: string[];
   /** Finished as the person going through treatment. */
-  onFinish: (details: { cycleStage: string; clinic: string }) => void;
+  onFinish: (details: { cycleStage: string; clinic: string; treatmentType: "IVF" | "IUI" }) => void;
   /** They're here to support a partner: go and enter a code. */
   onSupporting: () => void;
   onSkip: () => void;
@@ -68,6 +68,8 @@ const Heart = ({ size = 38 }: { size?: number }) => (
 export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSkip }: WelcomeTourProps) {
   const [step, setStep] = useState(0);
   const [stage, setStage] = useState("");
+  const [treatmentType, setTreatmentType] = useState<"IVF" | "IUI">("IVF");
+  const shownStages = stages && treatmentType === "IVF" ? stages : stagesFor(treatmentType);
   const [clinic, setClinic] = useState("");
   const total = 4;
 
@@ -154,8 +156,24 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
           <div className="tour-body">
             <h1>Where are you in treatment?</h1>
             <p>This helps the app show the right things. You can change it later.</p>
+            <div className="tour-chips" role="group" aria-label="Type of treatment" style={{ marginBottom: 14 }}>
+              {(["IVF", "IUI"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className="tour-chip"
+                  aria-pressed={treatmentType === t}
+                  onClick={() => {
+                    setTreatmentType(t);
+                    if (!stagesFor(t).includes(stage)) setStage("");
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
             <div className="tour-chips" role="group" aria-label="Treatment stage">
-              {stages.map((s) => (
+              {shownStages.map((s) => (
                 <button key={s} type="button" className="tour-chip" aria-pressed={stage === s} onClick={() => setStage(stage === s ? "" : s)}>
                   {stageLabel(s)}
                 </button>
@@ -173,7 +191,7 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
             <button
               type="button"
               className="tour-next"
-              onClick={() => (step < total - 1 ? setStep(step + 1) : onFinish({ cycleStage: stage, clinic: clinic.trim() }))}
+              onClick={() => (step < total - 1 ? setStep(step + 1) : onFinish({ cycleStage: stage, clinic: clinic.trim(), treatmentType }))}
             >
               {step < total - 1 ? "Next" : "Get started"}
             </button>
