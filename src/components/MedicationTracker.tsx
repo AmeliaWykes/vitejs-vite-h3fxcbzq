@@ -4,6 +4,7 @@ import { DateField, TimeField } from './Pickers';
 import MedPhotos from './MedPhotos';
 import { InjectionSitePicker, quickName } from './InjectionMap';
 import { useRemembered } from './CollapsibleCard';
+import { useContacts } from './ClinicContacts';
 import { SITES_EVENT, describeDay, loadSiteLog, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
@@ -726,6 +727,33 @@ function formatTime(time: string): string {
 }
 
 /** "26 Nov", or "26 Nov 2027" when not this year. */
+function shiftDate(dateString: string, days: number): string {
+  const d = parseLocalDateString(dateString) ?? new Date();
+  d.setDate(d.getDate() + days);
+  return getLocalDateString(d);
+}
+
+/**
+ * When a tracked medicine will run out, if that's before its course ends (or within
+ * three weeks for an ongoing one). Counts today's doses that haven't been ticked yet.
+ */
+function runOutDate(entry: MedicationEntry, today: string, history: DoseHistoryMap): string | null {
+  if (!entry.stockTrackingEnabled) return null;
+  const per = entry.stockUsedPerDose;
+  let left = entry.stockQuantity;
+  if (typeof per !== 'number' || !(per > 0) || typeof left !== 'number' || !Number.isFinite(left)) return null;
+  const last = entry.endDate || shiftDate(today, 21);
+  for (let day = today, n = 0; day <= last && n < 400; day = shiftDate(day, 1), n++) {
+    if (!doesEntryOccurOnDate(entry, day)) continue;
+    for (const t of entry.times) {
+      if (day === today && history[`${entry.id}|${day}|${t}`]) continue;
+      if (left < per) return day;
+      left -= per;
+    }
+  }
+  return null;
+}
+
 function formatDate(dateString: string): string {
   const date = parseLocalDateString(dateString);
   if (!date) return dateString;
@@ -787,6 +815,8 @@ function MedicationTracker({
 } = {}) {
   const [siteLog, setSiteLog] = useState<SiteLogEntry[]>(loadSiteLog);
   const [askSiteFor, setAskSiteFor] = useState<string | null>(null);
+  const [missedHelp, setMissedHelp] = useState<string | null>(null);
+  const clinicPhone = useContacts()[0] ?? null;
   const [showPast, setShowPast] = useRemembered('ui-med-past-open', false);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   useEffect(() => {
@@ -1260,6 +1290,41 @@ stockUsedPerDose:
             );
           })()}
 
+          {(() => {
+            const days = Array.from({ length: 7 }, (_, i) => shiftDate(todayDateString, i - 7)).map((day) => {
+              let due = 0;
+              let done = 0;
+              entries.forEach((e) => {
+                if (!doesEntryOccurOnDate(e, day)) return;
+                e.times.forEach((t) => {
+                  due++;
+                  if (doseHistory[`${e.id}|${day}|${t}`]?.status === 'taken') done++;
+                });
+              });
+              return { day, due, done };
+            });
+            if (!days.some((d) => d.due)) return null;
+            const full = days.filter((d) => d.due && d.done === d.due).length;
+            const counted = days.filter((d) => d.due).length;
+            return (
+              <div className="med-week" aria-label={`Last 7 days: everything ticked on ${full} of ${counted} days`}>
+                <span className="med-week__label">Last 7 days</span>
+                <span className="med-week__dots" aria-hidden="true">
+                  {days.map((d) => {
+                    const state = !d.due ? 'none' : d.done === d.due ? 'all' : d.done > 0 ? 'some' : 'missed';
+                    const wd = (parseLocalDateString(d.day) ?? new Date()).toLocaleDateString('en-GB', { weekday: 'narrow' });
+                    return (
+                      <span key={d.day} className="med-week__day" title={`${formatDate(d.day)}: ${d.due ? `${d.done} of ${d.due} ticked` : 'nothing due'}`}>
+                        <span className={`med-week__dot is-${state}`} />
+                        <span className="med-week__wd">{wd}</span>
+                      </span>
+                    );
+                  })}
+                </span>
+              </div>
+            );
+          })()}
+
           {todayDoses.length > 0 && (
             <ol className="med-tl">
               {todayDoses.map(({ key, entry, time }, i) => {
@@ -1273,13 +1338,29 @@ stockUsedPerDose:
                 const part = hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : 'Evening';
                 const prevHour = i > 0 ? Number(todayDoses[i - 1].time.slice(0, 2)) : -1;
                 const prevPart = prevHour < 0 ? '' : prevHour < 12 ? 'Morning' : prevHour < 17 ? 'Afternoon' : 'Evening';
+                const sameTime = todayDoses.filter((d) => d.time === time && !doseHistory[d.key]?.status);
+                const firstOfTime = todayDoses.findIndex((d) => d.time === time) === i;
+                const tickAll = () => {
+                  sameTime.forEach((d) => setDoseStatus(d.key, 'taken'));
+                  const inj = sameTime.find((d) => medicationForm(d.entry) === 'injection');
+                  if (inj) setAskSiteFor(inj.key);
+                };
                 return (
                   <Fragment key={key}>
                     {part !== prevPart && <li className="med-tl__part" aria-hidden="true">{part}</li>}
+                    {firstOfTime && sameTime.length > 1 && (
+                      <li className="med-tl__all">
+                        <button type="button" onClick={tickAll}>✓ Tick all {formatTime(time)} ({sameTime.length})</button>
+                      </li>
+                    )}
                     <li className={`med-tl__row${status === 'taken' ? ' is-taken' : ''}${status === 'skipped' ? ' is-skipped' : ''}${late ? ' is-late' : ''}${isNext ? ' is-next' : ''}`}>
                       <span className="med-tl__time">
                         {formatTime(time)}
-                        {late && <small>Due</small>}
+                        {late && (
+                          <button type="button" className="med-tl__late" aria-expanded={missedHelp === key} onClick={() => setMissedHelp(missedHelp === key ? null : key)} aria-label={`${title} is late. What if I miss a dose?`}>
+                            Late?
+                          </button>
+                        )}
                       </span>
                       <span className="med-tl__tile" style={{ background: look.bg, color: look.fg }} aria-hidden="true">
                         <MedicationIcon form={form} />
@@ -1327,6 +1408,17 @@ stockUsedPerDose:
                         </button>
                       )}
                     </li>
+                    {missedHelp === key && !status && (
+                      <li className="med-tl__help">
+                        <p><strong>Running late or missed it?</strong> Don't take a double dose to catch up. Check the leaflet that came with it, or ring your clinic. They'll tell you whether to take it now or wait for the next one.</p>
+                        <div className="med-tl__help-actions">
+                          {clinicPhone && <a href={`tel:${clinicPhone.phone.replace(/[^\d+]/g, '')}`}>📞 Call {clinicPhone.label || 'clinic'}</a>}
+                          <button type="button" onClick={() => { setDoseStatus(key, 'taken'); setMissedHelp(null); if (form === 'injection') setAskSiteFor(key); }}>I've taken it now</button>
+                          <button type="button" onClick={() => setMissedHelp(null)}>Close</button>
+                        </div>
+                        {!clinicPhone && <p className="med-tl__help-tip">Tip: add your clinic's number in About me and it'll appear here.</p>}
+                      </li>
+                    )}
                     {askSiteFor === key && (
                       <li className="med-tl__site">
                         <InjectionSitePicker medication={entry.name} onDone={() => setAskSiteFor(null)} onOpenTips={onOpenInjectionTips} />
@@ -1763,6 +1855,16 @@ stockUsedPerDose:
                             <strong>{title}</strong>
                             <span className="med-shelf__meta">{[entry.dose, subtitle || entry.route].filter(Boolean).join(' · ')}</span>
                             <span className="med-shelf__meta">{[timeText, dateText].filter(Boolean).join(' · ')}</span>
+                            {!isPast && (() => {
+                              const out = runOutDate(entry, todayDateString, doseHistory);
+                              if (!out) return null;
+                              const orderBy = shiftDate(out, -5) < todayDateString ? todayDateString : shiftDate(out, -5);
+                              return (
+                                <span className="med-order">
+                                  Runs out {out === todayDateString ? 'today' : formatDate(out)}{entry.endDate ? ', before your end date' : ''}. {orderBy === todayDateString ? 'Order more today.' : `Order by ${formatDate(orderBy)}.`}
+                                </span>
+                              );
+                            })()}
                             {!isPast && (stockLevel || needsFridge(entry.name) || lastSite) && (
                               <span className="med-shelf__tags">
                                 {stockLevel && stockQuantity !== null && (
@@ -2232,6 +2334,26 @@ stockUsedPerDose:
   .med-tl__check.is-on { border-color: #6c7150; background: #6c7150; color: #fffdf9; }
   .med-tl__site { padding: 4px 0 12px; }
   /* ---------- clean and light ---------- */
+  .med-week { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 6px 12px; padding: 10px 12px; border-radius: 16px; background: #f8f5ec; }
+  .med-week__label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a08a6e; }
+  .med-week__dots { display: flex; gap: 8px; }
+  .med-week__day { display: grid; justify-items: center; gap: 3px; }
+  .med-week__dot { width: 12px; height: 12px; border-radius: 999px; box-sizing: border-box; }
+  .med-week__dot.is-all { background: #6c7150; }
+  .med-week__dot.is-some { background: linear-gradient(90deg, #6c7150 50%, #e3dcc9 50%); }
+  .med-week__dot.is-missed { border: 1.5px solid #c9a27a; }
+  .med-week__dot.is-none { background: #ebe6da; transform: scale(0.6); }
+  .med-week__wd { font-size: 0.62rem; font-weight: 700; color: #9a8b78; }
+  .med-tl__all { padding: 6px 0 2px; }
+  .med-tl__all button { min-height: 34px; padding: 0 12px; border: 1px solid rgba(125,129,93,0.3); border-radius: 999px; background: #fffdf9; font: inherit; font-size: 0.82rem; font-weight: 700; color: #5f6447; cursor: pointer; }
+  .med-tl__late { padding: 0; border: none; background: none; font: inherit; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #a86a2c; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }
+  .med-tl__help { margin: 2px 0 10px; padding: 12px 14px; border-radius: 16px; background: #fbf4ea; border: 1px solid rgba(168,106,44,0.18); }
+  .med-tl__help p { margin: 0; font-size: 0.86rem; line-height: 1.5; color: #4a3f33; }
+  .med-tl__help-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .med-tl__help-actions a, .med-tl__help-actions button { display: inline-flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(125,129,93,0.3); background: #fffdf9; font: inherit; font-size: 0.84rem; font-weight: 700; color: #4a3f33; text-decoration: none; cursor: pointer; }
+  .med-tl__help-actions a { background: #33291f; color: #fbf8f2; border-color: #33291f; }
+  .med-tl__help-tip { margin-top: 8px !important; font-size: 0.78rem !important; color: #776a5a !important; }
+  .med-order { display: block; margin-top: 4px; padding: 6px 10px; border-radius: 12px; background: #fbf1e4; font-size: 0.8rem; font-weight: 600; line-height: 1.4; color: #8a5a2b; }
   .med-shelf__empty { margin: 8px 2px 10px; font-size: 0.9rem; color: #6f6457; }
   .med-shelf__past { margin-top: 8px; border-top: 1px solid rgba(125,129,93,0.14); }
   .med-shelf__past-toggle { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 2px; border: none; background: none; font: inherit; font-size: 0.95rem; font-weight: 700; color: #4a3f33; text-align: left; cursor: pointer; }
