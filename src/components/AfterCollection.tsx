@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import ClinicContacts, { readContacts } from "./ClinicContacts";
+import RecoveryCheckIn from "./RecoveryCheckIn";
 import { COLLECTION_MATCH, daysBetween, niceDate, todayKey } from "../lib/treatmentDates";
 import { readAppointments } from "./HomeAppointmentSummary";
 
@@ -93,6 +94,7 @@ export default function AfterCollection({
       <details style={{ ...PANEL, padding: "0 16px" }}>
         <summary style={{ ...S.summary, color: "#8a4a55" }}>Still recovering from egg collection · Day {day}</summary>
         <p style={{ ...S.p, marginTop: 0 }}>{intro}</p>
+        <RecoveryCheckIn partnerView={partnerView} />
         <p style={{ margin: "12px 0 0", fontSize: 15, fontWeight: 800, color: "#8a4a55" }}>Call your clinic straight away if {partnerView ? "they have" : "you have"}:</p>
         {warningList}
         {ohss}
@@ -112,8 +114,9 @@ export default function AfterCollection({
         <p style={S.eyebrow}>After egg collection · Day {day}</p>
         <h3 id="after-collection-title" style={{ ...S.h2, fontSize: "1.3rem" }}>{day === 0 ? "Rest and recover" : "How are you feeling?"}</h3>
         <p style={S.p}>{intro}</p>
+        <RecoveryCheckIn partnerView={partnerView} />
         <div style={{ ...S.urgent, padding: "4px 14px" }}>
-          <details open={day <= 1}>
+          <details>
             <summary style={{ ...S.summary, color: "#8a4a55" }}>When to call your clinic straight away</summary>
             {warningList}
             {ohss}
@@ -147,29 +150,20 @@ export default function AfterCollection({
       <p style={S.eyebrow}>After egg collection · Day {day}</p>
       <h2 id="after-collection-title" style={S.h2}>{day === 0 ? "Rest and recover" : "How are you feeling?"}</h2>
       <p style={S.p}>{intro}</p>
+      <RecoveryCheckIn partnerView={partnerView} />
 
-      <div style={S.urgent}>
-        <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: "#8a4a55" }}>Call your clinic straight away if {partnerView ? "they have" : "you have"}:</p>
-        <ul style={{ ...S.ul, margin: "6px 0 0" }}>
-          <li>Severe or worsening tummy pain or swelling</li>
-          <li>Feeling sick or being sick, so you can't keep fluids down</li>
-          <li>Peeing much less than usual, or very dark pee</li>
-          <li>Shortness of breath</li>
-          <li>Heavy bleeding (soaking a pad an hour)</li>
-          <li>A temperature of 38°C or more, or feeling shivery and unwell</li>
-          <li>Weight going up by more than 1kg (2lb) a day</li>
-        </ul>
-        <p style={S.small}>
-          Severe bloating, pain and peeing less can be signs of OHSS (ovarian hyperstimulation syndrome), when the ovaries over-react to the medication. It's treatable, and getting help early matters.
-        </p>
-        {hasNumbers && (
-          <div style={{ marginTop: 10 }}>
-            <ClinicContacts compact />
-          </div>
-        )}
-        <p style={{ ...S.small, fontWeight: 700, color: "#4a3f33" }}>
-          If you can't reach your clinic, call NHS 111. If you're struggling to breathe, have chest pain or feel very unwell, call 999.
-        </p>
+      <div style={{ ...S.urgent, padding: "4px 14px" }}>
+        <details>
+          <summary style={{ ...S.summary, color: "#8a4a55" }}>When to call your clinic straight away</summary>
+          {warningList}
+          {ohss}
+          {hasNumbers && (
+            <div style={{ marginTop: 10 }}>
+              <ClinicContacts compact />
+            </div>
+          )}
+          <div style={{ paddingBottom: 12 }}>{nhs}</div>
+        </details>
       </div>
 
       <div style={{ marginTop: 6 }}>

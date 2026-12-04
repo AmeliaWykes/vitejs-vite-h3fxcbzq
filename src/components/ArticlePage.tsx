@@ -1,6 +1,6 @@
 import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
-import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, type SiteLogEntry } from "../lib/injectionSites";
+import InjectionMap from "./InjectionMap";
 import { getReadingMinutes, type Article } from "../data/communityArticles";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
@@ -152,94 +152,7 @@ function InjectionChecklist({ items }: { items: string[] }) {
 }
 
 function SiteRotationTracker() {
-  const [log, setLog] = useState<SiteLogEntry[]>(loadSiteLog);
-
-  useEffect(() => {
-    const refresh = () => setLog(loadSiteLog());
-    window.addEventListener(SITES_EVENT, refresh);
-    return () => window.removeEventListener(SITES_EVENT, refresh);
-  }, []);
-
-  const logSite = (siteId: string) => {
-    logInjectionSite(siteId);
-    setLog(loadSiteLog());
-  };
-
-  const lastEntry = log.length > 0 ? log[log.length - 1] : null;
-  const lastSite = lastEntry ? { label: siteLabel(lastEntry.siteId) } : null;
-
-  return (
-    <div
-      style={{
-        background: "linear-gradient(135deg, #fdf8ee 0%, #f6ecd9 100%)",
-        border: "1px solid #e3cfa0",
-        borderRadius: "18px",
-        padding: "20px 18px",
-        margin: "20px 0",
-        boxShadow: "0 2px 10px rgba(212, 168, 87, 0.12)",
-      }}
-    >
-      <div
-        style={{
-          fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
-          fontSize: "0.95rem",
-          fontWeight: 600,
-          color: "#8a6a2f",
-          marginBottom: "4px",
-          letterSpacing: "0.02em",
-        }}
-      >
-        Site Rotation
-      </div>
-
-      <div
-        style={{
-          fontSize: "0.85rem",
-          color: "#8a7a5a",
-          fontStyle: "italic",
-          marginBottom: "14px",
-        }}
-      >
-        {lastSite && lastEntry
-          ? `Last site: ${lastSite.label}, ${describeDay(lastEntry.dateKey)}`
-          : "No sites logged yet. Tap where you inject."}
-      </div>
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "10px",
-        }}
-      >
-        {INJECTION_SITES.map((site) => {
-          const isLast = lastEntry?.siteId === site.id;
-          return (
-            <button
-              key={site.id}
-              onClick={() => logSite(site.id)}
-              style={{
-                padding: "12px 10px",
-                borderRadius: "12px",
-                border: isLast ? "2px solid #d4a857" : "1px solid #e3cfa0",
-                background: isLast ? "#fbead0" : "#fffdf8",
-                color: "#4a4232",
-                fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
-                fontSize: "0.88rem",
-                cursor: "pointer",
-                boxShadow: isLast
-                  ? "0 0 0 3px rgba(212, 168, 87, 0.15)"
-                  : "none",
-                transition: "all 0.2s ease",
-              }}
-            >
-              {site.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return <InjectionMap title="Your injection sites" />;
 }
 
 function VideoLibrary() {

@@ -5,11 +5,23 @@
  * Medication.
  */
 export const INJECTION_SITES = [
-  { id: "left-stomach", label: "Left stomach" },
-  { id: "right-stomach", label: "Right stomach" },
-  { id: "left-thigh", label: "Left thigh" },
-  { id: "right-thigh", label: "Right thigh" },
+  { id: "stomach-upper-left", label: "Left upper tummy", area: "tummy" },
+  { id: "stomach-upper-right", label: "Right upper tummy", area: "tummy" },
+  { id: "stomach-lower-left", label: "Left lower tummy", area: "tummy" },
+  { id: "stomach-lower-right", label: "Right lower tummy", area: "tummy" },
+  { id: "thigh-left", label: "Left thigh", area: "thigh" },
+  { id: "thigh-right", label: "Right thigh", area: "thigh" },
+  { id: "bottom-left", label: "Left bottom", area: "bottom" },
+  { id: "bottom-right", label: "Right bottom", area: "bottom" },
 ] as const;
+
+/** The four spots the app used to offer, mapped onto the body map. */
+const LEGACY: Record<string, string> = {
+  "left-stomach": "stomach-lower-left",
+  "right-stomach": "stomach-lower-right",
+  "left-thigh": "thigh-left",
+  "right-thigh": "thigh-right",
+};
 
 export interface SiteLogEntry {
   siteId: string;
@@ -38,7 +50,11 @@ export function loadSiteLog(): SiteLogEntry[] {
       }
     }
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((e) => e && typeof e.siteId === "string") : [];
+    return Array.isArray(parsed)
+      ? parsed
+          .filter((e) => e && typeof e.siteId === "string")
+          .map((e) => (LEGACY[e.siteId] ? { ...e, siteId: LEGACY[e.siteId] } : e))
+      : [];
   } catch {
     return [];
   }
@@ -57,15 +73,40 @@ export function logInjectionSite(siteId: string, medication?: string) {
   window.dispatchEvent(new Event(SITES_EVENT));
 }
 
-export function siteLabel(siteId: string) {
-  return INJECTION_SITES.find((s) => s.id === siteId)?.label ?? siteId;
+/** Takes back the most recent entry (for "Undo"). */
+export function removeLastSite() {
+  const log = loadSiteLog();
+  if (!log.length) return;
+  localStorage.setItem(KEY, JSON.stringify(log.slice(0, -1)));
+  window.dispatchEvent(new Event(SITES_EVENT));
 }
 
-/** The next spot in the rotation after the last one used. */
+export function siteLabel(siteId: string) {
+  const id = LEGACY[siteId] ?? siteId;
+  return INJECTION_SITES.find((s) => s.id === id)?.label ?? siteId;
+}
+
+/** Whole days since each spot was last used (undefined if never). */
+export function daysSinceUsed(log: SiteLogEntry[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  const today = new Date(`${localDateKey()}T12:00:00`).getTime();
+  for (const e of log) {
+    const d = Math.round((today - new Date(`${e.dateKey}T12:00:00`).getTime()) / 86400000);
+    if (Number.isFinite(d) && (out[e.siteId] === undefined || d < out[e.siteId])) out[e.siteId] = d;
+  }
+  return out;
+}
+
+/**
+ * The best next spot for an under-the-skin injection: the tummy or thigh spot that has
+ * rested longest (never-used first), and never the one used last time.
+ */
 export function suggestedSite(log: SiteLogEntry[]) {
-  const last = log[log.length - 1];
-  const index = last ? INJECTION_SITES.findIndex((s) => s.id === last.siteId) : -1;
-  return INJECTION_SITES[(index + 1) % INJECTION_SITES.length];
+  const last = log[log.length - 1]?.siteId;
+  const lastIndex: Record<string, number> = {};
+  log.forEach((e, i) => (lastIndex[e.siteId] = i));
+  const options = INJECTION_SITES.filter((s) => s.area !== "bottom" && s.id !== last);
+  return [...options].sort((a, b) => (lastIndex[a.id] ?? -1) - (lastIndex[b.id] ?? -1))[0];
 }
 
 export function describeDay(dateKey: string) {

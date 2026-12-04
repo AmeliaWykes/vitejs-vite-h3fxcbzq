@@ -1,3 +1,4 @@
+import { plannedAhead } from "../lib/mealPlan";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
 
@@ -112,6 +113,7 @@ const S = {
  * `forPartner` tweaks the wording when it's the supporting partner looking.
  */
 export default function PartnerJobs({ title, forPartner = false }: { title: string; forPartner?: boolean }) {
+  const mealsAhead = plannedAhead();
   const [jobs, setJobs] = useState<Job[]>(readJobs);
   const [draft, setDraft] = useState("");
   const [ideas, setIdeas] = useState(false);
@@ -246,6 +248,13 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>Shopping list</span>
             <span style={{ display: "block", fontSize: 12.5, color: "#6f6457" }}>{toBuy ? `${toBuy} ${toBuy === 1 ? "thing" : "things"} to get` : "Add from any recipe"}</span>
+          </span>
+        </a>
+        <a href="#/recipes/meal-plan" style={linkCard}>
+          <span aria-hidden="true" style={{ fontSize: 20 }}>🗓️</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>Meal plan</span>
+            <span style={{ display: "block", fontSize: 12.5, color: "#6f6457" }}>{mealsAhead ? `${mealsAhead} ${mealsAhead === 1 ? "meal" : "meals"} planned` : "Plan the week"}</span>
           </span>
         </a>
         <a href="#/appointments/clinic-bag" style={linkCard}>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CookMode from "./CookMode";
 import EatingWell from "./EatingWell";
+import MealPlanner from "./MealPlanner";
+import { plannedAhead } from "../lib/mealPlan";
 import ShoppingList, { addRecipeToList, removeRecipeFromList, useShoppingList } from "./ShoppingList";
 import {
   COOK_FOR_THEM,
@@ -165,6 +167,10 @@ function cookingWays(recipe: Recipe): { id: CookWay; label: string; icon: string
 
 function isEatingHash(): boolean {
   return window.location.hash.replace(/^#\/?/, "") === "recipes/eating-well";
+}
+
+function isPlanHash(): boolean {
+  return window.location.hash.replace(/^#\/?/, "") === "recipes/meal-plan";
 }
 
 function isShoppingHash(): boolean {
@@ -697,15 +703,18 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
   const [saved, setSaved] = useState<string[]>(readSaved);
   const [showList, setShowList] = useState(isShoppingHash);
   const [showEating, setShowEating] = useState(isEatingHash);
+  const [showPlan, setShowPlan] = useState(isPlanHash);
   const [shopping] = useShoppingList();
   const shoppingLeft = shopping.filter((i) => !i.done).length;
+  const mealsAhead = plannedAhead();
 
   useEffect(() => {
     const onHash = () => {
       setOpenId(getRecipeIdFromHash());
       setShowList(isShoppingHash());
       setShowEating(isEatingHash());
-      if (isShoppingHash() || isEatingHash()) window.scrollTo({ top: 0 });
+      setShowPlan(isPlanHash());
+      if (isShoppingHash() || isEatingHash() || isPlanHash()) window.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -749,7 +758,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
         minHeight: "100vh",
         background:
           "radial-gradient(120% 50% at 0% 0%, #f6e8d6 0%, rgba(246,232,214,0) 60%), linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
-        padding: open && !showList && !showEating ? "16px 16px 120px" : "24px 20px 120px",
+        padding: open && !showList && !showEating && !showPlan ? "16px 16px 120px" : "24px 20px 120px",
         fontFamily: SANS,
         color: C.body,
       }}
@@ -760,6 +769,18 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
             backButton={backButton}
             onBack={() => {
               window.location.hash = "#/recipes";
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        ) : showPlan ? (
+          <MealPlanner
+            backButton={backButton}
+            onBack={() => {
+              window.location.hash = "#/recipes";
+              window.scrollTo({ top: 0 });
+            }}
+            onOpenRecipe={(id) => {
+              window.location.hash = `#/recipes/${id}`;
               window.scrollTo({ top: 0 });
             }}
           />
@@ -844,6 +865,32 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontWeight: 700, fontSize: "0.98rem" }}>Food for egg and sperm health</span>
                 <span style={{ display: "block", fontSize: "0.84rem", color: C.muted }}>What the evidence supports, and what to skip</span>
+              </span>
+              <span aria-hidden="true" style={{ color: "#6c7150", fontWeight: 700 }}>→</span>
+            </a>
+
+            <a
+              href="#/recipes/meal-plan"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "14px 16px",
+                borderRadius: 18,
+                background: "#fffdf9",
+                border: `1px solid ${C.border}`,
+                boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
+                marginBottom: 12,
+                textDecoration: "none",
+                color: C.heading,
+              }}
+            >
+              <span aria-hidden="true" style={{ fontSize: "1.4rem" }}>🗓️</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontWeight: 700, fontSize: "0.98rem" }}>Meal planner</span>
+                <span style={{ display: "block", fontSize: "0.84rem", color: C.muted }}>
+                  {mealsAhead ? `${mealsAhead} ${mealsAhead === 1 ? "meal" : "meals"} planned` : "Plan the week, then shop in one go"}
+                </span>
               </span>
               <span aria-hidden="true" style={{ color: "#6c7150", fontWeight: 700 }}>→</span>
             </a>

@@ -1,7 +1,8 @@
 import type React from 'react';
 import { DateField, TimeField } from './Pickers';
 import MedPhotos from './MedPhotos';
-import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
+import InjectionMap, { InjectionSitePicker } from './InjectionMap';
+import { SITES_EVENT, describeDay, loadSiteLog, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -1760,33 +1761,7 @@ stockUsedPerDose:
                     )}
 
                     {askSiteFor && askSiteFor.startsWith(`${entry.id}|`) && (
-                      <div className="med-site">
-                        <p className="med-site__q">Where did you inject?</p>
-                        <div className="med-site__options">
-                          {INJECTION_SITES.map((site) => {
-                            return (
-                              <button
-                                key={site.id}
-                                type="button"
-                                className="med-site__option"
-                                onClick={() => {
-                                  logInjectionSite(site.id, entry.name);
-                                  setSiteLog(loadSiteLog());
-                                  setAskSiteFor(null);
-                                }}
-                              >
-                                {site.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div className="med-site__foot">
-                          <button type="button" onClick={() => setAskSiteFor(null)}>Not now</button>
-                          {onOpenInjectionTips && (
-                            <button type="button" onClick={onOpenInjectionTips}>Injection tips ›</button>
-                          )}
-                        </div>
-                      </div>
+                      <InjectionSitePicker medication={entry.name} onDone={() => setAskSiteFor(null)} onOpenTips={onOpenInjectionTips} />
                     )}
 
                     {notes.length > 0 && (
@@ -1829,6 +1804,8 @@ stockUsedPerDose:
     </div>
   );
 })}
+
+      {(siteLog.length > 0 || entries.some((e) => medicationForm(e) === 'injection')) && <InjectionMap />}
 
       <MedPhotos />
 

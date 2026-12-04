@@ -65,6 +65,7 @@ export function keySection(key: string): SectionId | "notes" | "private" {
     case "ivf-cycle-logs":
     case "ivf-period-ranges":
     case "ivf-symptom-logs":
+    case "ivf-recovery":
       return "cycle";
     case "ivf-results":
     case "ivf-hcg-readings":
@@ -86,6 +87,7 @@ export function keySection(key: string): SectionId | "notes" | "private" {
     case "ivf-shopping-list":
     case "ivf-clinic-bag":
     case "ivf-test-day-plan":
+    case "ivf-meal-plan":
       return "notes";
     default:
       return "private";
