@@ -40,6 +40,7 @@ const CATEGORY_STYLE: Record<RecipeCategory, { bg: string; ink: string; soft: st
   Dinner: { bg: "linear-gradient(135deg, #f3d9d6 0%, #dba9a8 100%)", ink: "#9a5560", soft: "#f6e4e3" },
   Snacks: { bg: "linear-gradient(135deg, #efe3d3 0%, #d9c3a6 100%)", ink: "#86684a", soft: "#f2e9de" },
   Soups: { bg: "linear-gradient(135deg, #f7e7df 0%, #e3b6a2 100%)", ink: "#a0553a", soft: "#f6e6de" },
+  Smoothies: { bg: "linear-gradient(135deg, #e6f0e6 0%, #bcd6c2 100%)", ink: "#4f7a5e", soft: "#e7f1ea" },
   Drinks: { bg: "linear-gradient(135deg, #f0e8ee 0%, #d9c6d6 100%)", ink: "#7d5a78", soft: "#f3ebf1" },
 };
 
@@ -103,6 +104,12 @@ function MealIcon({ category, size = 56 }: { category: RecipeCategory; size?: nu
           <path {...common} d="M18 24h26v20a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z" />
           <path {...common} d="M44 30h4a6 6 0 0 1 0 12h-4" />
           <path {...common} d="M26 8c-3 4 3 6 0 10M34 8c-3 4 3 6 0 10" />
+        </>
+      )}
+      {category === "Smoothies" && (
+        <>
+          <path {...common} d="M20 20h24l-3 34a4 4 0 0 1-4 4H27a4 4 0 0 1-4-4z" />
+          <path {...common} d="M21 30h22M36 20l6-14h6" />
         </>
       )}
       {category === "Snacks" && (

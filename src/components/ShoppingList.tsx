@@ -74,12 +74,13 @@ const RULES: [Aisle, RegExp][] = [
   ["Meat & fish", /\b(chicken|turkey|beef|lamb|pork|mince|salmon|cod|fish|prawns?|bones|mackerel|sardines|tuna)\b/i],
   ["Dairy & eggs", /\b(milk|yoghurt|yogurt|cheese|cheddar|feta|halloumi|mozzarella|parmesan|butter|eggs?|cream|hummus)\b/i],
   ["Bread", /\b(bread|pittas?|wraps?|tortillas?|flatbreads?|toast|sourdough|bagels?|muffins)\b/i],
-  ["Fruit & veg", /\b(onions?|garlic|peppers?|tomato(es)?|spinach|kale|bananas?|berries|blueberries|raspberries|strawberries|apples?|lemons?|limes?|cucumber|carrots?|celery|courgettes?|potato(es)?|broccoli|avocados?|ginger|parsley|coriander|mint|basil|herbs|chives|leaves|salad|lettuce|rocket|mushrooms?|squash|sweetcorn|grapes|oranges?|pears?|peas|beetroot|cauliflower|leeks?)\b/i],
+  ["Fruit & veg", /\b(onions?|garlic|peppers?|tomato(es)?|spinach|kale|bananas?|berries|blueberries|raspberries|strawberries|apples?|lemons?|limes?|cucumber|carrots?|celery|courgettes?|potato(es)?|broccoli|avocados?|ginger|parsley|coriander|mint|basil|herbs|chives|leaves|salad|lettuce|rocket|mushrooms?|squash|sweetcorn|grapes|oranges?|pears?|peas|beetroot|cauliflower|leeks?|kiwis?|mangoe?s?|cherries|watercress)\b/i],
 ];
 
 export function aisleFor(text: string): Aisle {
   // "Salt and pepper" is seasoning, not a vegetable.
-  if (/salt and pepper|black pepper/i.test(text)) return "Cupboard";
+  if (/salt and pepper|black pepper|tomato pur|chilli flakes/i.test(text)) return "Cupboard";
+  if (/edamame/i.test(text)) return "Fruit & veg";
   for (const [aisle, re] of RULES) if (re.test(text)) return aisle;
   return "Other";
 }

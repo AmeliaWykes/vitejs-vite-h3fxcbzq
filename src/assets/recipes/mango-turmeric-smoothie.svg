@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a tall glass of golden mango and turmeric smoothie with mango cubes and cardamom pods">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecf4ee"/><stop offset="1" stop-color="#cfe3d6"/></linearGradient>
+    
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#dcebe1" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#dcebe1" opacity="0.6"/>
+
+  <g transform="translate(66 258) rotate(-8) scale(1.1)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(326 50) scale(1.1)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#7fa88a"/><path transform="translate(92 60) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#7fa88a"/><circle cx="350" cy="118" r="3" fill="#7fa88a"/>
+  <ellipse cx="200" cy="262" rx="110" ry="10" fill="#000" opacity="0.07"/>
+  <g transform="translate(20 0)"><rect x="214" y="44" width="9" height="90" rx="4.5" fill="#f3f0ea" stroke="#7fa88a" stroke-width="2" transform="rotate(14 218 90)"/><path d="M154 92 L 246 92 L 236 248 C 235 256, 228 260, 220 260 L 180 260 C 172 260, 165 256, 164 248 Z" fill="#fffaf2" opacity="0.55" stroke="#d8c9b2" stroke-width="3"/><path d="M159 112 L 241 112 L 232 244 C 231 250, 226 252, 220 252 L 180 252 C 174 252, 169 250, 168 244 Z" fill="#f2b23a"/><path d="M161 140 L 239 140 L 233 230 L 167 230 Z" fill="#f6c45c"/><path d="M159 112 C 170 104, 188 108, 200 104 C 212 100, 230 106, 241 112 L 240 120 L 160 120 Z" fill="#fbe9b8"/></g>
+  <g transform="translate(110 232) rotate(10) scale(1)"><rect x="-10" y="-10" width="20" height="20" rx="5" fill="#f3a531"/><rect x="-6" y="-7" width="8" height="6" rx="2" fill="#f8c766"/></g><g transform="translate(134 244) rotate(-20) scale(1)"><rect x="-10" y="-10" width="20" height="20" rx="5" fill="#f3a531"/><rect x="-6" y="-7" width="8" height="6" rx="2" fill="#f8c766"/></g><g transform="translate(96 252) rotate(30) scale(0.9)"><rect x="-10" y="-10" width="20" height="20" rx="5" fill="#f3a531"/><rect x="-6" y="-7" width="8" height="6" rx="2" fill="#f8c766"/></g>
+  <g fill="#9cb365"><ellipse cx="140" cy="214" rx="6" ry="3.6" transform="rotate(20 140 214)"/><ellipse cx="154" cy="224" rx="6" ry="3.6" transform="rotate(-30 154 224)"/></g>
+
+</svg>

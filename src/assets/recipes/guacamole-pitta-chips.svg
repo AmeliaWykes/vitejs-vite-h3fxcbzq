@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a bowl of guacamole with tomato and coriander, surrounded by crunchy pitta chips">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5ece1"/><stop offset="1" stop-color="#e4d2bb"/></linearGradient>
+    
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#ecdfcd" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#ecdfcd" opacity="0.6"/>
+
+  <g transform="translate(66 258) rotate(-8) scale(1.1)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(326 50) scale(1.1)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#c99a74"/><path transform="translate(92 60) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#c99a74"/><circle cx="350" cy="118" r="3" fill="#c99a74"/>
+  <ellipse cx="200" cy="254" rx="130" ry="14" fill="#000" opacity="0.07"/>
+  <path transform="translate(90 200) rotate(-20)" d="M-24 14 L 0 -26 L 24 14 Z" fill="#d9a35c" stroke="#c48a42" stroke-width="2"/><path transform="translate(310 196) rotate(25)" d="M-24 14 L 0 -26 L 24 14 Z" fill="#d9a35c" stroke="#c48a42" stroke-width="2"/><path transform="translate(110 240) rotate(10)" d="M-24 14 L 0 -26 L 24 14 Z" fill="#d9a35c" stroke="#c48a42" stroke-width="2"/><path transform="translate(296 242) rotate(-15)" d="M-24 14 L 0 -26 L 24 14 Z" fill="#d9a35c" stroke="#c48a42" stroke-width="2"/><path transform="translate(330 220) rotate(60)" d="M-24 14 L 0 -26 L 24 14 Z" fill="#d9a35c" stroke="#c48a42" stroke-width="2"/>
+  <path d="M120 150 C 124 220, 276 220, 280 150 Z" fill="#e9e1d6"/>
+  <ellipse cx="200" cy="150" rx="80" ry="28" fill="#d9cfc0"/>
+  <ellipse cx="200" cy="150" rx="72" ry="23" fill="#8fb04a"/>
+  <path d="M146 148 C 170 136, 222 136, 252 148 C 230 160, 172 160, 146 148 Z" fill="#a6c260"/>
+  <rect x="170" y="142" width="6" height="6" rx="1.5" fill="#d9495d"/><rect x="212" y="150" width="6" height="6" rx="1.5" fill="#d9495d"/><rect x="230" y="140" width="6" height="6" rx="1.5" fill="#d9495d"/><rect x="186" y="156" width="6" height="6" rx="1.5" fill="#d9495d"/><rect x="198" y="138" width="6" height="6" rx="1.5" fill="#d9495d"/>
+  <g fill="#4f8a3a"><circle cx="212" cy="152" r="1.8"/><circle cx="152" cy="147" r="1.8"/><circle cx="152" cy="159" r="1.8"/><circle cx="189" cy="139" r="1.8"/><circle cx="155" cy="144" r="1.8"/><circle cx="162" cy="151" r="1.8"/><circle cx="193" cy="141" r="1.8"/><circle cx="157" cy="142" r="1.8"/><circle cx="218" cy="138" r="1.8"/><circle cx="189" cy="144" r="1.8"/></g>
+  <path transform="translate(254 118) rotate(30)" d="M-20 12 L 0 -22 L 20 12 Z" fill="#e4b06a" stroke="#c48a42" stroke-width="2"/><path transform="translate(150 120) rotate(-25)" d="M-20 12 L 0 -22 L 20 12 Z" fill="#e4b06a" stroke="#c48a42" stroke-width="2"/>
+
+</svg>

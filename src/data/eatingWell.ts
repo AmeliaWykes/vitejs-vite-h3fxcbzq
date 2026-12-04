@@ -27,7 +27,7 @@ export const FOOD_GROUPS: FoodGroup[] = [
     title: "Folate and leafy greens",
     why: "The NHS recommends taking a 400 microgram folic acid supplement every day while trying to conceive. Folate-rich foods are a good top-up alongside it, not instead of it.",
     foods: ["Spinach and kale", "Broccoli", "Chickpeas and lentils", "Oranges", "Fortified breakfast cereals"],
-    recipeIds: ["red-lentil-spinach-dhal", "berry-spinach-smoothie", "chickpea-sweet-potato-curry"],
+    recipeIds: ["red-lentil-spinach-dhal", "green-glow-smoothie", "edamame-chilli-lime", "chickpea-sweet-potato-curry"],
   },
   {
     id: "omega3",
@@ -35,7 +35,7 @@ export const FOOD_GROUPS: FoodGroup[] = [
     title: "Oily fish and omega-3",
     why: "Omega-3 fats are important for healthy cells, including eggs and sperm. Aim for up to two portions of oily fish a week. If you don't eat fish, walnuts, chia and flaxseed have plant omega-3s.",
     foods: ["Salmon", "Mackerel", "Sardines", "Walnuts", "Chia and ground flaxseed"],
-    recipeIds: ["salmon-quinoa-greens", "berry-walnut-oats", "yoghurt-berry-seed-pot"],
+    recipeIds: ["salmon-quinoa-greens", "mackerel-pate-rye", "berry-walnut-oats", "yoghurt-berry-seed-pot"],
   },
   {
     id: "protein",
@@ -51,7 +51,7 @@ export const FOOD_GROUPS: FoodGroup[] = [
     title: "Colourful fruit and vegetables",
     why: "Different colours bring different antioxidants and vitamins, which help protect cells from damage. Fresh, frozen and tinned all count.",
     foods: ["Berries", "Peppers", "Tomatoes", "Sweet potato", "Carrots", "Citrus fruit"],
-    recipeIds: ["berry-spinach-smoothie", "chicken-fajitas", "sweet-potato-black-bean-bowl"],
+    recipeIds: ["berry-spinach-smoothie", "orange-carrot-ginger-smoothie", "chicken-fajitas", "sweet-potato-black-bean-bowl"],
   },
   {
     id: "wholegrains",
@@ -75,7 +75,7 @@ export const FOOD_GROUPS: FoodGroup[] = [
     title: "For your partner: sperm health",
     why: "The same healthy pattern helps sperm too. Zinc and selenium are especially useful, and cutting down on alcohol, stopping smoking and keeping things cool (no laptops on laps or long hot baths) all make a real difference.",
     foods: ["Shellfish and lean meat (zinc)", "Pumpkin seeds", "Eggs and fish (selenium)", "A couple of Brazil nuts", "Tomatoes"],
-    recipeIds: ["prawn-veg-stir-fry", "pumpkin-seed-energy-bites", "shakshuka"],
+    recipeIds: ["prawn-veg-stir-fry", "homemade-trail-mix", "pumpkin-seed-energy-bites", "shakshuka"],
   },
 ];
 
