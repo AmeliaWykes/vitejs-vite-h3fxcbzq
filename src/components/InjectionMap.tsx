@@ -8,14 +8,13 @@ import {
   logInjectionSite,
   removeLastSite,
   siteLabel,
-  suggestedSite,
   type SiteLogEntry,
 } from "../lib/injectionSites";
 
 /**
  * A simple body map for rotating injection sites. Drawn as if you're looking down at
  * yourself, so your left is on the left of the screen. Spots are coloured by how
- * recently they were used, and the best next spot is ringed.
+ * recently they were used.
  */
 
 const ZONES: Record<string, { cx: number; cy: number; rx: number; ry: number }> = {
@@ -52,7 +51,6 @@ function useSiteLog(): SiteLogEntry[] {
 
 function BodyMap({ log, onPick, showBack }: { log: SiteLogEntry[]; onPick: (id: string) => void; showBack: boolean }) {
   const days = daysSinceUsed(log);
-  const next = suggestedSite(log);
   const sites = INJECTION_SITES.filter((s) => showBack || s.area !== "bottom");
   return (
     <svg viewBox={showBack ? "0 0 372 290" : "0 0 230 290"} style={{ width: "100%", maxWidth: showBack ? 420 : 260, display: "block", margin: "0 auto" }} role="group" aria-label="Body map of injection sites">
@@ -80,7 +78,7 @@ function BodyMap({ log, onPick, showBack }: { log: SiteLogEntry[]; onPick: (id: 
       {sites.map((s) => {
         const z = ZONES[s.id];
         const t = tone(days[s.id]);
-        const isNext = next?.id === s.id;
+        const isNext = false;
         const d = days[s.id];
         const status = d === undefined ? "not used yet" : d === 0 ? "used today" : d === 1 ? "used yesterday" : `used ${d} days ago`;
         return (
@@ -132,10 +130,6 @@ function Legend() {
           {i.t}
         </span>
       ))}
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#6f6457" }}>
-        <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: "50%", border: "2px dashed #6c7150" }} />
-        Best next spot
-      </span>
     </div>
   );
 }
@@ -151,7 +145,7 @@ const linkButton: CSSProperties = {
   cursor: "pointer",
 };
 
-/** The four everyday spots, as simple buttons. Tummy means the lower tummy, either side of the belly button. */
+/** The everyday spots for injections under the skin, as simple buttons. */
 export const QUICK_SITES = [
   { id: "stomach-lower-left", label: "Tummy left" },
   { id: "stomach-lower-right", label: "Tummy right" },
@@ -159,47 +153,37 @@ export const QUICK_SITES = [
   { id: "thigh-right", label: "Thigh right" },
 ] as const;
 
-export const quickName = (id: string) => QUICK_SITES.find((q) => q.id === id)?.label ?? siteLabel(id);
+/** Spots for injections into the muscle (e.g. Gestone): the upper outer bottom. */
+export const MUSCLE_SITES = [
+  { id: "bottom-left", label: "Bottom left" },
+  { id: "bottom-right", label: "Bottom right" },
+] as const;
 
-/** The quick spot that has rested longest (never-used first), never the one used last time. */
-export function suggestedQuickSite(log: SiteLogEntry[]) {
-  const last = log[log.length - 1]?.siteId;
-  const lastIndex: Record<string, number> = {};
-  log.forEach((e, i) => (lastIndex[e.siteId] = i));
-  return [...QUICK_SITES].filter((q) => q.id !== last).sort((a, b) => (lastIndex[a.id] ?? -1) - (lastIndex[b.id] ?? -1))[0];
-}
+export const quickName = (id: string) => [...QUICK_SITES, ...MUSCLE_SITES].find((q) => q.id === id)?.label ?? siteLabel(id);
 
-/** One line for the Medication page: where you went last and where to go next. */
-export function lastAndNext(log: SiteLogEntry[]) {
-  const last = log[log.length - 1];
-  return {
-    last: last ? `${quickName(last.siteId)}, ${describeDay(last.dateKey)}` : "",
-    next: suggestedQuickSite(log).label,
-  };
-}
-
-/** Shown under an injection after you tick it: four quick buttons. */
-export function InjectionSitePicker({ medication, onDone, onOpenTips }: { medication: string; onDone: () => void; onOpenTips?: () => void }) {
+/** Shown under an injection after you tick it: quick buttons for where it went. */
+export function InjectionSitePicker({ medication, intoMuscle = false, onDone, onOpenTips }: { medication: string; intoMuscle?: boolean; onDone: () => void; onOpenTips?: () => void }) {
   const log = useSiteLog();
-  const next = suggestedQuickSite(log);
-  const { last } = lastAndNext(log);
+  const sites = intoMuscle ? MUSCLE_SITES : QUICK_SITES;
+  const ids: readonly string[] = sites.map((x) => x.id);
+  const prev = [...log].reverse().find((e) => ids.includes(e.siteId));
   return (
     <div className="med-site">
-      <p className="med-site__q">Where did you inject?</p>
-      {last && <p className="med-site__last">Last time: {last}</p>}
+      <p className="med-site__q">{intoMuscle ? "Which side did it go in?" : "Where did you inject?"}</p>
+      {intoMuscle && <p className="med-site__last">Into the muscle, in the upper outer part of your bottom.</p>}
+      {prev && <p className="med-site__last">Last time: {quickName(prev.siteId).toLowerCase()}, {describeDay(prev.dateKey)}</p>}
       <div className="med-site__options">
-        {QUICK_SITES.map((q) => (
+        {sites.map((q) => (
           <button
             key={q.id}
             type="button"
-            className={`med-site__option${q.id === next.id ? " is-suggested" : ""}`}
+            className="med-site__option"
             onClick={() => {
               logInjectionSite(q.id, medication);
               onDone();
             }}
           >
             {q.label}
-            {q.id === next.id && <span>Try this one</span>}
           </button>
         ))}
       </div>
@@ -216,7 +200,6 @@ export default function InjectionMap({ title = "Injection sites", medication }: 
   const log = useSiteLog();
   const [showBack, setShowBack] = useState(() => log.some((e) => e.siteId.startsWith("bottom")));
   const [justLogged, setJustLogged] = useState<string | null>(null);
-  const next = suggestedSite(log);
   const recent = [...log].reverse().slice(0, 6);
 
   return (
@@ -228,8 +211,7 @@ export default function InjectionMap({ title = "Injection sites", medication }: 
         {title}
       </h2>
       <p style={{ margin: "4px 0 12px", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
-        Moving your injections around helps with bruising and soreness. Tap a spot to log it.
-        {next && log.length > 0 && <> Next time, try your <strong style={{ color: "#4f5a35" }}>{next.label.toLowerCase()}</strong>.</>}
+        Moving your injections around helps with bruising and soreness. Always follow your clinic's advice on where to inject. Tap a spot to log it.
       </p>
 
       <BodyMap

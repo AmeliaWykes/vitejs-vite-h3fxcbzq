@@ -151,6 +151,7 @@ const REMINDER_OFFSETS: ReminderOffset[] = [
 
 const ALL_ROUTES = [
   'Injection',
+  'Injection into muscle',
   'Orally',
   'Vaginally',
   'Rectally',
@@ -252,7 +253,7 @@ const MEDICATION_CATALOG: CatalogItem[] = [
 
   // Trigger
   { name: 'Choriogonadotropin alfa (Ovitrelle)', fridge: true, stage: 'Trigger injection', doses: ['250 micrograms'], routes: ['Injection'], aliases: ['Choriogonadotropin alfa'] },
-  { name: 'hCG (Pregnyl, Gonasi)', stage: 'Trigger injection', doses: ['1,500 IU', '5,000 IU', '10,000 IU'], routes: ['Injection'], note: 'also used for luteal support', aliases: ['Chorionic gonadotropin (hCG)'] },
+  { name: 'hCG (Pregnyl, Gonasi)', stage: 'Trigger injection', doses: ['1,500 IU', '5,000 IU', '10,000 IU'], routes: ['Injection', 'Injection into muscle'], note: 'also used for luteal support', aliases: ['Chorionic gonadotropin (hCG)'] },
 
   // Frozen embryo transfer preparation (oestrogen)
   { name: 'Estradiol valerate (Progynova)', stage: 'Frozen embryo transfer preparation', doses: ['1 mg', '2 mg', '4 mg', '6 mg', '8 mg'], routes: ['Orally', 'Vaginally'], aliases: ['Progynova'] },
@@ -266,7 +267,7 @@ const MEDICATION_CATALOG: CatalogItem[] = [
   { name: 'Progesterone gel (Crinone)', stage: 'Luteal and progesterone support', doses: ['90 mg (one applicator)'], routes: ['Vaginally'], aliases: ['Crinone'] },
   { name: 'Progesterone vaginal tablets (Lubion, Endometrin)', stage: 'Luteal and progesterone support', doses: ['100 mg'], routes: ['Vaginally'] },
   { name: 'Progesterone injection (Lubion)', stage: 'Luteal and progesterone support', doses: ['25 mg'], routes: ['Injection'] },
-  { name: 'Progesterone in oil (Gestone)', stage: 'Luteal and progesterone support', doses: ['25 mg', '50 mg', '100 mg'], routes: ['Injection'], aliases: ['Gestone'] },
+  { name: 'Progesterone in oil (Gestone)', stage: 'Luteal and progesterone support', doses: ['25 mg', '50 mg', '100 mg'], routes: ['Injection into muscle'], aliases: ['Gestone'] },
   { name: 'Progesterone (other)', stage: 'Luteal and progesterone support', doses: ['25 mg', '50 mg', '90 mg', '100 mg', '200 mg', '400 mg', '600 mg', '800 mg'], routes: ['Injection', 'Orally', 'Rectally', 'Vaginally'], aliases: ['Progesterone'] },
   { name: 'Dydrogesterone (Duphaston)', stage: 'Luteal and progesterone support', doses: ['10 mg', '20 mg', '30 mg'], routes: ['Orally'], aliases: ['Dydrogesterone'] },
 
@@ -1421,7 +1422,7 @@ stockUsedPerDose:
                     )}
                     {askSiteFor === key && (
                       <li className="med-tl__site">
-                        <InjectionSitePicker medication={entry.name} onDone={() => setAskSiteFor(null)} onOpenTips={onOpenInjectionTips} />
+                        <InjectionSitePicker medication={entry.name} intoMuscle={/muscle/i.test(entry.route) || /gestone|progesterone in oil/i.test(entry.name)} onDone={() => setAskSiteFor(null)} onOpenTips={onOpenInjectionTips} />
                       </li>
                     )}
                   </Fragment>
