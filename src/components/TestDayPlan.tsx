@@ -125,7 +125,13 @@ export default function TestDayPlan({ partnerView = false }: { partnerView?: boo
         onClick={() => setOpen((v) => !v)}
         style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "14px 16px", border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
       >
-        <span aria-hidden="true" style={{ fontSize: 22 }}>🗓️</span>
+        <span aria-hidden="true" style={{ flex: "0 0 auto", width: 36, height: 36, borderRadius: 12, background: "#eef0e3", display: "grid", placeItems: "center" }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6c7150" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+            <path d="M3.5 10h17M8 3v4M16 3v4" />
+            <path d="M12 17.2s-2.6-1.5-2.6-3.2a1.4 1.4 0 0 1 2.6-.8 1.4 1.4 0 0 1 2.6.8c0 1.7-2.6 3.2-2.6 3.2z" fill="#c98fa0" stroke="none" />
+          </svg>
+        </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 15.5, fontWeight: 800, color: "#33291f" }}>Plan for test day</span>
           <span style={{ display: "block", fontSize: 13, color: "#6f6457" }}>

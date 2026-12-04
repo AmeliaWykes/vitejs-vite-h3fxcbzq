@@ -192,27 +192,6 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
         </div>
       )}
 
-      {!hideAffirm && !isTestDay && (
-        <figure style={{ margin: "16px 0 0", padding: "14px 16px", borderRadius: 18, background: "#f6ede3", border: "1px solid rgba(201,154,116,0.25)" }}>
-          <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9f6d47" }}>
-            {partnerView ? "Today's affirmation, to send" : "Today's affirmation"}
-          </p>
-          <blockquote style={{ margin: "6px 0 0", fontFamily: '"DM Serif Text", Georgia, serif', fontStyle: "italic", fontSize: "1.12rem", lineHeight: 1.45, color: "#4a3f33" }}>
-            {affirmation}
-          </blockquote>
-          <div style={{ display: "flex", gap: 16, marginTop: 6 }}>
-            {partnerView && (
-              <button type="button" onClick={() => void shareAffirmation()} style={{ border: "none", background: "none", padding: "6px 0", font: "inherit", fontSize: 13.5, fontWeight: 700, color: "#9f6d47", cursor: "pointer" }}>
-                Send it with love →
-              </button>
-            )}
-            <button type="button" onClick={() => setAffirmHidden(true)} style={{ border: "none", background: "none", padding: "6px 0", font: "inherit", fontSize: 13, fontWeight: 600, color: "#8a7a68", cursor: "pointer" }}>
-              Hide affirmations
-            </button>
-          </div>
-        </figure>
-      )}
-
       {isTestDay ? (
         <>
           <p style={{ ...p, marginTop: 14 }}>
@@ -233,9 +212,28 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
                 : "Based on a day-5 embryo (blastocyst). Every embryo is different, and none of this can be felt."}
             </p>
           </div>
-          <div style={{ marginTop: 14, padding: "12px 14px", borderRadius: 16, background: "#fffdf9" }}>
-            <h3 style={{ ...h3, color: "#5f6447" }}>{partnerView ? "A way to help today" : "Something kind for today"}</h3>
-            <p style={p}>{tip}</p>
+          <div style={{ marginTop: 14, padding: "14px 16px", borderRadius: 18, background: "#fffdf9", border: "1px solid rgba(125,129,93,0.14)" }}>
+            {!hideAffirm && (
+              <>
+                <blockquote style={{ margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontStyle: "italic", fontSize: "1.1rem", lineHeight: 1.45, color: "#4a3f33" }}>
+                  “{affirmation}”
+                </blockquote>
+                <div style={{ display: "flex", gap: 16 }}>
+                  {partnerView && (
+                    <button type="button" onClick={() => void shareAffirmation()} style={{ border: "none", background: "none", padding: "6px 0", font: "inherit", fontSize: 13, fontWeight: 700, color: "#9f6d47", cursor: "pointer" }}>
+                      Send it with love →
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setAffirmHidden(true)} style={{ border: "none", background: "none", padding: "6px 0", font: "inherit", fontSize: 12.5, fontWeight: 600, color: "#8a7a68", cursor: "pointer" }}>
+                    Hide affirmations
+                  </button>
+                </div>
+              </>
+            )}
+            <p style={{ ...p, fontSize: 14.5, marginTop: hideAffirm ? 0 : 4, paddingTop: hideAffirm ? 0 : 10, borderTop: hideAffirm ? "none" : "1px solid rgba(125,129,93,0.14)" }}>
+              <strong style={{ color: "#5f6447" }}>{partnerView ? "A way to help: " : "Something kind: "}</strong>
+              {tip}
+            </p>
           </div>
           <TestDayPlan partnerView={partnerView} />
         </>
