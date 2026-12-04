@@ -1,3 +1,4 @@
+import { DailyHealthLog } from './HealthExtras';
 import { tell } from './ConfirmSheet';
 import {
   useEffect,
@@ -3745,6 +3746,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 </div>
 
                 
+                <DailyHealthLog dateKey={getDateKey(selectedDate)} key={getDateKey(selectedDate)} />
               </div>
             </section>
 

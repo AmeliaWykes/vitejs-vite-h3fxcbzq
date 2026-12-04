@@ -3,7 +3,7 @@ import { askConfirm } from "./ConfirmSheet";
 import { CardHeader, MoreButton, useRemembered } from "./CollapsibleCard";
 import { DateField } from "./Pickers";
 import MedicalHistory from "./MedicalHistory";
-import { BloodPressureCard, DrinksCard, PartnerHealthCard, SleepCard } from "./HealthExtras";
+import { PartnerHealthCard } from "./HealthExtras";
 import CervicalScreening from "./CervicalScreening";
 import { addDays, niceDate, todayKey } from "../lib/treatmentDates";
 
@@ -595,9 +595,6 @@ export default function HealthTracker() {
         )}
       </section>
 
-      <DrinksCard />
-      <SleepCard />
-      <BloodPressureCard />
       <MedicalHistory />
       <CervicalScreening />
       <PartnerHealthCard />

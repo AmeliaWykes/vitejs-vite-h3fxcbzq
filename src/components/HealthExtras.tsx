@@ -554,3 +554,160 @@ export function PartnerHealthCard({ partnerName }: { partnerName?: string }) {
     </CollapsibleCard>
   );
 }
+
+/* ---------------- daily log sections ---------------- */
+
+const LOG_H: CSSProperties = { margin: "0 0 10px", fontSize: 15, fontWeight: 800, color: "#33291f" };
+const LOG_SMALL: CSSProperties = { margin: "8px 0 0", fontSize: 13, lineHeight: 1.5, color: "#6f6457" };
+const STEP: CSSProperties = { width: 40, height: 40, borderRadius: 999, border: "1px solid rgba(125,129,93,0.3)", background: "#fffdf9", font: "inherit", fontSize: 20, fontWeight: 700, color: "#5f6544", cursor: "pointer", flex: "none" };
+
+function Stepper({ icon, label, value, onChange, step = 1, text }: { icon: string; label: string; value: number; onChange: (v: number) => void; step?: number; text: string }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0" }}>
+      <span aria-hidden="true" style={{ fontSize: 20 }}>{icon}</span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <strong style={{ display: "block", fontSize: 14.5, color: "#33291f" }}>{label}</strong>
+        <span style={{ fontSize: 13, color: "#6f6457" }}>{text}</span>
+      </span>
+      <button type="button" style={{ ...STEP, opacity: value > 0 ? 1 : 0.4 }} disabled={value <= 0} onClick={() => onChange(Math.max(0, value - step))} aria-label={`Less ${label.toLowerCase()}`}>
+        −
+      </button>
+      <button type="button" style={{ ...STEP, background: "#33291f", color: "#fbf8f2", border: "none" }} onClick={() => onChange(value + step)} aria-label={`More ${label.toLowerCase()}`}>
+        +
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Water, caffeine, sleep and blood pressure for one day, shown inside the daily log.
+ * Each saves straight away, under the same keys the Health tab and summary use.
+ */
+export function DailyHealthLog({ dateKey }: { dateKey: string }) {
+  const [drinks, setDrinks] = useState<Drinks>(() => read<Drinks>(DRINKS_KEY, {}));
+  const [sleep, setSleep] = useState<Sleep>(() => read<Sleep>(SLEEP_KEY, {}));
+  const [bp, setBp] = useState<BpReading[]>(readBp);
+  const [sys, setSys] = useState("");
+  const [dia, setDia] = useState("");
+  const [pulse, setPulse] = useState("");
+
+  const day = drinks[dateKey] ?? {};
+  const water = day.water ?? 0;
+  const caffeine = day.caffeine ?? 0;
+  const setDrink = (field: "water" | "caffeine", v: number) => {
+    const next = { ...drinks, [dateKey]: { ...day, [field]: v } };
+    const cutoff = addDays(todayKey(), -90);
+    Object.keys(next).forEach((k) => k < cutoff && delete next[k]);
+    setDrinks(next);
+    write(DRINKS_KEY, next);
+  };
+
+  const night = sleep[dateKey];
+  const setNight = (v: { hours: number; quality: 1 | 2 | 3 } | null) => {
+    const next = { ...sleep };
+    if (v) next[dateKey] = v;
+    else delete next[dateKey];
+    setSleep(next);
+    write(SLEEP_KEY, next);
+  };
+
+  const todays = bp.filter((r) => r.date === dateKey);
+  const sN = Number(sys);
+  const dN = Number(dia);
+  const pN = Number(pulse);
+  const valid = sN >= 60 && sN <= 250 && dN >= 30 && dN <= 160 && sN > dN;
+  const saveBp = () => {
+    if (!valid) return;
+    const r: BpReading = { id: `${Date.now()}`, date: dateKey, sys: sN, dia: dN, ...(pN >= 30 && pN <= 220 ? { pulse: pN } : {}) };
+    const next = [...bp, r].sort((a, b) => a.date.localeCompare(b.date));
+    setBp(next);
+    write(BP_KEY, next);
+    setSys("");
+    setDia("");
+    setPulse("");
+  };
+  const removeBp = (id: string) => {
+    const next = bp.filter((r) => r.id !== id);
+    setBp(next);
+    write(BP_KEY, next);
+  };
+  const num: CSSProperties = { ...S.input, minHeight: 44, textAlign: "center", padding: "8px 6px" };
+
+  return (
+    <>
+      <div>
+        <p style={LOG_H}>Water and caffeine</p>
+        <Stepper icon="💧" label="Water" value={water} onChange={(v) => setDrink("water", v)} text={`${water} glass${water === 1 ? "" : "es"} · aim for 6 to 8`} />
+        <Stepper icon="☕" label="Tea, coffee or cola" value={caffeine} onChange={(v) => setDrink("caffeine", v)} text={`${caffeine} cup${caffeine === 1 ? "" : "s"}`} />
+      </div>
+
+      <div>
+        <p style={LOG_H}>Sleep the night before</p>
+        <Stepper
+          icon="🌙"
+          label="Hours slept"
+          step={0.5}
+          value={night?.hours ?? 0}
+          onChange={(v) => setNight(v > 0 ? { hours: night ? Math.min(16, v) : 7, quality: night?.quality ?? 2 } : null)}
+          text={night ? `${night.hours} hours` : "Not logged"}
+        />
+        <div style={{ display: "flex", gap: 8, marginTop: 6 }} role="group" aria-label="How did you sleep">
+          {QUALITY.map((q) => {
+            const on = night?.quality === q.v;
+            return (
+              <button
+                key={q.v}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setNight({ hours: night?.hours ?? 7, quality: q.v })}
+                style={{ flex: 1, minHeight: 44, borderRadius: 14, border: "1px solid rgba(125,129,93,0.3)", background: on ? "#33291f" : "#fffdf9", color: on ? "#fbf8f2" : "#4a3f33", font: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+              >
+                <span aria-hidden="true">{q.icon} </span>
+                {q.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <p style={LOG_H}>Blood pressure</p>
+        {todays.map((r) => {
+          const c = bpCategory(r.sys, r.dia);
+          return (
+            <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0" }}>
+              <strong style={{ fontSize: 16, color: "#33291f" }}>
+                {r.sys}/{r.dia}
+              </strong>
+              {r.pulse && <span style={{ fontSize: 13, color: "#6f6457" }}>pulse {r.pulse}</span>}
+              <span style={{ padding: "3px 9px", borderRadius: 999, background: TONE_BG[c.tone], fontSize: 12.5, fontWeight: 700, color: "#4a3f33" }}>{c.label}</span>
+              <button type="button" style={{ ...S.link, marginLeft: "auto", color: "#9a4a55" }} onClick={() => removeBp(r.id)} aria-label={`Remove reading ${r.sys}/${r.dia}`}>
+                Remove
+              </button>
+            </div>
+          );
+        })}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+          <label style={{ ...S.label, fontSize: 12.5 }}>
+            Top
+            <input inputMode="numeric" value={sys} onChange={(e) => setSys(e.target.value)} placeholder="120" style={num} />
+          </label>
+          <label style={{ ...S.label, fontSize: 12.5 }}>
+            Bottom
+            <input inputMode="numeric" value={dia} onChange={(e) => setDia(e.target.value)} placeholder="80" style={num} />
+          </label>
+          <label style={{ ...S.label, fontSize: 12.5 }}>
+            Pulse
+            <input inputMode="numeric" value={pulse} onChange={(e) => setPulse(e.target.value)} placeholder="optional" style={num} />
+          </label>
+        </div>
+        <button type="button" style={{ ...S.save, width: "100%", marginTop: 10, opacity: valid ? 1 : 0.5 }} disabled={!valid} onClick={saveBp}>
+          Save reading
+        </button>
+        {todays.some((r) => bpCategory(r.sys, r.dia).tone === "high") && (
+          <p style={{ ...LOG_SMALL, color: "#8a3a2c" }}>That reading is high. Sit quietly for 5 minutes and check again. If it stays high, contact your GP or clinic today, or call 111.</p>
+        )}
+      </div>
+    </>
+  );
+}
