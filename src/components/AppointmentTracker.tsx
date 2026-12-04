@@ -1,4 +1,5 @@
 import { AppointmentQuestions } from "./ClinicQuestions";
+import ClinicBag from "./ClinicBag";
 import EmbryoUpdates from "./EmbryoUpdates";
 import ProcedureDayCard from "./ProcedureDayCard";
 import { addToPhoneCalendar } from "../lib/calendarFile";
@@ -357,7 +358,9 @@ type AppointmentTrackerProps = {
 export default function AppointmentTracker({
   appointmentToEditId,
   onAppointmentEditOpened,
-}: AppointmentTrackerProps) {
+  bagOtherName,
+  bagForPartner = false,
+}: AppointmentTrackerProps & { bagOtherName?: string; bagForPartner?: boolean }) {
  
   const [customAppointmentType, setCustomAppointmentType] = useState("");
   const [defaultClinic, setDefaultClinic] = useState(readProfileClinic);
@@ -1905,6 +1908,10 @@ export default function AppointmentTracker({
             </div>
           )}
         </section>
+
+        <div style={{ marginBottom: 24 }}>
+          <ClinicBag otherName={bagOtherName} forPartner={bagForPartner} />
+        </div>
 
         <section className="appointments__section">
           <div className="appointments__section-title-row">

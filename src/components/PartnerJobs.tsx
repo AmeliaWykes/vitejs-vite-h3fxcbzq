@@ -28,6 +28,29 @@ const IDEAS = [
   "Plan something nice for the two-week wait",
 ];
 
+/** How many things are still to get on the recipes shopping list (read directly to keep the recipes out of this bundle). */
+function shoppingLeft(): number {
+  try {
+    const v = JSON.parse(localStorage.getItem("ivf-shopping-list") || "[]");
+    return Array.isArray(v) ? v.filter((i) => i && typeof i.text === "string" && !i.done).length : 0;
+  } catch {
+    return 0;
+  }
+}
+
+const linkCard: CSSProperties = {
+  flex: "1 1 140px",
+  display: "flex",
+  alignItems: "center",
+  gap: 10,
+  padding: "11px 12px",
+  borderRadius: 16,
+  background: "#f7f3ea",
+  border: "1px solid rgba(125,129,93,0.18)",
+  color: "#33291f",
+  textDecoration: "none",
+};
+
 function readJobs(): Job[] {
   try {
     const v = JSON.parse(localStorage.getItem(JOBS_KEY) || "[]");
@@ -94,9 +117,13 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
   const [ideas, setIdeas] = useState(false);
   const [showDone, setShowDone] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [toBuy, setToBuy] = useState(shoppingLeft);
 
   useEffect(() => {
-    const refresh = () => setJobs(readJobs());
+    const refresh = () => {
+      setJobs(readJobs());
+      setToBuy(shoppingLeft());
+    };
     window.addEventListener(CHANGED, refresh);
     window.addEventListener("storage", refresh);
     return () => {
@@ -212,6 +239,23 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
       )}
 
       {showDone && <ul style={{ listStyle: "none", margin: "6px 0 0", padding: 0 }}>{done.map(row)}</ul>}
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+        <a href="#/recipes/shopping-list" style={linkCard}>
+          <span aria-hidden="true" style={{ fontSize: 20 }}>🛒</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>Shopping list</span>
+            <span style={{ display: "block", fontSize: 12.5, color: "#6f6457" }}>{toBuy ? `${toBuy} ${toBuy === 1 ? "thing" : "things"} to get` : "Add from any recipe"}</span>
+          </span>
+        </a>
+        <a href="#/appointments/clinic-bag" style={linkCard}>
+          <span aria-hidden="true" style={{ fontSize: 20 }}>👜</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>Clinic bag</span>
+            <span style={{ display: "block", fontSize: 12.5, color: "#6f6457" }}>What to pack</span>
+          </span>
+        </a>
+      </div>
     </section>
   );
 }

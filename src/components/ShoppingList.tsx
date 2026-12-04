@@ -3,7 +3,7 @@ import { recipes, type Recipe } from "../data/recipes";
 
 /**
  * A shopping list built from recipes. Ingredients are grouped by where you'd find them in a UK supermarket.
- * Stored on this phone only (ivf-shopping-list, a private key), and can be shared as text, e.g. to a partner.
+ * Shared on both phones like the partner jobs (once migration 016 is applied), and can be sent as text.
  */
 
 export const SHOPPING_KEY = "ivf-shopping-list";
@@ -41,9 +41,11 @@ export function useShoppingList(): [ShoppingItem[], (next: ShoppingItem[]) => vo
     const sync = () => setItems(readShopping());
     window.addEventListener(CHANGED, sync);
     window.addEventListener("storage", sync);
+    window.addEventListener("ivf-sync-changed", sync);
     return () => {
       window.removeEventListener(CHANGED, sync);
       window.removeEventListener("storage", sync);
+      window.removeEventListener("ivf-sync-changed", sync);
     };
   }, []);
   const save = (next: ShoppingItem[]) => {

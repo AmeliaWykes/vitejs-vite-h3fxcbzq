@@ -2853,6 +2853,8 @@ export default function App() {
   appointmentToEditId={appointmentToEditId}
   onAppointmentEditOpened={() => {setAppointmentToEditId(null);
   }}
+  bagForPartner={partnerView}
+  bagOtherName={partnerView ? sync.joined?.name || undefined : sync.partners.find((l) => l.status === "accepted")?.name || undefined}
 />
     ) : <NotShared what="their appointments" name={sharerName} />}
     {show("appointments") && (
