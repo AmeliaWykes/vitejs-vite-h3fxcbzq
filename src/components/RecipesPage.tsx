@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CookMode from "./CookMode";
+import EatingWell from "./EatingWell";
 import ShoppingList, { addRecipeToList, removeRecipeFromList, useShoppingList } from "./ShoppingList";
 import {
   COOK_FOR_THEM,
@@ -132,6 +133,10 @@ function writeSaved(ids: string[]) {
   } catch {
     /* storage unavailable: saving just won't persist */
   }
+}
+
+function isEatingHash(): boolean {
+  return window.location.hash.replace(/^#\/?/, "") === "recipes/eating-well";
 }
 
 function isShoppingHash(): boolean {
@@ -615,6 +620,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
   const gridRef = useRef<HTMLDivElement>(null);
   const [saved, setSaved] = useState<string[]>(readSaved);
   const [showList, setShowList] = useState(isShoppingHash);
+  const [showEating, setShowEating] = useState(isEatingHash);
   const [shopping] = useShoppingList();
   const shoppingLeft = shopping.filter((i) => !i.done).length;
 
@@ -622,7 +628,8 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
     const onHash = () => {
       setOpenId(getRecipeIdFromHash());
       setShowList(isShoppingHash());
-      if (isShoppingHash()) window.scrollTo({ top: 0 });
+      setShowEating(isEatingHash());
+      if (isShoppingHash() || isEatingHash()) window.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -662,13 +669,21 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
         minHeight: "100vh",
         background:
           "radial-gradient(120% 50% at 0% 0%, #f6e8d6 0%, rgba(246,232,214,0) 60%), linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
-        padding: open && !showList ? "16px 16px 120px" : "24px 20px 120px",
+        padding: open && !showList && !showEating ? "16px 16px 120px" : "24px 20px 120px",
         fontFamily: SANS,
         color: C.body,
       }}
     >
       <div style={{ maxWidth: 600, margin: "0 auto" }}>
-        {showList ? (
+        {showEating ? (
+          <EatingWell
+            backButton={backButton}
+            onBack={() => {
+              window.location.hash = "#/recipes";
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        ) : showList ? (
           <ShoppingList
             backButton={backButton}
             onBack={() => {
@@ -724,9 +739,34 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
               <span aria-hidden="true" style={{ color: C.accent }}>✦</span>
               <span>
                 No single food can make or break your treatment, so enjoy what you eat and be gentle with yourself.
+                Please don't get caught up in internet food trends that have no proven evidence behind them.
                 These are everyday ideas, not medical advice. Check with your clinic about diet and supplements.
               </span>
             </div>
+
+            <a
+              href="#/recipes/eating-well"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "14px 16px",
+                borderRadius: 18,
+                background: "linear-gradient(160deg, #eceee0 0%, #fffdf9 100%)",
+                border: `1px solid ${C.border}`,
+                boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
+                marginBottom: 12,
+                textDecoration: "none",
+                color: C.heading,
+              }}
+            >
+              <span aria-hidden="true" style={{ fontSize: "1.4rem" }}>🥗</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontWeight: 700, fontSize: "0.98rem" }}>Food for egg and sperm health</span>
+                <span style={{ display: "block", fontSize: "0.84rem", color: C.muted }}>What the evidence supports, and what to skip</span>
+              </span>
+              <span aria-hidden="true" style={{ color: "#6c7150", fontWeight: 700 }}>→</span>
+            </a>
 
             <a
               href="#/recipes/shopping-list"

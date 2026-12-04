@@ -378,6 +378,29 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
         <p style={{ fontSize: "0.9rem", color: "#766858", margin: "0 0 14px", lineHeight: 1.5 }}>
           From nourishing bowls to cosy comfort food.
         </p>
+        <a
+          href="#/recipes/eating-well"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            padding: "13px 15px",
+            margin: "0 0 14px",
+            borderRadius: 18,
+            background: "linear-gradient(160deg, #eceee0 0%, #fffdf9 100%)",
+            border: "1px solid rgba(125,129,93,0.16)",
+            textDecoration: "none",
+            color: "#33291f",
+            fontFamily: SANS,
+          }}
+        >
+          <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>🥗</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontWeight: 700, fontSize: "0.95rem" }}>Food for egg and sperm health</span>
+            <span style={{ display: "block", fontSize: "0.82rem", color: "#766858" }}>What the evidence supports, and why to skip internet fads</span>
+          </span>
+          <span aria-hidden="true" style={{ color: "#6c7150", fontWeight: 700 }}>→</span>
+        </a>
 
         <div
           style={{
