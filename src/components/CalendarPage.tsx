@@ -19,8 +19,8 @@ import {
   startOfWeek,
 } from 'date-fns';
 
-import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest } from './LogIcons';
-import { DateField } from './Pickers';
+import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, MiniRise, bbtRiseDates } from './LogIcons';
+import { DateField, TimeField, formatTimeFriendly } from './Pickers';
 import BbtTrendChart from './BbtChart';
 import TestPhotoCropper, { STRIP_RATIO } from './TestPhotoCropper';
 import { TestCard } from './TestCard';
@@ -621,12 +621,41 @@ function getRangeDatesFromInput(
   return { start, end };
 }
 
+const BBT_FACTORS = [
+  'Poor sleep',
+  'Woke in the night',
+  'Less than 3 hours sleep',
+  'Alcohol',
+  'Unwell or a fever',
+  'Taken later than usual',
+  'Stress',
+  'Travel or time change',
+  'New medication',
+];
+
+/** The usual time someone takes their temperature: the middle of their last 14 saved times. */
+function usualBbtTime(logs: Record<string, { bbtTime?: string }>, exceptKey: string): string | null {
+  const mins = Object.entries(logs)
+    .filter(([k, l]) => k !== exceptKey && typeof l?.bbtTime === 'string' && /^\d{2}:\d{2}$/.test(l.bbtTime))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-14)
+    .map(([, l]) => Number(l.bbtTime!.slice(0, 2)) * 60 + Number(l.bbtTime!.slice(3)))
+    .sort((a, b) => a - b);
+  if (mins.length < 3) return null;
+  const m = mins[Math.floor(mins.length / 2)];
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
 type DailyLog = {
   sexualActivity?: 'Unprotected' | 'Protected';
   symptoms?: string[];
   cervicalMucus?: string;
   bbt?: string;
   bbtUnit?: 'C' | 'F';
+  /** When the temperature was taken, "HH:mm". */
+  bbtTime?: string;
+  /** Things that might have thrown the reading off, e.g. poor sleep or alcohol. */
+  bbtFactors?: string[];
   flowSpotting?: string;
   flowColor?: string;
   notes?: string;
@@ -1023,7 +1052,8 @@ function DaySummary({
 
   if (log?.sexualActivity === 'Unprotected') tags.push({ icon: <MiniHeart size={12} />, text: 'Unprotected', ...pink });
   if (log?.sexualActivity === 'Protected') tags.push({ icon: <MiniShield size={12} />, text: 'Protected', ...blue });
-  if (log?.bbt) tags.push({ icon: '🌡', text: `${log.bbt}°${log.bbtUnit === 'F' ? 'F' : 'C'}`, ...sand });
+  if (log?.bbt) tags.push({ icon: '🌡', text: `${log.bbt}°${log.bbtUnit === 'F' ? 'F' : 'C'}${log.bbtTime ? ` · ${formatTimeFriendly(log.bbtTime)}` : ''}`, ...sand });
+  (log?.bbtFactors ?? []).forEach((f) => tags.push({ icon: '⚠', text: f, ...sand }));
   if (log?.cervicalMucus) tags.push({ icon: '💧', text: log.cervicalMucus, ...blue });
   if (log?.flowSpotting) tags.push({ icon: '🩸', text: `${log.flowSpotting}${log.flowColor ? `, ${log.flowColor.toLowerCase()}` : ''}`, ...pink });
   else if (log?.flowColor) tags.push({ icon: '🩸', text: log.flowColor, ...pink });
@@ -1120,6 +1150,8 @@ type CalendarPageProps = {
   initialSelectedDateKey?: string;
   /** Open the selected day's log at the symptoms (e.g. "Log side effects"). */
   openSymptoms?: boolean;
+  /** Open the selected day's log at the temperature (BBT) section, e.g. from the home page card. */
+  openBbt?: boolean;
 };
 
 function parseInitialCalendarDate(
@@ -1150,6 +1182,7 @@ function parseInitialCalendarDate(
 export default function CalendarPage({
   initialSelectedDateKey,
   openSymptoms,
+  openBbt,
 }: CalendarPageProps) {
   const [view, setView] = useState<View>('month');
 
@@ -1391,6 +1424,12 @@ useEffect(() => {
     openSymptoms ? initialSelectedDateKey ?? getDateKey(new Date()) : null,
   );
   useEffect(() => {
+    if (!openBbt) return;
+    setIsSheetOpen(true);
+    const t = window.setTimeout(() => document.getElementById('bbt-log')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+    return () => window.clearTimeout(t);
+  }, [openBbt]);
+  useEffect(() => {
     if (!openSymptoms) return;
     setIsSheetOpen(true);
     setIsSymptomsOpen(true);
@@ -1413,6 +1452,7 @@ const toggleSupplement = (opt: string) => {
   const [dailyLogs, setDailyLogs] = useState<Record<string, DailyLog>>(
     () => readDailyLogs(),
   );
+  const riseDates = useMemo(() => bbtRiseDates(dailyLogs), [dailyLogs]);
 
   useEffect(() => {
     const refresh = () => {
@@ -1449,6 +1489,8 @@ const toggleSupplement = (opt: string) => {
     setCervicalMucus(log?.cervicalMucus ?? '');
     setBbt(log?.bbt ?? '');
     setBbtUnit(log?.bbtUnit === 'F' ? 'F' : 'C');
+    setBbtTime(log?.bbtTime ?? '');
+    setBbtFactors(Array.isArray(log?.bbtFactors) ? log!.bbtFactors! : []);
     setFlowSpotting(log?.flowSpotting ?? '');
     setFlowColor(log?.flowColor ?? '');
     setOvulationTest(log?.ovulationTest ?? '');
@@ -1656,6 +1698,8 @@ const clearTestDate = () => {
   const [cervicalMucus, setCervicalMucus] = useState('');
   const [bbt, setBbt] = useState('');
 const [bbtUnit, setBbtUnit] = useState<'C' | 'F'>('C');
+  const [bbtTime, setBbtTime] = useState('');
+  const [bbtFactors, setBbtFactors] = useState<string[]>([]);
 const [showBbtTrend, setShowBbtTrend] = useState(false);
 const trackingObservations = getTrackingObservations();
 const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
@@ -1683,6 +1727,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
     setCervicalMucus(log?.cervicalMucus ?? '');
     setBbt(log?.bbt ?? '');
     setBbtUnit(log?.bbtUnit === 'F' ? 'F' : 'C');
+    setBbtTime(log?.bbtTime ?? '');
+    setBbtFactors(Array.isArray(log?.bbtFactors) ? log!.bbtFactors! : []);
     setFlowSpotting(log?.flowSpotting ?? '');
     setFlowColor(log?.flowColor ?? '');
     setNotes(log?.notes ?? '');
@@ -1805,6 +1851,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       cervicalMucus: cervicalMucus || undefined,
       bbt: bbt || undefined,
       bbtUnit: bbt ? bbtUnit : undefined,
+      bbtTime: bbt && bbtTime ? bbtTime : undefined,
+      bbtFactors: bbt && bbtFactors.length ? bbtFactors : undefined,
       flowSpotting: flowSpotting || undefined,
       flowColor: flowColor || undefined,
       ovulationTest: ovulationTest || undefined,
@@ -1946,6 +1994,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 symptoms: Boolean(dailyLog?.symptoms?.length) || symptomLogs.some((l) => l.date === dateKey),
                 supplements: Boolean(dailyLog?.supplements?.length),
                 mucus: Boolean(dailyLog?.cervicalMucus),
+                rise: riseDates.has(dateKey),
               };
 
               return (
@@ -2015,6 +2064,11 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                         <MiniMucus size={12} />
                       </span>
                     )}
+                    {extras.rise && (
+                      <span title="Temperature rise confirmed" style={{ display: 'flex' }}>
+                        <MiniRise size={12} />
+                      </span>
+                    )}
                   </span>
                 </button>
               );
@@ -2055,6 +2109,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSymptom size={12} /> Symptoms</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSupplement size={12} /> Supplements</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniMucus size={12} /> Cervical mucus</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniRise size={12} /> Temperature rise (3 higher readings in a row)</span>
           </div>
           )}
         </div>
@@ -3023,7 +3078,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 </div>
 
                 {/* BBT (one reading per date) */}
-<div>
+<div id="bbt-log" style={{ scrollMarginTop: 16 }}>
   <label style={{ display: 'block', color: '#766858', fontSize: 14, fontWeight: 800, marginBottom: 6 }}>
     BBT
   </label>
@@ -3032,16 +3087,18 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       value={bbt}
       onChange={(e) => setBbt(e.target.value)}
       placeholder="36.6"
+      inputMode="decimal"
+      aria-label="Temperature"
       style={{
-        width: 80,
-        height: 32,
+        width: 96,
+        height: 42,
         border: '1px solid #d8cebf',
         borderRadius: 12,
         padding: '0 10px',
         background: '#fffdf9',
         color: '#443725',
         fontFamily: 'inherit',
-        fontSize: 13,
+        fontSize: 16,
         outline: 'none',
       }}
     />
@@ -3079,6 +3136,61 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
     >
       °F
     </button>
+  </div>
+
+  {/* When it was taken, and anything that might have affected it */}
+  <div style={{ marginTop: 12 }}>
+    <span style={{ display: 'block', color: '#766858', fontSize: 13, fontWeight: 800, marginBottom: 6 }}>Time taken</span>
+    <TimeField value={bbtTime} onChange={setBbtTime} label="Time taken" placeholder="Add the time" />
+    {(() => {
+      const usual = usualBbtTime(dailyLogs, getDateKey(selectedDate));
+      if (!usual) return (
+        <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: '#766858' }}>
+          Try to take it at the same time each morning, before you get up.
+        </p>
+      );
+      const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+      const off = bbtTime ? Math.abs(toMin(bbtTime) - toMin(usual)) : 0;
+      return (
+        <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: off > 60 ? '#86684a' : '#766858', fontWeight: off > 60 ? 700 : 400 }}>
+          {off > 60
+            ? `That's over an hour from your usual time (around ${formatTimeFriendly(usual)}), so this reading may be a little off.`
+            : `You usually take it around ${formatTimeFriendly(usual)}.`}
+        </p>
+      );
+    })()}
+  </div>
+  <div style={{ marginTop: 12 }}>
+    <span style={{ display: 'block', color: '#766858', fontSize: 13, fontWeight: 800, marginBottom: 6 }}>Anything that might have affected it?</span>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {BBT_FACTORS.map((f) => {
+        const on = bbtFactors.includes(f);
+        return (
+          <button
+            key={f}
+            type="button"
+            aria-pressed={on}
+            onClick={() => setBbtFactors((prev) => (prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]))}
+            style={{
+              border: on ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
+              borderRadius: 999,
+              padding: '8px 12px',
+              background: on ? '#eef0e3' : '#fffdf9',
+              color: '#443725',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+              fontSize: 13,
+              fontWeight: 700,
+            }}
+          >
+            {f}
+          </button>
+        );
+      })}
+    </div>
+    <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: '#766858' }}>
+      These readings show with an amber ring on your chart, so you know to take them with a pinch of salt.
+    </p>
   </div>
   <button
   type="button"

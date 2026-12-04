@@ -93,6 +93,54 @@ export function MiniMucus({ size = 12 }: { size?: number }) {
   );
 }
 
+/** A small upward arrow: a sustained temperature rise was confirmed on this day. */
+export function MiniRise({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#e7a98f" />
+      <path d="M12 18V7M7.5 11.5 12 7l4.5 4.5" fill="none" stroke="#fffdf9" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * Days where a temperature rise is confirmed: three readings in a row, each higher than the six
+ * readings before them (the common "three over six" rule). The arrow goes on the third raised
+ * reading, the day the rise is confirmed. Readings must be in the same unit and close together.
+ */
+export function bbtRiseDates(logs: Record<string, { bbt?: string; bbtUnit?: string } | undefined>): Set<string> {
+  const all = Object.entries(logs)
+    .flatMap(([date, l]) => {
+      const v = l?.bbt ? Number(String(l.bbt).trim().replace(",", ".")) : NaN;
+      return Number.isFinite(v) ? [{ date, v, unit: l?.bbtUnit === "F" ? "F" : "C" }] : [];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const out = new Set<string>();
+  const dayGap = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / 86400000);
+  let lastRise = -99;
+  for (let i = 8; i < all.length; i++) {
+    const low = all.slice(i - 8, i - 2);
+    const high = all.slice(i - 2, i + 1);
+    if (new Set([...low, ...high].map((r) => r.unit)).size > 1) continue;
+    if (dayGap(low[0].date, high[2].date) > 14) continue;
+    const cover = Math.max(...low.map((r) => r.v));
+    if (high.every((r) => r.v > cover) && i - lastRise > 10) {
+      out.add(high[2].date);
+      lastRise = i;
+    }
+  }
+  return out;
+}
+
+export function readBbtRiseDates(): Set<string> {
+  try {
+    const raw = JSON.parse(localStorage.getItem("ivf-cycle-logs") || "{}");
+    return raw && typeof raw === "object" ? bbtRiseDates(raw) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
 /** Which of the newer log types have something on this day. */
 export function readSymptomDates(): Set<string> {
   try {

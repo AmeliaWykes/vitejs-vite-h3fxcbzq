@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from 'react';
+import { bbtRiseDates } from './LogIcons';
 
 /** The parts of a day's log the chart needs. */
-export type BbtLog = { bbt?: string; bbtUnit?: 'C' | 'F' };
+export type BbtLog = { bbt?: string; bbtUnit?: 'C' | 'F'; bbtTime?: string; bbtFactors?: string[] };
 
 /** Basal body temperature readings, seven at a time, with arrows to look back. Used on the calendar and the home page. */
 type BbtTrendChartProps = {
@@ -47,10 +48,11 @@ export default function BbtTrendChart({
         return [];
       }
 
-      return [{ date, value }];
+      return [{ date, value, affected: Boolean(log.bbtFactors?.length), factors: log.bbtFactors ?? [], time: log.bbtTime }];
     })
     .sort((a, b) => a.date.localeCompare(b.date));
 
+  const riseDates = bbtRiseDates(dailyLogs);
   const maxStart = Math.max(0, allReadings.length - WINDOW_SIZE);
 
   const [rawStart, setRawStart] = useState<number>(maxStart);
@@ -208,9 +210,17 @@ export default function BbtTrendChart({
             const above = index % 2 === 0 || point.y > height - paddingBottom - 22;
             return (
               <g key={point.date}>
-                <circle cx={point.x} cy={point.y} r="5" fill="#fffdf9" stroke="#7d815d" strokeWidth="2.5">
+                {riseDates.has(point.date) && (
+                  <g transform={`translate(${point.x} ${above ? point.y - 30 : point.y - 16})`} aria-hidden="true">
+                    <circle r="6.5" fill="#e7a98f" />
+                    <path d="M0 3.5v-7M-3 -0.5 0 -3.5 3 -0.5" fill="none" stroke="#fffdf9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </g>
+                )}
+                <circle cx={point.x} cy={point.y} r="5" fill="#fffdf9" stroke={point.affected ? '#d99a4e' : '#7d815d'} strokeWidth="2.5" strokeDasharray={point.affected ? '3 2' : undefined}>
                   <title>
                     {formatBbtTrendDate(point.date)}: {point.value}°{unit}
+                    {point.time ? ` at ${point.time}` : ''}
+                    {point.factors.length ? ` (${point.factors.join(', ')})` : ''}
                   </title>
                 </circle>
                 <text
@@ -234,6 +244,22 @@ export default function BbtTrendChart({
             );
           })}
         </svg>
+        {(points.some((pt) => riseDates.has(pt.date)) || points.some((pt) => pt.affected)) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', padding: '4px 8px 6px', fontSize: 11.5, color: '#766858' }}>
+            {points.some((pt) => riseDates.has(pt.date)) && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e7a98f" /><path d="M12 18V7M7.5 11.5 12 7l4.5 4.5" fill="none" stroke="#fffdf9" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                Rise confirmed (3 higher in a row)
+              </span>
+            )}
+            {points.some((pt) => pt.affected) && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="#fffdf9" stroke="#d99a4e" strokeWidth="1.6" strokeDasharray="2 1.5" /></svg>
+                Something may have affected it
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <div

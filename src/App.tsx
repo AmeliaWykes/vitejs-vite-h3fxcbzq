@@ -909,6 +909,7 @@ export default function App() {
   const [calendarSelectedDateKey, setCalendarSelectedDateKey] =
   useState<string>();
   const [calendarOpenSymptoms, setCalendarOpenSymptoms] = useState(false);
+  const [calendarOpenBbt, setCalendarOpenBbt] = useState(false);
   const [profile, setProfile] = useState<Profile>(readProfile);
   const [profileDraft, setProfileDraft] = useState<Profile>(readProfile);
   const [profileSaved, setProfileSaved] = useState(false);
@@ -1032,6 +1033,7 @@ export default function App() {
       pageHistory.current = [...pageHistory.current, currentPage].slice(-20);
     }
     if (page !== "calendar") setCalendarOpenSymptoms(false);
+    if (page !== "calendar") setCalendarOpenBbt(false);
   
     setCurrentPage(page);
   
@@ -2311,6 +2313,7 @@ export default function App() {
         <HomeBbtCard
           onOpenCalendar={() => {
             setCalendarSelectedDateKey(todayKey());
+            setCalendarOpenBbt(true);
             navigate("calendar");
           }}
         />
@@ -2834,6 +2837,7 @@ export default function App() {
            <CalendarPage
   initialSelectedDateKey={calendarSelectedDateKey}
   openSymptoms={calendarOpenSymptoms}
+  openBbt={calendarOpenBbt}
 />
            ) : <NotShared what="their calendar" name={sharerName} />}
              </section>

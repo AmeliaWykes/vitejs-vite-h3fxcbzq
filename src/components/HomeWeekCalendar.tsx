@@ -1,7 +1,7 @@
 import { addDays, format, startOfWeek } from 'date-fns';
 import { getDosesForDate } from './HomeMedicationSummary';
 import { readAppointments } from './HomeAppointmentSummary';
-import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, readSymptomDates } from './LogIcons';
+import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniRise, MiniTest, readBbtRiseDates, readSymptomDates } from './LogIcons';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
@@ -145,16 +145,18 @@ export default function HomeWeekCalendar({
     return { meds: getDosesForDate(key).length > 0, appointment: appointmentDates.has(key) };
   });
   const symptomDates = readSymptomDates();
+  const riseDates = readBbtRiseDates();
   const extrasFor = (key: string) => {
     const log = dailyLogs[key];
     return {
       symptoms: Boolean(log?.symptoms?.length) || symptomDates.has(key),
       supplements: Boolean(log?.supplements?.length),
       mucus: Boolean(log?.cervicalMucus),
+      rise: riseDates.has(key),
     };
   };
   const weekExtras = weekDates.map((date) => extrasFor(format(date, 'yyyy-MM-dd')));
-  const showKey = dayInfo.some((d) => d.meds || d.appointment) || weekExtras.some((e) => e.symptoms || e.supplements || e.mucus);
+  const showKey = dayInfo.some((d) => d.meds || d.appointment) || weekExtras.some((e) => e.symptoms || e.supplements || e.mucus || e.rise);
 
   return (
     <section
@@ -303,6 +305,11 @@ export default function HomeWeekCalendar({
                     <MiniMucus size={12} />
                   </span>
                 )}
+                {weekExtras[dayIndex].rise && (
+                  <span title="Temperature rise confirmed" style={{ display: 'flex' }}>
+                    <MiniRise size={12} />
+                  </span>
+                )}
               </span>
             </button>
           );
@@ -332,6 +339,11 @@ export default function HomeWeekCalendar({
           {weekExtras.some((e) => e.mucus) && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <MiniMucus size={10} /> Cervical mucus
+            </span>
+          )}
+          {weekExtras.some((e) => e.rise) && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <MiniRise size={10} /> Temperature rise
             </span>
           )}
         </div>
