@@ -221,12 +221,25 @@ function addNewSteps(all: Record<string, ChecklistItem[]>): Record<string, Check
   return next;
 }
 
+/** Fresh or frozen transfer, chosen on the collection and embryo cards, so the right transfer card comes next. */
+const TRANSFER_PLAN_KEY = 'ivf-transfer-plan';
+type TransferPlan = 'fresh' | 'frozen' | '';
+function readTransferPlan(): TransferPlan {
+  try {
+    const v = localStorage.getItem(TRANSFER_PLAN_KEY);
+    return v === 'fresh' || v === 'frozen' ? v : '';
+  } catch {
+    return '';
+  }
+}
+
 function getNextStage(stage: string, treatmentType?: string): string | null {
   const order = stagesFor(treatmentType);
   const index = order.indexOf(stage);
   if (index === -1 || index === order.length - 1) return null;
   // After a fresh transfer, the wait comes next (frozen transfer is a separate path).
   if (stage === 'Fresh embryo transfer') return 'Two-week wait';
+  if (stage === 'Fertilisation' && readTransferPlan() === 'frozen') return 'Frozen embryo transfer';
   return order[index + 1];
 }
 
@@ -275,6 +288,18 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
   const [manage, setManage] = useState(false);
   const [newItemText, setNewItemText] = useState('');
   const [newItemPosition, setNewItemPosition] = useState(0);
+  const [transferPlan, setTransferPlanState] = useState<TransferPlan>(readTransferPlan);
+  const setTransferPlan = (plan: TransferPlan) => {
+    const next = transferPlan === plan ? '' : plan;
+    setTransferPlanState(next);
+    try {
+      if (next) localStorage.setItem(TRANSFER_PLAN_KEY, next);
+      else localStorage.removeItem(TRANSFER_PLAN_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const asksTransferPlan = !readOnly && treatmentType !== 'IUI' && (cycleStage === 'Egg collection' || cycleStage === 'Fertilisation');
 
   const items = getItemsForStage(cycleStage, allStages);
 
@@ -676,6 +701,61 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
               Cancel
             </button>
           </div>
+        </div>
+      )}
+
+      {asksTransferPlan && (
+        <div
+          role="group"
+          aria-labelledby="transfer-plan-q"
+          style={{ marginTop: 16, padding: '14px 14px 12px', borderRadius: 18, background: '#f6f3ea', border: '1px solid rgba(125,129,93,0.18)' }}
+        >
+          <p id="transfer-plan-q" style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#33291f' }}>
+            Are you having a fresh or frozen transfer?
+          </p>
+          {readOnly ? (
+            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#6f6457' }}>
+              {transferPlan === 'fresh' ? 'Fresh transfer' : transferPlan === 'frozen' ? 'Frozen transfer' : 'Not decided yet'}
+            </p>
+          ) : (
+            <>
+              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+                {(['fresh', 'frozen'] as const).map((plan) => {
+                  const on = transferPlan === plan;
+                  return (
+                    <button
+                      key={plan}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setTransferPlan(plan)}
+                      style={{
+                        flex: 1,
+                        minHeight: 44,
+                        borderRadius: 999,
+                        border: on ? '1.5px solid #5f6544' : '1px solid rgba(125,129,93,0.35)',
+                        background: on ? '#5f6544' : '#fffdf9',
+                        color: on ? '#fffdf9' : '#5f6544',
+                        font: 'inherit',
+                        fontSize: 15,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {on ? '✓ ' : ''}
+                      {plan === 'fresh' ? 'Fresh' : 'Frozen'}
+                    </button>
+                  );
+                })}
+              </div>
+              <p style={{ margin: '8px 0 0', fontSize: 13, lineHeight: 1.5, color: '#6f6457' }}>
+                {transferPlan === 'fresh'
+                  ? 'After your embryo updates, your next card will be Transfer (fresh).'
+                  : transferPlan === 'frozen'
+                    ? 'After your embryo updates, your next card will be Transfer (frozen), with its own prep steps.'
+                    : "Not sure yet? That's fine. Your clinic will usually confirm after collection, and you can choose here any time."}
+              </p>
+            </>
+          )}
         </div>
       )}
 
