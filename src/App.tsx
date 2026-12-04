@@ -208,7 +208,10 @@ const PAGE_NAMES: Record<string, string> = {
 };
 
 /** Which "right now" panels can show for the stage chosen in About me. No stage chosen: go by dates alone. */
-const WAIT_STAGES = ["", "Fresh embryo transfer", "Frozen embryo transfer", "Two-week wait", "Insemination"];
+/** The two-week wait panel only shows in the wait itself; transfer and IUI stages can last weeks of preparation. */
+const WAIT_STAGES = ["", "Two-week wait"];
+/** Stages where, once the transfer or IUI date has passed, we offer to move on to the wait. */
+const BEFORE_WAIT_STAGES = ["Fresh embryo transfer", "Frozen embryo transfer", "Insemination"];
 const RECOVERY_STAGES = ["", "Egg collection", "Fertilisation", "Fresh embryo transfer", "Two-week wait", "Recovery"];
 
 const stimulationProtocols = [
@@ -2182,13 +2185,30 @@ export default function App() {
 
         {(() => {
           const stage = profile.cycleStage || "";
-          const inWait = show("countdown") && WAIT_STAGES.includes(stage) && Boolean(currentWait());
+          const wait = currentWait();
+          const inWait = show("countdown") && WAIT_STAGES.includes(stage) && Boolean(wait);
+          const readyForWait = show("countdown") && !partnerView && BEFORE_WAIT_STAGES.includes(stage) && Boolean(wait);
           const recovering = show("appointments") && RECOVERY_STAGES.includes(stage) && Boolean(recentCollection());
           return (
             <>
+              {readyForWait && (
+                <div style={{ marginTop: 16, padding: "14px 16px", borderRadius: 20, background: "#fffdf9", border: "1px solid rgba(125,129,93,0.2)" }}>
+                  <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: "#33291f" }}>
+                    {wait?.kind === "iui" ? "Had your IUI? " : "Had your transfer? "}
+                    Move on to the two-week wait to see your day-by-day guide.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => advanceCycleStage("Two-week wait")}
+                    style={{ width: "100%", minHeight: 44, marginTop: 10, border: "none", borderRadius: 999, background: "#7d815d", color: "#fffdf9", font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer" }}
+                  >
+                    Start my two-week wait
+                  </button>
+                </div>
+              )}
               {inWait && <TwoWeekWait embedded partnerView={partnerView} />}
               {recovering && <AfterCollection embedded={!inWait} folded={inWait} partnerView={partnerView} />}
-              {!inWait && !recovering && show("countdown") && (
+              {!inWait && !readyForWait && !recovering && show("countdown") && (
                 <div style={{ marginTop: 16 }}>
                   <HomeKeyDate banner />
                 </div>
