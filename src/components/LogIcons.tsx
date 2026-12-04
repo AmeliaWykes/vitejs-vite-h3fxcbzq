@@ -1,3 +1,4 @@
+import { bbtShifts, ovulationEstimates, readCycleLogs } from "../lib/ovulation";
 /** Small drawn icons for daily log entries, shared by the calendar and the home page. */
 
 export function MiniHeart({ size = 9 }: { size?: number }) {
@@ -103,33 +104,27 @@ export function MiniRise({ size = 12 }: { size?: number }) {
   );
 }
 
-/**
- * Days where a temperature rise is confirmed: three readings in a row, each higher than the six
- * readings before them (the common "three over six" rule). The arrow goes on the third raised
- * reading, the day the rise is confirmed. Readings must be in the same unit and close together.
- */
+/** Days where a temperature rise is confirmed (three readings in a row above the six before). */
 export function bbtRiseDates(logs: Record<string, { bbt?: string; bbtUnit?: string } | undefined>): Set<string> {
-  const all = Object.entries(logs)
-    .flatMap(([date, l]) => {
-      const v = l?.bbt ? Number(String(l.bbt).trim().replace(",", ".")) : NaN;
-      return Number.isFinite(v) ? [{ date, v, unit: l?.bbtUnit === "F" ? "F" : "C" }] : [];
-    })
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const out = new Set<string>();
-  const dayGap = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / 86400000);
-  let lastRise = -99;
-  for (let i = 8; i < all.length; i++) {
-    const low = all.slice(i - 8, i - 2);
-    const high = all.slice(i - 2, i + 1);
-    if (new Set([...low, ...high].map((r) => r.unit)).size > 1) continue;
-    if (dayGap(low[0].date, high[2].date) > 14) continue;
-    const cover = Math.max(...low.map((r) => r.v));
-    if (high.every((r) => r.v > cover) && i - lastRise > 10) {
-      out.add(high[2].date);
-      lastRise = i;
-    }
-  }
-  return out;
+  return new Set(bbtShifts(logs).map((s) => s.confirmed));
+}
+
+/** A small egg: the day ovulation most likely happened. */
+export function MiniOvulation({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#8fa9c4" />
+      <ellipse cx="12" cy="12.6" rx="5" ry="6.2" fill="#fffdf9" />
+      <circle cx="12" cy="13.6" r="2.3" fill="#f2c55c" />
+    </svg>
+  );
+}
+
+/** Days ovulation most likely happened, from LH tests and temperature. */
+export function readOvulationDates(): Set<string> {
+  const today = new Date();
+  const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return new Set(ovulationEstimates(readCycleLogs(), key).map((e) => e.date));
 }
 
 export function readBbtRiseDates(): Set<string> {

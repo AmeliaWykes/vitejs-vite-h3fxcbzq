@@ -1,7 +1,7 @@
 import { addDays, format, startOfWeek } from 'date-fns';
 import { getDosesForDate } from './HomeMedicationSummary';
 import { readAppointments } from './HomeAppointmentSummary';
-import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniRise, MiniTest, readBbtRiseDates, readSymptomDates } from './LogIcons';
+import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniOvulation, MiniRise, MiniTest, readBbtRiseDates, readOvulationDates, readSymptomDates } from './LogIcons';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
@@ -146,6 +146,7 @@ export default function HomeWeekCalendar({
   });
   const symptomDates = readSymptomDates();
   const riseDates = readBbtRiseDates();
+  const ovulationDates = readOvulationDates();
   const extrasFor = (key: string) => {
     const log = dailyLogs[key];
     return {
@@ -153,10 +154,11 @@ export default function HomeWeekCalendar({
       supplements: Boolean(log?.supplements?.length),
       mucus: Boolean(log?.cervicalMucus),
       rise: riseDates.has(key),
+      ovulation: ovulationDates.has(key),
     };
   };
   const weekExtras = weekDates.map((date) => extrasFor(format(date, 'yyyy-MM-dd')));
-  const showKey = dayInfo.some((d) => d.meds || d.appointment) || weekExtras.some((e) => e.symptoms || e.supplements || e.mucus || e.rise);
+  const showKey = dayInfo.some((d) => d.meds || d.appointment) || weekExtras.some((e) => e.symptoms || e.supplements || e.mucus || e.rise || e.ovulation);
 
   return (
     <section
@@ -305,6 +307,11 @@ export default function HomeWeekCalendar({
                     <MiniMucus size={12} />
                   </span>
                 )}
+                {weekExtras[dayIndex].ovulation && (
+                  <span title="Likely ovulation" style={{ display: 'flex' }}>
+                    <MiniOvulation size={12} />
+                  </span>
+                )}
                 {weekExtras[dayIndex].rise && (
                   <span title="Temperature rise confirmed" style={{ display: 'flex' }}>
                     <MiniRise size={12} />
@@ -339,6 +346,11 @@ export default function HomeWeekCalendar({
           {weekExtras.some((e) => e.mucus) && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               <MiniMucus size={10} /> Cervical mucus
+            </span>
+          )}
+          {weekExtras.some((e) => e.ovulation) && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <MiniOvulation size={10} /> Likely ovulation
             </span>
           )}
           {weekExtras.some((e) => e.rise) && (

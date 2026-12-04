@@ -19,7 +19,8 @@ import {
   startOfWeek,
 } from 'date-fns';
 
-import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, MiniRise, bbtRiseDates } from './LogIcons';
+import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, MiniRise, MiniOvulation, bbtRiseDates } from './LogIcons';
+import { basisText, niceDay, ovulationEstimates } from '../lib/ovulation';
 import { DateField, TimeField, formatTimeFriendly } from './Pickers';
 import BbtTrendChart from './BbtChart';
 import TestPhotoCropper, { STRIP_RATIO } from './TestPhotoCropper';
@@ -1453,6 +1454,8 @@ const toggleSupplement = (opt: string) => {
     () => readDailyLogs(),
   );
   const riseDates = useMemo(() => bbtRiseDates(dailyLogs), [dailyLogs]);
+  const ovulations = useMemo(() => ovulationEstimates(dailyLogs, getDateKey(new Date())), [dailyLogs]);
+  const ovulationDates = useMemo(() => new Set(ovulations.map((o) => o.date)), [ovulations]);
 
   useEffect(() => {
     const refresh = () => {
@@ -1995,6 +1998,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 supplements: Boolean(dailyLog?.supplements?.length),
                 mucus: Boolean(dailyLog?.cervicalMucus),
                 rise: riseDates.has(dateKey),
+                ovulation: ovulationDates.has(dateKey),
               };
 
               return (
@@ -2064,6 +2068,11 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                         <MiniMucus size={12} />
                       </span>
                     )}
+                    {extras.ovulation && (
+                      <span title="Likely ovulation" style={{ display: 'flex' }}>
+                        <MiniOvulation size={12} />
+                      </span>
+                    )}
                     {extras.rise && (
                       <span title="Temperature rise confirmed" style={{ display: 'flex' }}>
                         <MiniRise size={12} />
@@ -2110,6 +2119,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSupplement size={12} /> Supplements</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniMucus size={12} /> Cervical mucus</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniRise size={12} /> Temperature rise (3 higher readings in a row)</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniOvulation size={12} /> Likely ovulation (from LH tests and temperature)</span>
           </div>
           )}
         </div>
@@ -3315,38 +3325,34 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           marginBottom: 8,
         }}
       >
-        Tracking observations
+        When did I likely ovulate?
       </div>
 
-      {trackingObservations.latestPositiveLHDate ||
-trackingObservations.sustainedTemperatureRise ? (
-  <div
-    style={{
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '8px',
-    }}
-  >
-    {trackingObservations.latestPositiveLHDate && (
-      <div>
-        A positive LH test was saved on{' '}
-        {formatTrackingDate(
-          trackingObservations.latestPositiveLHDate,
-        )}
-        .
-      </div>
-    )}
-
-    {trackingObservations.sustainedTemperatureRise && (
-      <div>
-        The latest 3 recorded temperatures are higher than the
-        average of the preceding 6 recorded temperatures.
-      </div>
-    )}
-  </div>
-) : (
-  <div>No clear tracking patterns are available yet.</div>
-)}
+      {ovulations.length ? (() => {
+        const latest = ovulations[ovulations.length - 1];
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 17, fontWeight: 800, color: '#33291f' }}>
+              <MiniOvulation size={18} /> {niceDay(latest.date)}
+            </div>
+            {latest.from !== latest.to && (
+              <div style={{ fontSize: 13, color: '#766858' }}>
+                Most likely between {niceDay(latest.from, false)} and {niceDay(latest.to, false)}.
+              </div>
+            )}
+            <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>{basisText(latest)}</div>
+            {ovulations.length > 1 && (
+              <div style={{ fontSize: 12.5, color: '#766858' }}>
+                Earlier: {ovulations.slice(0, -1).slice(-3).reverse().map((o) => niceDay(o.date, false)).join(', ')}
+              </div>
+            )}
+          </div>
+        );
+      })() : (
+        <div style={{ fontSize: 13.5, lineHeight: 1.5, marginBottom: 8 }}>
+          Not enough to go on yet. Log a positive LH test, or about 9 mornings of temperatures, and we'll show your likely ovulation day here.
+        </div>
+      )}
 
       <p
         style={{

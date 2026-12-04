@@ -1,4 +1,6 @@
 import type { BbtLog } from "./BbtChart";
+import { MiniOvulation } from "./LogIcons";
+import { niceDay, ovulationEstimates, shiftDay } from "../lib/ovulation";
 
 /**
  * Basal body temperature on the home page, shown once at least one reading has been saved.
@@ -64,6 +66,11 @@ export default function HomeBbtCard({ onOpenCalendar }: { onOpenCalendar: () => 
   const [lastDate, last] = list[list.length - 1];
   const unit = last.bbtUnit === "F" ? "F" : "C";
   const recent = list.slice(-10).map(([, l]) => toNum(l.bbt as string));
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const ovulation = ovulationEstimates(readLogs(), today)
+    .filter((o) => o.date >= shiftDay(today, -40))
+    .pop();
   const lastNice = new Date(`${lastDate}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
   return (
@@ -92,6 +99,11 @@ export default function HomeBbtCard({ onOpenCalendar }: { onOpenCalendar: () => 
           {last.bbt}°{unit}
         </span>
         <span style={{ display: "block", marginTop: 3, fontSize: 12.5, color: "#6f6457" }}>Last reading, {lastNice}</span>
+        {ovulation && (
+          <span style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 4, fontSize: 12.5, fontWeight: 700, color: "#4f6f8f" }}>
+            <MiniOvulation size={12} /> Likely ovulation {niceDay(ovulation.date)}
+          </span>
+        )}
         <span style={{ display: "block", marginTop: 4, fontSize: 12.5, fontWeight: 700, color: "#6c7150" }}>See chart or add today →</span>
       </span>
       <Sparkline values={recent} />
