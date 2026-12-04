@@ -711,3 +711,15 @@ export function DailyHealthLog({ dateKey }: { dateKey: string }) {
     </>
   );
 }
+
+/** Water, caffeine, sleep and blood pressure saved for one day (for the calendar's "Your log"). */
+export function readDayHealth(dateKey: string) {
+  const d = read<Drinks>(DRINKS_KEY, {})[dateKey] ?? {};
+  const s = read<Sleep>(SLEEP_KEY, {})[dateKey];
+  return {
+    water: d.water ?? 0,
+    caffeine: d.caffeine ?? 0,
+    sleep: s ? { hours: s.hours, quality: QUALITY[s.quality - 1]?.label ?? "" } : null,
+    bp: readBp().filter((r) => r.date === dateKey),
+  };
+}

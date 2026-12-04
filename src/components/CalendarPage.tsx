@@ -1,4 +1,4 @@
-import { DailyHealthLog } from './HealthExtras';
+import { DailyHealthLog, bpCategory, readDayHealth } from './HealthExtras';
 import { tell } from './ConfirmSheet';
 import {
   useEffect,
@@ -1046,24 +1046,50 @@ function DaySummary({
   onEdit: () => void;
 }) {
   type Tag = { icon: React.ReactNode; text: string; bg: string; ink: string };
-  const tags: Tag[] = [];
   const sage = { bg: '#eef0e3', ink: '#4f5a2f' };
   const pink = { bg: '#fbeff0', ink: '#9a5560' };
   const blue = { bg: '#eef3f8', ink: '#4f6f8f' };
   const sand = { bg: '#f6ead9', ink: '#86684a' };
+  const lilac = { bg: '#efedf7', ink: '#5d5786' };
 
-  if (log?.sexualActivity === 'Unprotected') tags.push({ icon: <MiniHeart size={12} />, text: 'Unprotected', ...pink });
-  if (log?.sexualActivity === 'Protected') tags.push({ icon: <MiniShield size={12} />, text: 'Protected', ...blue });
-  if (log?.bbt) tags.push({ icon: '🌡', text: `${log.bbt}°${log.bbtUnit === 'F' ? 'F' : 'C'}${log.bbtTime ? ` · ${formatTimeFriendly(log.bbtTime)}` : ''}`, ...sand });
-  (log?.bbtFactors ?? []).forEach((f) => tags.push({ icon: '⚠', text: f, ...sand }));
-  if (log?.cervicalMucus) tags.push({ icon: '💧', text: log.cervicalMucus, ...blue });
-  if (log?.flowSpotting) tags.push({ icon: '🩸', text: `${log.flowSpotting}${log.flowColor ? `, ${log.flowColor.toLowerCase()}` : ''}`, ...pink });
-  else if (log?.flowColor) tags.push({ icon: '🩸', text: log.flowColor, ...pink });
+  // Grouped in a set order so the day reads the same way every time.
+  const feelings: Tag[] = [];
+  if (log?.mood) feelings.push({ icon: '☺', text: `Mood: ${log.mood === 'Struggling' ? 'Hard day' : log.mood}`, ...sand });
   symptoms.forEach((sy) =>
-    tags.push({ icon: '•', text: `${sy.name}${SEVERITY_LABEL[sy.severity] ? ` (${SEVERITY_LABEL[sy.severity]})` : ''}`, ...sage }),
+    feelings.push({ icon: '•', text: `${sy.name}${SEVERITY_LABEL[sy.severity] ? ` (${SEVERITY_LABEL[sy.severity]})` : ''}`, ...sage }),
   );
-  (log?.supplements ?? []).forEach((sup) => tags.push({ icon: '💊', text: sup, ...sage }));
-  if (log?.mood) tags.push({ icon: '☺', text: `Mood: ${log.mood === 'Struggling' ? 'Hard day' : log.mood}`, ...sand });
+
+  const body: Tag[] = [];
+  if (log?.flowSpotting) body.push({ icon: '🩸', text: `${log.flowSpotting}${log.flowColor ? `, ${log.flowColor.toLowerCase()}` : ''}`, ...pink });
+  else if (log?.flowColor) body.push({ icon: '🩸', text: log.flowColor, ...pink });
+  if (log?.cervicalMucus) body.push({ icon: '💧', text: log.cervicalMucus, ...blue });
+  if (log?.bbt) body.push({ icon: '🌡', text: `${log.bbt}°${log.bbtUnit === 'F' ? 'F' : 'C'}${log.bbtTime ? ` · ${formatTimeFriendly(log.bbtTime)}` : ''}`, ...sand });
+  (log?.bbtFactors ?? []).forEach((f) => body.push({ icon: '⚠', text: f, ...sand }));
+
+  const health = readDayHealth(format(date, 'yyyy-MM-dd'));
+  const wellbeing: Tag[] = [];
+  if (health.water) wellbeing.push({ icon: '💧', text: `${health.water} glass${health.water === 1 ? '' : 'es'} of water`, ...blue });
+  if (health.caffeine) wellbeing.push({ icon: '☕', text: `${health.caffeine} caffeine drink${health.caffeine === 1 ? '' : 's'}`, ...sand });
+  if (health.sleep) wellbeing.push({ icon: '🌙', text: `${health.sleep.hours}h sleep${health.sleep.quality ? ` · ${health.sleep.quality.toLowerCase()}` : ''}`, ...lilac });
+  health.bp.forEach((r) => {
+    const c = bpCategory(r.sys, r.dia);
+    wellbeing.push({ icon: '❤', text: `BP ${r.sys}/${r.dia}${r.pulse ? ` · pulse ${r.pulse}` : ''} · ${c.label.toLowerCase()}`, ...(c.tone === 'high' ? pink : sage) });
+  });
+
+  const supplements: Tag[] = (log?.supplements ?? []).map((sup) => ({ icon: '💊', text: sup, ...sage }));
+
+  const intimacy: Tag[] = [];
+  if (log?.sexualActivity === 'Unprotected') intimacy.push({ icon: <MiniHeart size={12} />, text: 'Unprotected', ...pink });
+  if (log?.sexualActivity === 'Protected') intimacy.push({ icon: <MiniShield size={12} />, text: 'Protected', ...blue });
+
+  const groups = [
+    { label: 'How you felt', tags: feelings },
+    { label: 'Your body', tags: body },
+    { label: 'Water, sleep and blood pressure', tags: wellbeing },
+    { label: 'Supplements', tags: supplements },
+    { label: 'Sex', tags: intimacy },
+  ].filter((g) => g.tags.length);
+  const tags = groups.flatMap((g) => g.tags);
 
   const tests = [
     log?.ovulationTest || log?.ovulationTestPhoto
@@ -1107,22 +1133,28 @@ function DaySummary({
         </button>
       </div>
 
-      {tags.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {tags.map((t, i) => (
-            <span
-              key={i}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 999, background: t.bg, color: t.ink, fontSize: 12.5, fontWeight: 700 }}
-            >
-              <span aria-hidden="true" style={{ display: 'inline-flex', fontSize: 12 }}>{t.icon}</span>
-              {t.text}
-            </span>
-          ))}
+      {groups.map((g, gi) => (
+        <div key={g.label} style={{ marginTop: gi ? 12 : 0, paddingTop: gi ? 12 : 0, borderTop: gi ? '1px solid rgba(125,129,93,0.12)' : 'none' }}>
+          <p style={{ margin: '0 0 7px', fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#a08a6e' }}>{g.label}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {g.tags.map((t, i) => (
+              <span
+                key={i}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 999, background: t.bg, color: t.ink, fontSize: 12.5, fontWeight: 700 }}
+              >
+                <span aria-hidden="true" style={{ display: 'inline-flex', fontSize: 12 }}>{t.icon}</span>
+                {t.text}
+              </span>
+            ))}
+          </div>
         </div>
-      )}
+      ))}
 
+      {tests.length > 0 && (
+        <p style={{ margin: tags.length ? '12px 0 0' : 0, paddingTop: tags.length ? 12 : 0, borderTop: tags.length ? '1px solid rgba(125,129,93,0.12)' : 'none', fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#a08a6e' }}>Tests</p>
+      )}
       {tests.map((t) => (
-        <div key={t.label} style={{ marginTop: 12 }}>
+        <div key={t.label} style={{ marginTop: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
             <span style={{ fontSize: 13, fontWeight: 700, color: '#33291f' }}>{t.label}</span>
             {t.result && (
