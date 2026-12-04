@@ -11,6 +11,10 @@ export interface Recipe {
   why: string;
   ingredients: string[];
   method: string[];
+  /** The same recipe made in an air fryer. Times vary between models. */
+  airFryer?: string[];
+  /** The same recipe made in a soup maker. */
+  soupMaker?: string[];
   tip?: string;
   /** A relaxed, cosy favourite rather than a "super healthy" one. */
   comfort?: boolean;
@@ -193,6 +197,13 @@ export const recipes: Recipe[] = [
       "Mix the lentils with the remaining oil, the lemon juice and the herbs.",
       "Fold in the warm vegetables and serve over the leaves.",
     ],
+    airFryer: [
+      "Heat the air fryer to 200°C.",
+      "Toss the pepper, courgette and onion in 1 tbsp of oil and season. Air fry for 12 minutes, shaking halfway.",
+      "Add the tomatoes and cook for another 5 to 6 minutes, until everything is soft and a little charred.",
+      "Mix the lentils with the remaining oil, the lemon juice and the herbs.",
+      "Fold in the warm vegetables and serve over the leaves.",
+    ],
     tip: "Keeps well in the fridge for up to 3 days.",
   },
   {
@@ -216,6 +227,12 @@ export const recipes: Recipe[] = [
       "Prick the potato all over with a fork.",
       "Microwave for 8–10 minutes, turning halfway, until soft in the middle.",
       "For crispy skin, finish in a hot oven for 10 minutes (optional).",
+      "Warm the beans, split the potato, add the butter, then top with beans and cheese.",
+    ],
+    airFryer: [
+      "Prick the potato all over with a fork, rub with a little oil and sprinkle with salt.",
+      "Air fry at 200°C for 40 to 45 minutes, turning halfway, until the skin is crisp and a knife slides easily into the middle.",
+      "Quicker: microwave for 6 minutes first, then air fry at 200°C for 10 to 12 minutes to crisp the skin.",
       "Warm the beans, split the potato, add the butter, then top with beans and cheese.",
     ],
   },
@@ -293,6 +310,13 @@ export const recipes: Recipe[] = [
       "Stir half the lime juice into the yoghurt to make a quick dressing.",
       "Build your bowls with sweet potato, beans, avocado and tomatoes, then drizzle with the dressing and remaining lime.",
     ],
+    airFryer: [
+      "Toss the sweet potato with the oil and paprika.",
+      "Air fry at 200°C for 15 to 18 minutes, shaking halfway, until golden and soft inside.",
+      "Warm the black beans in a small pan with a pinch of salt.",
+      "Stir half the lime juice into the yoghurt to make a quick dressing.",
+      "Build your bowls with sweet potato, beans, avocado and tomatoes, then drizzle with the dressing and remaining lime.",
+    ],
   },
   {
     id: "chicken-bone-broth",
@@ -348,6 +372,13 @@ export const recipes: Recipe[] = [
       "Stir in the chicken, spinach or peas and spring onions, and heat until everything is piping hot.",
       "Season, then finish with parsley and a squeeze of lemon.",
     ],
+    soupMaker: [
+      "Put the stock, carrot and celery in the soup maker.",
+      "Choose the chunky setting (usually about 25 minutes).",
+      "Meanwhile, cook the noodles in a pan according to the packet, and drain.",
+      "When the soup maker has finished, stir in the noodles, chicken, spinach or peas and spring onions. Leave for 2 minutes so everything is piping hot.",
+      "Season, then finish with parsley and a squeeze of lemon.",
+    ],
   },
   {
     id: "butternut-ginger-soup",
@@ -372,6 +403,13 @@ export const recipes: Recipe[] = [
       "Add the squash and stock, bring to the boil and simmer for 20–25 minutes, until the squash is very soft.",
       "Blend until smooth and season to taste.",
       "Serve with a swirl of yoghurt and a scatter of pumpkin seeds.",
+    ],
+    soupMaker: [
+      "Cut the squash and onion into small cubes, about 2cm, so they cook through.",
+      "If your soup maker has a sauté setting, soften the onion in the oil for 5 minutes. If not, just add everything at once.",
+      "Add the squash, ginger, garlic and stock, keeping below the max line. You may need a little less stock.",
+      "Choose the smooth setting (usually about 25 minutes).",
+      "Season, then serve with a swirl of yoghurt and a scatter of pumpkin seeds.",
     ],
     tip: "Freezes really well, so it's perfect for batch cooking before a busy week.",
   },
@@ -401,6 +439,13 @@ export const recipes: Recipe[] = [
       "Simmer for 25 minutes, until the lentils have broken down.",
       "Stir in the greens until wilted, season, and serve with crusty bread.",
     ],
+    soupMaker: [
+      "Chop the onion, carrots and celery small.",
+      "If your soup maker has a sauté setting, soften them in the oil for 5 minutes.",
+      "Add the garlic, cumin, lentils, tomatoes and stock, keeping below the max line (most soup makers hold about 1.2 to 1.6 litres, so you may need to halve the recipe).",
+      "Choose the chunky setting for a rustic soup, or smooth if you prefer.",
+      "Stir in the greens straight after, so they wilt in the heat. Season and serve with crusty bread.",
+    ],
   },
   {
     id: "tomato-soup-toastie",
@@ -428,6 +473,20 @@ export const recipes: Recipe[] = [
       "Meanwhile, butter the outsides of the bread and fill with cheddar.",
       "Cook the toasties in a dry pan for 3 minutes each side, until golden and melted.",
       "Cut into triangles for dunking.",
+    ],
+    airFryer: [
+      "Air fry the tomatoes, onion and garlic with the oil at 200°C for 15 minutes.",
+      "Blend with the stock until smooth, then warm through in a pan and season.",
+      "Butter the outsides of the bread and fill with cheddar.",
+      "Air fry the toasties at 180°C for 8 to 10 minutes, turning halfway. Pin the top slice with a cocktail stick so it doesn't blow off.",
+      "Cut into triangles for dunking.",
+    ],
+    soupMaker: [
+      "Chop the tomatoes, onion and garlic into small chunks.",
+      "Put them in the soup maker with the oil and the stock. Keep below the max line.",
+      "Choose the smooth setting (usually about 20 to 25 minutes).",
+      "Meanwhile, butter the outsides of the bread, fill with cheddar and cook in a dry pan for 3 minutes each side.",
+      "Season the soup and serve with the toasties, cut into triangles for dunking.",
     ],
     tip: "A tin of chopped tomatoes works too if fresh ones aren't in season.",
   },
@@ -457,6 +516,12 @@ export const recipes: Recipe[] = [
       "Stir in the spinach and drained pasta, then tip into an ovenproof dish.",
       "Top with the mozzarella and cheddar and bake for 20 minutes, until bubbling and golden.",
     ],
+    airFryer: [
+      "Cook the pasta for 2 minutes less than the packet says, and drain.",
+      "Soften the courgette and pepper in the oil for 5 minutes, add the garlic, then the passata, and simmer for 5 minutes.",
+      "Stir in the spinach and pasta, then tip into a dish that fits in your air fryer basket (or make it in two batches).",
+      "Top with the mozzarella and cheddar and air fry at 180°C for 8 to 10 minutes, until bubbling and golden.",
+    ],
     tip: "Keeps in the fridge for 2 days, so make it once and enjoy it twice.",
   },
   {
@@ -484,6 +549,12 @@ export const recipes: Recipe[] = [
       "Add the peppers and onion and cook for another 5 minutes, until softened and a little charred.",
       "Warm the wraps, then fill with the chicken and veg and your favourite toppings.",
     ],
+    airFryer: [
+      "Toss the chicken, peppers and onion with the oil and seasoning.",
+      "Air fry at 200°C for 12 to 15 minutes, shaking a couple of times, until the chicken is cooked through with no pink inside.",
+      "Warm the wraps in the air fryer for 1 minute.",
+      "Fill with the chicken and veg and your favourite toppings.",
+    ],
   },
   {
     id: "flatbread-pizza",
@@ -507,6 +578,11 @@ export const recipes: Recipe[] = [
       "Heat the oven to 220°C (200°C fan).",
       "Spread the sauce over the flatbreads and top with spinach, tomatoes and mozzarella.",
       "Drizzle with oil, sprinkle with oregano and bake for 8–10 minutes, until the cheese is melted and bubbling.",
+    ],
+    airFryer: [
+      "Spread the sauce over the flatbreads and top with spinach, tomatoes and mozzarella.",
+      "Drizzle with oil and sprinkle with oregano.",
+      "Air fry one at a time at 180°C for 5 to 7 minutes, until the cheese is melted and bubbling.",
     ],
     tip: "Most supermarket mozzarella is pasteurised, which is fine. Just check the label.",
   },
@@ -535,6 +611,12 @@ export const recipes: Recipe[] = [
       "Bake for 12–15 minutes, until the salmon flakes easily and is cooked through.",
       "Stir the garlic and spinach through the hot quinoa so it wilts, then serve with the salmon and broccoli.",
     ],
+    airFryer: [
+      "Cook the quinoa in boiling water for about 15 minutes, then drain.",
+      "Toss the broccoli with half the oil and season. Put the salmon in the basket with the broccoli around it, drizzle with the rest of the oil and add lemon slices.",
+      "Air fry at 180°C for 10 to 12 minutes, until the salmon flakes easily and is cooked through.",
+      "Stir the garlic and spinach through the hot quinoa so it wilts, then serve with the salmon and broccoli.",
+    ],
     tip: "NHS guidance suggests no more than two portions of oily fish a week while trying to get pregnant and during pregnancy.",
   },
   {
@@ -561,6 +643,12 @@ export const recipes: Recipe[] = [
       "Toss the potatoes, peppers and onion with the oil, oregano and seasoning in a large tin.",
       "Nestle in the chicken, squeeze over half the lemon and roast for 25 minutes.",
       "Add the tomatoes and roast for another 10–15 minutes, until the chicken is cooked through with no pink inside.",
+    ],
+    airFryer: [
+      "Toss the potatoes, peppers and onion with the oil, oregano and seasoning.",
+      "Air fry at 200°C for 10 minutes.",
+      "Add the chicken on top, squeeze over half the lemon and cook for 12 minutes.",
+      "Add the tomatoes and cook for another 6 to 8 minutes, until the chicken is cooked through with no pink inside. You may need to do this in two batches.",
     ],
   },
   {
@@ -722,6 +810,12 @@ export const recipes: Recipe[] = [
       "Whisk the banana, eggs, milk, oil and honey together.",
       "Stir in the flour, oats and cinnamon until just combined, then fold in the chocolate chips.",
       "Divide between the cases and bake for 18–20 minutes, until risen and golden.",
+    ],
+    airFryer: [
+      "Whisk the banana, eggs, milk, oil and honey together.",
+      "Stir in the flour, oats and cinnamon until just combined, then fold in the chocolate chips.",
+      "Spoon into silicone muffin cases (paper cases can blow about), filling them two-thirds full.",
+      "Air fry at 160°C for 12 to 15 minutes, in batches, until risen and a skewer comes out clean.",
     ],
     tip: "They freeze well. Pop one in your bag for clinic days.",
   },
@@ -921,6 +1015,12 @@ export const recipes: Recipe[] = [
       "Warm the pittas in the toaster, then cut open.",
       "Fill with salad leaves, roasted veg and halloumi, then spoon in the lemony yoghurt.",
     ],
+    airFryer: [
+      "Toss the peppers and courgette with the oil and air fry at 200°C for 12 minutes, shaking halfway.",
+      "Add the halloumi slices on top and cook for another 5 to 6 minutes, until golden.",
+      "Warm the pittas in the toaster, then cut open.",
+      "Fill with salad leaves, roasted veg and halloumi, then spoon in the lemony yoghurt.",
+    ],
   },
   {
     id: "chicken-sweetcorn-soup",
@@ -945,6 +1045,13 @@ export const recipes: Recipe[] = [
       "Bring the stock and sweetcorn to the boil, then simmer for 5 minutes.",
       "Add the chicken and soy sauce and heat until piping hot.",
       "Stir in the cornflour mix and simmer for a minute until slightly thickened.",
+      "Slowly drizzle in the beaten egg while stirring, so it cooks into ribbons. Let it simmer for a minute more.",
+      "Serve topped with spring onions.",
+    ],
+    soupMaker: [
+      "Put the stock, sweetcorn, chicken and soy sauce in the soup maker.",
+      "Choose the smooth setting for a creamy soup, or chunky if you like the sweetcorn whole.",
+      "Pour into a pan, stir in the cornflour mix and simmer for a minute until slightly thickened.",
       "Slowly drizzle in the beaten egg while stirring, so it cooks into ribbons. Let it simmer for a minute more.",
       "Serve topped with spring onions.",
     ],
@@ -976,6 +1083,13 @@ export const recipes: Recipe[] = [
       "Add the beans and pasta and simmer for 10 minutes, until the pasta is soft.",
       "Stir in the greens to wilt, season, and serve with a little grated cheese.",
     ],
+    soupMaker: [
+      "Chop the onion, carrots and celery small.",
+      "If your soup maker has a sauté setting, soften them in the oil for 5 minutes.",
+      "Add the garlic, tomatoes, stock, beans and pasta, keeping below the max line. You may need to use a little less stock.",
+      "Choose the chunky setting (usually about 25 to 30 minutes).",
+      "Stir in the greens straight after to wilt, season, and serve with a little grated cheese.",
+    ],
     tip: "Freeze in portions without the pasta (it goes soggy), then add fresh pasta when you reheat.",
   },
   {
@@ -1003,6 +1117,12 @@ export const recipes: Recipe[] = [
       "Mix the mince, egg, breadcrumbs, garlic and oregano with a little salt and pepper. Roll into about 20 balls.",
       "Heat the oil in a large pan and brown the meatballs all over for 5–6 minutes.",
       "Pour in the tomatoes, bring to the boil, then cover and simmer for 20 minutes until the meatballs are cooked through.",
+      "Tear over the basil and mozzarella, cover for 2 minutes to melt, and serve.",
+    ],
+    airFryer: [
+      "Mix the mince, egg, breadcrumbs, garlic and oregano with a little salt and pepper. Roll into about 20 balls.",
+      "Brush with the oil and air fry at 200°C for 10 to 12 minutes, shaking halfway, until browned and cooked through.",
+      "Meanwhile, warm the tomatoes in a pan for 10 minutes, then add the meatballs.",
       "Tear over the basil and mozzarella, cover for 2 minutes to melt, and serve.",
     ],
     tip: "Cook a double batch and freeze half in the sauce for an easy night.",
@@ -1086,6 +1206,12 @@ export const recipes: Recipe[] = [
       "Toss with the oil, spices and salt, then spread out on a baking tray.",
       "Roast for 25–30 minutes, shaking halfway, until golden and crisp. Leave to cool.",
     ],
+    airFryer: [
+      "Pat the chickpeas very dry with a clean tea towel. This makes them crunchy.",
+      "Air fry them plain at 200°C for 10 minutes.",
+      "Toss with the oil, spices and salt, then air fry for another 5 to 8 minutes, shaking a couple of times, until crisp.",
+      "Leave to cool. They get crunchier as they cool.",
+    ],
     tip: "Keep them in a jar for 2–3 days. If they go soft, crisp them up in the oven for 5 minutes.",
   },
   {
@@ -1113,6 +1239,12 @@ export const recipes: Recipe[] = [
       "Mix the oats, raisins, butter, honey and cinnamon, then press into the apples.",
       "Put in a small dish with a splash of water and bake for 25–30 minutes until soft.",
       "Serve warm with yoghurt.",
+    ],
+    airFryer: [
+      "Scoop out the apple cores with a teaspoon or small knife, leaving the bottoms intact.",
+      "Mix the oats, raisins, butter, honey and cinnamon, then press into the apples.",
+      "Sit the apples on a small piece of foil or in a small dish in the basket.",
+      "Air fry at 180°C for 15 to 18 minutes until soft. Serve warm with yoghurt.",
     ],
   },
   {
@@ -1379,6 +1511,13 @@ export const recipes: Recipe[] = [
       "Press into the tin and bake for 20 to 25 minutes, until golden at the edges.",
       "Leave to cool in the tin, then cut into 12 squares.",
     ],
+    airFryer: [
+      "Line a small tin that fits your air fryer basket with baking paper.",
+      "Melt the butter, sugar and golden syrup in a pan over a low heat.",
+      "Take off the heat and stir in the oats, apricots and seeds.",
+      "Press into the tin and air fry at 160°C for 12 to 15 minutes, until golden at the edges. Do it in two batches if needed.",
+      "Leave to cool in the tin, then cut into squares.",
+    ],
     tip: "They keep for up to a week in a tin, and freeze well too.",
   },
   {
@@ -1403,6 +1542,12 @@ export const recipes: Recipe[] = [
     method: [
       "Heat the oven to 200°C (180°C fan). Cut the pittas into triangles and toss with the olive oil.",
       "Bake for 8 to 10 minutes, until crisp.",
+      "Meanwhile, mash the avocado with a fork and stir in the tomatoes, onion, lime juice, salt and coriander.",
+      "Serve the warm chips with the guacamole for dipping.",
+    ],
+    airFryer: [
+      "Cut the pittas into triangles and toss with the olive oil.",
+      "Air fry at 180°C for 4 to 6 minutes, shaking halfway, until crisp.",
       "Meanwhile, mash the avocado with a fork and stir in the tomatoes, onion, lime juice, salt and coriander.",
       "Serve the warm chips with the guacamole for dipping.",
     ],
@@ -1518,6 +1663,11 @@ export const recipes: Recipe[] = [
       "Meanwhile, boil the potatoes and sweet potato for 15 minutes until soft, then mash with butter and milk.",
       "Heat the oven to 200°C (180°C fan). Spoon the filling into a dish, top with the mash and sprinkle with cheese.",
       "Bake for 25 minutes, until golden and bubbling.",
+    ],
+    airFryer: [
+      "Make the filling and mash on the hob, as in the usual method.",
+      "Spoon into a dish that fits your air fryer basket (or two smaller dishes), top with the mash and sprinkle with cheese.",
+      "Air fry at 180°C for 12 to 15 minutes, until golden and piping hot all the way through.",
     ],
     tip: "Make it in foil trays and freeze, ready for after egg collection.",
   },

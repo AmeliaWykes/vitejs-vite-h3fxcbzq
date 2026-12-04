@@ -142,6 +142,27 @@ function writeSaved(ids: string[]) {
   }
 }
 
+type CookWay = "usual" | "airFryer" | "soupMaker";
+const WAY_KEY = "ui-recipe-cook-way";
+
+function readWay(): CookWay {
+  try {
+    const v = localStorage.getItem(WAY_KEY);
+    return v === "airFryer" || v === "soupMaker" ? v : "usual";
+  } catch {
+    return "usual";
+  }
+}
+
+function cookingWays(recipe: Recipe): { id: CookWay; label: string; icon: string }[] {
+  const out: { id: CookWay; label: string; icon: string }[] = [
+    { id: "usual", label: /oven/i.test(recipe.method.join(" ")) ? "Oven & hob" : "On the hob", icon: "🍳" },
+  ];
+  if (recipe.airFryer?.length) out.push({ id: "airFryer", label: "Air fryer", icon: "💨" });
+  if (recipe.soupMaker?.length) out.push({ id: "soupMaker", label: "Soup maker", icon: "🥣" });
+  return out;
+}
+
 function isEatingHash(): boolean {
   return window.location.hash.replace(/^#\/?/, "") === "recipes/eating-well";
 }
@@ -328,7 +349,19 @@ function RecipeDetail({
   const [cooking, setCooking] = useState(false);
   const [shopping, saveShopping] = useShoppingList();
   const onList = shopping.some((i) => i.recipeId === recipe.id);
-  const words = getCookingWords(recipe.method.join(" "));
+  const ways = cookingWays(recipe);
+  const [wayPref, setWayPref] = useState<CookWay>(readWay);
+  const way = ways.some((w) => w.id === wayPref) ? wayPref : "usual";
+  const steps = way === "airFryer" ? recipe.airFryer! : way === "soupMaker" ? recipe.soupMaker! : recipe.method;
+  const pickWay = (w: CookWay) => {
+    setWayPref(w);
+    try {
+      localStorage.setItem(WAY_KEY, w);
+    } catch {
+      /* fine: it just won't be remembered */
+    }
+  };
+  const words = getCookingWords(steps.join(" "));
 
   const toggle = (i: number) =>
     setTicked((prev) => {
@@ -442,7 +475,7 @@ function RecipeDetail({
       >
         <span aria-hidden="true">👩‍🍳</span> Start cooking, step by step
       </button>
-      {cooking && <CookMode recipe={recipe} accent={style.ink} soft={style.soft} onClose={() => setCooking(false)} />}
+      {cooking && <CookMode recipe={{ ...recipe, method: steps }} accent={style.ink} soft={style.soft} onClose={() => setCooking(false)} />}
 
       <section style={card}>
         <h2 style={label}>{recipe.comfort ? "Why we love it" : "Why it's nourishing"}</h2>
@@ -555,8 +588,44 @@ function RecipeDetail({
 
       <section style={card}>
         <h2 style={label}>Method</h2>
+        {ways.length > 1 && (
+          <div role="group" aria-label="How are you cooking it?" style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "0 0 10px" }}>
+            {ways.map((w) => (
+              <button
+                key={w.id}
+                type="button"
+                onClick={() => pickWay(w.id)}
+                aria-pressed={way === w.id}
+                style={{
+                  padding: "8px 14px",
+                  minHeight: 40,
+                  borderRadius: 999,
+                  border: `1px solid ${way === w.id ? style.ink : C.border}`,
+                  background: way === w.id ? style.soft : "rgba(255,255,255,0.7)",
+                  color: way === w.id ? style.ink : C.body,
+                  fontFamily: SANS,
+                  fontSize: "0.85rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                <span aria-hidden="true">{w.icon}</span> {w.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {way === "airFryer" && (
+          <p style={{ margin: "0 0 4px", fontSize: "0.86rem", lineHeight: 1.5, color: C.muted }}>
+            Air fryers vary, so check things are cooked through and piping hot. Don't overfill the basket; cook in batches if you need to.
+          </p>
+        )}
+        {way === "soupMaker" && (
+          <p style={{ margin: "0 0 4px", fontSize: "0.86rem", lineHeight: 1.5, color: C.muted }}>
+            Soup makers vary, so check your manual for the max line and settings. Cut veg small so it cooks through.
+          </p>
+        )}
         <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {recipe.method.map((step, i) => (
+          {steps.map((step, i) => (
             <li key={i} style={{ display: "flex", gap: 14, padding: "10px 0", alignItems: "flex-start" }}>
               <span
                 aria-hidden="true"
@@ -663,6 +732,10 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
           ? recipes.filter((r) => r.comfort)
           : filter === "Quick & easy"
             ? recipes.filter(isQuickAndEasy)
+            : filter === "Air fryer"
+              ? recipes.filter((r) => r.airFryer?.length)
+              : filter === "Soup maker"
+                ? recipes.filter((r) => r.soupMaker?.length)
             : recipes.filter((r) => r.category === (filter as RecipeCategory));
 
   const pickMoment = (id: string) => {
@@ -854,7 +927,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
               aria-label="Filter recipes"
               style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 -20px 18px", padding: "2px 20px 6px", scrollbarWidth: "none" }}
             >
-              {(["All", "Quick & easy", "Comfort food", ...RECIPE_CATEGORIES, "Saved"] as const).map((f) => (
+              {(["All", "Quick & easy", "Comfort food", ...RECIPE_CATEGORIES, "Air fryer", "Soup maker", "Saved"] as const).map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f} style={pill(filter === f)}>
                   {f === "Saved" ? `♡ Saved${saved.length ? ` (${saved.length})` : ""}` : f}
                 </button>
