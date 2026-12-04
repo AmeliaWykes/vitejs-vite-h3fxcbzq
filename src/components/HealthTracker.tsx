@@ -25,9 +25,11 @@ interface Health {
   weights: WeightEntry[];
   steps: StepsEntry[];
   stepGoal: number;
+  /** Some people would rather not see the numbers every time they open the page. */
+  hideNumbers: boolean;
 }
 
-const EMPTY: Health = { heightCm: null, units: "metric", weights: [], steps: [], stepGoal: 7000 };
+const EMPTY: Health = { heightCm: null, units: "metric", weights: [], steps: [], stepGoal: 7000, hideNumbers: false };
 
 function readHealth(): Health {
   try {
@@ -39,6 +41,7 @@ function readHealth(): Health {
       weights: Array.isArray(v.weights) ? v.weights.filter((w: WeightEntry) => w && typeof w.kg === "number" && typeof w.date === "string") : [],
       steps: Array.isArray(v.steps) ? v.steps.filter((s: StepsEntry) => s && typeof s.steps === "number" && typeof s.date === "string") : [],
       stepGoal: typeof v.stepGoal === "number" && v.stepGoal > 0 ? v.stepGoal : 7000,
+      hideNumbers: v.hideNumbers === true,
     };
   } catch {
     return EMPTY;
@@ -122,32 +125,68 @@ function UnitSwitch({ units, onChange }: { units: Health["units"]; onChange: (u:
 }
 
 function WeightChart({ entries, units }: { entries: WeightEntry[]; units: Health["units"] }) {
-  const pts = entries.slice(-10);
+  const pts = entries.slice(-12);
   if (pts.length < 2) return null;
-  const W = 320;
-  const H = 120;
-  const pad = { l: 8, r: 8, t: 14, b: 22 };
+  const W = 340;
+  const H = 170;
+  const pad = { l: 46, r: 14, t: 26, b: 26 };
   const vals = pts.map((p) => p.kg);
   let lo = Math.min(...vals);
   let hi = Math.max(...vals);
-  if (hi - lo < 2) {
-    lo -= 1;
-    hi += 1;
-  }
+  const span = Math.max(hi - lo, 2);
+  const mid = (hi + lo) / 2;
+  lo = mid - span * 0.65;
+  hi = mid + span * 0.65;
   const x = (i: number) => pad.l + (i * (W - pad.l - pad.r)) / (pts.length - 1);
   const y = (kg: number) => pad.t + ((hi - kg) * (H - pad.t - pad.b)) / (hi - lo);
-  const d = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.kg).toFixed(1)}`).join(" ");
+  const P = pts.map((p, i) => [x(i), y(p.kg)] as const);
+  // Gentle curve through the points (Catmull-Rom turned into Bézier segments).
+  let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] ?? P[i];
+    const p1 = P[i];
+    const p2 = P[i + 1];
+    const p3 = P[i + 2] ?? p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  const area = `${d} L${P[P.length - 1][0].toFixed(1)} ${H - pad.b} L${P[0][0].toFixed(1)} ${H - pad.b} Z`;
+  const ticks = [hi - (hi - lo) * 0.15, (hi + lo) / 2, lo + (hi - lo) * 0.15];
+  const tickLabel = (kg: number) => (units === "metric" ? `${Math.round(kg)} kg` : `${kgToStLb(kg).st}st ${Math.round(kgToStLb(kg).lb)}`);
+  const last = P[P.length - 1];
+  const lastLabel = fmtWeight(pts[pts.length - 1].kg, units);
+  const labelX = Math.min(Math.max(last[0], pad.l + 40), W - pad.r - 40);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Weight over your last ${pts.length} readings`} style={{ display: "block", marginTop: 12 }}>
-      <path d={d} fill="none" stroke="#8f9b5d" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      {pts.map((p, i) => (
-        <circle key={p.date} cx={x(i)} cy={y(p.kg)} r={i === pts.length - 1 ? 5 : 3.5} fill={i === pts.length - 1 ? "#6c7150" : "#fffdf9"} stroke="#6c7150" strokeWidth="2">
-          <title>{`${niceDate(p.date, false)}: ${fmtWeight(p.kg, units)}`}</title>
-        </circle>
-      ))}
-      <text x={pad.l} y={H - 4} fontSize="11" fill="#776a5a">{niceDate(pts[0].date, false)}</text>
-      <text x={W - pad.r} y={H - 4} fontSize="11" fill="#776a5a" textAnchor="end">{niceDate(pts[pts.length - 1].date, false)}</text>
-    </svg>
+    <div style={{ marginTop: 14, padding: "10px 6px 4px", borderRadius: 18, background: "#faf7f1" }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Weight over your last ${pts.length} readings, most recently ${lastLabel}`} style={{ display: "block" }}>
+        <defs>
+          <linearGradient id="weight-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#a9b47a" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#a9b47a" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#e4dccd" strokeWidth="1" strokeDasharray="3 4" />
+            <text x={pad.l - 8} y={y(t) + 4} fontSize="11" fill="#8a7d6c" textAnchor="end">{tickLabel(t)}</text>
+          </g>
+        ))}
+        <path d={area} fill="url(#weight-fill)" />
+        <path d={d} fill="none" stroke="#7d8a4f" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {pts.map((p, i) => (
+          <circle key={p.date} cx={P[i][0]} cy={P[i][1]} r={i === pts.length - 1 ? 5.5 : 3.5} fill={i === pts.length - 1 ? "#5f6a3a" : "#fffdf9"} stroke="#5f6a3a" strokeWidth="2">
+            <title>{`${niceDate(p.date, false)}: ${fmtWeight(p.kg, units)}`}</title>
+          </circle>
+        ))}
+        <g>
+          <rect x={labelX - 38} y={last[1] - 27} width="76" height="19" rx="9.5" fill="#33291f" />
+          <text x={labelX} y={last[1] - 13.5} fontSize="11.5" fontWeight="700" fill="#fbf8f2" textAnchor="middle">{lastLabel}</text>
+        </g>
+        <text x={pad.l} y={H - 6} fontSize="11" fill="#776a5a">{niceDate(pts[0].date, false)}</text>
+        <text x={W - pad.r} y={H - 6} fontSize="11" fill="#776a5a" textAnchor="end">{niceDate(pts[pts.length - 1].date, false)}</text>
+      </svg>
+    </div>
   );
 }
 
@@ -257,36 +296,78 @@ export default function HealthTracker() {
           <UnitSwitch units={h.units} onChange={(units) => update({ ...h, units })} />
         </div>
 
-        {(bmi !== null || latest) && (
-          <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
-            {latest && (
-              <div style={S.stat}>
-                <span style={S.statNum}>{fmtWeight(latest.kg, h.units)}</span>
-                <span style={S.statLabel}>Latest, {niceDate(latest.date, false)}</span>
-              </div>
-            )}
-            {bmi !== null && (
-              <div style={S.stat}>
-                <span style={S.statNum}>{bmi.toFixed(1)}</span>
-                <span style={S.statLabel}>BMI</span>
-              </div>
-            )}
-          </div>
-        )}
+        <p style={S.small}>
+          BMI is here because NHS funding rules use it. It's one number, worked out from height and weight. It doesn't measure how healthy you are or how hard you're trying.
+        </p>
 
-        {bmi !== null && (
-          <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 16, background: inRange ? "#eef0e3" : "#fbf3ea" }}>
-            <p style={{ ...S.p, margin: 0 }}>
-              {inRange
-                ? "Your BMI is in the 19 to 30 range that most NHS areas ask for."
-                : bmi > 30
-                  ? `Most NHS areas ask for a BMI of 30 or under. At your height, that's ${kg30 ? fmtWeight(kg30, h.units) : ""} or less.`
-                  : `Most NHS areas ask for a BMI of at least 19. At your height, that's ${kg19 ? fmtWeight(kg19, h.units) : ""} or more.`}
-            </p>
+        {h.hideNumbers && (latest || bmi !== null) ? (
+          <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 16, background: "#f6f2ea" }}>
+            <p style={{ ...S.p, margin: 0 }}>Your numbers are hidden. You can still add weights below.</p>
+            <button type="button" style={S.link} onClick={() => update({ ...h, hideNumbers: false })}>
+              Show my numbers
+            </button>
           </div>
+        ) : (
+          <>
+            {(bmi !== null || latest) && (
+              <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+                {latest && (
+                  <div style={S.stat}>
+                    <span style={S.statNum}>{fmtWeight(latest.kg, h.units)}</span>
+                    <span style={S.statLabel}>Latest, {niceDate(latest.date, false)}</span>
+                  </div>
+                )}
+                {bmi !== null && (
+                  <div style={S.stat}>
+                    <span style={S.statNum}>{bmi.toFixed(1)}</span>
+                    <span style={S.statLabel}>BMI</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {bmi !== null && (
+              <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 16, background: inRange ? "#eef0e3" : "#f6f2ea" }}>
+                {inRange ? (
+                  <p style={{ ...S.p, margin: 0 }}>Your BMI is within the 19 to 30 range that most NHS areas look for when funding treatment.</p>
+                ) : (
+                  <>
+                    <p style={{ ...S.p, margin: 0 }}>
+                      {bmi > 30
+                        ? "Most NHS areas look for a BMI of 30 or under before funding treatment."
+                        : "Most NHS areas look for a BMI of at least 19 before funding treatment."}{" "}
+                      This is really common, and you're far from alone in working towards it.
+                    </p>
+                    <p style={{ ...S.p, fontSize: 14 }}>
+                      Your GP can help, and NHS support is often free. Your clinic can tell you your area's rules, as some will start tests while you work on it.
+                    </p>
+                    <details style={{ marginTop: 6 }}>
+                      <summary style={{ cursor: "pointer", padding: "6px 0", fontSize: 14, fontWeight: 700, color: "#6c7150" }}>
+                        What this means at my height
+                      </summary>
+                      <p style={{ ...S.p, fontSize: 14, marginTop: 2 }}>
+                        {bmi > 30
+                          ? `A BMI of 30 at your height is about ${kg30 ? fmtWeight(kg30, h.units) : ""}.`
+                          : `A BMI of 19 at your height is about ${kg19 ? fmtWeight(kg19, h.units) : ""}.`}{" "}
+                        Small, steady changes count, and it's best to make a plan with your GP rather than on your own.
+                      </p>
+                    </details>
+                  </>
+                )}
+              </div>
+            )}
+
+            <WeightChart entries={h.weights} units={h.units} />
+
+            {(latest || bmi !== null) && (
+              <button type="button" style={{ ...S.link, marginTop: 6 }} onClick={() => update({ ...h, hideNumbers: true })}>
+                Hide my numbers
+              </button>
+            )}
+          </>
         )}
         <p style={S.small}>
-          NHS funding rules for IVF and IUI vary by area, and some also look at your partner's BMI. Your GP or clinic can tell you your local criteria. BMI is only a rough guide to health.
+          Funding rules for IVF and IUI vary by area, and some also look at your partner's BMI. Your GP or clinic can tell you your local criteria.
         </p>
 
         {/* height */}
@@ -367,7 +448,6 @@ export default function HealthTracker() {
             <summary style={{ cursor: "pointer", padding: "12px 0 4px", fontSize: 15, fontWeight: 700, color: "#33291f" }}>
               Your weights ({h.weights.length})
             </summary>
-            <WeightChart entries={h.weights} units={h.units} />
             <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0 }}>
               {[...h.weights].reverse().map((w) => (
                 <li key={w.date} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0", borderTop: "1px solid rgba(125,129,93,0.1)" }}>
