@@ -85,7 +85,8 @@ const S = {
   label: { display: "block", margin: "12px 0 6px", fontSize: 14, fontWeight: 700, color: "#33291f" } as CSSProperties,
 };
 
-export default function MedPhotos() {
+export default function MedPhotos({ bare = false }: { bare?: boolean }) {
+  const [open, setOpen] = useState(!bare);
   const [photos, setPhotos] = useState<MedPhoto[]>(readPhotos);
   const [pending, setPending] = useState<string | null>(null);
   const [medicine, setMedicine] = useState("");
@@ -141,11 +142,25 @@ export default function MedPhotos() {
   const full = photos.length >= MAX_PHOTOS;
 
   return (
-    <section style={S.card} aria-labelledby="med-photos-title">
+    <section style={bare ? { padding: "14px 0" } : S.card} aria-labelledby="med-photos-title">
+      {bare ? (
+        <h2 id="med-photos-title" style={{ margin: 0, fontSize: "inherit", fontWeight: "inherit" }}>
+          <button type="button" className="med-more__row" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <span className="med-more__icon" aria-hidden="true">📷</span>
+            <span className="med-more__text">
+              <strong>Photos of my medication</strong>
+              <span>{photos.length ? `${photos.length} photo${photos.length === 1 ? "" : "s"}` : "Boxes, pens and labels"}</span>
+            </span>
+            <span className="med-more__go" aria-hidden="true" style={{ transform: open ? "rotate(90deg)" : "none" }}>›</span>
+          </button>
+        </h2>
+      ) : (
       <h2 id="med-photos-title" style={{ margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.35rem", color: "#33291f" }}>
         Photos of my medication
       </h2>
-      <p style={{ margin: "4px 0 14px", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
+      )}
+      {open && <>
+      <p style={{ margin: bare ? "12px 0 14px" : "4px 0 14px", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
         Snap the box, pen or label. Handy for reordering, checking a batch number or expiry date, or showing your clinic.
       </p>
 
@@ -206,6 +221,7 @@ export default function MedPhotos() {
         </ul>
       )}
       <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "#6f6457" }}>🔒 Only you can see these. They aren't shared with your partner.</p>
+      </>}
 
       {viewing && (
         <div role="dialog" aria-modal="true" aria-label={viewing.medicine || "Medication photo"} onClick={() => setViewing(null)}

@@ -2,7 +2,7 @@ import type React from 'react';
 import { Fragment } from 'react';
 import { DateField, TimeField } from './Pickers';
 import MedPhotos from './MedPhotos';
-import { InjectionSitePicker, lastAndNext, quickName } from './InjectionMap';
+import { InjectionSitePicker, quickName } from './InjectionMap';
 import { SITES_EVENT, describeDay, loadSiteLog, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
@@ -771,11 +771,15 @@ stockUsedPerDose: '',
 // ---------- Component ----------
 
 function MedicationTracker({
-  reminderSlot,
+  triggerSlot,
+  remindersSlot,
+  extrasSlot,
   onLogSideEffects,
   onOpenInjectionTips,
 }: {
-  reminderSlot?: React.ReactNode;
+  triggerSlot?: React.ReactNode;
+  remindersSlot?: React.ReactNode;
+  extrasSlot?: React.ReactNode;
   /** Opens today's daily log at the side effects. */
   onLogSideEffects?: () => void;
   onOpenInjectionTips?: () => void;
@@ -1331,15 +1335,18 @@ stockUsedPerDose:
               })}
             </ol>
           )}
-          {onLogSideEffects && todayDoses.length > 0 && (
-            <button type="button" className="med-today__se" onClick={onLogSideEffects}>
-              + Log side effects
-            </button>
-          )}
+          <div className="med-today__foot">
+            {onLogSideEffects && todayDoses.length > 0 && (
+              <button type="button" className="med-today__se" onClick={onLogSideEffects}>
+                + Log side effects
+              </button>
+            )}
+            {remindersSlot}
+          </div>
         </section>
       ) : null}
 
-      {reminderSlot}
+      {triggerSlot && <div className="med-trigger-slot">{triggerSlot}</div>}
 
       <div ref={formRef}>
         <form
@@ -1788,21 +1795,10 @@ stockUsedPerDose:
         </section>
       )}
 
-      {(siteLog.length > 0 || entries.some((e) => medicationForm(e) === 'injection')) && (() => {
-        const { last, next } = lastAndNext(siteLog);
-        return (
-          <section className="med-sites-line" aria-label="Injection sites">
-            <span aria-hidden="true" className="med-sites-line__icon">💉</span>
-            <p>
-              {last ? <>Last injection: <strong>{last}</strong><br /></> : null}
-              Next, try <strong>{next.toLowerCase()}</strong>
-            </p>
-            {onOpenInjectionTips && <button type="button" onClick={onOpenInjectionTips}>Tips ›</button>}
-          </section>
-        );
-      })()}
-
-      <MedPhotos />
+      <section className="med-more" aria-label="More">
+        {extrasSlot}
+        <MedPhotos bare />
+      </section>
 
       <style>{`
   .tracker {
@@ -2217,6 +2213,23 @@ stockUsedPerDose:
   .med-tl__check.is-on { border-color: #6c7150; background: #6c7150; color: #fffdf9; }
   .med-tl__site { padding: 4px 0 12px; }
   /* ---------- clean and light ---------- */
+  .med-today__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; padding: 4px 4px 6px; border-top: 1px solid rgba(125,129,93,0.12); }
+  .med-today__foot .med-today__se { margin: 0; padding: 0; }
+  .med-remind { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-left: auto; padding: 0; border: none; background: none; font: inherit; font-size: 0.86rem; color: #6f6457; cursor: pointer; }
+  .med-remind__dot { width: 8px; height: 8px; border-radius: 999px; background: #c9b9a4; }
+  .med-remind.is-on .med-remind__dot { background: #7d9a5a; }
+  .med-remind__link { font-weight: 700; color: #6c7150; }
+  .med-trigger-slot:not(:empty) { margin-bottom: 18px; }
+  .med-more { margin: 18px 0; padding: 0 16px; border-radius: 24px; background: #fffdf9; border: 1px solid rgba(125,129,93,0.14); }
+  .med-more > * + * { border-top: 1px solid rgba(125,129,93,0.12); }
+  .med-more__row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 0; border: none; background: none; font: inherit; font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; text-align: left; color: #33291f; cursor: pointer; }
+  .med-more__row:disabled { cursor: default; }
+  .med-more__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #f3f0e4; font-size: 18px; flex: none; }
+  .med-more__text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  .med-more__text strong { font-size: 0.98rem; font-weight: 700; color: #33291f; }
+  .med-more__text > span { font-size: 0.84rem; color: #6f6457; }
+  .med-more__go { color: #776a5a; font-size: 20px; transition: transform 0.2s ease; }
+  .med-more__link { font-size: 0.88rem; font-weight: 700; color: #6c7150; white-space: nowrap; }
   .med-today { background: #fffdf9; color: #33291f; border: 1px solid rgba(125, 129, 93, 0.14); box-shadow: 0 18px 36px -30px rgba(51, 41, 31, 0.45); padding: 22px 14px 8px; }
   .med-hero { padding: 0 6px 14px; }
   .med-hero__eyebrow { color: #a08a6e; }

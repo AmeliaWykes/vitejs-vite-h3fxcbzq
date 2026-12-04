@@ -125,7 +125,7 @@ const S = {
  * set) until the day after collection. Without it (Medication page), shown whenever egg
  * collection is coming up or a time is set.
  */
-export default function TriggerCountdown({ soon = false, partnerView = false }: { soon?: boolean; partnerView?: boolean }) {
+export default function TriggerCountdown({ soon = false, partnerView = false, hideable = soon }: { soon?: boolean; partnerView?: boolean; hideable?: boolean }) {
   const trigger = useTrigger();
   const now = useNow();
   const [editing, setEditing] = useState(false);
@@ -155,7 +155,7 @@ export default function TriggerCountdown({ soon = false, partnerView = false }: 
       : now < triggerAt + 3 * 86400000);
   const collectionSoon = Boolean(collection && daysBetween(today, collection.date) <= (soon ? 5 : 21) && collection.date >= today);
   const signature = triggerRelevant && trigger ? `t:${trigger.date}T${trigger.time}:${trigger.takenAt ? "done" : ""}` : collection ? `c:${collection.date}` : "";
-  if (soon && hiddenSig !== null && hiddenSig === signature && !editing) return null;
+  if (hideable && hiddenSig !== null && hiddenSig === signature && !editing) return null;
   if (!triggerRelevant && !collectionSoon && !editing) return null;
   if (partnerView && !triggerRelevant) return null;
 
@@ -167,7 +167,7 @@ export default function TriggerCountdown({ soon = false, partnerView = false }: 
     }
     setHiddenSig(signature);
   };
-  const hideButton = soon ? (
+  const hideButton = hideable ? (
     <button
       type="button"
       onClick={hideFromHome}

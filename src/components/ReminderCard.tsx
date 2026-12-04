@@ -294,9 +294,17 @@ const LINE_STYLES = `
 `;
 
 /** One line for the Medication and Appointments pages, linking to the Notifications page. */
-export function ReminderStatusLine({ onOpen }: { onOpen: () => void }) {
+export function ReminderStatusLine({ onOpen, bare = false }: { onOpen: () => void; bare?: boolean }) {
   const on = usePushOn();
   if (on === null) return null;
+  if (bare)
+    return (
+      <button type="button" className={`med-remind${on ? " is-on" : ""}`} onClick={onOpen}>
+        <span className="med-remind__dot" aria-hidden="true" />
+        <span className="med-remind__text">{on ? "Reminders on" : "Reminders off"}</span>
+        <span className="med-remind__link">{on ? "Settings ›" : "Turn on ›"}</span>
+      </button>
+    );
   return (
     <button type="button" className={`remind-line${on ? "" : " remind-line--off"}`} onClick={onOpen}>
       <style>{LINE_STYLES}</style>

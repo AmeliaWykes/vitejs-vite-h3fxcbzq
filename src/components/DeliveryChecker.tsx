@@ -96,7 +96,7 @@ function Tick({ on }: { on: boolean }) {
   );
 }
 
-export default function DeliveryChecker() {
+export default function DeliveryChecker({ bare = false }: { bare?: boolean }) {
   const [d, setD] = useState<Delivery>(readDelivery);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -155,18 +155,20 @@ export default function DeliveryChecker() {
   const expired = d.items.filter((i) => i.expiry && i.expiry < today);
 
   return (
-    <section style={S.card} aria-labelledby="delivery-title">
+    <section style={bare ? { padding: "14px 0" } : S.card} aria-labelledby="delivery-title">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => (started ? setOpen((v) => !v) : start())}
-        style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: 0, border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
+        className={bare ? "med-more__row" : undefined}
+        style={bare ? undefined : { display: "flex", alignItems: "center", gap: 10, width: "100%", padding: 0, border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
       >
-        <span style={{ flex: 1 }}>
-          <h2 id="delivery-title" style={S.title}>Check your delivery</h2>
-          <span style={{ ...S.sub, display: "block" }}>
+        {bare && <span className="med-more__icon" aria-hidden="true">📦</span>}
+        <span style={{ flex: 1, minWidth: 0 }} className={bare ? "med-more__text" : undefined}>
+          {bare ? <strong id="delivery-title">Check your delivery</strong> : <h2 id="delivery-title" style={S.title}>Check your delivery</h2>}
+          <span style={bare ? undefined : { ...S.sub, display: "block" }}>
             {!started
-              ? "When your medication arrives, tick it off against your prescription."
+              ? bare ? "Tick it off when it arrives" : "When your medication arrives, tick it off against your prescription."
               : d.items.length
                 ? `${got} of ${d.items.length} items ticked off${d.arrivedOn ? ` · arrived ${niceDate(d.arrivedOn)}` : ""}`
                 : "Add the items from your prescription"}

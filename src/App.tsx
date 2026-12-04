@@ -2798,17 +2798,9 @@ export default function App() {
           <section className="medication-page" aria-label="Medication">
             {show("medication") ? (
               <MedicationTracker
-                reminderSlot={
-                  <>
-                    <div style={{ marginBottom: 14 }}>
-                      <TriggerCountdown partnerView={partnerView} />
-                    </div>
-                    <div style={{ marginBottom: 14 }}>
-                      <DeliveryChecker />
-                    </div>
-                    <ReminderStatusLine onOpen={() => navigate("notifications")} />
-                  </>
-                }
+                triggerSlot={<TriggerCountdown soon hideable={false} partnerView={partnerView} />}
+                remindersSlot={<ReminderStatusLine bare onOpen={() => navigate("notifications")} />}
+                extrasSlot={<DeliveryChecker bare />}
                 onOpenInjectionTips={() => navigate("injection-tips")}
                 onLogSideEffects={() => {
                   setCalendarSelectedDateKey(localDateKey());
