@@ -1,7 +1,7 @@
 import { addDays, format, startOfWeek } from 'date-fns';
 import { getDosesForDate } from './HomeMedicationSummary';
 import { readAppointments } from './HomeAppointmentSummary';
-import { MiniCalendar, MiniPeriodDay, PeriodDropBehind, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniOvulation, MiniRise, MiniTest, readBbtRiseDates, readOvulationDates, readSymptomDates } from './LogIcons';
+import { MiniCalendar, MiniPeriodDay, PeriodDropBehind, OvulationCircleBehind, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniOvulation, MiniRise, MiniTest, readBbtRiseDates, readOvulationDates, readSymptomDates } from './LogIcons';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
@@ -249,14 +249,13 @@ export default function HomeWeekCalendar({
                   margin: '0 auto 2px',
                   borderRadius: '50%',
                   position: 'relative',
-                  background: !hasPeriod && weekExtras[dayIndex].ovulation ? '#d6e3f0' : 'transparent',
-                  boxShadow: !hasPeriod && weekExtras[dayIndex].ovulation ? 'inset 0 0 0 1.5px #8fa9c4' : undefined,
                   fontSize: 15,
                   fontWeight: isToday ? 700 : 600,
                 }}
               >
-                {hasPeriod && <PeriodDropBehind width={26} />}
-                <span style={{ position: 'relative', zIndex: 1, paddingTop: hasPeriod ? 3 : 0 }}>{format(date, 'd')}</span>
+                {hasPeriod && <PeriodDropBehind width={21} />}
+                {!hasPeriod && weekExtras[dayIndex].ovulation && <OvulationCircleBehind size={21} />}
+                <span style={{ position: 'relative', zIndex: 1, paddingTop: hasPeriod ? 5 : 0 }}>{format(date, 'd')}</span>
               </span>
 
               <span

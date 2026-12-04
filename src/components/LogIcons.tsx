@@ -136,6 +136,28 @@ export function PeriodDropBehind({ today = false, width = 30 }: { today?: boolea
   );
 }
 
+/** The soft blue circle drawn behind the likely ovulation date. Place inside a position: relative box. */
+export function OvulationCircleBehind({ size = 24 }: { size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        left: "50%",
+        top: "50%",
+        width: size,
+        height: size,
+        transform: "translate(-50%, -50%)",
+        borderRadius: "50%",
+        background: "#d6e3f0",
+        boxShadow: "inset 0 0 0 1.5px #8fa9c4",
+        zIndex: 0,
+        pointerEvents: "none",
+      }}
+    />
+  );
+}
+
 /** A soft blue circle, matching the highlight behind the likely ovulation date. */
 export function MiniOvulation({ size = 12 }: { size?: number }) {
   return (
