@@ -497,11 +497,14 @@ const MINUTES = Array.from({ length: 12 }, (_, i) => pad(i * 5));
 const PERIODS = ["am", "pm"];
 
 /** A time field with scroll wheels: hour, minutes in 5-minute steps, am/pm. */
-export function TimeField({ value, onChange, label = "Time", placeholder = "Choose a time" }: TimeFieldProps) {
+export function TimeField({ value, onChange, label = "Time", placeholder = "Choose a time", compact = false }: TimeFieldProps & { compact?: boolean }) {
   const [open, setOpen] = useState(false);
+  const style: CSSProperties = compact
+    ? { ...fieldBox, width: "auto", minHeight: 42, gap: 6, padding: "0 12px", borderRadius: 12, fontSize: 15 }
+    : fieldBox;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} style={fieldBox} aria-label={`${label}: ${value ? formatTimeFriendly(value) : "not set"}`}>
+      <button type="button" onClick={() => setOpen(true)} style={style} aria-label={`${label}: ${value ? formatTimeFriendly(value) : "not set"}`}>
         <Glyph kind="time" />
         <span style={{ flex: 1, color: value ? "#33291f" : "#776a5a", fontWeight: value ? 700 : 600 }}>
           {value ? formatTimeFriendly(value) : placeholder}

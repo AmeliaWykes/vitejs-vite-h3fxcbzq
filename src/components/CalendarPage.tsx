@@ -3108,7 +3108,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
   <label style={{ display: 'block', color: '#766858', fontSize: 14, fontWeight: 800, marginBottom: 6 }}>
     BBT
   </label>
-  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
     <input
       value={bbt}
       onChange={(e) => setBbt(e.target.value)}
@@ -3116,7 +3116,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       inputMode="decimal"
       aria-label="Temperature"
       style={{
-        width: 96,
+        width: 78,
         height: 42,
         border: '1px solid #d8cebf',
         borderRadius: 12,
@@ -3132,7 +3132,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       type="button"
       onClick={() => setBbtUnit('C')}
       style={{
-        height: 32,
+        height: 42,
         padding: '0 10px',
         border: bbtUnit === 'C' ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
         borderRadius: 12,
@@ -3149,7 +3149,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       type="button"
       onClick={() => setBbtUnit('F')}
       style={{
-        height: 32,
+        height: 42,
         padding: '0 10px',
         border: bbtUnit === 'F' ? '1.5px solid #7d815d' : '1px solid rgba(125,129,93,0.25)',
         borderRadius: 12,
@@ -3162,12 +3162,11 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
     >
       °F
     </button>
+    <TimeField compact value={bbtTime} onChange={setBbtTime} label="Time taken" placeholder="Time" />
   </div>
 
   {/* When it was taken, and anything that might have affected it */}
-  <div style={{ marginTop: 12 }}>
-    <span style={{ display: 'block', color: '#766858', fontSize: 13, fontWeight: 800, marginBottom: 6 }}>Time taken</span>
-    <TimeField value={bbtTime} onChange={setBbtTime} label="Time taken" placeholder="Add the time" />
+  <div>
     {(() => {
       const usual = usualBbtTime(dailyLogs, getDateKey(selectedDate));
       if (!usual) return (
