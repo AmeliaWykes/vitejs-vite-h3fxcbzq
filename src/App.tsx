@@ -2279,6 +2279,21 @@ export default function App() {
       </MinimiseSection>
       )}
 
+      {show("expenses") && (
+      <HomePaymentsDue
+        onOpenExpenses={() => {
+          setAboutTab("expenses");
+          navigate("about");
+          window.setTimeout(() => {
+            document.getElementById("expenses")?.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }, 0);
+        }}
+      />
+      )}
+
       {show("cycle") && (
       <MinimiseSection id="week" title="This week">
       <HomeWeekCalendar
@@ -2300,21 +2315,6 @@ export default function App() {
           }}
         />
       </MinimiseSection>
-      )}
-
-      {show("expenses") && (
-      <HomePaymentsDue
-        onOpenExpenses={() => {
-          setAboutTab("expenses");
-          navigate("about");
-          window.setTimeout(() => {
-            document.getElementById("expenses")?.scrollIntoView({
-              behavior: "smooth",
-              block: "start",
-            });
-          }, 0);
-        }}
-      />
       )}
 
       <section className="home-support-section">

@@ -35,11 +35,12 @@ export function MiniTest({ result, color, size = 9 }: { result: 'Positive' | 'Ne
   );
 }
 
-/** A small sparkle: symptoms were logged. */
+/** A simple lilac dot: symptoms were logged. */
 export function MiniSymptom({ size = 12 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 2.5l2.3 6.4 6.7.3-5.3 4.1 1.9 6.5L12 16l-5.6 3.8 1.9-6.5L3 9.2l6.7-.3z" fill="#d6a15f" />
+      <circle cx="12" cy="12" r="11" fill="#b99ad0" />
+      <circle cx="12" cy="12" r="4" fill="#fffdf9" />
     </svg>
   );
 }
@@ -56,12 +57,12 @@ export function MiniSupplement({ size = 12 }: { size?: number }) {
   );
 }
 
-/** A small soft wave: cervical mucus was logged. */
+/** Two small blue drops: cervical mucus was logged. */
 export function MiniMucus({ size = 12 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="10.5" fill="#dfe8f3" />
-      <path d="M5.5 12.5c1.6-2.4 3.2-2.4 4.4 0s2.8 2.4 4.2 0 3-2.4 4.4 0" fill="none" stroke="#6f8fb4" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M8 3.5c2.2 2.8 4 5.2 4 7.4a4 4 0 0 1-8 0c0-2.2 1.8-4.6 4-7.4z" fill="#7fb3c9" />
+      <path d="M16.5 9c2 2.5 3.5 4.6 3.5 6.5a3.5 3.5 0 0 1-7 0c0-1.9 1.5-4 3.5-6.5z" fill="#a9cfdd" />
     </svg>
   );
 }
