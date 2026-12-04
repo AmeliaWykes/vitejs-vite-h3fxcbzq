@@ -1066,7 +1066,7 @@ function DaySummary({
 
   const tests = [
     log?.ovulationTest || log?.ovulationTestPhoto
-      ? { label: 'Ovulation test', result: log?.ovulationTest, photo: log?.ovulationTestPhoto, color: '#4f6f8f', soft: '#eef3f8' }
+      ? { label: 'Ovulation (LH test)', result: log?.ovulationTest, photo: log?.ovulationTestPhoto, color: '#4f6f8f', soft: '#eef3f8' }
       : null,
     log?.pregnancyTest || log?.pregnancyTestPhoto
       ? { label: 'Pregnancy test', result: log?.pregnancyTest, photo: log?.pregnancyTestPhoto, color: '#9a5560', soft: '#fbeff0' }
@@ -2048,7 +2048,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                     {sex === 'Unprotected' && <span title="Unprotected sex" style={{ display: "flex" }}><MiniHeart size={12} /></span>}
                     {sex === 'Protected' && <span title="Protected sex" style={{ display: "flex" }}><MiniShield size={12} /></span>}
                     {(ovu === 'Positive' || ovu === 'Negative') && (
-                      <span title={`${ovu} ovulation test`}><MiniTest result={ovu} color="#8fa9c4" size={11} /></span>
+                      <span title={`${ovu} ovulation (LH) test`}><MiniTest result={ovu} color="#8fa9c4" size={11} /></span>
                     )}
                     {(preg === 'Positive' || preg === 'Negative') && (
                       <span title={`${preg} pregnancy test`}><MiniTest result={preg} color="#e58aa3" size={11} /></span>
@@ -2110,7 +2110,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniCalendar size={12} /> Appointment</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniHeart size={11} /> Unprotected</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniShield size={11} /> Protected</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#8fa9c4" size={11} /> Ovulation test</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#8fa9c4" size={11} /> Ovulation (LH) test</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#e58aa3" size={11} /> Pregnancy test</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
               <MiniDrop size={12} /> Period
@@ -2716,7 +2716,23 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                   </div>
                 )}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <style>{`
+                .daily-log-sections > div {
+                  margin: 0 !important;
+                  padding: 14px 14px 16px !important;
+                  border: 1px solid rgba(125,129,93,0.18) !important;
+                  border-radius: 20px;
+                  background: #fffdf9;
+                  box-shadow: 0 6px 18px -16px rgba(51,41,31,0.45);
+                }
+                .daily-log-sections > div > label:first-child,
+                .daily-log-sections > div > div:first-child > label:first-child {
+                  color: #33291f !important;
+                  font-size: 15px !important;
+                  font-weight: 800 !important;
+                }
+              `}</style>
+              <div className="daily-log-sections" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
                 
   <label
@@ -3500,7 +3516,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
   </label>
   <div style={{ display: 'grid', gap: 12 }}>
     <TestCard
-      title="Ovulation test"
+      title="Ovulation (LH)"
       accent="#8fa9c4"
       soft="#eef3f8"
       ink="#4f6f8f"
@@ -4125,7 +4141,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       {cropRequest && (
         <TestPhotoCropper
           src={cropRequest.src}
-          title={cropRequest.kind === 'ovulation' ? 'Ovulation test' : 'Pregnancy test'}
+          title={cropRequest.kind === 'ovulation' ? 'Ovulation (LH) test' : 'Pregnancy test'}
           accent={cropRequest.kind === 'ovulation' ? '#5f7f9f' : '#9a5560'}
           onCancel={() => setCropRequest(null)}
           onDone={(strip) => {
@@ -4137,7 +4153,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       )}
       {progressionKind && (
         <TestLineProgression
-          title={progressionKind === 'ovulation' ? 'Ovulation tests' : 'Pregnancy tests'}
+          title={progressionKind === 'ovulation' ? 'Ovulation (LH) tests' : 'Pregnancy tests'}
           accent={progressionKind === 'ovulation' ? '#5f7f9f' : '#9a5560'}
           soft={progressionKind === 'ovulation' ? '#eef3f8' : '#fbeff0'}
           entries={(() => {

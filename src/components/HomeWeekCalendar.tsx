@@ -283,7 +283,7 @@ export default function HomeWeekCalendar({
                   </span>
                 )}
                 {(dailyLog?.ovulationTest === 'Positive' || dailyLog?.ovulationTest === 'Negative') && (
-                  <span title={`${dailyLog.ovulationTest} ovulation test`} style={{ display: 'flex' }}>
+                  <span title={`${dailyLog.ovulationTest} ovulation (LH) test`} style={{ display: 'flex' }}>
                     <MiniTest result={dailyLog.ovulationTest} color="#8fa9c4" size={11} />
                   </span>
                 )}
