@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     db
       .from("user_data")
       .select("owner_id,key,data")
-      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments", "ivf-trigger"]),
+      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments", "ivf-trigger", "ivf-partner-note-date"]),
     db.from("partner_links").select("owner_id,partner_id").eq("status", "accepted"),
     db.from("share_settings").select("owner_id,sections"),
     db.from("profiles").select("id,display_name"),
@@ -345,6 +345,27 @@ Deno.serve(async (req) => {
         }
       }
     }
+  }
+
+  // ----- A note left for the other person: tell whoever didn't write it -----
+  for (const [ownerId, data] of owners) {
+    const raw = typeof data["ivf-partner-note-date"] === "string" ? (data["ivf-partner-note-date"] as string) : "";
+    const [iso = "", writerId = "", ...rest] = raw.split("|");
+    const at = new Date(iso).getTime();
+    if (!writerId || !Number.isFinite(at) || !inWindow(at)) continue;
+    const everyone = [ownerId, ...(links ?? []).filter((l) => l.owner_id === ownerId).map((l) => l.partner_id)];
+    const recipients = everyone.filter((id) => id !== writerId);
+    if (!recipients.length) continue;
+    const writer = rest.join("|").trim() || names.get(writerId) || "Your partner";
+    outgoing.push({
+      id: `${ownerId}|note|${iso}`,
+      ownerId,
+      recipients,
+      url: "#/home",
+      tag: "partner-note",
+      at,
+      build: () => ({ title: `${writer} left you a note 💌`, body: "Open the app to read it." }),
+    });
   }
 
   const report: unknown[] = [];

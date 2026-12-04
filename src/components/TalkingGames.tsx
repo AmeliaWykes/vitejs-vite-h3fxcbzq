@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 /**
  * Conversation cards and short exercises for the "Talking to Each Other" guide.
@@ -107,6 +107,25 @@ const EX_PATHS = [
   // would you rather: a path that splits
   <><path d="M12 21v-6" /><path d="M12 15 6.5 8.5" /><path d="M12 15l5.5-6.5" /><path d="M5 11V7.5h3.5" /><path d="M19 11V7.5h-3.5" /></>,
 ];
+/** Drawn icons for the conversation decks, matching the exercise icons. */
+const DECK_PATHS: Record<string, ReactNode> = {
+  // light and fun: a small sun
+  light: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>,
+  // getting closer: two linked rings
+  closer: <><circle cx="9" cy="12" r="5" /><circle cx="15" cy="12" r="5" /></>,
+  // treatment talk: a speech bubble with a leaf
+  treatment: <><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h0a2 2 0 0 1-2-2Z" /><path d="M9 12.5c0-2.5 2-4 6-4 0 3-2 4.5-6 4Z" /></>,
+  // dreams and plans: a crescent moon and star
+  future: <><path d="M15 4.5A7.5 7.5 0 1 0 19.5 16 6 6 0 0 1 15 4.5Z" /><path d="M18 3.5v3M16.5 5h3" /></>,
+};
+function DeckIcon({ id, colour }: { id: string; colour?: string }) {
+  return (
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none", color: colour }}>
+      {DECK_PATHS[id]}
+    </svg>
+  );
+}
+
 function ExerciseIcon({ index }: { index: number }) {
   const t = EX_TINTS[index % EX_TINTS.length];
   return (
@@ -206,7 +225,7 @@ export default function TalkingGames() {
             onClick={() => pick(d.id)}
             style={{ ...S.chip, ...(d.id === deckId ? { background: "#33291f", color: "#fbf8f2", borderColor: "#33291f" } : {}) }}
           >
-            <span aria-hidden="true">{d.icon}</span>
+            <DeckIcon id={d.id} colour={d.id === deckId ? undefined : d.ink} />
             {d.label}
           </button>
         ))}

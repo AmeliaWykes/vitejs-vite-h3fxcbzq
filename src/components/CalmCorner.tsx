@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { niceDate, todayKey } from "../lib/treatmentDates";
+import { CollapsibleCard } from "./CollapsibleCard";
 
 /**
  * A quiet corner for hard moments: a two-minute breathing exercise, a gentle writing
@@ -258,19 +259,11 @@ const TABS = [
   { id: "helped", label: "What helps" },
 ] as const;
 
-export default function CalmCorner() {
+export default function CalmCorner({ collapsible = false }: { collapsible?: boolean }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("breathe");
-  return (
-    <section
-      id="calm-corner"
-      aria-labelledby="calm-title"
-      style={{ padding: 18, borderRadius: 26, background: "linear-gradient(160deg, #fffdf9 0%, #f3f0e4 100%)", border: "1px solid rgba(125,129,93,0.16)", boxShadow: "0 10px 26px -22px rgba(51,41,31,0.5)", fontFamily: '"DM Sans", ui-sans-serif, system-ui, sans-serif' }}
-    >
-      <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#7d815d" }}>For hard moments</p>
-      <h2 id="calm-title" style={{ margin: "4px 0 12px", fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.4rem", color: "#33291f" }}>
-        Calm corner
-      </h2>
-      <div role="tablist" aria-label="Calm corner" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, padding: 4, borderRadius: 999, background: "rgba(125,129,93,0.1)", marginBottom: 14 }}>
+  const tabs = (
+    <>
+      <div role="tablist" aria-label="Calm corner" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, padding: 4, borderRadius: 999, background: "rgba(125,129,93,0.1)", margin: collapsible ? "12px 0 14px" : "0 0 14px" }}>
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -289,6 +282,26 @@ export default function CalmCorner() {
         {tab === "write" && <Write />}
         {tab === "helped" && <Helped />}
       </div>
+    </>
+  );
+  if (collapsible) {
+    return (
+      <CollapsibleCard id="calm-home-title" title="Calm corner" icon="🌿" storageKey="ui-home-calm-open" summary="Breathe, write, or remember what helps">
+        {tabs}
+      </CollapsibleCard>
+    );
+  }
+  return (
+    <section
+      id="calm-corner"
+      aria-labelledby="calm-title"
+      style={{ padding: 18, borderRadius: 26, background: "linear-gradient(160deg, #fffdf9 0%, #f3f0e4 100%)", border: "1px solid rgba(125,129,93,0.16)", boxShadow: "0 10px 26px -22px rgba(51,41,31,0.5)", fontFamily: '"DM Sans", ui-sans-serif, system-ui, sans-serif' }}
+    >
+      <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: "#7d815d" }}>For hard moments</p>
+      <h2 id="calm-title" style={{ margin: "4px 0 12px", fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.4rem", color: "#33291f" }}>
+        Calm corner
+      </h2>
+      {tabs}
     </section>
   );
 }

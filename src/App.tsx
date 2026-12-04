@@ -9,6 +9,7 @@ import HomePaymentsDue from "./components/HomePaymentDue";
 import HomeStageTracker from './components/HomeStageTracker';
 import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
+import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap, { stageLabel, stagesFor } from './components/JourneyMap';
@@ -2150,6 +2151,8 @@ export default function App() {
         </button>
       )}
 
+      <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
+
       {show("countdown") && <TestDayResult partnerView={partnerView} />}
 
       {show("medication") && <TriggerCountdown soon partnerView={partnerView} />}
@@ -2330,9 +2333,13 @@ export default function App() {
 
       <section className="home-support-section">
         <MinimiseSection id="support" title={partnerView ? `A little love for ${sharerName}` : "A little space for you"}>
+        {!partnerView && (
         <div className="home-support-grid">
-          {!partnerView && <HomeMoodCheckin showWeek={false} />}
-          <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
+          <HomeMoodCheckin showWeek={false} />
+        </div>
+        )}
+        <div style={{ marginTop: partnerView ? 0 : 14 }}>
+          <CalmCorner collapsible />
         </div>
         <PartnerPrompts partnerView={partnerView} partnerName={sync.partners.find((l) => l.status === "accepted")?.name || undefined} />
         <div style={{ marginTop: 14 }}>

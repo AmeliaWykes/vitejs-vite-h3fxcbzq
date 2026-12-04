@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { getSyncState } from '../lib/sync';
 
 const PARTNER_NOTE_KEY = 'ivf-partner-note';
 const PARTNER_NOTE_DATE_KEY = 'ivf-partner-note-date';
@@ -11,8 +12,14 @@ function loadNoteDate(): string {
   }
 }
 
-function describeWhen(iso: string): string {
-  const date = new Date(iso);
+/** The saved date can carry who wrote it: "iso|userId|name". */
+function parseStamp(raw: string): { iso: string; by: string; name: string } {
+  const [iso = '', by = '', ...rest] = raw.split('|');
+  return { iso, by, name: rest.join('|') };
+}
+
+function describeWhen(raw: string): string {
+  const date = new Date(parseStamp(raw).iso);
   if (Number.isNaN(date.getTime())) return '';
   const today = new Date();
   const yesterday = new Date();
@@ -36,12 +43,27 @@ const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [savedAt, setSavedAt] = useState<string>(loadNoteDate);
 
+  useEffect(() => {
+    const refresh = () => {
+      setNote(loadNote());
+      setSavedAt(loadNoteDate());
+    };
+    window.addEventListener('ivf-sync-changed', refresh);
+    return () => window.removeEventListener('ivf-sync-changed', refresh);
+  }, []);
+
+  const me = getSyncState();
+  const stamp = parseStamp(savedAt);
+  const fromName = stamp.by ? (stamp.by === me.session?.user.id ? 'you' : stamp.name || '') : '';
+
   const handleSave = () => {
     const trimmed = draft.trim();
     const changed = trimmed !== note;
     setNote(trimmed);
     setIsEditing(false);
-    const when = changed ? new Date().toISOString() : savedAt;
+    const sync = getSyncState();
+    const by = sync.session ? `|${sync.session.user.id}|${(sync.myName || '').replace(/\|/g, ' ')}` : '';
+    const when = changed ? `${new Date().toISOString()}${by}` : savedAt;
     if (changed) setSavedAt(when);
     try {
       localStorage.setItem(PARTNER_NOTE_KEY, trimmed);
@@ -95,7 +117,7 @@ const HomePartnerNote: React.FC<{ title?: string }> = ({ title }) => {
       ) : note ? (
         <>
           <p className="partner-note-text">{note}</p>
-          {savedAt && <p className="partner-note-when">{describeWhen(savedAt)}</p>}
+          {savedAt && <p className="partner-note-when">{fromName ? `From ${fromName} · ` : ''}{describeWhen(savedAt)}</p>}
         </>
       ) : null}
       <style>{`
