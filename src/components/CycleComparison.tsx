@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { readEggCollectionAppointments } from "../utils/treatmentRounds";
+import { COLLECTION_MATCH, todayKey } from "../lib/treatmentDates";
 
 /**
  * Rounds side by side: follicles at the last scan, the medication taken, eggs at each stage,
@@ -52,20 +52,44 @@ function countBig(sizes: string): number {
 }
 
 export function buildRounds(): Round[] {
-  const collections = readEggCollectionAppointments()
-    .filter((a) => a.date)
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const today = todayKey();
   const results = readArray("ivf-results");
   const meds = readArray("ivf-medications");
   const embryos = readArray("ivf-embryo-bank");
 
-  return collections.map((c, i) => {
-    const number = c.roundNumber ?? i + 1;
-    const from = shift(c.date, -21);
+  // Any egg collection that has happened, or that already has egg numbers saved.
+  const found = readArray("ivf-appointments")
+    .filter((a) => COLLECTION_MATCH.test(str(a.type)) && /^\d{4}-\d{2}-\d{2}$/.test(str(a.date)))
+    .filter((a) => str(a.date) <= today || num(a.eggsCollected) !== null)
+    .sort((a, b) => str(a.date).localeCompare(str(b.date)))
+    .map((a, i) => ({
+      date: str(a.date),
+      roundNumber: Number(a.roundNumber) > 0 ? Number(a.roundNumber) : i + 1,
+      eggsCollected: a.eggsCollected,
+      eggsMature: a.eggsMature,
+      eggsFertilised: a.eggsFertilised,
+      blastocysts: a.blastocysts,
+    }));
+
+  // Rounds that only exist in the embryo bank (e.g. from before you used the app).
+  const known = new Set(found.map((c) => c.roundNumber));
+  embryos.forEach((e) => {
+    const n = Number(e.roundNumber);
+    if (n > 0 && !known.has(n)) {
+      known.add(n);
+      found.push({ date: str(e.dateCollected), roundNumber: n, eggsCollected: "", eggsMature: "", eggsFertilised: "", blastocysts: "" });
+    }
+  });
+  const collections = found.sort((a, b) => a.roundNumber - b.roundNumber);
+
+  return collections.map((c) => {
+    const number = c.roundNumber;
+    const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(c.date);
+    const from = hasDate ? shift(c.date, -21) : "";
 
     // The last follicle scan in the three weeks before collection.
     const scan = results
-      .filter((r) => str(r.resultFor) === "Follicle monitoring scan" && str(r.date) >= from && str(r.date) <= c.date && r.follicleMonitoring)
+      .filter((r) => hasDate && str(r.resultFor) === "Follicle monitoring scan" && str(r.date) >= from && str(r.date) <= c.date && r.follicleMonitoring)
       .sort((a, b) => str(b.date).localeCompare(str(a.date)))[0];
     const fm = (scan?.follicleMonitoring ?? {}) as Rec;
     const left = num(fm.leftCount);
@@ -76,7 +100,7 @@ export function buildRounds(): Round[] {
       .filter((m) => {
         const s = str(m.startDate);
         const e = str(m.endDate) || "9999-12-31";
-        return s && s <= c.date && e >= from;
+        return hasDate && s && s <= c.date && e >= from;
       })
       .map((m) => [str(m.name), str(m.dose)].filter(Boolean).join(" "))
       .filter(Boolean);
@@ -122,7 +146,21 @@ function Bar({ value, max }: { value: number | null; max: number }) {
 
 export default function CycleComparison() {
   const [rounds] = useState(buildRounds);
-  if (rounds.length === 0) return null;
+  if (rounds.length === 0) {
+    return (
+      <section style={S.card} aria-labelledby="compare-title">
+        <h2 id="compare-title" style={{ margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.35rem", color: "#33291f" }}>
+          Compare your rounds
+        </h2>
+        <p style={{ margin: "6px 0 0", fontSize: 14.5, lineHeight: 1.6, color: "#6f6457" }}>
+          Once you've had an egg collection, your rounds will show here side by side: follicles, eggs, embryos and medication.
+        </p>
+        <p style={{ margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.6, color: "#6f6457" }}>
+          To fill it in, add the egg numbers to your egg collection appointment (on the Appointments page), or add embryos below with their round number.
+        </p>
+      </section>
+    );
+  }
 
   const maxOf = (pick: (r: Round) => number | null) => Math.max(0, ...rounds.map((r) => pick(r) ?? 0));
   const rows: { label: string; hint?: string; cell: (r: Round) => ReactNode; pick?: (r: Round) => number | null }[] = [
