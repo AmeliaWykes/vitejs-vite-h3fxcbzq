@@ -45,6 +45,7 @@ const LISTS: Record<Kind, { you: string[]; partner: string[] }> = {
   },
   collection: {
     you: [
+      "Your RI Witness ID card (the white card from your clinic), if you've been given one",
       "Loose, comfy clothes and warm socks",
       "Dressing gown and slippers, if your clinic asks",
       "Sanitary pads (not tampons)",
@@ -57,18 +58,19 @@ const LISTS: Record<Kind, { you: string[]; partner: string[] }> = {
       "Your photo ID",
       "Sample pot and instructions, if bringing it from home",
       "Snacks and a charger for the wait",
-      "The car, to drive you both home",
+      "Arrange transport home (you can't drive after sedation)",
     ],
   },
   transfer: {
     you: [
+      "Your RI Witness ID card (the white card from your clinic)",
       "Comfy clothes and warm socks",
       "A water bottle, for a comfortably full bladder if asked",
       "Your progesterone and other medication",
       "Sanitary pads (not tampons)",
       "Music and headphones to help you relax",
     ],
-    partner: ["Your photo ID", "The car, so you can head straight home to rest"],
+    partner: ["Your photo ID", "Arrange transport, so you can head straight home to rest"],
   },
   iui: {
     you: ["Comfy clothes and warm socks", "A panty liner for afterwards", "Your medication"],

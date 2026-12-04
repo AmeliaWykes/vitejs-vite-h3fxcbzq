@@ -198,7 +198,7 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
       </div>
       {jobs.length === 0 && !adding && (
         <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
-          {forPartner ? "Little ways you can help." : "Little jobs to share the load, on both your phones."}
+          Little jobs to share the load. Either of you can add things and tick them off.
         </p>
       )}
 

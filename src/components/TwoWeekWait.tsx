@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { DateField } from "./Pickers";
 import TestDayResult from "./TestDayResult";
+import TestDayPlan, { TestDayPlanToday } from "./TestDayPlan";
 import { addDays, currentWait, daysBetween, niceDate, parseKey, todayKey } from "../lib/treatmentDates";
 
 /** What may be happening, day by day after a day-5 (blastocyst) transfer. */
@@ -52,6 +53,34 @@ const KINDNESS = [
   "Tomorrow or soon, you'll know. Whatever happens, you've been so brave.",
 ];
 
+/** One gentle affirmation for each day of the wait. */
+const AFFIRMATIONS = [
+  "I have done everything I can. Now I can rest.",
+  "I don't need to read anything into how I feel today.",
+  "My body is doing its quiet work. I can let it.",
+  "It's okay to hope, and it's okay to feel scared.",
+  "I'm allowed to fill today with small, nice things.",
+  "One day at a time is all I need to manage.",
+  "Whatever I'm feeling right now is allowed.",
+  "I am more than this wait.",
+  "I can be patient with myself, even when I'm not patient with the wait.",
+  "I've already been so brave to get here.",
+  "I'm not alone in this. I can lean on the people who love me.",
+  "Not knowing is hard. I can still be kind to myself.",
+  "I can put my worries down for a little while today.",
+  "Whatever happens next, I will be looked after.",
+  "Today I'll take one deep breath at a time.",
+];
+
+const AFFIRM_HIDDEN = "ui-tww-affirmation-hidden";
+const readHidden = () => {
+  try {
+    return localStorage.getItem(AFFIRM_HIDDEN) === "1";
+  } catch {
+    return false;
+  }
+};
+
 const PARTNER_TIPS = [
   "Ask how they're feeling, rather than about symptoms.",
   "Take one job off their list today without being asked.",
@@ -88,6 +117,15 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
   const today = todayKey();
   const [, refresh] = useState(0);
   const [pickDate, setPickDate] = useState("");
+  const [hideAffirm, setHideAffirm] = useState(readHidden);
+  const setAffirmHidden = (v: boolean) => {
+    setHideAffirm(v);
+    try {
+      localStorage.setItem(AFFIRM_HIDDEN, v ? "1" : "0");
+    } catch {
+      /* storage blocked */
+    }
+  };
   const wait = currentWait(today);
   if (!wait) return null;
 
@@ -98,6 +136,19 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
   const isIui = wait.kind === "iui";
   const notes = isIui ? IUI_DAYS : EMBRYO_DAYS;
   const embryoNote = notes[Math.min(day, notes.length - 1)];
+  const affirmation = AFFIRMATIONS[Math.min(Math.max(day, 0), AFFIRMATIONS.length - 1)];
+  const shareAffirmation = async () => {
+    const text = `${affirmation} 🤍`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+    } catch {
+      /* cancelled */
+    }
+  };
   const tip = partnerView ? PARTNER_TIPS[day % PARTNER_TIPS.length] : KINDNESS[day % KINDNESS.length];
 
   const saveTestDate = (v: string) => {
@@ -141,12 +192,34 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
         </div>
       )}
 
+      {!hideAffirm && !isTestDay && (
+        <figure style={{ margin: "16px 0 0", padding: "14px 16px", borderRadius: 18, background: "#f6ede3", border: "1px solid rgba(201,154,116,0.25)" }}>
+          <p style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9f6d47" }}>
+            {partnerView ? "Today's affirmation, to send" : "Today's affirmation"}
+          </p>
+          <blockquote style={{ margin: "6px 0 0", fontFamily: '"DM Serif Text", Georgia, serif', fontStyle: "italic", fontSize: "1.12rem", lineHeight: 1.45, color: "#4a3f33" }}>
+            {affirmation}
+          </blockquote>
+          <div style={{ display: "flex", gap: 16, marginTop: 6 }}>
+            {partnerView && (
+              <button type="button" onClick={() => void shareAffirmation()} style={{ border: "none", background: "none", padding: "6px 0", font: "inherit", fontSize: 13.5, fontWeight: 700, color: "#9f6d47", cursor: "pointer" }}>
+                Send it with love →
+              </button>
+            )}
+            <button type="button" onClick={() => setAffirmHidden(true)} style={{ border: "none", background: "none", padding: "6px 0", font: "inherit", fontSize: 13, fontWeight: 600, color: "#8a7a68", cursor: "pointer" }}>
+              Hide affirmations
+            </button>
+          </div>
+        </figure>
+      )}
+
       {isTestDay ? (
         <>
           <p style={{ ...p, marginTop: 14 }}>
             Whatever today brings, you've done something incredibly brave to get here. Follow your clinic's instructions for testing, and be gentle with
             {partnerView ? " each other" : " yourself"}. 🤍
           </p>
+          <TestDayPlanToday />
           <TestDayResult inWait partnerView={partnerView} />
         </>
       ) : (
@@ -164,6 +237,7 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
             <h3 style={{ ...h3, color: "#5f6447" }}>{partnerView ? "A way to help today" : "Something kind for today"}</h3>
             <p style={p}>{tip}</p>
           </div>
+          <TestDayPlan partnerView={partnerView} />
         </>
       )}
 
@@ -216,6 +290,11 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
             Your clinic's test day gives the clearest answer, and saves you a lot of worry.
           </p>
         </details>
+        {hideAffirm && (
+          <button type="button" onClick={() => setAffirmHidden(false)} style={{ border: "none", background: "none", padding: "8px 0 2px", font: "inherit", fontSize: 13.5, fontWeight: 700, color: "#5f6447", cursor: "pointer" }}>
+            Show daily affirmations
+          </button>
+        )}
       </div>
     </section>
   );

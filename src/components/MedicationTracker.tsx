@@ -1,5 +1,6 @@
 import type React from 'react';
 import { DateField, TimeField } from './Pickers';
+import MedPhotos from './MedPhotos';
 import { INJECTION_SITES, SITES_EVENT, describeDay, loadSiteLog, logInjectionSite, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
@@ -1828,6 +1829,8 @@ stockUsedPerDose:
     </div>
   );
 })}
+
+      <MedPhotos />
 
       <style>{`
   .tracker {

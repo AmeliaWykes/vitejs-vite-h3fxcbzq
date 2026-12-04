@@ -1,4 +1,4 @@
--- The recipes shopping list and the clinic bag checklist are shared like the partner jobs:
+-- The recipes shopping list, clinic bag checklist and test day plan are shared like the partner jobs:
 -- always visible to (and editable by) a linked partner.
 create or replace function public.key_section(k text) returns text
 language sql immutable set search_path = public, pg_temp as $$
@@ -12,7 +12,7 @@ language sql immutable set search_path = public, pg_temp as $$
     when k = 'ivf-expenses' then 'expenses'
     when k in ('ivf-profile', 'ivf-stage-checklist') then 'journey'
     when k = 'ivf-saved-recipes' then 'recipes'
-    when k in ('ivf-partner-note', 'ivf-partner-note-date', 'ivf-partner-jobs', 'ivf-clinic-contacts', 'ivf-shopping-list', 'ivf-clinic-bag') then 'notes'
+    when k in ('ivf-partner-note', 'ivf-partner-note-date', 'ivf-partner-jobs', 'ivf-clinic-contacts', 'ivf-shopping-list', 'ivf-clinic-bag', 'ivf-test-day-plan') then 'notes'
     else 'private'
   end
 $$;

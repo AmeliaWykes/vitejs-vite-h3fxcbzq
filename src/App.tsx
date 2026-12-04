@@ -29,6 +29,8 @@ import { ConfirmHost } from "./components/ConfirmSheet";
 import TwoWeekWait from "./components/TwoWeekWait";
 import ProcedureDayCard from "./components/ProcedureDayCard";
 import PartnerJobs from "./components/PartnerJobs";
+import PartnerPrompts from "./components/PartnerPrompts";
+import CycleComparison from "./components/CycleComparison";
 import ClinicContacts from "./components/ClinicContacts";
 import TriggerCountdown from "./components/TriggerCountdown";
 import TestDayResult from "./components/TestDayResult";
@@ -2112,7 +2114,7 @@ export default function App() {
           {getGreeting()}
           {(partnerView ? sync.myName : profile.preferredName) ? `, ${partnerView ? sync.myName : profile.preferredName}` : ""}
         </h1>
-        <HomeAffirmation />
+        {!(WAIT_STAGES.includes(profile.cycleStage || "") && currentWait()) && <HomeAffirmation />}
       </div>
       <button
         type="button"
@@ -2326,14 +2328,9 @@ export default function App() {
           {!partnerView && <HomeMoodCheckin />}
           <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
         </div>
+        <PartnerPrompts partnerView={partnerView} partnerName={sync.partners.find((l) => l.status === "accepted")?.name || undefined} />
         <div style={{ marginTop: 14 }}>
-          <PartnerJobs
-            forPartner={partnerView}
-            title={partnerView ? "Your jobs" : (() => {
-              const p = sync.partners.find((l) => l.status === "accepted");
-              return p?.name ? `${p.name}'s jobs` : "Partner's jobs";
-            })()}
-          />
+          <PartnerJobs forPartner={partnerView} title="Our to-do list" />
         </div>
         </MinimiseSection>
       </section>
@@ -2790,7 +2787,7 @@ export default function App() {
             </div>
             )}
             {shownAboutTab === "health" && <HealthTracker />}
-            {shownAboutTab === "embryos" && (show("embryos") ? <EmbryoBank savedClinic={profile.clinic} /> : <NotShared what="their embryo bank" name={sharerName} />)}
+            {shownAboutTab === "embryos" && (show("embryos") ? <><CycleComparison /><EmbryoBank savedClinic={profile.clinic} /></> : <NotShared what="their embryo bank" name={sharerName} />)}
             {shownAboutTab === "results" && !show("results") && <NotShared what="their results" name={sharerName} />}
             {shownAboutTab === "results" && show("results") && (
               <Results
