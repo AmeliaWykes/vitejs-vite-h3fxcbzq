@@ -12,6 +12,14 @@ interface CommunityPageProps {
 const DISPLAY = "'DM Serif Text', Georgia, serif";
 const SANS = "'DM Sans', ui-sans-serif, system-ui, sans-serif";
 
+/** Three recipes, a different trio each day. */
+function todaysRecipes() {
+  const day = Math.floor(Date.now() / 86400000);
+  const n = recipes.length;
+  if (n <= 3) return recipes;
+  return [0, 1, 2].map((i) => recipes[(day * 3 + i * Math.floor(n / 3)) % n]);
+}
+
 const FOOD_LINKS = [
   { href: "#/recipes", icon: "🍲", title: "Recipes", sub: "Breakfasts to smoothies, with air fryer and soup maker ways" },
   { href: "#/recipes/meal-plan", icon: "🗓️", title: "Meal planner", sub: "Plan your week's meals together" },
@@ -403,19 +411,8 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
               See all {recipes.length} →
             </button>
           </div>
-        <div
-          style={{
-            display: "flex",
-            gap: 12,
-            overflowX: "auto",
-            margin: "0 -20px",
-            padding: "10px 20px 16px",
-            scrollSnapType: "x mandatory",
-            scrollPaddingLeft: 20,
-            scrollbarWidth: "none",
-          }}
-        >
-          {recipes.slice(0, 10).map((recipe) => {
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, padding: "10px 0 16px" }}>
+          {todaysRecipes().map((recipe) => {
             const style = CATEGORY_STYLE[recipe.category];
             return (
               <div
@@ -431,9 +428,8 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
                   }
                 }}
                 style={{
-                  flex: "0 0 160px",
-                  scrollSnapAlign: "start",
-                  borderRadius: 20,
+                  minWidth: 0,
+                  borderRadius: 18,
                   overflow: "hidden",
                   background: "rgba(255,255,255,0.8)",
                   border: "1px solid rgba(125,129,93,0.14)",
@@ -441,27 +437,27 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
                   cursor: "pointer",
                 }}
               >
-                <div style={{ position: "relative", height: 104, background: style.bg, display: "grid", placeItems: "center" }}>
-                  <RecipeArt recipe={recipe} iconSize={44} />
+                <div style={{ position: "relative", height: 78, background: style.bg, display: "grid", placeItems: "center", overflow: "hidden" }}>
+                  <RecipeArt recipe={recipe} iconSize={32} />
                 </div>
-                <div style={{ padding: "10px 12px 12px" }}>
+                <div style={{ padding: "8px 9px 10px" }}>
                   <p
                     style={{
                       margin: "0 0 3px",
-                      fontSize: "0.66rem",
+                      fontSize: "0.58rem",
                       fontWeight: 700,
-                      letterSpacing: "0.1em",
+                      letterSpacing: "0.06em",
                       textTransform: "uppercase",
                       color: style.ink,
                     }}
                   >
-                    {recipe.comfort ? "Comfort" : recipe.category} · {formatMinutes(recipe.minutes)}
+                    {formatMinutes(recipe.minutes)}
                   </p>
                   <h3
                     style={{
                       fontFamily: DISPLAY,
-                      fontSize: "0.92rem",
-                      lineHeight: 1.3,
+                      fontSize: "0.8rem",
+                      lineHeight: 1.25,
                       fontWeight: 600,
                       margin: 0,
                       color: "#33291f",

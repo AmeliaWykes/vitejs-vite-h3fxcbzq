@@ -408,6 +408,7 @@ const HOME_STYLES = `
   }
   .home-v2 .header-mark svg { width: 22px; height: 22px; }
   .home-v2 .home-questions-nudge {
+    margin-top: 14px;
     display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; min-height: 52px; padding: 12px 16px; border-radius: 18px;
     background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.22); color: #4a3f33;
     font: inherit; font-size: 0.95rem; font-weight: 700; text-align: left; cursor: pointer;
