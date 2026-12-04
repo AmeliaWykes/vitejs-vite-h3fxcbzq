@@ -997,6 +997,8 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       setCurrentPage(getPageFromHash());
+      const [page, tab] = window.location.hash.replace(/^#\/?/, "").split("/");
+      if (page === "about" && tab && ABOUT_TABS.some((t) => t.id === tab)) setAboutTab(tab as AboutTab);
     };
 
     const handleStorageChange = () => {

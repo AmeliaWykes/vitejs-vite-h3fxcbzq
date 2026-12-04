@@ -2,6 +2,7 @@ import { DateField } from "./Pickers";
 import { askConfirm } from "./ConfirmSheet";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import "./EmbryoBank.css";
+import { BANK_CHANGED, addLabEmbryosToBank, describeGap, labGaps } from "../lib/embryoLink";
 
 
 const EMBRYO_STORAGE_KEY = "ivf-embryo-bank";
@@ -258,6 +259,17 @@ export default function EmbryoBank({
   const cleanSavedClinic = savedClinic.trim();
 
   const [embryos, setEmbryos] = useState<Embryo[]>(loadEmbryos);
+  const [labNote, setLabNote] = useState("");
+  useEffect(() => {
+    const reload = () => setEmbryos(loadEmbryos());
+    window.addEventListener(BANK_CHANGED, reload);
+    window.addEventListener("ivf-sync-changed", reload);
+    return () => {
+      window.removeEventListener(BANK_CHANGED, reload);
+      window.removeEventListener("ivf-sync-changed", reload);
+    };
+  }, []);
+  const gaps = labGaps().filter((g) => g.missingFrozen + g.missingTransferred > 0);
   const [draft, setDraft] = useState<EmbryoDraft>({
     ...emptyDraft,
   });
@@ -533,6 +545,35 @@ export default function EmbryoBank({
           </button>
         )}
       </div>
+
+      {gaps.map((g) => (
+        <div
+          key={g.collectionDate}
+          style={{ margin: "0 0 14px", padding: "14px 16px", borderRadius: 18, background: "#eef0e3", border: "1px solid rgba(125,129,93,0.25)" }}
+        >
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5, color: "#33291f" }}>
+            <strong>From your lab updates</strong> (egg collection{" "}
+            {new Date(`${g.collectionDate}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}): {describeGap(g)}{" "}
+            {g.missingFrozen + g.missingTransferred === 1 ? "isn't" : "aren't"} in your embryo bank yet.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              const n = addLabEmbryosToBank(g.collectionDate);
+              setEmbryos(loadEmbryos());
+              setLabNote(n ? `Added ${n} to Round ${g.roundNumber}. Tap any embryo to add its grade or test results.` : "");
+            }}
+            style={{ marginTop: 10, minHeight: 44, padding: "0 18px", border: "none", borderRadius: 999, background: "#6c7150", color: "#fbf8f2", font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer" }}
+          >
+            Add them to Round {g.roundNumber}
+          </button>
+        </div>
+      ))}
+      {labNote && (
+        <p role="status" style={{ margin: "0 0 14px", padding: "10px 14px", borderRadius: 14, background: "#eef0e3", fontSize: 14.5, color: "#4f5a35" }}>
+          ✓ {labNote}
+        </p>
+      )}
 
       {isFormOpen && (
         <form className="embryo-form" onSubmit={handleSubmit}>
@@ -889,8 +930,10 @@ export default function EmbryoBank({
                         <span>Round {roundNumber}</span>
 
                         <span className="embryo-round-group__count">
-                          {roundEntries.length} embryo
-                          {roundEntries.length === 1 ? "" : "s"}
+                          {(() => {
+                            const total = embryos.filter((e) => e.roundNumber === roundNumber).length;
+                            return `${total} embryo${total === 1 ? "" : "s"}`;
+                          })()}
                         </span>
 
                         <span

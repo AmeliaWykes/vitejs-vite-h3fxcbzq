@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { addDays, niceDate, todayKey } from "../lib/treatmentDates";
+import { BANK_CHANGED, addLabEmbryosToBank, describeGap, gapFor } from "../lib/embryoLink";
 
 /**
  * Embryo updates diary: the calls from the lab after egg collection (day 1, 3, 5, 6),
@@ -164,9 +165,11 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
     const refresh = () => setRounds(readRounds());
     window.addEventListener(CHANGED, refresh);
     window.addEventListener("storage", refresh);
+    window.addEventListener(BANK_CHANGED, refresh);
     return () => {
       window.removeEventListener(CHANGED, refresh);
       window.removeEventListener("storage", refresh);
+      window.removeEventListener(BANK_CHANGED, refresh);
     };
   }, []);
 
@@ -231,6 +234,8 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved ? JSON.stringify(saved.counts) : ""]);
   const r = draft ? { ...round, ...draft } : round;
+  const gap = saved && !draft ? gapFor(appointment.date) : undefined;
+  const [bankNote, setBankNote] = useState("");
 
   return (
     <div style={{ marginTop: 12, borderRadius: 18, border: "1px solid rgba(125,129,93,0.2)", background: "#fbf8f2" }}>
@@ -310,6 +315,30 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
                 </span>
               )}
             </div>
+          )}
+          {gap && gap.missingFrozen + gap.missingTransferred > 0 && (
+            <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 16, background: "#eef0e3" }}>
+              <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: "#33291f" }}>
+                Add {describeGap(gap)} to your embryo bank? You can then add grades and test results for each one.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  const n = addLabEmbryosToBank(appointment.date);
+                  setBankNote(n ? `Added ${n} to your embryo bank (Round ${gap.roundNumber}).` : "");
+                  setRounds(readRounds());
+                }}
+                style={{ ...S.btn, marginTop: 10 }}
+              >
+                Add to embryo bank
+              </button>
+            </div>
+          )}
+          {gap && gap.missingFrozen + gap.missingTransferred === 0 && (gap.inBankFrozen + gap.inBankTransferred > 0) && (
+            <p style={{ ...S.sub, marginTop: 12 }}>
+              {bankNote ? `✓ ${bankNote} ` : `In your embryo bank: ${gap.inBankFrozen} frozen${gap.inBankTransferred ? `, ${gap.inBankTransferred} transferred` : ""}. `}
+              <a href="#about/embryos" style={{ fontWeight: 700, color: "#5f6447" }}>See embryo bank →</a>
+            </p>
           )}
           <p style={{ ...S.sub, marginTop: 12 }}>
             It's normal for numbers to drop at each stage. Your embryologist can explain what yours mean.
