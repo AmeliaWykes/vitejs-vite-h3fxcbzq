@@ -2266,6 +2266,12 @@ stockUsedPerDose:
   .med-tl__row.is-late .med-tl__time { color: #5f6447; }
   .med-tl__row.is-next { background: #f6f3e8; }
   .med-tl__check { border-color: #d3d5bf; color: #c4c7a8; }
+  .med-tl__tile { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 10px; }
+  .med-tl__tile svg { width: 15px; height: 15px; }
+  .med-tl__row { gap: 10px; min-height: 56px; }
+  .med-tl__check { position: relative; flex: 0 0 34px; width: 34px; height: 34px; margin-right: 4px; border-width: 1.5px; }
+  .med-tl__check::after { content: ""; position: absolute; inset: -6px; }
+  .med-tl__check svg { width: 16px; height: 16px; }
   .med-tl__row.is-next .med-tl__check { border-color: #6c7150; color: #6c7150; }
   .med-today__se { display: block; min-height: 44px; margin: 6px auto 0; border: none; background: none; font: inherit; font-size: 0.9rem; font-weight: 700; color: #6c7150; cursor: pointer; }
 
