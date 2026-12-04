@@ -1,5 +1,6 @@
 import { readMedical, describeMedical, kindLabel } from "./MedicalHistory";
 import { readGp } from "./GpDetails";
+import { latestSmear } from "./CervicalScreening";
 import { stageLabel } from "./JourneyMap";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { readAppointments } from "./HomeAppointmentSummary";
@@ -124,6 +125,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
   const conditions = medical.map(describeMedical);
   const gp = readGp();
   const gpLine = [gp.surgery, gp.doctor, gp.phone].filter(Boolean).join(", ");
+  const smear = latestSmear();
   const meds = read<Med[]>("ivf-medications", []).filter((m) => m && m.name && (!m.endDate || m.endDate >= today));
   const appts = readAppointments();
   const upcoming = appts.filter((a) => a.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
@@ -160,12 +162,23 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
     const lines: string[] = [];
     lines.push(`IVF treatment summary${profile.preferredName ? ` for ${profile.preferredName}` : ""} (${longDate(today)})`);
     if (profile.clinic) lines.push(`Clinic: ${profile.clinic}`);
-    if (gpLine) lines.push(`GP: ${gpLine}`);
     if (gp.nhsNumber) lines.push(`NHS number: ${gp.nhsNumber}`);
     lines.push(`Treatment: ${profile.treatmentType === "IUI" ? "IUI" : "IVF"}`);
     if (profile.cycleStage) lines.push(`Stage: ${stageLabel(profile.cycleStage)}${protocol ? ` (${protocol})` : ""}${cycleDay ? `, cycle day ${cycleDay}` : ""}`);
     if (reasons.length) lines.push("", "REASONS FOR IVF", ...reasons.map((r) => `- ${r}`));
     if (conditions.length) lines.push("", "OTHER MEDICAL ISSUES", ...medical.map((m) => `- ${kindLabel(m.kind)}: ${describeMedical(m)}`));
+    if (gpLine || gp.address) {
+      lines.push("", "GP");
+      if (gp.surgery) lines.push(gp.surgery);
+      if (gp.doctor) lines.push(`Doctor: ${gp.doctor}`);
+      if (gp.phone) lines.push(`Phone: ${gp.phone}`);
+      if (gp.address) lines.push(`Address: ${gp.address.replace(/\s*\n\s*/g, ", ")}`);
+    }
+    if (smear) {
+      lines.push("", "CERVICAL SCREENING (SMEAR TEST)", `Last test: ${smear.date}`, `Result: ${smear.result}`);
+      if (smear.nextDue) lines.push(`Next due: around ${smear.nextDue}`);
+      if (smear.notes) lines.push(`Notes: ${smear.notes}`);
+    }
     lines.push("", "CURRENT MEDICATION");
     if (!meds.length) lines.push("None recorded");
     meds.forEach((m) => lines.push(`- ${m.name}: ${[m.dose, m.route?.toLowerCase(), m.frequency?.toLowerCase()].filter(Boolean).join(", ")}${m.times?.length ? ` at ${m.times.map(niceTime).join(", ")}` : ""}`));
@@ -232,10 +245,9 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
         <p className="tsum-sub">Summary made {longDate(today)}</p>
 
         <Section title="Treatment">
-          {profile.clinic || profile.cycleStage || gpLine ? (
+          {profile.clinic || profile.cycleStage || gp.nhsNumber ? (
             <dl>
               {row("Clinic", profile.clinic)}
-              {row("GP", gpLine)}
               {row("NHS number", gp.nhsNumber)}
               {row("Treatment", profile.treatmentType === "IUI" ? "IUI (intrauterine insemination)" : "IVF")}
               {row("Stage", profile.cycleStage ? stageLabel(profile.cycleStage) : "")}
@@ -274,6 +286,37 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
             </>
           ) : (
             <p className="tsum-empty">Add your reasons for IVF in About me, and other medical issues in About me → Health.</p>
+          )}
+        </Section>
+
+        <Section title="GP">
+          {gpLine || gp.address ? (
+            <dl>
+              {row("Surgery", gp.surgery)}
+              {row("Doctor", gp.doctor)}
+              {row("Phone", gp.phone)}
+              {gp.address && (
+                <>
+                  <dt>Address</dt>
+                  <dd style={{ whiteSpace: "pre-wrap" }}>{gp.address}</dd>
+                </>
+              )}
+            </dl>
+          ) : (
+            <p className="tsum-empty">Add your GP in About me.</p>
+          )}
+        </Section>
+
+        <Section title="Cervical screening (smear test)">
+          {smear ? (
+            <dl>
+              {row("Last test", smear.date)}
+              {row("Result", smear.result)}
+              {row("Next due", smear.nextDue ? `Around ${smear.nextDue}` : "")}
+              {row("Notes", smear.notes)}
+            </dl>
+          ) : (
+            <p className="tsum-empty">Add your last smear test in About me → Health.</p>
           )}
         </Section>
 

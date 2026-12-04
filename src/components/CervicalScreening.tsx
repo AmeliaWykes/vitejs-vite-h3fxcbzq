@@ -71,6 +71,19 @@ const S = {
   link: { border: "none", background: "none", padding: "6px 0", font: "inherit", fontSize: 14, fontWeight: 700, color: "#6c7150", cursor: "pointer" } as CSSProperties,
 };
 
+/** The most recent test, for the treatment summary. */
+export function latestSmear(): { date: string; result: string; nextDue: string | null; notes?: string } | null {
+  const latest = [...readTests()].sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!latest) return null;
+  const months = monthsUntilNext(latest);
+  return {
+    date: fullDate(latest.date),
+    result: resultInfo(latest.result).label,
+    nextDue: months ? monthYear(addMonths(latest.date, months)) : null,
+    notes: latest.notes,
+  };
+}
+
 export default function CervicalScreening() {
   const [tests, setTests] = useState<SmearTest[]>(readTests);
   const [adding, setAdding] = useState(false);
