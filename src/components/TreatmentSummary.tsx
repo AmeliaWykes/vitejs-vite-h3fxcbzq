@@ -1,3 +1,5 @@
+import { readMedical, describeMedical, kindLabel } from "./MedicalHistory";
+import { readGp } from "./GpDetails";
 import { stageLabel } from "./JourneyMap";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { readAppointments } from "./HomeAppointmentSummary";
@@ -118,7 +120,10 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
     ...(Array.isArray(rawProfile.reasons) ? rawProfile.reasons.filter((r): r is string => typeof r === "string" && r !== "Other") : []),
     ...(typeof rawProfile.reasonsOther === "string" && rawProfile.reasonsOther.trim() ? [rawProfile.reasonsOther.trim()] : []),
   ];
-  const conditions = typeof profile.healthConditions === "string" ? profile.healthConditions.trim() : "";
+  const medical = readMedical();
+  const conditions = medical.map(describeMedical);
+  const gp = readGp();
+  const gpLine = [gp.surgery, gp.doctor, gp.phone].filter(Boolean).join(", ");
   const meds = read<Med[]>("ivf-medications", []).filter((m) => m && m.name && (!m.endDate || m.endDate >= today));
   const appts = readAppointments();
   const upcoming = appts.filter((a) => a.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
@@ -155,10 +160,12 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
     const lines: string[] = [];
     lines.push(`IVF treatment summary${profile.preferredName ? ` for ${profile.preferredName}` : ""} (${longDate(today)})`);
     if (profile.clinic) lines.push(`Clinic: ${profile.clinic}`);
+    if (gpLine) lines.push(`GP: ${gpLine}`);
+    if (gp.nhsNumber) lines.push(`NHS number: ${gp.nhsNumber}`);
     lines.push(`Treatment: ${profile.treatmentType === "IUI" ? "IUI" : "IVF"}`);
     if (profile.cycleStage) lines.push(`Stage: ${stageLabel(profile.cycleStage)}${protocol ? ` (${protocol})` : ""}${cycleDay ? `, cycle day ${cycleDay}` : ""}`);
     if (reasons.length) lines.push("", "REASONS FOR IVF", ...reasons.map((r) => `- ${r}`));
-    if (conditions) lines.push("", "OTHER HEALTH CONDITIONS", conditions);
+    if (conditions.length) lines.push("", "OTHER MEDICAL ISSUES", ...medical.map((m) => `- ${kindLabel(m.kind)}: ${describeMedical(m)}`));
     lines.push("", "CURRENT MEDICATION");
     if (!meds.length) lines.push("None recorded");
     meds.forEach((m) => lines.push(`- ${m.name}: ${[m.dose, m.route?.toLowerCase(), m.frequency?.toLowerCase()].filter(Boolean).join(", ")}${m.times?.length ? ` at ${m.times.map(niceTime).join(", ")}` : ""}`));
@@ -175,7 +182,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
       lines.push("", "RECENT RESULTS");
       results.forEach((r) => lines.push(`- ${longDate(r.date)}: ${resultLine(r)}`));
     }
-    if (notes.trim()) lines.push("", "ALLERGIES AND OTHER NOTES", notes.trim());
+    if (notes.trim()) lines.push("", "OTHER NOTES", notes.trim());
     lines.push("", "Made with the IVF Support app. Not a medical record: please check with the clinic.");
     return lines.join("\n");
   };
@@ -225,9 +232,11 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
         <p className="tsum-sub">Summary made {longDate(today)}</p>
 
         <Section title="Treatment">
-          {profile.clinic || profile.cycleStage ? (
+          {profile.clinic || profile.cycleStage || gpLine ? (
             <dl>
               {row("Clinic", profile.clinic)}
+              {row("GP", gpLine)}
+              {row("NHS number", gp.nhsNumber)}
               {row("Treatment", profile.treatmentType === "IUI" ? "IUI (intrauterine insemination)" : "IVF")}
               {row("Stage", profile.cycleStage ? stageLabel(profile.cycleStage) : "")}
               {row("Protocol", protocol)}
@@ -238,8 +247,8 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
           )}
         </Section>
 
-        <Section title="Reasons for IVF and health conditions">
-          {reasons.length || conditions ? (
+        <Section title="Reasons for IVF and other medical issues">
+          {reasons.length || conditions.length ? (
             <>
               {reasons.length > 0 && (
                 <ul className="tsum-list">
@@ -248,14 +257,23 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
                   ))}
                 </ul>
               )}
-              {conditions && (
-                <p style={{ margin: reasons.length ? "8px 0 0" : 0, whiteSpace: "pre-wrap" }}>
-                  <strong>Other health conditions:</strong> {conditions}
-                </p>
+              {conditions.length > 0 && (
+                <>
+                  <p style={{ margin: reasons.length ? "10px 0 4px" : "0 0 4px" }}>
+                    <strong>Other medical issues</strong>
+                  </p>
+                  <ul className="tsum-list">
+                    {medical.map((m) => (
+                      <li key={m.id} style={{ whiteSpace: "pre-wrap" }}>
+                        {kindLabel(m.kind)}: {describeMedical(m)}
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </>
           ) : (
-            <p className="tsum-empty">Add your reasons for IVF and any health conditions in About me.</p>
+            <p className="tsum-empty">Add your reasons for IVF in About me, and other medical issues in About me → Health.</p>
           )}
         </Section>
 
@@ -303,7 +321,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
           </Section>
         )}
 
-        <Section title="Allergies and other notes">
+        <Section title="Other notes">
           {canEditNotes ? (
             <>
             <textarea
@@ -314,8 +332,8 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
               }}
               onBlur={saveNotes}
               rows={3}
-              placeholder="e.g. Allergic to penicillin. Had OHSS last cycle."
-              aria-label="Allergies and other notes"
+              placeholder="e.g. Had OHSS last cycle."
+              aria-label="Other notes"
             />
             <div className="no-print" style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
               <button

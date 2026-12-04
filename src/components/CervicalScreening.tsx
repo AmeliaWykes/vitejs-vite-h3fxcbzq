@@ -12,7 +12,7 @@ export const SMEAR_KEY = "ivf-smear-tests";
 
 const RESULTS = [
   { id: "waiting", label: "Waiting for results", next: null, note: "" },
-  { id: "hpv-neg", label: "HPV negative (all clear)", next: 60, note: "You'll usually be invited again in 5 years (or 3 years in Northern Ireland if you're under 50). Your invitation letter is the best guide." },
+  { id: "hpv-neg", label: "HPV negative (all clear)", next: 60, note: "Some people are still on 3-yearly tests and move to every 5 years after their next clear result. Your result letter says when you're next due." },
   { id: "hpv-pos-normal", label: "HPV positive, no abnormal cells", next: 12, note: "You'll usually be invited back in 1 year, to check the HPV has cleared." },
   { id: "hpv-pos-abnormal", label: "HPV positive, with abnormal cells", next: null, note: "You'll usually be referred for a colposcopy (a closer look at the cervix). Let your fertility clinic know, as they may want to wait for the result." },
   { id: "inadequate", label: "Inadequate sample (needs repeating)", next: 3, note: "It's usually repeated after 3 months. This is common and nothing to worry about." },
@@ -25,6 +25,8 @@ interface SmearTest {
   id: string;
   date: string;
   result: ResultId;
+  /** For a clear result: years until the next invite (3 or 5). */
+  years?: 3 | 5;
   notes?: string;
 }
 
@@ -50,6 +52,10 @@ const addMonths = (key: string, months: number) => {
   d.setMonth(d.getMonth() + months);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+const fullDate = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+/** Before July 2025, clear results in England under 50 were usually followed by a 3-year invite. */
+const defaultYears = (date: string): 3 | 5 => (date && date < "2025-07-01" ? 3 : 5);
+const monthsUntilNext = (t: SmearTest): number | null => (t.result === "hpv-neg" ? (t.years ?? defaultYears(t.date)) * 12 : resultInfo(t.result).next);
 const monthYear = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 const resultInfo = (id: string) => RESULTS.find((r) => r.id === id) ?? RESULTS[RESULTS.length - 1];
 const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -72,11 +78,13 @@ export default function CervicalScreening() {
   const [date, setDate] = useState("");
   const [result, setResult] = useState<ResultId>("hpv-neg");
   const [notes, setNotes] = useState("");
+  const [years, setYears] = useState<3 | 5 | null>(null);
 
   const sorted = [...tests].sort((a, b) => b.date.localeCompare(a.date));
   const latest = sorted[0];
   const info = latest ? resultInfo(latest.result) : null;
-  const nextDue = latest && info?.next ? addMonths(latest.date, info.next) : null;
+  const nextMonths = latest ? monthsUntilNext(latest) : null;
+  const nextDue = latest && nextMonths ? addMonths(latest.date, nextMonths) : null;
   const today = todayKey();
   const overdue = nextDue !== null && nextDue <= today;
   const soon = nextDue !== null && !overdue && nextDue <= addMonths(today, 3);
@@ -90,16 +98,23 @@ export default function CervicalScreening() {
     setDate(t?.date ?? "");
     setResult(t?.result ?? "hpv-neg");
     setNotes(t?.notes ?? "");
+    setYears(t?.years ?? null);
     setAdding(true);
   };
   const submit = () => {
     if (!date) return;
-    const entry: SmearTest = { id: editingId ?? newId(), date, result, ...(notes.trim() ? { notes: notes.trim() } : {}) };
+    const entry: SmearTest = {
+      id: editingId ?? newId(),
+      date,
+      result,
+      ...(result === "hpv-neg" ? { years: years ?? defaultYears(date) } : {}),
+      ...(notes.trim() ? { notes: notes.trim() } : {}),
+    };
     save(editingId ? tests.map((t) => (t.id === editingId ? entry : t)) : [...tests, entry]);
     setAdding(false);
   };
   const remove = async (t: SmearTest) => {
-    const ok = await askConfirm({ title: "Remove this test?", body: `The smear test from ${niceDate(t.date)} will be removed.`, yes: "Remove", danger: true });
+    const ok = await askConfirm({ title: "Remove this test?", body: `The smear test from ${fullDate(t.date)} will be removed.`, yes: "Remove", danger: true });
     if (ok) save(tests.filter((x) => x.id !== t.id));
   };
 
@@ -118,7 +133,7 @@ export default function CervicalScreening() {
       {latest && info && !adding && (
         <div style={{ marginTop: 12, padding: "14px 16px", borderRadius: 18, background: overdue ? "#fbe8e4" : soon ? "#fbf0dc" : "#eef0e3" }}>
           <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#7d815d" }}>Last test</p>
-          <p style={{ margin: "4px 0 0", fontFamily: '"DM Serif Text", Georgia, serif', fontSize: "1.25rem", color: "#33291f" }}>{niceDate(latest.date, false)}</p>
+          <p style={{ margin: "4px 0 0", fontFamily: '"DM Serif Text", Georgia, serif', fontSize: "1.25rem", color: "#33291f" }}>{fullDate(latest.date)}</p>
           <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700, color: "#4a3f33" }}>{info.label}</p>
           {nextDue && (
             <p style={{ margin: "8px 0 0", fontSize: 14.5, color: overdue ? "#8a3b2e" : "#4a3f33" }}>
@@ -133,7 +148,8 @@ export default function CervicalScreening() {
         <div style={{ display: "grid", gap: 12, marginTop: 14 }}>
           <div style={S.label}>
             Date of test
-            <DateField value={date} onChange={setDate} />
+            <DateField value={date} onChange={setDate} label="Date of test" quick={["today"]} max={today} />
+            <span style={{ fontSize: 12.5, fontWeight: 500, color: "#776a5a" }}>Tap the month at the top of the calendar to jump to another year.</span>
           </div>
           <label style={S.label}>
             Result
@@ -145,6 +161,28 @@ export default function CervicalScreening() {
               ))}
             </select>
           </label>
+          {result === "hpv-neg" && (
+            <div style={S.label}>
+              When does your letter say your next test is?
+              <div style={{ display: "flex", gap: 8 }} role="group" aria-label="Next test in">
+                {([3, 5] as const).map((y) => {
+                  const on = (years ?? defaultYears(date)) === y;
+                  return (
+                    <button
+                      key={y}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setYears(y)}
+                      style={{ ...S.ghost, minHeight: 42, flex: 1, ...(on ? { background: "#33291f", color: "#fbf8f2", borderColor: "#33291f" } : {}) }}
+                    >
+                      In {y} years
+                    </button>
+                  );
+                })}
+              </div>
+              <span style={{ fontSize: 12.5, fontWeight: 500, color: "#776a5a" }}>Some people are still on 3 years, and move to 5 years after their next clear test.</span>
+            </div>
+          )}
           <label style={S.label}>
             Notes (optional)
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. colposcopy booked for March" style={S.input} />
@@ -165,7 +203,7 @@ export default function CervicalScreening() {
           {sorted.map((t, i) => (
             <li key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: i ? "1px solid rgba(125,129,93,0.14)" : "none" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>{niceDate(t.date, false)}</strong>
+                <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>{fullDate(t.date)}</strong>
                 <span style={{ display: "block", fontSize: 13.5, color: "#6f6457" }}>
                   {resultInfo(t.result).label}
                   {t.notes ? ` · ${t.notes}` : ""}
@@ -174,7 +212,7 @@ export default function CervicalScreening() {
               <button type="button" style={S.link} onClick={() => open(t)}>
                 Edit
               </button>
-              <button type="button" style={{ ...S.link, color: "#9a4a55" }} onClick={() => void remove(t)} aria-label={`Remove test from ${niceDate(t.date)}`}>
+              <button type="button" style={{ ...S.link, color: "#9a4a55" }} onClick={() => void remove(t)} aria-label={`Remove test from ${fullDate(t.date)}`}>
                 Remove
               </button>
             </li>
@@ -189,7 +227,7 @@ export default function CervicalScreening() {
       )}
 
       <p style={S.small}>
-        Across the UK, people aged 25 to 64 are invited every 3 to 5 years, depending on where you live, your age and your last result. Book through your GP surgery or a sexual health clinic.
+        Across the UK, people aged 25 to 64 are invited every 3 or 5 years. Some people are still on 3-yearly tests, and move to every 5 years after their next clear result. Your result letter says when you're next due. Book through your GP surgery or a sexual health clinic.
         These details are only on your account and aren't shared with your partner.
       </p>
     </section>

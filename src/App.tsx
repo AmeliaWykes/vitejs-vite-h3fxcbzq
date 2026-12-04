@@ -32,6 +32,7 @@ import PartnerJobs from "./components/PartnerJobs";
 import PartnerPrompts from "./components/PartnerPrompts";
 import CycleComparison from "./components/CycleComparison";
 import ClinicContacts from "./components/ClinicContacts";
+import GpDetails from "./components/GpDetails";
 import TriggerCountdown from "./components/TriggerCountdown";
 import TestDayResult from "./components/TestDayResult";
 import AfterCollection, { recentCollection } from "./components/AfterCollection";
@@ -2425,8 +2426,9 @@ export default function App() {
                     </span>
                     <span aria-hidden="true" style={{ marginLeft: "auto", color: "#776a5a" }}>→</span>
                   </button>
-                  <div style={{ marginTop: 12 }}>
+                  <div style={{ marginTop: 12, display: "grid", gap: 12 }}>
                     <ClinicContacts />
+                    <GpDetails />
                   </div>
                 </header>
               );
@@ -2758,22 +2760,9 @@ export default function App() {
   
 </div>
 
-<div className="form-field">
-  <label htmlFor="health-conditions">Other health conditions</label>
-  <textarea
-    id="health-conditions"
-    className="form-input"
-    rows={3}
-    value={profileDraft.healthConditions}
-    onChange={(event) => {
-      setProfileDraft((prev) => ({ ...prev, healthConditions: event.target.value }));
-      setProfileSaved(false);
-    }}
-    placeholder="e.g. Underactive thyroid, asthma, had my appendix out in 2019"
-    style={{ resize: "vertical", fontFamily: "inherit" }}
-  />
-  <p className="form-help">Anything a doctor should know. This shows on your treatment summary. Allergies can go on the summary itself.</p>
-</div>
+<p className="form-help" style={{ margin: "0 0 16px" }}>
+  Other medical issues, like conditions, operations and allergies, now go in the Health tab.
+</p>
 
 
                 <button className="save-button" type="submit">
