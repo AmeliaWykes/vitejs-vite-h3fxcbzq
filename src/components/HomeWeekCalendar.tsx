@@ -240,9 +240,16 @@ export default function HomeWeekCalendar({
               </span>
 
               <span
+                title={weekExtras[dayIndex].ovulation ? 'Likely ovulation' : undefined}
                 style={{
-                  display: 'block',
-                  marginBottom: 4,
+                  display: 'grid',
+                  placeItems: 'center',
+                  width: 26,
+                  height: 26,
+                  margin: '0 auto 2px',
+                  borderRadius: '50%',
+                  background: weekExtras[dayIndex].ovulation ? '#d6e3f0' : 'transparent',
+                  boxShadow: weekExtras[dayIndex].ovulation ? 'inset 0 0 0 1.5px #8fa9c4' : undefined,
                   fontSize: 15,
                   fontWeight: isToday ? 700 : 600,
                 }}
@@ -307,11 +314,6 @@ export default function HomeWeekCalendar({
                     <MiniMucus size={12} />
                   </span>
                 )}
-                {weekExtras[dayIndex].ovulation && (
-                  <span title="Likely ovulation" style={{ display: 'flex' }}>
-                    <MiniOvulation size={12} />
-                  </span>
-                )}
                 {weekExtras[dayIndex].rise && (
                   <span title="Temperature rise confirmed" style={{ display: 'flex' }}>
                     <MiniRise size={12} />
@@ -350,7 +352,7 @@ export default function HomeWeekCalendar({
           )}
           {weekExtras.some((e) => e.ovulation) && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <MiniOvulation size={10} /> Likely ovulation
+              <MiniOvulation size={10} /> Likely ovulation day
             </span>
           )}
           {weekExtras.some((e) => e.rise) && (

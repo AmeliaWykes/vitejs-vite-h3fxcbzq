@@ -109,13 +109,11 @@ export function bbtRiseDates(logs: Record<string, { bbt?: string; bbtUnit?: stri
   return new Set(bbtShifts(logs).map((s) => s.confirmed));
 }
 
-/** A small egg: the day ovulation most likely happened. */
+/** A soft blue circle, matching the highlight behind the likely ovulation date. */
 export function MiniOvulation({ size = 12 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11" fill="#8fa9c4" />
-      <ellipse cx="12" cy="12.6" rx="5" ry="6.2" fill="#fffdf9" />
-      <circle cx="12" cy="13.6" r="2.3" fill="#f2c55c" />
+      <circle cx="12" cy="12" r="11" fill="#d6e3f0" stroke="#8fa9c4" strokeWidth="1.5" />
     </svg>
   );
 }

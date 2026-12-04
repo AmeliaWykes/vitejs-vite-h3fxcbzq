@@ -2033,7 +2033,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                       height: 30,
                       placeItems: 'center',
                       borderRadius: '50%',
-                      background: today ? '#7d815d' : 'transparent',
+                      background: today ? '#7d815d' : extras.ovulation ? '#d6e3f0' : 'transparent',
+                      boxShadow: extras.ovulation ? 'inset 0 0 0 1.5px #8fa9c4' : undefined,
                       color: today ? '#fffdf9' : '#33291f',
                       fontSize: 14,
                       fontWeight: today || selected ? 800 : 600,
@@ -2066,11 +2067,6 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                     {extras.mucus && (
                       <span title="Cervical mucus" style={{ display: 'flex' }}>
                         <MiniMucus size={12} />
-                      </span>
-                    )}
-                    {extras.ovulation && (
-                      <span title="Likely ovulation" style={{ display: 'flex' }}>
-                        <MiniOvulation size={12} />
                       </span>
                     )}
                     {extras.rise && (
@@ -2119,7 +2115,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSupplement size={12} /> Supplements</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniMucus size={12} /> Cervical mucus</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniRise size={12} /> Temperature rise (3 higher readings in a row)</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniOvulation size={12} /> Likely ovulation (from LH tests and temperature)</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniOvulation size={12} /> Likely ovulation day (from LH tests and temperature)</span>
           </div>
           )}
         </div>
