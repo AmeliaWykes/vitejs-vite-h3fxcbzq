@@ -306,8 +306,14 @@ Deno.serve(async (req) => {
         const clinic = typeof appt.clinic === "string" ? appt.clinic.trim() : "";
         const [y, m, d] = date.split("-").map(Number);
         const dayBefore = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
-        const events: ["eve" | "soon", number][] = [["eve", zonedInstant(dayBefore, "19:00", "Europe/London").getTime()]];
-        if (time) events.push(["soon", zonedInstant(date, time, "Europe/London").getTime() - 60 * 60_000]);
+        const travel = typeof appt.travelMinutes === "number" && appt.travelMinutes > 0 && appt.travelMinutes <= 240 ? appt.travelMinutes : 0;
+        const events: ["eve" | "soon" | "leave", number][] = [["eve", zonedInstant(dayBefore, "19:00", "Europe/London").getTime()]];
+        if (time) {
+          const start = zonedInstant(date, time, "Europe/London").getTime();
+          // With a travel time, a "time to leave" nudge replaces the 1-hour one when they'd be close together.
+          if (travel) events.push(["leave", start - travel * 60_000]);
+          if (!travel || travel < 45) events.push(["soon", start - 60 * 60_000]);
+        }
         const when = time ? formatTime(time) : "";
         const where = clinic ? ` at ${clinic}` : "";
         for (const [kind, at] of events) {
@@ -321,6 +327,11 @@ Deno.serve(async (req) => {
             at,
             build: (forPartner, ownerName) => {
               const what = hideNames ? "Appointment" : type;
+              if (kind === "leave") {
+                return forPartner
+                  ? { title: `Time to leave for ${ownerName}'s appointment`, body: `${what} at ${when}${where}.` }
+                  : { title: `Time to leave 🚗`, body: `${what} at ${when}${where}. Take your folder and a drink.` };
+              }
               if (kind === "eve") {
                 return forPartner
                   ? { title: `${ownerName}'s appointment tomorrow`, body: `${what}${when ? ` at ${when}` : ""}${where}.` }

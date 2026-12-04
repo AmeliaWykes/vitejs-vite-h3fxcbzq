@@ -1,6 +1,7 @@
 import React from "react";
 import { communityArticles, getReadingMinutes } from "../data/communityArticles";
 import { formatMinutes, recipes } from "../data/recipes";
+import CalmCorner from "./CalmCorner";
 import { CATEGORY_STYLE, RecipeArt, openRecipe } from "./RecipesPage";
 
 interface CommunityPageProps {
@@ -359,6 +360,10 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
               </span>
             </div>
           ))}
+        </div>
+
+        <div style={{ margin: "32px 0 0" }}>
+          <CalmCorner />
         </div>
 
         {/* Food and cooking: everything food-related in one place */}

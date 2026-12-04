@@ -32,7 +32,8 @@ import PartnerJobs from "./components/PartnerJobs";
 import PartnerPrompts from "./components/PartnerPrompts";
 import CycleComparison from "./components/CycleComparison";
 import ClinicContacts from "./components/ClinicContacts";
-import GpDetails from "./components/GpDetails";
+import HcgTracker from "./components/HcgTracker";
+import ContactsCard from "./components/ContactsCard";
 import TriggerCountdown from "./components/TriggerCountdown";
 import TestDayResult from "./components/TestDayResult";
 import AfterCollection, { recentCollection } from "./components/AfterCollection";
@@ -2428,9 +2429,8 @@ export default function App() {
                     </span>
                     <span aria-hidden="true" style={{ marginLeft: "auto", color: "#776a5a" }}>→</span>
                   </button>
-                  <div style={{ marginTop: 12, display: "grid", gap: 12 }}>
-                    <ClinicContacts />
-                    <GpDetails />
+                  <div style={{ marginTop: 12 }}>
+                    <ContactsCard />
                   </div>
                 </header>
               );
@@ -2782,6 +2782,7 @@ export default function App() {
             {shownAboutTab === "health" && <HealthTracker />}
             {shownAboutTab === "embryos" && (show("embryos") ? <><CycleComparison /><EmbryoBank savedClinic={profile.clinic} /></> : <NotShared what="their embryo bank" name={sharerName} />)}
             {shownAboutTab === "results" && !show("results") && <NotShared what="their results" name={sharerName} />}
+            {shownAboutTab === "results" && show("results") && <div style={{ marginBottom: 16 }}><HcgTracker /></div>}
             {shownAboutTab === "results" && show("results") && (
               <Results
                 onEditAppointment={(appointmentId) => {

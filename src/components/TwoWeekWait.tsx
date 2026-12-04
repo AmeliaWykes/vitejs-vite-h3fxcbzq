@@ -294,6 +294,16 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
           </button>
         )}
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          window.location.hash = "#/community";
+          window.setTimeout(() => document.getElementById("calm-corner")?.scrollIntoView({ behavior: "smooth", block: "start" }), 500);
+        }}
+        style={{ display: "block", margin: "14px auto 0", minHeight: 44, padding: "0 16px", border: "none", background: "none", font: "inherit", fontSize: 14.5, fontWeight: 700, color: "#5f6544", cursor: "pointer" }}
+      >
+        🌿 Need a moment? Calm corner ›
+      </button>
     </section>
   );
 }

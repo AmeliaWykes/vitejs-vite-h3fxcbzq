@@ -51,7 +51,7 @@ const FIELDS: { key: keyof Gp; label: string; placeholder: string; type?: string
   { key: "nhsNumber", label: "NHS number (optional)", placeholder: "e.g. 485 777 3456" },
 ];
 
-export default function GpDetails() {
+export default function GpDetails({ bare = false }: { bare?: boolean }) {
   const [gp, setGp] = useState<Gp>(readGp);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Gp>(EMPTY);
@@ -70,8 +70,8 @@ export default function GpDetails() {
   const filled = hasGp(gp);
 
   return (
-    <section style={S.card} aria-labelledby="gp-title">
-      <h2 id="gp-title" style={S.title}>My GP</h2>
+    <section style={bare ? undefined : S.card} aria-labelledby="gp-title">
+      {bare ? <h3 id="gp-title" style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#a08a6e" }}>GP</h3> : <h2 id="gp-title" style={S.title}>My GP</h2>}
 
       {editing ? (
         <div style={{ display: "grid", gap: 12, marginTop: 12 }}>

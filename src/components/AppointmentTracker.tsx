@@ -32,6 +32,8 @@ type AppointmentDraft = {
   date: string;
   time: string;
   clinic: string;
+  /** Minutes it takes to get there, for the "leave by" time. */
+  travelMinutes?: number;
   notes: string;
   hcgResult: string;
   eggsCollected: string;
@@ -102,6 +104,24 @@ function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+const TRAVEL_KEY = "ivf-travel-minutes";
+function readTravelDefault(): number | undefined {
+  const n = Number(localStorage.getItem(TRAVEL_KEY));
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+/** "8:15am" for when to set off, or "" if no travel time is set. */
+export function leaveBy(time: string, travelMinutes?: number): string {
+  if (!travelMinutes || !/^\d{2}:\d{2}/.test(time)) return "";
+  const [h, m] = time.split(":").map(Number);
+  const total = (((h * 60 + m - travelMinutes) % 1440) + 1440) % 1440;
+  const hh = Math.floor(total / 60);
+  const mm = total % 60;
+  return `${hh % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}${hh < 12 ? "am" : "pm"}`;
+}
+
+const TRAVEL_OPTIONS = [15, 30, 45, 60, 90];
+
 function createEmptyDraft(clinic = ""): AppointmentDraft {
   return {
     type: "",
@@ -109,6 +129,7 @@ function createEmptyDraft(clinic = ""): AppointmentDraft {
     date: "",
     time: "",
     clinic,
+    travelMinutes: readTravelDefault(),
     notes: "",
     hcgResult: "",
     eggsCollected: "",
@@ -232,6 +253,9 @@ function readAppointments(): Appointment[] {
             typeof appointment.clinic === "string"
               ? appointment.clinic
               : "",
+          ...(typeof appointment.travelMinutes === "number" && appointment.travelMinutes > 0
+            ? { travelMinutes: appointment.travelMinutes }
+            : {}),
           notes:
             typeof appointment.notes === "string"
               ? appointment.notes
@@ -486,6 +510,7 @@ export default function AppointmentTracker({
       date: appointment.date,
       time: appointment.time,
       clinic: appointment.clinic,
+      travelMinutes: appointment.travelMinutes,
       notes: appointment.notes,
       hcgResult: appointment.hcgResult,
       eggsCollected: appointment.eggsCollected,
@@ -573,6 +598,7 @@ export default function AppointmentTracker({
       date: draft.date,
       time: draft.time,
       clinic: draft.clinic.trim(),
+      ...(draft.travelMinutes ? { travelMinutes: draft.travelMinutes } : {}),
       notes: draft.notes.trim(),
       hcgResult: draft.hcgResult.trim(),
       eggsCollected: draft.eggsCollected.trim(),
@@ -785,6 +811,13 @@ export default function AppointmentTracker({
             <strong>Time</strong>
             <span>{formatTime(appointment.time)}</span>
           </p>
+
+          {leaveBy(appointment.time, appointment.travelMinutes) && (
+            <p className="appointments__detail">
+              <strong>Leave by</strong>
+              <span>{leaveBy(appointment.time, appointment.travelMinutes)}</span>
+            </p>
+          )}
 
           {appointment.clinic && (
             <p className="appointments__detail">
@@ -1031,6 +1064,10 @@ export default function AppointmentTracker({
           gap: 18px;
         }
 
+        .appointments__travel { display: flex; flex-wrap: wrap; gap: 6px; }
+        .appointments__travel button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(125,129,93,0.3); background: #fffdf9; font: inherit; font-size: 0.9rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
+        .appointments__travel button.is-on { background: #33291f; border-color: #33291f; color: #fbf8f2; }
+        .appointments__travel-hint { margin: 6px 0 0; font-size: 0.84rem; color: #776a5a; }
         .appointments__field {
           display: grid;
           gap: 8px;
@@ -1685,6 +1722,36 @@ export default function AppointmentTracker({
                     onChange={(v) => setDraft((current) => ({ ...current, time: v }))}
                   />
                 </div>
+              </div>
+
+              <div className="appointments__field">
+                <label id="appointment-travel-label">How long to get there?</label>
+                <div className="appointments__travel" role="group" aria-labelledby="appointment-travel-label">
+                  {TRAVEL_OPTIONS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={draft.travelMinutes === n}
+                      className={draft.travelMinutes === n ? "is-on" : ""}
+                      onClick={() => {
+                        const next = draft.travelMinutes === n ? undefined : n;
+                        setDraft((current) => ({ ...current, travelMinutes: next }));
+                        try {
+                          if (next) localStorage.setItem(TRAVEL_KEY, String(next));
+                        } catch {
+                          /* fine */
+                        }
+                      }}
+                    >
+                      {n < 60 ? `${n} min` : n === 60 ? "1 hr" : "1½ hrs"}
+                    </button>
+                  ))}
+                </div>
+                {draft.travelMinutes && /^\d{2}:\d{2}$/.test(draft.time) ? (
+                  <p className="appointments__travel-hint">Leave by {leaveBy(draft.time, draft.travelMinutes)}. If reminders are on, you'll get a nudge then.</p>
+                ) : (
+                  <p className="appointments__travel-hint">Optional. We'll work out when to leave.</p>
+                )}
               </div>
 
               <div className="appointments__field">

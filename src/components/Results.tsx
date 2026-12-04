@@ -274,6 +274,7 @@ const loadResults = (): SavedResult[] => {
 const saveResults = (results: SavedResult[]) => {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(results));
+    setTimeout(() => window.dispatchEvent(new Event("hcg-results-saved")), 0);
   } catch (error) {
     console.error("Failed to save results.", error);
   }
@@ -544,6 +545,13 @@ export default function Results({ onEditAppointment }: ResultsProps) {
   const [showAllResults, setShowAllResults] = useState(false);
   useEffect(() => {
     setResults(loadResults());
+    const refresh = () => setResults(loadResults());
+    window.addEventListener("ivf-results-updated", refresh);
+    window.addEventListener("ivf-sync-changed", refresh);
+    return () => {
+      window.removeEventListener("ivf-results-updated", refresh);
+      window.removeEventListener("ivf-sync-changed", refresh);
+    };
   }, []);
 
   useEffect(() => {

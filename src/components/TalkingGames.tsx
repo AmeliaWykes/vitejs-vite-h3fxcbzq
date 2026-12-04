@@ -84,6 +84,40 @@ const DECKS = [
   },
 ] as const;
 
+/** Simple drawn icons for the quick exercises, in the app's own colours. */
+const EX_TINTS = [
+  { bg: "#fbeff0", ink: "#a65d68" },
+  { bg: "#f6ead9", ink: "#9a6d3f" },
+  { bg: "#eef0e3", ink: "#5f6544" },
+  { bg: "#fbeff0", ink: "#a65d68" },
+  { bg: "#eef0e3", ink: "#5f6544" },
+  { bg: "#efedf7", ink: "#5d5786" },
+];
+const EX_PATHS = [
+  // rose, thorn, bud: a budding stem
+  <><path d="M12 21v-8" /><path d="M12 13c-3.5 0-5-2.5-5-5 2.5 0 5 1.5 5 5Z" /><path d="M12 11c0-3 1.8-5.5 5-6 0 3.2-2 6-5 6Z" /><path d="M12 17l-2.5-1.5" /></>,
+  // three good things: three small stars
+  <><path d="M7 4.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L4.1 6.6l2-.3Z" /><path d="M17 8.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3Z" /><path d="M9.5 14.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3Z" /></>,
+  // the 2-minute vent: a timer
+  <><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V10" /><path d="M10 3.5h4" /><path d="M12 3.5v3" /></>,
+  // appreciation swap: two hearts
+  <><path d="M9 19s-5.5-3.3-5.5-7.2A3 3 0 0 1 9 10a3 3 0 0 1 5.5 1.8" /><path d="M15.5 20s-4-2.4-4-5.2a2.2 2.2 0 0 1 4-1.3 2.2 2.2 0 0 1 4 1.3c0 2.8-4 5.2-4 5.2Z" /></>,
+  // walk and talk: footsteps
+  <><path d="M8 4c1.7 0 2.5 1.8 2.5 3.8S9.7 11 8.3 11 6 9.6 6 7.6 6.6 4 8 4Z" /><path d="M6.6 13.2h3.4" /><path d="M16 9c1.7 0 2.5 1.8 2.5 3.8S17.7 16 16.3 16 14 14.6 14 12.6 14.6 9 16 9Z" /><path d="M14.6 18.2H18" /></>,
+  // would you rather: a path that splits
+  <><path d="M12 21v-6" /><path d="M12 15 6.5 8.5" /><path d="M12 15l5.5-6.5" /><path d="M5 11V7.5h3.5" /><path d="M19 11V7.5h-3.5" /></>,
+];
+function ExerciseIcon({ index }: { index: number }) {
+  const t = EX_TINTS[index % EX_TINTS.length];
+  return (
+    <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 38, height: 38, borderRadius: 12, background: t.bg, color: t.ink, flex: "none" }}>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {EX_PATHS[index % EX_PATHS.length]}
+      </svg>
+    </span>
+  );
+}
+
 const EXERCISES = [
   {
     icon: "🌹",
@@ -225,14 +259,14 @@ export default function TalkingGames() {
                 onClick={() => setOpenEx(isOpen ? null : i)}
                 style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 16px", border: "none", background: "none", textAlign: "left", font: "inherit", cursor: "pointer" }}
               >
-                <span aria-hidden="true" style={{ fontSize: 22 }}>{ex.icon}</span>
+                <ExerciseIcon index={i} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontWeight: 700, fontSize: 15, color: "#33291f" }}>{ex.title}</span>
                   <span style={{ display: "block", fontSize: 13, color: "#776a5a" }}>{ex.time}</span>
                 </span>
                 <span aria-hidden="true" style={{ color: "#6c7150", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}>⌄</span>
               </button>
-              {isOpen && <p style={{ margin: 0, padding: "0 16px 14px 50px", fontSize: 14.5, lineHeight: 1.6, color: "#4a3f33" }}>{ex.how}</p>}
+              {isOpen && <p style={{ margin: 0, padding: "0 16px 14px 66px", fontSize: 14.5, lineHeight: 1.6, color: "#4a3f33" }}>{ex.how}</p>}
             </div>
           );
         })}

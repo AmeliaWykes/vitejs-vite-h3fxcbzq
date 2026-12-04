@@ -1,3 +1,4 @@
+import CycleTrends from './CycleTrends';
 import { DailyHealthLog, bpCategory, readDayHealth } from './HealthExtras';
 import { tell } from './ConfirmSheet';
 import {
@@ -2170,6 +2171,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         )}
 
         {view !== 'day' && <ComingUp appointments={appointments} onOpenDate={(d) => selectDay(d)} />}
+
+        {view !== 'day' && !isSheetOpen && <div style={{ marginTop: 16 }}><CycleTrends key={JSON.stringify(dailyLogs).length + symptomLogs.length} /></div>}
 
         {/* Agenda for the selected day (Day view) */}
         {view === 'day' && (

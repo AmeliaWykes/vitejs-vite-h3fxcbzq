@@ -1,3 +1,4 @@
+import { getSyncState } from '../lib/sync';
 import {
   useEffect,
   useMemo,
@@ -16,6 +17,7 @@ type DoseHistoryEntry = {
   status: DoseStatus;
   updatedAt?: string;
   stockDeducted?: number;
+  by?: { id: string; name: string };
 };
 
 type DoseHistory = Record<string, DoseHistoryEntry>;
@@ -251,6 +253,9 @@ function normalizeHistoryEntry(value: unknown): DoseHistoryEntry | null {
         typeof value.stockDeducted === 'number' && Number.isFinite(value.stockDeducted)
           ? value.stockDeducted
           : undefined,
+      ...(isRecord(value.by) && typeof value.by.id === 'string'
+        ? { by: { id: value.by.id, name: typeof value.by.name === 'string' ? value.by.name : '' } }
+        : {}),
     };
   }
 
@@ -645,10 +650,12 @@ export default function HomeMedicationSummary({
       if (deducted !== null) stockDeducted = deducted;
     }
   
+    const sync = getSyncState();
     history[nextDose.occurrenceKey] = {
       status,
       updatedAt: new Date().toISOString(),
       ...(stockDeducted !== undefined ? { stockDeducted } : {}),
+      ...(sync.session ? { by: { id: sync.session.user.id, name: sync.myName || 'Someone' } } : {}),
     };
   
     saveDoseHistory(history);

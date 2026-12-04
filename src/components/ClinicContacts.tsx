@@ -74,7 +74,7 @@ function PhoneIcon() {
 }
 
 /** Home screen card. `compact` shows just the call buttons (used inside other cards). */
-export default function ClinicContacts({ compact = false }: { compact?: boolean }) {
+export default function ClinicContacts({ compact = false, bare = false }: { compact?: boolean; bare?: boolean }) {
   const contacts = useContacts();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Contact[]>([]);
@@ -103,7 +103,7 @@ export default function ClinicContacts({ compact = false }: { compact?: boolean 
   const unused = SUGGESTED.filter((s) => !draft.some((c) => c.label === s));
 
   const calls = (
-    <ul style={{ listStyle: "none", margin: compact ? 0 : "12px 0 0", padding: 0, display: "grid", gap: 8 }}>
+    <ul style={{ listStyle: "none", margin: compact ? 0 : bare ? "8px 0 0" : "12px 0 0", padding: 0, display: "grid", gap: 8 }}>
       {contacts.map((c) => (
         <li key={c.id}>
           <a href={telHref(c.phone)} style={S.call}>
@@ -124,8 +124,8 @@ export default function ClinicContacts({ compact = false }: { compact?: boolean 
   if (compact) return contacts.length ? calls : null;
 
   return (
-    <section style={S.card} aria-labelledby="clinic-contacts-title">
-      <h2 id="clinic-contacts-title" style={S.title}>Clinic contacts</h2>
+    <section style={bare ? undefined : S.card} aria-labelledby="clinic-contacts-title">
+      {bare ? <h3 id="clinic-contacts-title" style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#a08a6e" }}>Clinic</h3> : <h2 id="clinic-contacts-title" style={S.title}>Clinic contacts</h2>}
 
       {editing ? (
         <div style={{ marginTop: 10, display: "grid", gap: 14 }}>

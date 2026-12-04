@@ -5,6 +5,7 @@ import MedPhotos from './MedPhotos';
 import { InjectionSitePicker, quickName } from './InjectionMap';
 import { useRemembered } from './CollapsibleCard';
 import { useContacts } from './ClinicContacts';
+import { isPartnerMode, useSync } from '../lib/sync';
 import { SITES_EVENT, describeDay, loadSiteLog, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
@@ -79,6 +80,8 @@ interface DoseHistoryEntry {
   status: DoseStatus;
   updatedAt: string;
   stockDeducted?: number;
+  /** Who ticked it, when the phones are linked. */
+  by?: { id: string; name: string };
 }
 
 type DoseHistoryMap = Record<string, DoseHistoryEntry>;
@@ -571,6 +574,9 @@ function loadDoseHistory(): DoseHistoryMap {
           ...(typeof v.stockDeducted === 'number'
             ? { stockDeducted: v.stockDeducted }
             : {}),
+          ...(v.by && typeof v.by === 'object' && typeof (v.by as { id?: unknown }).id === 'string'
+            ? { by: v.by as { id: string; name: string } }
+            : {}),
         };
       }
     } // ← closes the for loop
@@ -818,6 +824,9 @@ function MedicationTracker({
   const [askSiteFor, setAskSiteFor] = useState<string | null>(null);
   const [missedHelp, setMissedHelp] = useState<string | null>(null);
   const clinicPhone = useContacts()[0] ?? null;
+  const sync = useSync();
+  const linked = isPartnerMode(sync) || sync.partners.some((l) => l.status === 'accepted');
+  const myId = sync.session?.user.id ?? null;
   const [showPast, setShowPast] = useRemembered('ui-med-past-open', false);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   useEffect(() => {
@@ -928,6 +937,7 @@ function MedicationTracker({
           status,
           updatedAt: new Date().toISOString(),
           ...(stockDeducted ? { stockDeducted } : {}),
+          ...(sync.session ? { by: { id: sync.session.user.id, name: sync.myName || 'Someone' } } : {}),
         },
       };
       saveDoseHistory(next);
@@ -1378,6 +1388,14 @@ stockUsedPerDose:
                               </button>
                             </>
                           )}
+                          {status === 'taken' && (() => {
+                            const h = doseHistory[key];
+                            const at = h?.updatedAt ? new Date(h.updatedAt) : null;
+                            const when = at && !Number.isNaN(at.getTime()) ? formatTime(`${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`) : '';
+                            const who = h?.by && linked ? (h.by.id === myId ? 'you' : h.by.name) : '';
+                            if (!when && !who) return null;
+                            return <span className="med-tl__by">{who ? `${form === 'injection' ? 'Given' : 'Ticked'} by ${who}` : 'Taken'}{when ? ` at ${when}` : ''}</span>;
+                          })()}
                           {status === 'skipped' && (
                             <>
                               {' · Skipped · '}
@@ -2335,6 +2353,7 @@ stockUsedPerDose:
   .med-tl__check.is-on { border-color: #6c7150; background: #6c7150; color: #fffdf9; }
   .med-tl__site { padding: 4px 0 12px; }
   /* ---------- clean and light ---------- */
+  .med-tl__by { display: block; margin-top: 1px; font-size: 0.76rem; font-weight: 600; color: #6c7150; }
   .med-week { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 6px 12px; padding: 10px 12px; border-radius: 16px; background: #f8f5ec; }
   .med-week__label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a08a6e; }
   .med-week__dots { display: flex; gap: 8px; }

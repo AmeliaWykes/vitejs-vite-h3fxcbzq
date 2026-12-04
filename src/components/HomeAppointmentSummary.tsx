@@ -6,6 +6,7 @@ export interface Appointment {
   date: string;
   time: string;
   clinic: string;
+  travelMinutes?: number;
   location: string;
   notes: string;
   createdAt: string;
@@ -61,6 +62,7 @@ export function readAppointments(): Appointment[] {
         typeof appointment.clinic === "string"
           ? appointment.clinic
           : "",
+      ...(typeof appointment.travelMinutes === "number" && appointment.travelMinutes > 0 ? { travelMinutes: appointment.travelMinutes } : {}),
       location:
         typeof appointment.location === "string"
           ? appointment.location
@@ -113,6 +115,15 @@ function appointmentTimestamp(
     0,
     0,
   ).getTime();
+}
+
+function leaveBy(time: string, travelMinutes?: number): string {
+  if (!travelMinutes || !/^\d{2}:\d{2}/.test(time)) return "";
+  const [h, m] = time.split(":").map(Number);
+  const total = (((h * 60 + m - travelMinutes) % 1440) + 1440) % 1440;
+  const hh = Math.floor(total / 60);
+  const mm = total % 60;
+  return `${hh % 12 || 12}${mm ? `:${String(mm).padStart(2, "0")}` : ""}${hh < 12 ? "am" : "pm"}`;
 }
 
 function formatTime(timeValue: string): string {
@@ -232,6 +243,9 @@ export default function HomeAppointmentSummary() {
         </span>
         <span className="home-appointment-summary__when">{when}</span>
       </div>
+      {leaveBy(nextAppointment.time, nextAppointment.travelMinutes) && (
+        <p className="home-appointment-summary__clinic" style={{ marginTop: 8 }}>🚗 Leave by {leaveBy(nextAppointment.time, nextAppointment.travelMinutes)}</p>
+      )}
 
       {additionalCount > 0 && (
         <p className="home-appointment-summary__additional">
