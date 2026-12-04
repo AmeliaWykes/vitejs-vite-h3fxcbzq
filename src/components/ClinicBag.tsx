@@ -140,10 +140,11 @@ const S = {
 };
 
 /** `otherName` is the other person: the partner on your phone, or you on the partner's phone. */
-export default function ClinicBag({ otherName, forPartner = false }: { otherName?: string; forPartner?: boolean }) {
+export default function ClinicBag({ otherName, forPartner = false, collapsible = false }: { otherName?: string; forPartner?: boolean; collapsible?: boolean }) {
   const [bag, setBag] = useState<BagState>(readBag);
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState(() => !collapsible || /clinic-bag$/.test(window.location.hash));
   const ref = useRef<HTMLElement>(null);
   const kind: Kind = bag.kind ?? guessKind();
 
@@ -188,15 +189,37 @@ export default function ClinicBag({ otherName, forPartner = false }: { otherName
     setDraft("");
   };
 
+  const status = done === total ? "All packed 🌿" : `${done} of ${total} packed`;
+
+  if (collapsible && !open) {
+    return (
+      <section ref={ref} id="clinic-bag" style={{ ...S.card, padding: 0 }} aria-labelledby="clinic-bag-title">
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setOpen(true)}
+          style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "14px 16px", border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
+        >
+          <span aria-hidden="true" style={{ fontSize: 22 }}>👜</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span id="clinic-bag-title" style={{ display: "block", fontWeight: 800, fontSize: "1rem", color: "#33291f" }}>Clinic bag</span>
+            <span style={{ display: "block", fontSize: "0.85rem", color: "#71675c" }}>
+              {KINDS.find((k) => k.id === kind)?.label} · {status}
+            </span>
+          </span>
+          <span aria-hidden="true" style={{ fontWeight: 800, color: "#5f6447" }}>+</span>
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section ref={ref} id="clinic-bag" style={S.card} aria-labelledby="clinic-bag-title">
       <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
         <h2 id="clinic-bag-title" style={{ flex: 1, margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.3rem", color: "#33291f" }}>
           Clinic bag
         </h2>
-        <span style={{ fontSize: 13, fontWeight: 700, color: done === total ? "#5f6447" : "#6f6457" }}>
-          {done === total ? "All packed 🌿" : `${done} of ${total} packed`}
-        </span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: done === total ? "#5f6447" : "#6f6457" }}>{status}</span>
       </div>
       <p style={{ margin: "4px 0 12px", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>What to take with you. Always follow anything your clinic tells you.</p>
 
@@ -271,6 +294,11 @@ export default function ClinicBag({ otherName, forPartner = false }: { otherName
         {done > 0 && (
           <button type="button" style={S.link} onClick={() => save({ ...bag, kind, ticked: { ...bag.ticked, [kind]: [] } })}>
             Untick all, ready for next time
+          </button>
+        )}
+        {collapsible && (
+          <button type="button" style={S.link} aria-expanded onClick={() => setOpen(false)}>
+            Close the list
           </button>
         )}
       </div>

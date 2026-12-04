@@ -948,13 +948,15 @@ export default function AppointmentTracker({
           line-height: 1.55;
         }
 
-        .appointments__time-off-link {
-          display: inline-block;
-          margin-top: 10px;
-          padding: 6px 0;
-          color: #5f6447;
-          font-size: 0.92rem;
-          font-weight: 700;
+        .appointments__time-off-button {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 14px 16px;
+          border-radius: 20px;
+          background: #fffdf9;
+          border: 1px solid rgba(125, 129, 93, 0.18);
+          box-shadow: 0 10px 24px -22px rgba(51, 41, 31, 0.5);
           text-decoration: none;
         }
 
@@ -1529,9 +1531,6 @@ export default function AppointmentTracker({
               Keep your upcoming visits, results, notes, and clinic
               documents together.
             </p>
-            <a href="#time-off" className="appointments__time-off-link">
-              Ask for time off work →
-            </a>
           </div>
 
           <button
@@ -1542,6 +1541,18 @@ export default function AppointmentTracker({
             Add +
           </button>
         </header>
+
+        <div style={{ display: "grid", gap: 12, marginBottom: 22 }}>
+          <a href="#time-off" className="appointments__time-off-button">
+            <span aria-hidden="true" style={{ fontSize: 22 }}>💼</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontWeight: 800, fontSize: "1rem", color: "#33291f" }}>Ask for time off work</span>
+              <span style={{ display: "block", fontSize: "0.85rem", color: "#71675c" }}>Plan the days you'll need and write a message to your manager</span>
+            </span>
+            <span aria-hidden="true" style={{ fontWeight: 800, color: "#5f6447" }}>→</span>
+          </a>
+          <ClinicBag otherName={bagOtherName} forPartner={bagForPartner} collapsible />
+        </div>
 
         {nextProcedure() && (
           <div style={{ marginBottom: 22 }}>
@@ -1908,10 +1919,6 @@ export default function AppointmentTracker({
             </div>
           )}
         </section>
-
-        <div style={{ marginBottom: 24 }}>
-          <ClinicBag otherName={bagOtherName} forPartner={bagForPartner} />
-        </div>
 
         <section className="appointments__section">
           <div className="appointments__section-title-row">
