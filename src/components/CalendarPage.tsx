@@ -19,7 +19,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 
-import { MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniTest } from './LogIcons';
+import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest } from './LogIcons';
 import { DateField } from './Pickers';
 import BbtTrendChart from './BbtChart';
 import TestPhotoCropper, { STRIP_RATIO } from './TestPhotoCropper';
@@ -1990,8 +1990,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                   </span>
                   <span style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2, minHeight: 12, maxWidth: 44, alignItems: 'center' }}>
                     {hasPeriodMarker && <span title="Period" style={{ display: 'flex' }}><MiniDrop size={12} /></span>}
-                    {hasMedication && <span title="Medication" style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} />}
-                    {hasAppointment && <span title="Appointment" style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} />}
+                    {hasMedication && <span title="Medication" style={{ display: 'flex' }}><MiniSyringe size={12} /></span>}
+                    {hasAppointment && <span title="Appointment" style={{ display: 'flex' }}><MiniCalendar size={12} /></span>}
                     {sex === 'Unprotected' && <span title="Unprotected sex" style={{ display: "flex" }}><MiniHeart size={12} /></span>}
                     {sex === 'Protected' && <span title="Protected sex" style={{ display: "flex" }}><MiniShield size={12} /></span>}
                     {(ovu === 'Positive' || ovu === 'Negative') && (
@@ -2043,14 +2043,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
             >
               ✕
             </button>
-            {[
-              { label: 'Medication', dot: '#7d815d' },
-              { label: 'Appointment', dot: '#c98fa0' },
-            ].map((k) => (
-              <span key={k.label} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                <span style={{ width: 7, height: 7, borderRadius: '50%', background: k.dot }} /> {k.label}
-              </span>
-            ))}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniSyringe size={12} /> Medication</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniCalendar size={12} /> Appointment</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniHeart size={11} /> Unprotected</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniShield size={11} /> Protected</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MiniTest result="Positive" color="#8fa9c4" size={11} /> Ovulation test</span>

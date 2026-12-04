@@ -1,7 +1,7 @@
 import { addDays, format, startOfWeek } from 'date-fns';
 import { getDosesForDate } from './HomeMedicationSummary';
 import { readAppointments } from './HomeAppointmentSummary';
-import { MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniTest, readSymptomDates } from './LogIcons';
+import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, readSymptomDates } from './LogIcons';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';
@@ -258,10 +258,10 @@ export default function HomeWeekCalendar({
                 }}
               >
                 {dayInfo[dayIndex].meds && (
-                  <span title="Medication" style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} />
+                  <span title="Medication" style={{ display: 'flex' }}><MiniSyringe size={12} /></span>
                 )}
                 {dayInfo[dayIndex].appointment && (
-                  <span title="Appointment" style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} />
+                  <span title="Appointment" style={{ display: 'flex' }}><MiniCalendar size={12} /></span>
                 )}
                 {hasPeriod && (
                   <span title="Period day" style={{ display: 'flex' }}>
@@ -311,10 +311,10 @@ export default function HomeWeekCalendar({
       {showKey && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '10px 4px 0', fontSize: 11.5, color: '#766858' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#7d815d' }} /> Medication
+            <MiniSyringe size={11} /> Medication
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#c98fa0' }} /> Appointment
+            <MiniCalendar size={11} /> Appointment
           </span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <MiniDrop size={10} /> Period

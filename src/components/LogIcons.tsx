@@ -35,12 +35,38 @@ export function MiniTest({ result, color, size = 9 }: { result: 'Positive' | 'Ne
   );
 }
 
-/** A simple lilac dot: symptoms were logged. */
+/** A small green dot: symptoms were logged. */
 export function MiniSymptom({ size = 12 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="11" fill="#b99ad0" />
-      <circle cx="12" cy="12" r="4" fill="#fffdf9" />
+      <circle cx="12" cy="12" r="6" fill="#7d815d" />
+    </svg>
+  );
+}
+
+/** A small injection: medication on this day. */
+export function MiniSyringe({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <g transform="rotate(45 12 12)">
+        <rect x="8.5" y="5" width="7" height="11" rx="1.4" fill="#e3e8d3" stroke="#6c7150" strokeWidth="1.8" />
+        <path d="M8.5 11h7" stroke="#6c7150" strokeWidth="1.4" />
+        <rect x="8.5" y="11" width="7" height="5" fill="#a9b47a" />
+        <path d="M12 5V2M9 2h6" stroke="#6c7150" strokeWidth="2" strokeLinecap="round" />
+        <path d="M12 16v6" stroke="#6c7150" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/** A small calendar: an appointment on this day. */
+export function MiniCalendar({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="#fffdf9" stroke="#c98fa0" strokeWidth="2" />
+      <path d="M3 7.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3V10H3z" fill="#c98fa0" />
+      <path d="M8 2.5v4M16 2.5v4" stroke="#a65d68" strokeWidth="2" strokeLinecap="round" />
+      <rect x="7" y="13" width="4" height="4" rx="1" fill="#c98fa0" />
     </svg>
   );
 }
