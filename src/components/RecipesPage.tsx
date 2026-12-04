@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CookMode from "./CookMode";
+import ShoppingList, { addRecipeToList, removeRecipeFromList, useShoppingList } from "./ShoppingList";
 import {
   COOK_FOR_THEM,
   FOOD_SAFETY_NOTES,
@@ -131,6 +132,10 @@ function writeSaved(ids: string[]) {
   } catch {
     /* storage unavailable: saving just won't persist */
   }
+}
+
+function isShoppingHash(): boolean {
+  return window.location.hash.replace(/^#\/?/, "") === "recipes/shopping-list";
 }
 
 function getRecipeIdFromHash(): string | null {
@@ -309,6 +314,8 @@ function RecipeDetail({
   const style = CATEGORY_STYLE[recipe.category];
   const [ticked, setTicked] = useState<Set<number>>(new Set());
   const [cooking, setCooking] = useState(false);
+  const [shopping, saveShopping] = useShoppingList();
+  const onList = shopping.some((i) => i.recipeId === recipe.id);
   const words = getCookingWords(recipe.method.join(" "));
 
   const toggle = (i: number) =>
@@ -502,6 +509,36 @@ function RecipeDetail({
             );
           })}
         </ul>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14 }}>
+          <button
+            type="button"
+            onClick={() => saveShopping(onList ? removeRecipeFromList(shopping, recipe.id) : addRecipeToList(shopping, recipe))}
+            aria-pressed={onList}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              minHeight: 44,
+              padding: "10px 16px",
+              borderRadius: 999,
+              border: onList ? `1px solid ${C.sage}` : "none",
+              background: onList ? "#eceee0" : C.sage,
+              color: onList ? "#4f5a35" : "#fff",
+              fontFamily: SANS,
+              fontSize: "0.92rem",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true">{onList ? "✓" : "🛒"}</span>
+            {onList ? "On your shopping list" : "Add to shopping list"}
+          </button>
+          {onList && (
+            <a href="#/recipes/shopping-list" style={{ fontSize: "0.88rem", fontWeight: 700, color: "#6c7150" }}>
+              See list →
+            </a>
+          )}
+        </div>
       </section>
 
       <section style={card}>
@@ -577,9 +614,16 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
   const [filter, setFilter] = useState<string>("All");
   const gridRef = useRef<HTMLDivElement>(null);
   const [saved, setSaved] = useState<string[]>(readSaved);
+  const [showList, setShowList] = useState(isShoppingHash);
+  const [shopping] = useShoppingList();
+  const shoppingLeft = shopping.filter((i) => !i.done).length;
 
   useEffect(() => {
-    const onHash = () => setOpenId(getRecipeIdFromHash());
+    const onHash = () => {
+      setOpenId(getRecipeIdFromHash());
+      setShowList(isShoppingHash());
+      if (isShoppingHash()) window.scrollTo({ top: 0 });
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -618,13 +662,25 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
         minHeight: "100vh",
         background:
           "radial-gradient(120% 50% at 0% 0%, #f6e8d6 0%, rgba(246,232,214,0) 60%), linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
-        padding: open ? "16px 16px 120px" : "24px 20px 120px",
+        padding: open && !showList ? "16px 16px 120px" : "24px 20px 120px",
         fontFamily: SANS,
         color: C.body,
       }}
     >
       <div style={{ maxWidth: 600, margin: "0 auto" }}>
-        {open ? (
+        {showList ? (
+          <ShoppingList
+            backButton={backButton}
+            onBack={() => {
+              window.location.hash = "#/recipes";
+              window.scrollTo({ top: 0 });
+            }}
+            onOpenRecipe={(id) => {
+              window.location.hash = `#/recipes/${id}`;
+              window.scrollTo({ top: 0 });
+            }}
+          />
+        ) : open ? (
           <RecipeDetail
             key={open.id}
             recipe={open}
@@ -671,6 +727,32 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
                 These are everyday ideas, not medical advice. Check with your clinic about diet and supplements.
               </span>
             </div>
+
+            <a
+              href="#/recipes/shopping-list"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "14px 16px",
+                borderRadius: 18,
+                background: "#fffdf9",
+                border: `1px solid ${C.border}`,
+                boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)",
+                marginBottom: 22,
+                textDecoration: "none",
+                color: C.heading,
+              }}
+            >
+              <span aria-hidden="true" style={{ fontSize: "1.4rem" }}>🛒</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "block", fontWeight: 700, fontSize: "0.98rem" }}>Shopping list</span>
+                <span style={{ display: "block", fontSize: "0.84rem", color: C.muted }}>
+                  {shoppingLeft ? `${shoppingLeft} ${shoppingLeft === 1 ? "thing" : "things"} to get` : "Add recipes and get everything in one list"}
+                </span>
+              </span>
+              <span aria-hidden="true" style={{ color: "#6c7150", fontWeight: 700 }}>→</span>
+            </a>
 
             <section
               style={{
