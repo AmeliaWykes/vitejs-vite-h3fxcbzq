@@ -221,7 +221,7 @@ function addNewSteps(all: Record<string, ChecklistItem[]>): Record<string, Check
   return next;
 }
 
-/** Fresh or frozen transfer, chosen on the collection and embryo cards, so the right transfer card comes next. */
+/** Fresh or frozen transfer, chosen on the embryo card, so the right transfer card comes next. */
 const TRANSFER_PLAN_KEY = 'ivf-transfer-plan';
 type TransferPlan = 'fresh' | 'frozen' | '';
 function readTransferPlan(): TransferPlan {
@@ -299,7 +299,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
       // ignore storage errors
     }
   };
-  const asksTransferPlan = !readOnly && treatmentType !== 'IUI' && (cycleStage === 'Egg collection' || cycleStage === 'Fertilisation');
+  const asksTransferPlan = !readOnly && treatmentType !== 'IUI' && cycleStage === 'Fertilisation';
 
   const items = getItemsForStage(cycleStage, allStages);
 
@@ -749,10 +749,10 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
               </div>
               <p style={{ margin: '8px 0 0', fontSize: 13, lineHeight: 1.5, color: '#6f6457' }}>
                 {transferPlan === 'fresh'
-                  ? 'After your embryo updates, your next card will be Transfer (fresh).'
+                  ? "When you've finished these steps, your next card will be Transfer (fresh)."
                   : transferPlan === 'frozen'
-                    ? 'After your embryo updates, your next card will be Transfer (frozen), with its own prep steps.'
-                    : "Not sure yet? That's fine. Your clinic will usually confirm after collection, and you can choose here any time."}
+                    ? "When you've finished these steps, your next card will be Transfer (frozen), with its own prep steps."
+                    : "Not sure yet? That's fine. Your clinic will usually let you know, and you can choose here any time."}
               </p>
             </>
           )}
