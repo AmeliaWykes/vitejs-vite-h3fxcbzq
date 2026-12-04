@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
+import { CollapsibleCard } from "./CollapsibleCard";
 
 /**
  * Other medical issues (conditions, operations, allergies), listed on the Health tab
@@ -119,16 +120,22 @@ export default function MedicalHistory() {
   const groups = KINDS.map((k) => ({ ...k, list: items.filter((m) => m.kind === k.id) })).filter((g) => g.list.length);
 
   return (
-    <section style={S.card} aria-labelledby="medical-title">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-        <h2 id="medical-title" style={S.h2}>Other medical issues</h2>
+    <CollapsibleCard
+      id="medical-title"
+      title="Other medical issues"
+      icon="🩺"
+      storageKey="ui-health-medical-open"
+      defaultOpen
+      summary={items.length ? items.map((m) => m.name).slice(0, 3).join(", ") + (items.length > 3 ? ` and ${items.length - 3} more` : "") : "None added"}
+    >
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <p style={S.small}>Conditions, operations and allergies a doctor should know about. These show on your treatment summary.</p>
         {!open && items.length > 0 && (
-          <button type="button" style={S.link} onClick={() => start()}>
+          <button type="button" style={{ ...S.link, whiteSpace: "nowrap", marginTop: 2 }} onClick={() => start()}>
             + Add
           </button>
         )}
       </div>
-      <p style={S.small}>Conditions, operations and allergies a doctor should know about. These show on your treatment summary.</p>
 
       {open && (
         <div style={{ display: "grid", gap: 12, marginTop: 14 }}>
@@ -217,6 +224,6 @@ export default function MedicalHistory() {
       )}
 
       <p style={S.small}>Only you can see these. They aren't shared with your partner.</p>
-    </section>
+    </CollapsibleCard>
   );
 }

@@ -1469,7 +1469,9 @@ const toggleSupplement = (opt: string) => {
     window.addEventListener('focus', refresh);
     window.addEventListener('storage', refresh);
     window.addEventListener(APPOINTMENT_UPDATE_EVENT, refresh);
+    window.addEventListener('ivf-sync-changed', refresh);
     return () => {
+      window.removeEventListener('ivf-sync-changed', refresh);
       window.removeEventListener('focus', refresh);
       window.removeEventListener('storage', refresh);
       window.removeEventListener(

@@ -1010,6 +1010,7 @@ export default function App() {
       refreshSavedData();
     };
 
+    handleHashChange();
     window.addEventListener("hashchange", handleHashChange);
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("focus", handleFocus);
@@ -2328,7 +2329,7 @@ export default function App() {
       <section className="home-support-section">
         <MinimiseSection id="support" title={partnerView ? `A little love for ${sharerName}` : "A little space for you"}>
         <div className="home-support-grid">
-          {!partnerView && <HomeMoodCheckin />}
+          {!partnerView && <HomeMoodCheckin showWeek={false} />}
           <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
         </div>
         <PartnerPrompts partnerView={partnerView} partnerName={sync.partners.find((l) => l.status === "accepted")?.name || undefined} />

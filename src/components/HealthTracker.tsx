@@ -1,7 +1,9 @@
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
+import { CardHeader, MoreButton, useRemembered } from "./CollapsibleCard";
 import { DateField } from "./Pickers";
 import MedicalHistory from "./MedicalHistory";
+import { BloodPressureCard, DrinksCard, PartnerHealthCard, SleepCard } from "./HealthExtras";
 import CervicalScreening from "./CervicalScreening";
 import { addDays, niceDate, todayKey } from "../lib/treatmentDates";
 
@@ -90,71 +92,6 @@ const fmtHeight = (cm: number, units: Health["units"]) => {
   const { ft, inch } = cmToFtIn(cm);
   return `${ft} ft ${inch} in`;
 };
-
-/** Remembers whether a card or section is open on this phone (not synced). */
-function useRemembered(key: string, initial: boolean): [boolean, (v: boolean) => void] {
-  const [v, setV] = useState<boolean>(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw === null ? initial : raw === "1";
-    } catch {
-      return initial;
-    }
-  });
-  const set = (next: boolean) => {
-    setV(next);
-    try {
-      localStorage.setItem(key, next ? "1" : "0");
-    } catch {
-      /* fine */
-    }
-  };
-  return [v, set];
-}
-
-function CardHeader({ id, title, open, onToggle, summary }: { id: string; title: string; open: boolean; onToggle: () => void; summary?: string }) {
-  return (
-    <h2 id={id} style={{ margin: 0, fontSize: "inherit", fontWeight: "inherit" }}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: 0, border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
-      >
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ ...S.h2, display: "block" }}>{title}</span>
-          {!open && summary && <span style={{ display: "block", marginTop: 2, fontSize: 14, fontFamily: "\"DM Sans\", ui-sans-serif, system-ui, sans-serif", fontWeight: 500, color: "#6f6457" }}>{summary}</span>}
-        </span>
-        <span aria-hidden="true" style={{ color: "#6c7150", fontSize: 18, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}>⌄</span>
-      </button>
-    </h2>
-  );
-}
-
-function MoreButton({ open, onClick, label }: { open: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={open}
-      style={{
-        width: "100%",
-        minHeight: 48,
-        marginTop: 14,
-        border: open ? "1px solid rgba(125,129,93,0.3)" : "none",
-        borderRadius: 999,
-        background: open ? "#fffdf9" : "#33291f",
-        color: open ? "#5f6544" : "#fbf8f2",
-        font: "inherit",
-        fontSize: 15,
-        fontWeight: 700,
-        cursor: "pointer",
-      }}
-    >
-      {open ? "Close ▴" : label}
-    </button>
-  );
-}
 
 /* ---------- styles ---------- */
 const S = {
@@ -366,6 +303,7 @@ export default function HealthTracker() {
         <CardHeader
           id="health-weight-title"
           title="Weight and BMI"
+          icon="⚖️"
           open={weightOpen}
           onToggle={() => setWeightOpen(!weightOpen)}
           summary={
@@ -566,6 +504,7 @@ export default function HealthTracker() {
         <CardHeader
           id="health-steps-title"
           title="Steps"
+          icon="👟"
           open={stepsOpen}
           onToggle={() => setStepsOpen(!stepsOpen)}
           summary={
@@ -656,10 +595,14 @@ export default function HealthTracker() {
         )}
       </section>
 
+      <DrinksCard />
+      <SleepCard />
+      <BloodPressureCard />
       <MedicalHistory />
       <CervicalScreening />
+      <PartnerHealthCard />
 
-      <p style={{ ...S.small, textAlign: "center" }}>Your weight and steps are only on your account. They aren't shared with your partner.</p>
+      <p style={{ ...S.small, textAlign: "center" }}>Everything on this tab is only on your account. It isn't shared with your partner.</p>
     </div>
   );
 }

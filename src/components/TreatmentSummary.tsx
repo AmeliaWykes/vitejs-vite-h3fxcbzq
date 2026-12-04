@@ -1,11 +1,12 @@
 import { readMedical, describeMedical, kindLabel } from "./MedicalHistory";
 import { readGp } from "./GpDetails";
 import { latestSmear } from "./CervicalScreening";
+import { bpCategory, readBp } from "./HealthExtras";
 import { stageLabel } from "./JourneyMap";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { readAppointments } from "./HomeAppointmentSummary";
 import { showMessage } from "./ConfirmSheet";
-import { niceTime, readTestDate, todayKey, TRANSFER_MATCH, COLLECTION_MATCH, IUI_MATCH, daysBetween } from "../lib/treatmentDates";
+import { addDays as addDaysKey, niceTime, readTestDate, todayKey, TRANSFER_MATCH, COLLECTION_MATCH, IUI_MATCH, daysBetween } from "../lib/treatmentDates";
 
 /**
  * One page to show a GP, out-of-hours doctor, A&E or a new nurse:
@@ -127,6 +128,19 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
   const gpLine = [gp.surgery, gp.doctor, gp.phone].filter(Boolean).join(", ");
   const smear = latestSmear();
   const meds = read<Med[]>("ivf-medications", []).filter((m) => m && m.name && (!m.endDate || m.endDate >= today));
+  const bp = readBp().slice(-1)[0];
+  const bpText = bp ? `${bp.sys}/${bp.dia}${bp.pulse ? `, pulse ${bp.pulse}` : ""} (${bpCategory(bp.sys, bp.dia).label.toLowerCase()}), ${longDate(bp.date)}` : "";
+  /** Supplements ticked on the calendar in the last 2 weeks that aren't already in the medication list. */
+  const loggedSupplements = (() => {
+    const logs = read<Record<string, { supplements?: unknown }>>("ivf-cycle-logs", {});
+    const since = addDaysKey(today, -14);
+    const names = new Set<string>();
+    Object.entries(logs).forEach(([date, log]) => {
+      if (date >= since && Array.isArray(log?.supplements)) log.supplements.forEach((x) => typeof x === "string" && x.trim() && names.add(x.trim()));
+    });
+    const medNames = meds.map((m) => (m.name || "").toLowerCase());
+    return [...names].filter((n) => !medNames.some((m) => m.includes(n.toLowerCase()) || n.toLowerCase().includes(m.split(" (")[0])));
+  })();
   const appts = readAppointments();
   const upcoming = appts.filter((a) => a.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
   const keyPast = appts
@@ -179,9 +193,11 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
       if (smear.nextDue) lines.push(`Next due: around ${smear.nextDue}`);
       if (smear.notes) lines.push(`Notes: ${smear.notes}`);
     }
+    if (bpText) lines.push("", "BLOOD PRESSURE", `Latest: ${bpText}`);
     lines.push("", "CURRENT MEDICATION");
     if (!meds.length) lines.push("None recorded");
     meds.forEach((m) => lines.push(`- ${m.name}: ${[m.dose, m.route?.toLowerCase(), m.frequency?.toLowerCase()].filter(Boolean).join(", ")}${m.times?.length ? ` at ${m.times.map(niceTime).join(", ")}` : ""}`));
+    if (loggedSupplements.length) lines.push("", "SUPPLEMENTS (LOGGED IN THE LAST 2 WEEKS)", ...loggedSupplements.map((x) => `- ${x}`));
     if (keyPast.length || testDate) {
       lines.push("", "KEY DATES");
       keyPast.forEach((a) => lines.push(`- ${a.type}: ${longDate(a.date)}`));
@@ -334,6 +350,23 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
             <p className="tsum-empty">No current medication recorded.</p>
           )}
         </Section>
+
+        {loggedSupplements.length > 0 && (
+          <Section title="Supplements">
+            <ul className="tsum-list">
+              {loggedSupplements.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <p className="tsum-empty" style={{ marginTop: 6, fontSize: "0.85rem" }}>Logged on the calendar in the last 2 weeks.</p>
+          </Section>
+        )}
+
+        {bpText && (
+          <Section title="Blood pressure">
+            <dl>{row("Latest", bpText)}</dl>
+          </Section>
+        )}
 
         {(keyPast.length > 0 || testDate) && (
           <Section title="Key dates">

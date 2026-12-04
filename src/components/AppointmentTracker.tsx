@@ -403,8 +403,10 @@ export default function AppointmentTracker({
       reloadAppointments
     );
     window.addEventListener("storage", reloadAppointments);
+    window.addEventListener("ivf-sync-changed", reloadAppointments);
 
     return () => {
+      window.removeEventListener("ivf-sync-changed", reloadAppointments);
       window.removeEventListener(
         APPOINTMENTS_UPDATED_EVENT,
         reloadAppointments
@@ -583,7 +585,7 @@ export default function AppointmentTracker({
     let nextAppointments: Appointment[];
 
     if (editingId) {
-      nextAppointments = appointments.map((appointment) =>
+      nextAppointments = readAppointments().map((appointment) =>
         appointment.id === editingId
           ? {
               ...appointment,
@@ -594,7 +596,7 @@ export default function AppointmentTracker({
       );
     } else {
       nextAppointments = [
-        ...appointments,
+        ...readAppointments(),
         {
           ...cleanedDraft,
           id: createId(),
@@ -640,7 +642,7 @@ export default function AppointmentTracker({
       return;
     }
 
-    const nextAppointments = appointments.filter(
+    const nextAppointments = readAppointments().filter(
       (item) => item.id !== appointment.id
     );
 

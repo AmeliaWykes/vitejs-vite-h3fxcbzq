@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
+import { CollapsibleCard } from "./CollapsibleCard";
 import { DateField } from "./Pickers";
 import { niceDate, todayKey } from "../lib/treatmentDates";
 
@@ -132,16 +133,22 @@ export default function CervicalScreening() {
   };
 
   return (
-    <section style={S.card} aria-labelledby="smear-title">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-        <h2 id="smear-title" style={S.h2}>Cervical screening</h2>
-        {!adding && (
-          <button type="button" style={S.link} onClick={() => open()}>
+    <CollapsibleCard
+      id="smear-title"
+      title="Cervical screening"
+      icon="🌸"
+      storageKey="ui-health-smear-open"
+      defaultOpen
+      summary={latest && info ? `Last test ${fullDate(latest.date)} · ${info.label}${nextDue ? ` · next around ${monthYear(nextDue)}` : ""}` : "No tests added"}
+    >
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
+        <p style={S.small}>Your smear tests and results. Many fertility clinics ask that screening is up to date before you start treatment.</p>
+        {!adding && latest && (
+          <button type="button" style={{ ...S.link, whiteSpace: "nowrap", marginTop: 2 }} onClick={() => open()}>
             + Add a test
           </button>
         )}
       </div>
-      <p style={S.small}>Your smear tests and results. Many fertility clinics ask that screening is up to date before you start treatment.</p>
 
       {latest && info && !adding && (
         <div style={{ marginTop: 12, padding: "14px 16px", borderRadius: 18, background: overdue ? "#fbe8e4" : soon ? "#fbf0dc" : "#eef0e3" }}>
@@ -243,6 +250,6 @@ export default function CervicalScreening() {
         Across the UK, people aged 25 to 64 are invited every 3 or 5 years. Some people are still on 3-yearly tests, and move to every 5 years after their next clear result. Your result letter says when you're next due. Book through your GP surgery or a sexual health clinic.
         These details are only on your account and aren't shared with your partner.
       </p>
-    </section>
+    </CollapsibleCard>
   );
 }

@@ -11,6 +11,8 @@ import { addDays, COLLECTION_MATCH, daysBetween, niceDate, niceTime, parseKey, t
 
 export const TRIGGER_KEY = "ivf-trigger";
 const CHANGED = "ivf-trigger-updated";
+/** Home screen only: the trigger/collection the person chose to hide (comes back if it changes). */
+const HIDE_KEY = "ui-trigger-hidden";
 
 export interface Trigger {
   date: string; // YYYY-MM-DD
@@ -130,16 +132,51 @@ export default function TriggerCountdown({ soon = false, partnerView = false }: 
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [medicine, setMedicine] = useState("");
+  const [hiddenSig, setHiddenSig] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(HIDE_KEY);
+    } catch {
+      return null;
+    }
+  });
 
   const collection = nextCollection();
   const today = todayKey();
   const triggerAt = trigger ? at(trigger.date, trigger.time) : null;
 
-  // When to show.
-  const triggerRelevant = triggerAt !== null && now < triggerAt + 3 * 86400000;
-  const collectionSoon = collection && daysBetween(today, collection.date) <= (soon ? 5 : 21) && collection.date >= today;
+  // When to show. On the home screen it's kept tight: from 5 days before until about
+  // 12 hours after the trigger (or after marking it done), and it can be hidden.
+  const HOUR = 3600000;
+  const takenMs = trigger?.takenAt ? new Date(trigger.takenAt).getTime() : null;
+  const triggerRelevant =
+    triggerAt !== null &&
+    (soon
+      ? triggerAt - now <= 5 * 86400000 && now < (takenMs ?? triggerAt) + 12 * HOUR
+      : now < triggerAt + 3 * 86400000);
+  const collectionSoon = Boolean(collection && daysBetween(today, collection.date) <= (soon ? 5 : 21) && collection.date >= today);
+  const signature = triggerRelevant && trigger ? `t:${trigger.date}T${trigger.time}:${trigger.takenAt ? "done" : ""}` : collection ? `c:${collection.date}` : "";
+  if (soon && hiddenSig !== null && hiddenSig === signature && !editing) return null;
   if (!triggerRelevant && !collectionSoon && !editing) return null;
   if (partnerView && !triggerRelevant) return null;
+
+  const hideFromHome = () => {
+    try {
+      localStorage.setItem(HIDE_KEY, signature);
+    } catch {
+      /* fine */
+    }
+    setHiddenSig(signature);
+  };
+  const hideButton = soon ? (
+    <button
+      type="button"
+      onClick={hideFromHome}
+      aria-label="Hide this card from the home screen"
+      style={{ position: "absolute", top: 10, right: 10, width: 36, height: 36, border: "none", borderRadius: 999, background: "rgba(255,253,249,0.8)", color: "#776a5a", fontSize: 16, cursor: "pointer" }}
+    >
+      ✕
+    </button>
+  ) : null;
 
   const startEdit = () => {
     const sug = suggestedTime(collection);
@@ -222,8 +259,10 @@ export default function TriggerCountdown({ soon = false, partnerView = false }: 
   }
 
   if (!trigger || triggerAt === null || !triggerRelevant) {
+    if (soon && !collectionSoon) return null;
     return (
-      <section style={S.card} aria-labelledby="trigger-title">
+      <section style={{ ...S.card, position: "relative" }} aria-labelledby="trigger-title">
+        {hideButton}
         <p style={S.eyebrow}>Trigger injection</p>
         <h2 id="trigger-title" style={{ ...S.big, fontSize: "1.4rem" }}>Got your trigger time?</h2>
         <p style={S.p}>
@@ -260,7 +299,8 @@ export default function TriggerCountdown({ soon = false, partnerView = false }: 
   }
 
   return (
-    <section style={S.card} aria-labelledby="trigger-title" aria-live="polite">
+    <section style={{ ...S.card, position: "relative" }} aria-labelledby="trigger-title" aria-live="polite">
+      {hideButton}
       <p style={S.eyebrow}>Trigger injection{trigger.medicine && !taken ? ` · ${trigger.medicine}` : ""}</p>
       <h2 id="trigger-title" style={S.big}>{heading}</h2>
       <p style={S.p}>{body}</p>

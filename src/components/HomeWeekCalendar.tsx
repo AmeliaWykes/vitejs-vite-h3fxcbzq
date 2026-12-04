@@ -158,7 +158,6 @@ export default function HomeWeekCalendar({
     };
   };
   const weekExtras = weekDates.map((date) => extrasFor(format(date, 'yyyy-MM-dd')));
-  const showKey = dayInfo.some((d) => d.meds || d.appointment) || weekExtras.some((e) => e.symptoms || e.supplements || e.mucus || e.rise || e.ovulation);
 
   return (
     <section
@@ -258,106 +257,10 @@ export default function HomeWeekCalendar({
                 <span style={{ position: 'relative', zIndex: 1, paddingTop: hasPeriod ? 5 : 0 }}>{format(date, 'd')}</span>
               </span>
 
-              <span
-                style={{
-                  display: 'flex',
-                  minHeight: 16,
-                  alignContent: 'flex-start',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexWrap: 'wrap',
-                  gap: 3,
-                }}
-              >
-                {dayInfo[dayIndex].meds && (
-                  <span title="Medication" style={{ display: 'flex' }}><MiniSyringe size={12} /></span>
-                )}
-                {dayInfo[dayIndex].appointment && (
-                  <span title="Appointment" style={{ display: 'flex' }}><MiniCalendar size={12} /></span>
-                )}
-                {sexualActivity === 'Unprotected' && (
-                  <span title="Unprotected" style={{ display: 'flex' }}>
-                    <MiniHeart size={12} />
-                  </span>
-                )}
-                {sexualActivity === 'Protected' && (
-                  <span title="Protected" style={{ display: 'flex' }}>
-                    <MiniShield size={12} />
-                  </span>
-                )}
-                {(dailyLog?.ovulationTest === 'Positive' || dailyLog?.ovulationTest === 'Negative') && (
-                  <span title={`${dailyLog.ovulationTest} ovulation (LH) test`} style={{ display: 'flex' }}>
-                    <MiniTest result={dailyLog.ovulationTest} color="#8fa9c4" size={11} />
-                  </span>
-                )}
-                {(dailyLog?.pregnancyTest === 'Positive' || dailyLog?.pregnancyTest === 'Negative') && (
-                  <span title={`${dailyLog.pregnancyTest} pregnancy test`} style={{ display: 'flex' }}>
-                    <MiniTest result={dailyLog.pregnancyTest} color="#e58aa3" size={11} />
-                  </span>
-                )}
-                {weekExtras[dayIndex].symptoms && (
-                  <span title="Symptoms" style={{ display: 'flex' }}>
-                    <MiniSymptom size={12} />
-                  </span>
-                )}
-                {weekExtras[dayIndex].supplements && (
-                  <span title="Supplements" style={{ display: 'flex' }}>
-                    <MiniSupplement size={12} />
-                  </span>
-                )}
-                {weekExtras[dayIndex].mucus && (
-                  <span title="Cervical mucus" style={{ display: 'flex' }}>
-                    <MiniMucus size={12} />
-                  </span>
-                )}
-                {weekExtras[dayIndex].rise && (
-                  <span title="Temperature rise confirmed" style={{ display: 'flex' }}>
-                    <MiniRise size={12} />
-                  </span>
-                )}
-              </span>
             </button>
           );
         })}
       </div>
-      {showKey && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', margin: '10px 4px 0', fontSize: 11.5, color: '#766858' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <MiniSyringe size={11} /> Medication
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-            <MiniCalendar size={11} /> Appointment
-          </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <MiniPeriodDay size={10} /> Period
-          </span>
-          {weekExtras.some((e) => e.symptoms) && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <MiniSymptom size={10} /> Symptoms
-            </span>
-          )}
-          {weekExtras.some((e) => e.supplements) && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <MiniSupplement size={10} /> Supplements
-            </span>
-          )}
-          {weekExtras.some((e) => e.mucus) && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <MiniMucus size={10} /> Cervical mucus
-            </span>
-          )}
-          {weekExtras.some((e) => e.ovulation) && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <MiniOvulation size={10} /> Likely ovulation day
-            </span>
-          )}
-          {weekExtras.some((e) => e.rise) && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <MiniRise size={10} /> Temperature rise
-            </span>
-          )}
-        </div>
-      )}
     </section>
   );
 }

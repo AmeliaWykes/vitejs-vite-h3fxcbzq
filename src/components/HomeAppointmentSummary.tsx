@@ -148,6 +148,7 @@ export default function HomeAppointmentSummary() {
     );
     window.addEventListener("storage", refreshAppointments);
     window.addEventListener("focus", refreshAppointments);
+    window.addEventListener("ivf-sync-changed", refreshAppointments);
 
     return () => {
       window.clearInterval(interval);
@@ -161,6 +162,7 @@ export default function HomeAppointmentSummary() {
         refreshAppointments,
       );
       window.removeEventListener("focus", refreshAppointments);
+      window.removeEventListener("ivf-sync-changed", refreshAppointments);
     };
   }, []);
 

@@ -117,7 +117,7 @@ function lastSevenDays(): Date[] {
   });
 }
 
-export default function HomeMoodCheckin() {
+export default function HomeMoodCheckin({ showWeek = true }: { showWeek?: boolean }) {
   const todayKey = getTodayKey();
 
   const [mood, setMood] = useState<string>('');
@@ -207,7 +207,7 @@ export default function HomeMoodCheckin() {
         const logs = readLogs();
         const days = lastSevenDays();
         const logged = days.filter((d) => logs[format(d, 'yyyy-MM-dd')]?.mood).length;
-        if (logged === 0 && !mood) return null;
+        if (!showWeek || (logged === 0 && !mood)) return null;
         return (
           <div className="mood-week" aria-label="Your moods over the last 7 days">
             <style>{MOOD_WEEK_STYLES}</style>
