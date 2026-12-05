@@ -1,5 +1,5 @@
 import { Icon, IconTile } from "./components/Icon";
-import { BirthDateField } from "./components/Pickers";
+import { BirthDateField, SelectField } from "./components/Pickers";
 import React, { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormEvent } from "react";
 
@@ -2553,25 +2553,18 @@ export default function App() {
                 <div className="form-field">
                   <label htmlFor="pronouns">Pronouns</label>
 
-                  <select
-                    id="pronouns"
-                    name="pronouns"
-                    value={profileDraft.pronouns}
-                    onChange={(event) => {
-                      setProfileDraft((current) => ({
-                        ...current,
-                        pronouns: event.target.value,
-                      }));
-                      setProfileSaved(false);
-                    }}
-                  >
-                    <option value="">Choose pronouns (optional)</option>
-                    {pronounOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectField
+    id="pronouns"
+    label="Pronouns"
+    value={profileDraft.pronouns}
+    onChange={(v) => {
+      setProfileDraft((current) => ({ ...current, pronouns: v }));
+      setProfileSaved(false);
+    }}
+    options={pronounOptions}
+    placeholder="Choose pronouns (optional)"
+    allowClear
+  />
                 </div>
 
                 <DateOfBirthField
@@ -2660,26 +2653,18 @@ export default function App() {
                 <div className="form-field">
   <label htmlFor="cycle-stage">Cycle stage</label>
 
-  <select
+  <SelectField
     id="cycle-stage"
-    name="cycleStage"
+    label="Cycle stage"
     value={profileDraft.cycleStage}
-    onChange={(event) => {
-      setProfileDraft((current) => ({
-        ...current,
-        cycleStage: event.target.value,
-      }));
+    onChange={(v) => {
+      setProfileDraft((current) => ({ ...current, cycleStage: v }));
       setProfileSaved(false);
     }}
-  >
-    <option value="">Choose a stage</option>
-
-    {stagesFor(profileDraft.treatmentType).map((stage) => (
-      <option key={stage} value={stage}>
-        {stageLabel(stage)}
-      </option>
-    ))}
-  </select>
+    options={stagesFor(profileDraft.treatmentType).map((stage) => ({ value: stage, label: stageLabel(stage) }))}
+    placeholder="Choose a stage"
+    allowClear
+  />
 </div>
 
 {profileDraft.cycleStage === "Stimulation" && (
@@ -2688,26 +2673,18 @@ export default function App() {
       Stimulation protocol
     </label>
 
-    <select
-      id="stimulation-protocol"
-      name="stimulationProtocol"
-      value={profileDraft.stimulationProtocol}
-      onChange={(event) => {
-        setProfileDraft((current) => ({
-          ...current,
-          stimulationProtocol: event.target.value,
-        }));
-        setProfileSaved(false);
-      }}
-    >
-      <option value="">Choose a protocol</option>
-
-      {stimulationProtocols.map((protocol) => (
-        <option key={protocol} value={protocol}>
-          {protocol}
-        </option>
-      ))}
-    </select>
+    <SelectField
+    id="stimulation-protocol"
+    label="Stimulation protocol"
+    value={profileDraft.stimulationProtocol}
+    onChange={(v) => {
+      setProfileDraft((current) => ({ ...current, stimulationProtocol: v }));
+      setProfileSaved(false);
+    }}
+    options={stimulationProtocols}
+    placeholder="Choose a protocol"
+    allowClear
+  />
   </div>
 )}
 
@@ -2717,26 +2694,18 @@ export default function App() {
       Frozen embryo transfer protocol
     </label>
 
-    <select
-      id="frozen-transfer-protocol"
-      name="frozenTransferProtocol"
-      value={profileDraft.frozenTransferProtocol}
-      onChange={(event) => {
-        setProfileDraft((current) => ({
-          ...current,
-          frozenTransferProtocol: event.target.value,
-        }));
-        setProfileSaved(false);
-      }}
-    >
-      <option value="">Choose a protocol</option>
-
-      {frozenTransferProtocols.map((protocol) => (
-        <option key={protocol} value={protocol}>
-          {protocol}
-        </option>
-      ))}
-    </select>
+    <SelectField
+    id="frozen-transfer-protocol"
+    label="Frozen embryo transfer protocol"
+    value={profileDraft.frozenTransferProtocol}
+    onChange={(v) => {
+      setProfileDraft((current) => ({ ...current, frozenTransferProtocol: v }));
+      setProfileSaved(false);
+    }}
+    options={frozenTransferProtocols}
+    placeholder="Choose a protocol"
+    allowClear
+  />
   </div>
 )}
                 <div className="form-field">

@@ -14,19 +14,6 @@ interface ArticlePageProps {
   onBack: () => void;
 }
 
-interface VideoItem {
-  label: string;
-  youtubeId: string;
-}
-
-const INJECTION_VIDEOS: VideoItem[] = [
-  { label: "Gonal-F Pen", youtubeId: "K_MvNC3y1t0" },
-  { label: "Menopur", youtubeId: "HBrRpb436A0" },
-  { label: "Cetrotide", youtubeId: "UZlMyra_WNc" },
-  { label: "Leuprorelin (Lupron)", youtubeId: "XY0pVZ0OoE8" },
-  { label: "Trigger injection", youtubeId: "g6prlFXWDlU" },
-  { label: "Progesterone in oil (like Gestone)", youtubeId: "jr1Y5o7C6a4" },
-];
 
 
 
@@ -174,166 +161,80 @@ function SiteRotationTracker() {
   return <InjectionMap title="Your injection sites" />;
 }
 
-function VideoLibrary() {
-  const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
+/** Injection how-to videos made by UK fertility clinics, so the medicines and terms match UK treatment. */
+const UK_VIDEO_LIBRARIES: { name: string; where: string; covers: string; url: string }[] = [
+  {
+    name: "University Hospitals Coventry & Warwickshire",
+    where: "NHS fertility clinic",
+    covers: "Gonal-f, Ovitrelle and more",
+    url: "https://www.uhcw.nhs.uk/ivf/injection-instruction-videos/",
+  },
+  {
+    name: "Hewitt Fertility Centre",
+    where: "Liverpool Women's NHS Foundation Trust",
+    covers: "Gonal-f, Cetrotide, Ovitrelle and more",
+    url: "https://thehewittfertilitycentre.org.uk/patient-information-leaflets-and-videos/video-guidance-how-to-take-your-drugs",
+  },
+  {
+    name: "CARE Fertility",
+    where: "UK clinic group",
+    covers: "Step-by-step guides for each medicine",
+    url: "https://carefertility.com/support/injection-teach",
+  },
+  {
+    name: "London Women's Clinic",
+    where: "UK clinic group",
+    covers: "Bemfola, buserelin, Cetrotide, Fyremadel and more",
+    url: "https://www.londonwomensclinic.com/about/video-faqs/",
+  },
+];
 
+function VideoLibrary() {
   return (
     <div style={{ margin: "24px 0" }}>
-      <div
-        style={{
-          fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
-          fontSize: "0.95rem",
-          fontWeight: 600,
-          color: "#5c6e4c",
-          marginBottom: "12px",
-          letterSpacing: "0.02em",
-        }}
-      >
-        How-To Videos
+      <div style={{ fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif", fontSize: "0.95rem", fontWeight: 700, color: "#5c6e4c", marginBottom: 4 }}>
+        How-to videos from UK clinics
       </div>
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "12px",
-        }}
-      >
-        {INJECTION_VIDEOS.map((video) => (
-          <button
-            key={video.youtubeId}
-            onClick={() => setActiveVideo(video)}
+      <p style={{ margin: "0 0 12px", fontSize: "0.85rem", lineHeight: 1.5, color: "#766858" }}>
+        Pick your medicine on the clinic's page. These open on the clinic's website.
+      </p>
+      <div style={{ display: "grid", gap: 10 }}>
+        {UK_VIDEO_LIBRARIES.map((v) => (
+          <a
+            key={v.url}
+            href={v.url}
+            target="_blank"
+            rel="noopener noreferrer"
             style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              padding: "12px 14px",
+              borderRadius: 16,
               background: "#fffdf8",
-              border: "1px solid #e3cfa0",
-              borderRadius: "14px",
-              overflow: "hidden",
-              cursor: "pointer",
-              padding: 0,
-              textAlign: "left",
-              boxShadow: "0 2px 8px rgba(74, 90, 67, 0.08)",
+              border: "1px solid rgba(98, 61, 32, 0.12)",
+              boxShadow: "0 2px 8px rgba(74, 90, 67, 0.06)",
+              textDecoration: "none",
+              color: "#33291f",
             }}
           >
-            <div style={{ position: "relative" }}>
-              <img
-                src={`https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`}
-                alt={video.label}
-                style={{
-                  width: "100%",
-                  height: "90px",
-                  objectFit: "cover",
-                  display: "block",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                  width: "32px",
-                  height: "32px",
-                  borderRadius: "50%",
-                  background: "rgba(212, 168, 87, 0.9)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "#fffaf1",
-                  fontSize: "0.75rem",
-                }}
-              >
-                ▶
-              </div>
-            </div>
-            <div
-              style={{
-                padding: "8px 10px",
-                fontSize: "0.82rem",
-                color: "#4a4232",
-                fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif",
-              }}
-            >
-              {video.label}
-            </div>
-          </button>
+            <span aria-hidden="true" style={{ flex: "none", width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: "#fbeff0", color: "#a65d68" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontWeight: 800, fontSize: "0.95rem" }}>{v.name}</span>
+              <span style={{ display: "block", fontSize: "0.8rem", color: "#8a7a68" }}>{v.where} · {v.covers}</span>
+            </span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9a8f80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}>
+              <path d="M7 17 17 7M9 7h8v8" />
+            </svg>
+            <span className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>(opens in a new tab)</span>
+          </a>
         ))}
       </div>
-
-      <div
-        style={{
-          fontSize: "0.75rem",
-          color: "#9a8f78",
-          fontStyle: "italic",
-          marginTop: "10px",
-          textAlign: "center",
-        }}
-      >
-        Always follow the instructions provided by your clinic and pharmacist.
+      <div style={{ fontSize: "0.78rem", color: "#9a8f78", fontStyle: "italic", marginTop: 10, textAlign: "center" }}>
+        Brands and pens differ, so always follow the instructions from your own clinic and pharmacist.
       </div>
-
-      {activeVideo && (
-        <div
-          onClick={() => setActiveVideo(null)}
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0, 0, 0, 0.75)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: "20px",
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{ position: "relative", width: "100%", maxWidth: "480px" }}
-          >
-            <button
-              onClick={() => setActiveVideo(null)}
-              style={{
-                position: "absolute",
-                top: "-36px",
-                right: 0,
-                background: "none",
-                border: "none",
-                color: "#fff",
-                fontSize: "1.5rem",
-                cursor: "pointer",
-              }}
-            >
-              ✕
-            </button>
-            <div
-              style={{
-                position: "relative",
-                paddingBottom: "56.25%",
-                height: 0,
-                borderRadius: "12px",
-                overflow: "hidden",
-              }}
-            >
-              <iframe
-                src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1`}
-                title={activeVideo.label}
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  height: "100%",
-                  border: "none",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

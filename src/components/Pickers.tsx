@@ -658,3 +658,138 @@ function BirthDateSheet({ title, value, onChange, onClose }: { title: string; va
     </Sheet>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Choose from a list                                                  */
+/* ------------------------------------------------------------------ */
+
+export type SelectOption = string | { value: string; label: string };
+
+/** A field that opens a slide-up list, matching the app's date and time pickers. */
+export function SelectField({
+  id,
+  value,
+  onChange,
+  options,
+  label,
+  placeholder = "Choose",
+  allowClear = false,
+}: {
+  id?: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: SelectOption[];
+  label: string;
+  placeholder?: string;
+  /** Offer a "None" row to empty the choice. */
+  allowClear?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const items = options.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+  const current = items.find((o) => o.value === value);
+  return (
+    <>
+      <button id={id} type="button" onClick={() => setOpen(true)} style={fieldBox} aria-haspopup="dialog" aria-label={`${label}: ${current ? current.label : "not chosen"}`}>
+        <span style={{ flex: 1, minWidth: 0, color: current ? "#33291f" : "#776a5a", fontWeight: current ? 700 : 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {current ? current.label : placeholder}
+        </span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={SAGE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <SelectSheet
+          title={label}
+          items={items}
+          value={value}
+          allowClear={allowClear}
+          onPick={(v) => {
+            onChange(v);
+            setOpen(false);
+          }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+function SelectSheet({
+  title,
+  items,
+  value,
+  allowClear,
+  onPick,
+  onClose,
+}: {
+  title: string;
+  items: { value: string; label: string }[];
+  value: string;
+  allowClear: boolean;
+  onPick: (v: string) => void;
+  onClose: () => void;
+}) {
+  const [q, setQ] = useState("");
+  const showSearch = items.length > 12;
+  const list = q.trim() ? items.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : items;
+  const selectedRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    selectedRef.current?.scrollIntoView({ block: "center" });
+  }, []);
+  const row = (v: string, text: string, muted = false) => {
+    const on = v === value;
+    return (
+      <button
+        key={v || "__none"}
+        ref={on ? selectedRef : undefined}
+        type="button"
+        role="option"
+        aria-selected={on}
+        onClick={() => onPick(v)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          width: "100%",
+          minHeight: 48,
+          padding: "10px 14px",
+          border: "none",
+          borderRadius: 14,
+          background: on ? "#eef0e3" : "transparent",
+          color: muted ? "#776a5a" : "#33291f",
+          fontFamily: SANS,
+          fontSize: 15.5,
+          fontWeight: on ? 800 : 600,
+          textAlign: "left",
+          cursor: "pointer",
+        }}
+      >
+        <span style={{ flex: 1 }}>{text}</span>
+        {on && (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={SAGE} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        )}
+      </button>
+    );
+  };
+  return (
+    <Sheet title={title} onClose={onClose}>
+      {showSearch && (
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search"
+          aria-label={`Search ${title.toLowerCase()}`}
+          style={{ ...fieldBox, cursor: "text", marginBottom: 10, fontSize: 16 }}
+        />
+      )}
+      <div role="listbox" aria-label={title} style={{ display: "grid", gap: 2, paddingBottom: 4 }}>
+        {allowClear && !q && row("", "None", true)}
+        {list.map((o) => row(o.value, o.label))}
+        {list.length === 0 && <p style={{ margin: "12px 4px", fontFamily: SANS, fontSize: 14, color: "#776a5a" }}>Nothing matches “{q}”.</p>}
+      </div>
+    </Sheet>
+  );
+}

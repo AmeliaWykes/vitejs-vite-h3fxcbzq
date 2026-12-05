@@ -6,7 +6,7 @@ import EmbryoUpdates from "./EmbryoUpdates";
 import ProcedureDayCard from "./ProcedureDayCard";
 import { addToPhoneCalendar } from "../lib/calendarFile";
 import { nextProcedure } from "../lib/treatmentDates";
-import { DateField, TimeField } from "./Pickers";
+import { DateField, SelectField, TimeField } from "./Pickers";
 import { askConfirm } from "./ConfirmSheet";
 import { useFocusItem } from "../lib/focusItem";
 import { useEffect, useMemo, useState } from "react";
@@ -1705,29 +1705,20 @@ export default function AppointmentTracker({
                   Appointment type
                 </label>
 
-                <select
+                <SelectField
   id="appointment-type"
+  label="Appointment type"
   value={draft.type}
-  onChange={(event) => {
-    const nextType = event.target.value;
-
+  onChange={(nextType) => {
     setDraft((current) => ({
       ...current,
       type: nextType,
     }));
-
     setCustomAppointmentType("");
   }}
-  required
->
-  <option value="">Choose a type</option>
-
-  {appointmentTypes.map((type) => (
-    <option key={type} value={type}>
-      {type}
-    </option>
-  ))}
-</select>
+  options={appointmentTypes}
+  placeholder="Choose a type"
+/>
 {draft.type === "Other" && (
   <label htmlFor="appointment-custom-type">
   
@@ -1808,37 +1799,24 @@ export default function AppointmentTracker({
                   Clinic
                 </label>
 
-                <select
+                <SelectField
                   id="appointment-clinic"
+                  label="Clinic"
                   value={clinicMode}
-                  onChange={(event) => {
-                    const nextMode = event.target.value as
-                      | "saved"
-                      | "other";
-
+                  onChange={(v) => {
+                    const nextMode = v as "saved" | "other";
                     setClinicMode(nextMode);
-
                     setDraft((current) => ({
                       ...current,
-                      clinic:
-                        nextMode === "saved"
-                          ? defaultClinic
-                          : "",
+                      clinic: nextMode === "saved" ? defaultClinic : "",
                     }));
                   }}
-                >
-                  {defaultClinic ? (
-                    <option value="saved">
-                      {defaultClinic}
-                    </option>
-                  ) : (
-                    <option value="saved" disabled>
-                      No saved clinic from About Me
-                    </option>
-                  )}
-
-                  <option value="other">Other clinic</option>
-                </select>
+                  options={[
+                    ...(defaultClinic ? [{ value: "saved", label: defaultClinic }] : []),
+                    { value: "other", label: "Other clinic" },
+                  ]}
+                  placeholder="Choose a clinic"
+                />
 
                 {clinicMode === "other" && (
                   <input
