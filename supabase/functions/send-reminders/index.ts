@@ -384,7 +384,7 @@ Deno.serve(async (req) => {
       url: "#/calendar",
       tag: `morning-log|${today}`,
       at,
-      build: () => ({ title: "Good morning ☀️", body: "Before you get up, take your temperature, then log it with how you slept." }),
+      build: () => ({ title: Number(time.slice(0, 2)) < 12 ? "Good morning ☀️" : "Time to log ☀️", body: "Before you get up, take your temperature, then log it with how you slept." }),
     });
   }
 

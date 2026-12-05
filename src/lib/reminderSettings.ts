@@ -50,7 +50,7 @@ export function readReminderSettings(): ReminderSettings {
       ...Object.fromEntries(
         (["doses", "trigger", "leave", "notes", "morningLog"] as const).filter((k) => typeof saved?.[k] === "boolean").map((k) => [k, saved[k]]),
       ),
-      ...(MORNING_LOG_TIMES.includes(saved?.morningLogTime) ? { morningLogTime: saved.morningLogTime } : {}),
+      ...(typeof saved?.morningLogTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(saved.morningLogTime) ? { morningLogTime: saved.morningLogTime } : {}),
     };
   } catch {
     return DEFAULT_REMINDER_SETTINGS;

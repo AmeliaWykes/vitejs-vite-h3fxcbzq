@@ -4,6 +4,7 @@ import { isPartnerMode, saveOwnSetting, useSync } from "../lib/sync";
 import { DEMO } from "../lib/demo";
 import { MORNING_LOG_TIMES, REMINDER_SETTINGS_KEY, REMINDER_TIMINGS, readReminderSettings, saveReminderSettings, type ReminderSettings } from "../lib/reminderSettings";
 import { Icon } from "./Icon";
+import { TimeField } from "./Pickers";
 
 const STYLES = `
   .remind-card {
@@ -194,6 +195,32 @@ const timeLabel = (t: string) => {
   return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
 };
 
+/** Preset wake-up times, or any time for people who work shifts. */
+function MorningLogTime({ value, onChange }: { value: string; onChange: (t: string) => void }) {
+  const preset = (MORNING_LOG_TIMES as readonly string[]).includes(value);
+  const [own, setOwn] = useState(!preset);
+  return (
+    <div className="remind-sub" style={{ display: "grid", gap: 10 }}>
+      <div className="remind-chips" role="group" aria-label="Time of reminder">
+        {MORNING_LOG_TIMES.map((t) => (
+          <button key={t} type="button" className="remind-chip" aria-pressed={!own && value === t} onClick={() => { setOwn(false); onChange(t); }}>
+            {timeLabel(t)}
+          </button>
+        ))}
+        <button type="button" className="remind-chip" aria-pressed={own} onClick={() => setOwn(true)}>
+          {own && !preset ? timeLabel(value) : "Own time"}
+        </button>
+      </div>
+      {own && (
+        <div>
+          <TimeField label="When you usually wake up" value={value} onChange={(t) => t && onChange(t)} compact />
+          <span style={{ display: "block", marginTop: 6, fontSize: "0.8rem", color: "#776a5a" }}>Handy if you work shifts. You can change it whenever your shifts change.</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** The notification centre: every kind of notification, each with its own switch. */
 function NotificationChoices({ settings, update, partner, ownerName }: { settings: ReminderSettings; update: (p: Partial<ReminderSettings>) => void; partner: boolean; ownerName: string }) {
   const them = partner ? ownerName || "they" : "you";
@@ -222,13 +249,7 @@ function NotificationChoices({ settings, update, partner, ownerName }: { setting
       <Choice icon="sun" title="Morning summary" text={partner ? `At 8am, ${ownerName || "their"}'s plan for the day: doses and appointments.` : "At 8am, your plan for the day: doses and appointments."} on={settings.morningSummary ?? partner} onChange={(v) => update({ morningSummary: v })} />
       {!partner && (
         <Choice icon="thermometer" title="Log temperature and sleep" text="A gentle reminder to take your temperature before you get up, and log how you slept." on={settings.morningLog !== false} onChange={(v) => update({ morningLog: v })}>
-          <div className="remind-chips remind-sub" role="group" aria-label="Time of morning reminder">
-            {MORNING_LOG_TIMES.map((t) => (
-              <button key={t} type="button" className="remind-chip" aria-pressed={(settings.morningLogTime ?? "07:30") === t} onClick={() => update({ morningLogTime: t })}>
-                {timeLabel(t)}
-              </button>
-            ))}
-          </div>
+          <MorningLogTime value={settings.morningLogTime ?? "07:30"} onChange={(t) => update({ morningLogTime: t })} />
         </Choice>
       )}
 
