@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { getCookingWords, type Recipe } from "../data/recipes";
@@ -247,7 +248,7 @@ export default function CookMode({ recipe, accent, soft, onClose }: CookModeProp
           {isDone && (
             <div style={{ textAlign: "center", paddingTop: 30 }}>
               <div aria-hidden="true" style={{ fontSize: "3rem", marginBottom: 12, color: accent }}>
-                ♥
+                <Icon name="heart" size={48} stroke={1.5} />
               </div>
               <h2 style={{ fontFamily: DISPLAY, fontSize: "1.8rem", fontWeight: 600, margin: "0 0 10px", color: "#33291f" }}>
                 You did it

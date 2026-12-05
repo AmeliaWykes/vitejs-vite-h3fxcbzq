@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { niceDate, todayKey } from "../lib/treatmentDates";
 import { CollapsibleCard } from "./CollapsibleCard";
@@ -95,7 +96,7 @@ function Breathe() {
         />
       </div>
       <p role="status" aria-live="polite" style={{ margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontSize: "1.4rem", color: "#33291f" }}>
-        {done ? "Well done 💛" : running ? phase.label : elapsed ? "Paused" : "Two minutes, just breathing"}
+        {done ? "Well done" : running ? phase.label : elapsed ? "Paused" : "Two minutes, just breathing"}
       </p>
       <p style={{ margin: 0, fontSize: 13.5, color: "#6f6457" }}>
         {done ? "Notice how you feel now." : running || elapsed ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left` : "In for 4, hold for 2, out for 6."}
@@ -181,7 +182,7 @@ function Write() {
           )}
         </>
       )}
-      <p style={{ margin: 0, fontSize: 12.5, color: "#776a5a" }}>🔒 Only you can see this. It isn't shared with your partner.</p>
+      <p style={{ margin: 0, fontSize: 12.5, color: "#776a5a" }}><Icon name="lock" size={14} /> Only you can see this. It isn't shared with your partner.</p>
     </div>
   );
 }

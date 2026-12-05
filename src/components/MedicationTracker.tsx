@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import type React from 'react';
 import { Fragment } from 'react';
 import { DateField, TimeField } from './Pickers';
@@ -1269,7 +1270,7 @@ stockUsedPerDose:
                   ) : !next ? (
                     <>
                       <p className="med-hero__big">All done for today</p>
-                      <p className="med-hero__sub">Every dose ticked off. Well done 💛</p>
+                      <p className="med-hero__sub">Every dose ticked off. Well done.</p>
                     </>
                   ) : (
                     <>
@@ -1431,7 +1432,7 @@ stockUsedPerDose:
                       <li className="med-tl__help">
                         <p><strong>Running late or missed it?</strong> Don't take a double dose to catch up. Check the leaflet that came with it, or ring your clinic. They'll tell you whether to take it now or wait for the next one.</p>
                         <div className="med-tl__help-actions">
-                          {clinicPhone && <a href={`tel:${clinicPhone.phone.replace(/[^\d+]/g, '')}`}>📞 Call {clinicPhone.label || 'clinic'}</a>}
+                          {clinicPhone && <a href={`tel:${clinicPhone.phone.replace(/[^\d+]/g, '')}`}><Icon name="phone" size={15} /> Call {clinicPhone.label || 'clinic'}</a>}
                           <button type="button" onClick={() => { setDoseStatus(key, 'taken'); setMissedHelp(null); if (form === 'injection') setAskSiteFor(key); }}>I've taken it now</button>
                           <button type="button" onClick={() => setMissedHelp(null)}>Close</button>
                         </div>
@@ -1891,7 +1892,7 @@ stockUsedPerDose:
                                     {stockLevel === 'out' ? `Out of ${stockUnitLabel.toLowerCase()}` : `${stockQuantity} ${stockUnitLabel.toLowerCase()} left`}
                                   </span>
                                 )}
-                                {needsFridge(entry.name) && <span className="med-tag med-tag--fridge">❄ Fridge</span>}
+                                {needsFridge(entry.name) && <span className="med-tag med-tag--fridge"><Icon name="snow" size={12} /> Fridge</span>}
                                 {lastSite && <span className="med-tag">Last site: {quickName(lastSite.siteId).toLowerCase()}</span>}
                               </span>
                             )}

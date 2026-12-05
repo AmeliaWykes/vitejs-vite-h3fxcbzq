@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 import { DateField, TimeField } from "./Pickers";
@@ -197,7 +198,7 @@ export default function TriggerCountdown({ soon = false, partnerView = false, hi
   const markDone = () => {
     if (!trigger) return;
     writeTrigger({ ...trigger, takenAt: new Date().toISOString() });
-    showMessage("Done. Well done 💛");
+    showMessage("Done. Well done.");
   };
 
   const undoDone = async () => {
@@ -284,7 +285,7 @@ export default function TriggerCountdown({ soon = false, partnerView = false, hi
   let heading: string;
   let body: string;
   if (taken) {
-    heading = "Trigger done 💛";
+    heading = "Trigger done";
     const off = Math.round((taken.getTime() - triggerAt) / 60000);
     body = `You marked it done at ${niceTime(hhmm(taken))} ${dayName(todayKey(taken))}${Math.abs(off) <= 1 ? ", right on time" : ""}. Your clinic may ask for this time.`;
   } else if (left > 5 * 60000) {

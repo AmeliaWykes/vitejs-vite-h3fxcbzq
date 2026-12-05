@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { addDays, niceDate, todayKey } from "../lib/treatmentDates";
 import { BANK_CHANGED, addLabEmbryosToBank, describeGap, gapFor } from "../lib/embryoLink";
@@ -245,7 +246,7 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
         onClick={() => setOpen((v) => !v)}
         style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 14px", border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
       >
-        <span aria-hidden="true" style={{ fontSize: 18 }}>🧫</span>
+        <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name="dish" size={20} /></span>
         <span style={{ flex: 1 }}>
           <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>Embryo updates</strong>
           <span style={{ display: "block", fontSize: 13, color: "#6f6457" }}>

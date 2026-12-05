@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { DateField } from "./Pickers";
 import { useEffect, useState, type CSSProperties } from "react";
 
@@ -342,12 +343,12 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
               {unit && <span style={{ fontSize: "0.62rem", fontWeight: 700, color: "#9a5560", marginTop: 3 }}>{days === 1 ? "day" : "days"}</span>}
             </>
           ) : (
-            <span aria-hidden="true" style={{ color: "#c98fa0", fontSize: "1.2rem" }}>♥</span>
+            <span aria-hidden="true" style={{ color: "#c98fa0" }}><Icon name="heart" size={22} /></span>
           )}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: "0.98rem", fontWeight: 700, color: "#33291f" }}>
-            {days > 0 ? `to ${shown.label.charAt(0).toLowerCase()}${shown.label.slice(1)}` : days === 0 ? `${shown.label} is today 💛` : `${shown.label} has passed`}
+            {days > 0 ? `to ${shown.label.charAt(0).toLowerCase()}${shown.label.slice(1)}` : days === 0 ? `${shown.label} is today` : `${shown.label} has passed`}
           </p>
           <p style={{ margin: "2px 0 0", fontSize: "0.85rem", color: "#766858" }}>
             {formatDate(shown.date)}
@@ -393,7 +394,7 @@ export default function HomeKeyDate({ banner = false }: { banner?: boolean }) {
           </div>
         ) : (
           <p style={{ margin: 0, maxWidth: 110, fontSize: "0.85rem", lineHeight: 1.4, color: "#766858", textAlign: "right" }}>
-            This date has passed. Thinking of you. 💛
+            This date has passed. Thinking of you.
           </p>
         )}
       </div>

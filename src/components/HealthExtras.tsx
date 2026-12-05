@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
 import { DateField } from "./Pickers";
@@ -90,7 +91,7 @@ export function DrinksCard() {
 
   const counter = (field: "water" | "caffeine", label: string, value: number, unit: string, icon: string) => (
     <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 18, background: "#f6f2ea" }}>
-      <span aria-hidden="true" style={{ fontSize: 24 }}>{icon}</span>
+      <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name={icon} size={24} /></span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <strong style={{ display: "block", fontSize: 15, color: "#33291f" }}>{label}</strong>
         <span style={{ fontSize: 13.5, color: "#6f6457" }}>
@@ -201,7 +202,7 @@ export function SleepCard() {
                   onClick={() => setQuality(q.v)}
                   style={{ flex: 1, minHeight: 50, borderRadius: 16, border: "1px solid rgba(125,129,93,0.3)", background: quality === q.v ? "#33291f" : "#fffdf9", color: quality === q.v ? "#fbf8f2" : "#4a3f33", font: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
                 >
-                  <span aria-hidden="true">{q.icon} </span>
+                  <Icon name={q.icon} size={17} style={{ marginRight: 5 }} />
                   {q.label}
                 </button>
               ))}
@@ -564,7 +565,7 @@ const STEP: CSSProperties = { width: 40, height: 40, borderRadius: 999, border: 
 function Stepper({ icon, label, value, onChange, step = 1, text }: { icon: string; label: string; value: number; onChange: (v: number) => void; step?: number; text: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0" }}>
-      <span aria-hidden="true" style={{ fontSize: 20 }}>{icon}</span>
+      <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name={icon} size={21} /></span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <strong style={{ display: "block", fontSize: 14.5, color: "#33291f" }}>{label}</strong>
         <span style={{ fontSize: 13, color: "#6f6457" }}>{text}</span>
@@ -662,7 +663,7 @@ export function DailyHealthLog({ dateKey }: { dateKey: string }) {
                 onClick={() => setNight({ hours: night?.hours ?? 7, quality: q.v })}
                 style={{ flex: 1, minHeight: 44, borderRadius: 14, border: "1px solid rgba(125,129,93,0.3)", background: on ? "#33291f" : "#fffdf9", color: on ? "#fbf8f2" : "#4a3f33", font: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
               >
-                <span aria-hidden="true">{q.icon} </span>
+                <Icon name={q.icon} size={17} style={{ marginRight: 5 }} />
                 {q.label}
               </button>
             );

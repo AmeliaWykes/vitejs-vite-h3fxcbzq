@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import CycleTrends from './CycleTrends';
 import { DailyHealthLog, bpCategory, readDayHealth } from './HealthExtras';
 import { tell } from './ConfirmSheet';
@@ -1143,7 +1144,7 @@ function DaySummary({
                 key={i}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 999, background: t.bg, color: t.ink, fontSize: 12.5, fontWeight: 700 }}
               >
-                <span aria-hidden="true" style={{ display: 'inline-flex', fontSize: 12 }}>{t.icon}</span>
+                <span aria-hidden="true" style={{ display: 'inline-flex' }}>{typeof t.icon === 'string' ? <Icon name={t.icon} size={14} stroke={2} /> : t.icon}</span>
                 {t.text}
               </span>
             ))}
@@ -3725,9 +3726,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
           fontWeight: 700,
         }}
       >
-        {MOOD_EMOJIS[savedMood]
-  ? `${MOOD_EMOJIS[savedMood]} ${savedMood}`
-  : savedMood}
+        {MOOD_EMOJIS[savedMood] ? <><Icon name={MOOD_EMOJIS[savedMood]} size={18} /> {savedMood}</> : savedMood}
       </div>
 
       {savedMoodNote && (

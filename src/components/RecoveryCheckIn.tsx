@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import ClinicContacts, { readContacts } from "./ClinicContacts";
 import { addDays, todayKey } from "../lib/treatmentDates";
@@ -109,7 +110,7 @@ export default function RecoveryCheckIn({ partnerView = false }: { partnerView?:
   return (
     <>
       <div style={S.box}>
-        <h3 style={S.h3}>💧 Water today</h3>
+        <h3 style={S.h3}><Icon name="drop" size={18} /> Water today</h3>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, marginTop: 10 }}>
           <button type="button" style={S.round} aria-label="One glass less" onClick={() => update(today, { water: Math.max(0, water - 1) })} disabled={water === 0}>
             −
@@ -127,13 +128,13 @@ export default function RecoveryCheckIn({ partnerView = false }: { partnerView?:
         <Glasses n={water} />
         <p style={{ ...S.small, textAlign: "center" }}>
           {water >= TARGET
-            ? "Brilliant, that's your water for today. 💙"
+            ? "Brilliant, that's your water for today."
             : `Aim for about ${TARGET} glasses (2 to 3 litres), little and often, unless your clinic says otherwise.`}
         </p>
       </div>
 
       <div style={S.box}>
-        <h3 style={S.h3}>🩺 Today's check</h3>
+        <h3 style={S.h3}><Icon name="stethoscope" size={18} /> Today's check</h3>
         <p style={{ margin: "6px 0 8px", fontSize: 14.5, lineHeight: 1.5, color: "#4a3f33" }}>
           {partnerView ? "Check in with them. Tick anything that's true today:" : "Tick anything that's true for you today:"}
         </p>
@@ -193,7 +194,7 @@ export default function RecoveryCheckIn({ partnerView = false }: { partnerView?:
 
       {worried && (
         <div role="alert" style={{ marginTop: 14, padding: 16, borderRadius: 18, background: "#f8dfe2", border: "2px solid #b6505e" }}>
-          <p style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#7a2633" }}>📞 Please call your clinic now</p>
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#7a2633" }}><Icon name="phone" size={17} /> Please call your clinic now</p>
           <p style={{ margin: "6px 0 0", fontSize: 14.5, lineHeight: 1.5, color: "#4a2a30" }}>
             {weightJump && !flags.length
               ? "Putting on more than 1kg since yesterday can be a sign of OHSS. It's worth a call to check."

@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
 import { DateField } from "./Pickers";
 import TestDayResult from "./TestDayResult";
@@ -196,7 +197,7 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
         <>
           <p style={{ ...p, marginTop: 14 }}>
             Whatever today brings, you've done something incredibly brave to get here. Follow your clinic's instructions for testing, and be gentle with
-            {partnerView ? " each other" : " yourself"}. 🤍
+            {partnerView ? " each other" : " yourself"}.
           </p>
           <TestDayPlanToday />
           <TestDayResult inWait partnerView={partnerView} />
@@ -302,7 +303,7 @@ export default function TwoWeekWait({ partnerView = false, embedded = false }: {
         }}
         style={{ display: "block", margin: "14px auto 0", minHeight: 44, padding: "0 16px", border: "none", background: "none", font: "inherit", fontSize: 14.5, fontWeight: 700, color: "#5f6544", cursor: "pointer" }}
       >
-        🌿 Need a moment? Calm corner ›
+        <Icon name="leaf" size={16} /> Need a moment? Calm corner ›
       </button>
     </section>
   );

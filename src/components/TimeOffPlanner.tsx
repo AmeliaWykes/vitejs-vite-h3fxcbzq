@@ -1,3 +1,4 @@
+import { BackIcon } from "./PageBack";
 import { useMemo, useState, type CSSProperties } from "react";
 import { showMessage } from "./ConfirmSheet";
 import { niceTime, procedureKind, todayKey, upcomingAppointments } from "../lib/treatmentDates";
@@ -125,7 +126,7 @@ const css = `
   .toff .chip[aria-pressed="true"] { background: #33291f; border-color: #33291f; color: #fbf8f2; }
   .toff .loss { background: linear-gradient(165deg, #efe9f3 0%, #fffdf9 100%); }
   .toff .loss ul { list-style: disc; margin: 8px 0 0; padding-left: 20px; color: #4a3f33; font-size: 0.9rem; line-height: 1.6; }
-  .toff .back { border: none; background: none; padding: 6px 0; margin-bottom: 8px; font: inherit; font-size: 0.95rem; font-weight: 700; color: #5f6447; cursor: pointer; }
+  .toff .back { position: relative; display: inline-grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 999px; border: 1px solid rgba(125,129,93,0.22); background: rgba(255,253,249,0.85); margin-bottom: 8px; color: #5f6447; cursor: pointer; }
 `;
 
 function Box({ on }: { on: boolean }) {
@@ -198,7 +199,7 @@ export default function TimeOffPlanner({ onBack }: { onBack: () => void }) {
   return (
     <section className="toff" aria-labelledby="toff-title">
       <style>{css}</style>
-      <button type="button" className="back" onClick={onBack}>← Appointments</button>
+      <button type="button" className="back" onClick={onBack}><BackIcon label="Appointments" /></button>
       <p className="eyebrow">Work</p>
       <h1 id="toff-title">Time off work</h1>
       <p className="intro">Pick the appointments you need time off for, and we'll write a message for your manager. You choose how much to say.</p>

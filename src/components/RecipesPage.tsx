@@ -1,3 +1,5 @@
+import { BackIcon } from "./PageBack";
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import CookMode from "./CookMode";
 import EatingWell from "./EatingWell";
@@ -158,10 +160,10 @@ function readWay(): CookWay {
 
 function cookingWays(recipe: Recipe): { id: CookWay; label: string; icon: string }[] {
   const out: { id: CookWay; label: string; icon: string }[] = [
-    { id: "usual", label: /oven/i.test(recipe.method.join(" ")) ? "Oven & hob" : "On the hob", icon: "🍳" },
+    { id: "usual", label: /oven/i.test(recipe.method.join(" ")) ? "Oven & hob" : "On the hob", icon: "pan" },
   ];
-  if (recipe.airFryer?.length) out.push({ id: "airFryer", label: "Air fryer", icon: "💨" });
-  if (recipe.soupMaker?.length) out.push({ id: "soupMaker", label: "Soup maker", icon: "🥣" });
+  if (recipe.airFryer?.length) out.push({ id: "airFryer", label: "Air fryer", icon: "wind" });
+  if (recipe.soupMaker?.length) out.push({ id: "soupMaker", label: "Soup maker", icon: "bowl" });
   return out;
 }
 
@@ -202,10 +204,12 @@ const pill = (active: boolean): CSSProperties => ({
 });
 
 const backButton: CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 6,
-  padding: "8px 14px 8px 12px",
+  display: "inline-grid",
+  placeItems: "center",
+  position: "relative",
+  width: 42,
+  height: 42,
+  padding: 0,
   borderRadius: 999,
   border: `1px solid ${C.border}`,
   background: "rgba(255,255,255,0.75)",
@@ -409,7 +413,7 @@ function RecipeDetail({
       >
         <RecipeArt recipe={recipe} iconSize={96} />
         <button type="button" onClick={onBack} className="article-back" style={{ ...backButton, position: "absolute", top: 14, left: 14 }}>
-          <span aria-hidden="true">←</span> Recipes
+          <BackIcon label="Recipes" />
         </button>
         <div style={{ position: "absolute", top: 14, right: 14 }}>
           <HeartButton saved={saved} onToggle={onToggleSave} title={recipe.title} />
@@ -479,7 +483,7 @@ function RecipeDetail({
           boxShadow: "0 12px 26px -14px rgba(51,41,31,0.6)",
         }}
       >
-        <span aria-hidden="true">👩‍🍳</span> Start cooking, step by step
+        <Icon name="chef" size={18} /> Start cooking, step by step
       </button>
       {cooking && <CookMode recipe={{ ...recipe, method: steps }} accent={style.ink} soft={style.soft} onClose={() => setCooking(false)} />}
 
@@ -581,7 +585,7 @@ function RecipeDetail({
               cursor: "pointer",
             }}
           >
-            <span aria-hidden="true">{onList ? "✓" : "🛒"}</span>
+            <span aria-hidden="true">{onList ? "✓" : <Icon name="basket" size={18} />}</span>
             {onList ? "On your shopping list" : "Add to shopping list"}
           </button>
           {onList && (
@@ -615,7 +619,7 @@ function RecipeDetail({
                   cursor: "pointer",
                 }}
               >
-                <span aria-hidden="true">{w.icon}</span> {w.label}
+                <Icon name={w.icon} size={17} /> {w.label}
               </button>
             ))}
           </div>
@@ -810,7 +814,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
         ) : (
           <>
             <button type="button" onClick={onBack} className="article-back" style={{ ...backButton, marginBottom: 22 }}>
-              <span aria-hidden="true">←</span> Community
+              <BackIcon label="Community" />
             </button>
 
             <p style={{ fontSize: "0.72rem", letterSpacing: "0.18em", textTransform: "uppercase", color: C.accent, fontWeight: 700, margin: "0 0 10px" }}>
@@ -837,7 +841,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
                 color: C.muted,
               }}
             >
-              <span aria-hidden="true" style={{ color: C.accent }}>✦</span>
+              <span aria-hidden="true" style={{ color: C.accent }}><Icon name="sparkle" size={16} /></span>
               <span>
                 No single food can make or break your treatment, so enjoy what you eat and be gentle with yourself.
                 Please don't get caught up in internet food trends that have no proven evidence behind them.
@@ -861,7 +865,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
                 color: C.heading,
               }}
             >
-              <span aria-hidden="true" style={{ fontSize: "1.4rem" }}>🥗</span>
+              <span aria-hidden="true" style={{ color: C.accent }}><Icon name="bowl" size={24} /></span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontWeight: 700, fontSize: "0.98rem" }}>Food for egg and sperm health</span>
                 <span style={{ display: "block", fontSize: "0.84rem", color: C.muted }}>What the evidence supports, and what to skip</span>
@@ -885,7 +889,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
                 color: C.heading,
               }}
             >
-              <span aria-hidden="true" style={{ fontSize: "1.4rem" }}>🗓️</span>
+              <span aria-hidden="true" style={{ color: C.accent }}><Icon name="calendar" size={24} /></span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontWeight: 700, fontSize: "0.98rem" }}>Meal planner</span>
                 <span style={{ display: "block", fontSize: "0.84rem", color: C.muted }}>
@@ -911,7 +915,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
                 color: C.heading,
               }}
             >
-              <span aria-hidden="true" style={{ fontSize: "1.4rem" }}>🛒</span>
+              <span aria-hidden="true" style={{ color: C.accent }}><Icon name="basket" size={24} /></span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontWeight: 700, fontSize: "0.98rem" }}>Shopping list</span>
                 <span style={{ display: "block", fontSize: "0.84rem", color: C.muted }}>
@@ -976,7 +980,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
             >
               {(["All", "Quick & easy", "Comfort food", ...RECIPE_CATEGORIES, "Air fryer", "Soup maker", "Saved"] as const).map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f} style={pill(filter === f)}>
-                  {f === "Saved" ? `♡ Saved${saved.length ? ` (${saved.length})` : ""}` : f}
+                  {f === "Saved" ? <><Icon name="heart" size={14} /> Saved{saved.length ? ` (${saved.length})` : ""}</> : f}
                 </button>
               ))}
             </div>

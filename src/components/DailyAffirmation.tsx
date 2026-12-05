@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 const AFFIRMATIONS = [
   "You are allowed to hope and protect your heart at the same time.",
   "You don't have to feel okay every moment to be doing this right.",
@@ -34,7 +35,7 @@ export default function DailyAffirmation() {
       }}
     >
       <div style={{ color: "#D4A857", fontSize: "1.1rem", marginBottom: "8px" }}>
-        ✦
+        <Icon name="sparkle" size={18} />
       </div>
       <p
         style={{

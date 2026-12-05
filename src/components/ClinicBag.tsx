@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { IUI_MATCH, upcomingAppointments, procedureKind } from "../lib/treatmentDates";
 
@@ -189,7 +190,7 @@ export default function ClinicBag({ otherName, forPartner = false, collapsible =
     setDraft("");
   };
 
-  const status = done === total ? "All packed 🌿" : `${done} of ${total} packed`;
+  const status = done === total ? "All packed" : `${done} of ${total} packed`;
 
   if (collapsible && !open) {
     return (
@@ -200,7 +201,7 @@ export default function ClinicBag({ otherName, forPartner = false, collapsible =
           onClick={() => setOpen(true)}
           style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "14px 16px", border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
         >
-          <span aria-hidden="true" style={{ fontSize: 22 }}>👜</span>
+          <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name="bag" size={22} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span id="clinic-bag-title" style={{ display: "block", fontWeight: 800, fontSize: "1rem", color: "#33291f" }}>Clinic bag</span>
             <span style={{ display: "block", fontSize: "0.85rem", color: "#71675c" }}>

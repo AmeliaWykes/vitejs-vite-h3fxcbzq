@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { AppointmentQuestions } from "./ClinicQuestions";
 import ClinicBag from "./ClinicBag";
 import RetestReminders from "./RetestReminders";
@@ -1595,7 +1596,7 @@ export default function AppointmentTracker({
 
         <div style={{ display: "grid", gap: 12, marginBottom: 22 }}>
           <a href="#time-off" className="appointments__time-off-button">
-            <span aria-hidden="true" style={{ fontSize: 22 }}>💼</span>
+            <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name="bag" size={22} /></span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontWeight: 800, fontSize: "1rem", color: "#33291f" }}>Ask for time off work</span>
               <span style={{ display: "block", fontSize: "0.85rem", color: "#71675c" }}>Plan the days you'll need and write a message to your manager</span>

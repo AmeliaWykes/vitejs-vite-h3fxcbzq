@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useMemo, useState } from "react";
 
 export interface Appointment {
@@ -244,7 +245,7 @@ export default function HomeAppointmentSummary() {
         <span className="home-appointment-summary__when">{when}</span>
       </div>
       {leaveBy(nextAppointment.time, nextAppointment.travelMinutes) && (
-        <p className="home-appointment-summary__clinic" style={{ marginTop: 8 }}>🚗 Leave by {leaveBy(nextAppointment.time, nextAppointment.travelMinutes)}</p>
+        <p className="home-appointment-summary__clinic" style={{ marginTop: 8 }}><Icon name="car" size={15} /> Leave by {leaveBy(nextAppointment.time, nextAppointment.travelMinutes)}</p>
       )}
 
       {additionalCount > 0 && (

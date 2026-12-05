@@ -1,3 +1,4 @@
+import { Icon } from "./components/Icon";
 import React, { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormEvent } from "react";
 
@@ -13,7 +14,7 @@ import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap, { stageLabel, stagesFor } from './components/JourneyMap';
-import PageBack from './components/PageBack';
+import PageBack, { BackIcon, backCircle } from './components/PageBack';
 import HealthTracker from './components/HealthTracker';
 import HomeBbtCard, { hasBbtReadings } from './components/HomeBbtCard';
 import MinimiseSection, { MinimiseToggle, useMinimised } from './components/Minimise';
@@ -616,19 +617,28 @@ const ABOUT_STYLES = `
   .about-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; }
   .about-v2 .page-title { color: #33291f; }
 
-  .about-v2 .about-hero { margin: 4px 0 18px; }
+  .about-v2 .about-hero { margin: 0 0 16px; }
+  .about-v2 .about-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 8px 4px; border-radius: 20px;
+    background: rgba(255, 253, 249, 0.92); border: 1px solid rgba(125, 129, 93, 0.16); }
+  .about-v2 .about-quick-btn { display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 4px 0; border: none; background: none;
+    font: inherit; font-size: 0.78rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
+  .about-v2 .about-quick-icon { position: relative; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #eceee2; }
+  .about-v2 .about-quick-icon--blush { background: #f6e6e2; }
+  .about-v2 .about-quick-dot { position: absolute; top: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%; background: #c9bfae; border: 2px solid #fffdf9; }
+  .about-v2 .about-quick-dot--on { background: #7d9a5a; }
+  .about-v2 .about-quick-dot--alert { background: #b5636f; }
   .about-v2 .about-hero .eyebrow { margin: 0 0 12px; }
-  .about-v2 .about-hero-row { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .about-v2 .about-hero-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
   .about-v2 .about-hero-avatar {
-    flex: 0 0 auto; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
     background: #f6e6e2; color: #a65d68; border: 1px solid rgba(181, 99, 111, 0.22);
-    font-family: "DM Serif Text", Georgia, serif; font-size: 1.6rem;
+    font-family: "DM Serif Text", Georgia, serif; font-size: 1.25rem;
   }
   .about-v2 .about-hero-name {
-    margin: 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2rem; line-height: 1.1; color: #33291f;
+    margin: 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.6rem; line-height: 1.1; color: #33291f;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .about-v2 .about-hero-sub { margin: 4px 0 0; font-size: 0.9rem; color: #766858; }
+  .about-v2 .about-hero-sub { margin: 2px 0 0; font-size: 0.85rem; color: #766858; }
   .about-v2 .about-summary-link {
     display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 12px 14px; border-radius: 18px;
     background: rgba(255, 253, 249, 0.92); border: 1px solid rgba(125, 129, 93, 0.16); font: inherit; text-align: left; cursor: pointer;
@@ -2106,7 +2116,7 @@ export default function App() {
       <main className="app-main">
       <Suspense fallback={<PageLoading />}>
       <Fragment key={dataVersion}>
-      {BACK_PAGES.includes(currentPage) && <PageBack label={PAGE_NAMES[backTarget()] ?? "Back"} onBack={goBack} />}
+      {BACK_PAGES.includes(currentPage) && currentPage !== "about" && <PageBack label={PAGE_NAMES[backTarget()] ?? "Back"} onBack={goBack} />}
        
       {currentPage === "home" && (
   <section aria-labelledby="home-title" className="home-v2">
@@ -2151,7 +2161,7 @@ export default function App() {
         </button>
       )}
 
-      <HomePartnerNote title={partnerView ? `A note for ${sharerName}` : undefined} />
+      <HomePartnerNote otherName={partnerView ? sharerName : sync.partners.find((l) => l.status === "accepted")?.name || undefined} />
 
       {show("countdown") && <TestDayResult partnerView={partnerView} />}
 
@@ -2282,7 +2292,7 @@ export default function App() {
 
       {show("appointments") && openQuestionCount > 0 && (
         <button type="button" className="home-questions-nudge" onClick={() => navigate("appointments")}>
-          <span aria-hidden="true">💬</span>
+          <Icon name="chat" size={18} />
           <span>
             {openQuestionCount} {openQuestionCount === 1 ? "question" : "questions"} for your next appointment
           </span>
@@ -2380,62 +2390,44 @@ export default function App() {
                 : "";
               return (
                 <header className="about-hero">
-                  <p className="eyebrow">{partnerView ? "You're supporting" : "About me"}</p>
                   <div className="about-hero-row">
+                    <button type="button" className="no-print" onClick={goBack} style={backCircle}>
+                      <BackIcon label={PAGE_NAMES[backTarget()] ?? "Back"} />
+                    </button>
                     <span className="about-hero-avatar" aria-hidden="true">{who.charAt(0).toUpperCase()}</span>
                     <div style={{ minWidth: 0 }}>
                       <h1 id="about-title" className="about-hero-name">{who}</h1>
-                      {stageLine && <p className="about-hero-sub">{stageLine}</p>}
+                      <p className="about-hero-sub">{[partnerView ? "You're supporting them" : "", stageLine].filter(Boolean).join(" · ") || "About me"}</p>
                     </div>
                   </div>
-                  <div className="about-tiles">
-                    <button type="button" className={`about-tile${request ? " about-tile--alert" : ""}`} onClick={() => navigate("sharing")}>
-                      <span className="about-tile-icon about-tile-icon--blush" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#d77b8f" /></svg>
+                  <div className="about-quick">
+                    <button type="button" className="about-quick-btn" onClick={() => navigate("sharing")} aria-label={`Sharing: ${shareSub}`}>
+                      <span className="about-quick-icon about-quick-icon--blush" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a65d68" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20Z" /></svg>
+                        {request && <span className="about-quick-dot about-quick-dot--alert" />}
                       </span>
-                      <span className="about-tile-text">
-                        <strong>Sharing</strong>
-                        <span>{shareSub}</span>
-                      </span>
+                      Sharing
                     </button>
-                    <button type="button" className="about-tile" onClick={() => navigate("notifications")}>
-                      <span className="about-tile-icon about-tile-icon--sage" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />
-                          <path d="M10 20.5a2 2 0 0 0 4 0" />
-                        </svg>
+                    <button type="button" className="about-quick-btn" onClick={() => navigate("notifications")} aria-label={`Reminders: ${pushOn === null ? "checking" : pushOn ? "on" : "off"}`}>
+                      <span className="about-quick-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+                        {pushOn !== null && <span className={`about-quick-dot${pushOn ? " about-quick-dot--on" : ""}`} />}
                       </span>
-                      <span className="about-tile-text">
-                        <strong>Reminders</strong>
-                        <span>{pushOn === null ? "Checking…" : pushOn ? "On" : "Off"}</span>
-                      </span>
+                      Reminders
                     </button>
-                    <button type="button" className="about-tile" onClick={() => navigate("account")}>
-                      <span className="about-tile-icon about-tile-icon--sage" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round">
-                          <circle cx="12" cy="8" r="3.2" />
-                          <path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
-                        </svg>
+                    <button type="button" className="about-quick-btn" onClick={() => navigate("account")} aria-label="Account: lock and night mode">
+                      <span className="about-quick-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /></svg>
                       </span>
-                      <span className="about-tile-text">
-                        <strong>Account</strong>
-                        <span>Lock, night mode</span>
+                      Account
+                    </button>
+                    <button type="button" className="about-quick-btn" onClick={() => navigate("summary")} aria-label="Treatment summary: one page to show a doctor or nurse">
+                      <span className="about-quick-icon about-quick-icon--blush" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a65d68" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M9 8.5h6M9 12h6M9 15.5h3.5" /></svg>
                       </span>
+                      Summary
                     </button>
                   </div>
-                  <button type="button" className="about-summary-link" onClick={() => navigate("summary")}>
-                    <span className="about-tile-icon about-tile-icon--blush" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a65d68" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="5" y="3.5" width="14" height="17" rx="2.5" />
-                        <path d="M9 8.5h6M9 12h6M9 15.5h3.5" />
-                      </svg>
-                    </span>
-                    <span className="about-tile-text">
-                      <strong>Treatment summary</strong>
-                      <span>One page to show a doctor or nurse</span>
-                    </span>
-                    <span aria-hidden="true" style={{ marginLeft: "auto", color: "#776a5a" }}>→</span>
-                  </button>
                   <div style={{ marginTop: 12 }}>
                     <ContactsCard />
                   </div>

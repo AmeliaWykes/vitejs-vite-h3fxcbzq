@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 import { todayKey, upcomingAppointments } from "../lib/treatmentDates";
@@ -450,7 +451,7 @@ export function AppointmentQuestions({ appointmentId, type, date }: { appointmen
           setOpen((v) => !v);
         }}
       >
-        <span aria-hidden="true">💬</span>
+        <Icon name="chat" size={20} />
         <span style={{ flex: 1 }}>
           {answerTime ? "Questions and answers" : "Questions to ask"}
           <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#6f6457" }}>{summary}</span>

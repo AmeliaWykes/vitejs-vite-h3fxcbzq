@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { type CSSProperties } from "react";
 import { addDays, COLLECTION_MATCH, IUI_MATCH, niceTime, readTestDate, todayKey, TRANSFER_MATCH } from "../lib/treatmentDates";
 import { readTrigger } from "./TriggerCountdown";
@@ -160,7 +161,7 @@ export default function PartnerPrompts({ partnerView = false, partnerName }: { p
       {prompts.map((pr, i) => (
         <div key={pr.title} style={{ marginTop: i ? 16 : 8, paddingTop: i ? 14 : 0, borderTop: i ? "1px solid rgba(154,85,96,0.15)" : "none" }}>
           <h3 style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, fontSize: "1.2rem", color: "#33291f" }}>
-            <span aria-hidden="true">{pr.icon}</span>
+            <span aria-hidden="true" style={{ color: "#a65d68", display: "inline-flex" }}><Icon name={pr.icon} size={20} /></span>
             {pr.title}
           </h3>
           <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none" }}>

@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { daysBetween, nextProcedure, niceDate, niceTime, parseKey, todayKey, type ProcedureKind } from "../lib/treatmentDates";
 
@@ -53,7 +54,7 @@ const TRANSFER: Group[] = [
       { id: "id", text: "Photo ID and any forms the clinic asked for" },
       { id: "clothes", text: "Comfy clothes and warm socks" },
       { id: "water", text: "A bottle of water" },
-      { id: "photo", text: "Ask if you can have a photo of your embryo 🤍" },
+      { id: "photo", text: "Ask if you can have a photo of your embryo" },
     ],
   },
   {
@@ -168,7 +169,7 @@ export default function ProcedureDayCard({ soon = false, readOnly = false }: { s
         <>
           {hint && (
             <p style={{ margin: "14px 0 0", padding: "10px 12px", borderRadius: 14, background: "#fffdf9", fontSize: 14, lineHeight: 1.5, color: "#4a3f33" }}>
-              ⏰ {hint}
+              <Icon name="clock" size={15} /> {hint}
             </p>
           )}
           {groups.map((g) => (

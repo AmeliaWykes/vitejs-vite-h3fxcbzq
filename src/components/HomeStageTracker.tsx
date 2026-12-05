@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import React, { useEffect, useState } from 'react';
 import { stagesFor } from './JourneyMap';
 
@@ -547,7 +548,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
             })}
           </ul>
           {collapsed && nextSteps.size === 0 && (
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#5f6544', fontWeight: 600 }}>All steps done for this stage. 🌿</p>
+            <p style={{ margin: '6px 0 0', fontSize: 14, color: '#5f6544', fontWeight: 600 }}>All steps done for this stage.</p>
           )}
           {items.length > NEXT_COUNT && !manage && (
             <button

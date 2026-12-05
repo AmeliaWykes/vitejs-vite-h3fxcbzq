@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 import ClinicContacts, { readContacts } from "./ClinicContacts";
@@ -106,7 +107,7 @@ function Positive({ transfer, partnerView, kind }: { transfer: string; partnerVi
   return (
     <>
       <p style={S.p}>
-        {partnerView ? "What wonderful news. Take a moment together. 💛" : "What wonderful news. Take a moment to let it sink in. 💛"} It's still early days, and it's completely normal to feel happy and nervous at the same time.
+        {partnerView ? "What wonderful news. Take a moment together." : "What wonderful news. Take a moment to let it sink in."} It's still early days, and it's completely normal to feel happy and nervous at the same time.
       </p>
       <div style={S.box}>
         <p style={{ ...S.p, margin: 0 }}>

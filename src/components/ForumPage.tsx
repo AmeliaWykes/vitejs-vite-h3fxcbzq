@@ -1,3 +1,5 @@
+import { BackIcon } from "./PageBack";
+import { Icon } from "./Icon";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { DEMO } from "../lib/demo";
 import { askConfirm, showMessage } from "./ConfirmSheet";
@@ -48,11 +50,11 @@ const STYLES = `
   .forum h1 { margin: 0 0 8px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2rem; line-height: 1.15; color: #33291f; }
   .forum h2 { margin: 0 0 6px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.3rem; color: #33291f; }
   .forum .intro { margin: 0 0 20px; font-size: 0.98rem; line-height: 1.55; color: #766858; }
-  .forum-back { display: inline-flex; align-items: center; min-height: 40px; margin-bottom: 8px; padding: 0; border: none; background: none; font: inherit; font-weight: 700; color: #5f6447; cursor: pointer; }
+  .forum-back { position: relative; display: inline-grid; place-items: center; width: 42px; height: 42px; margin-bottom: 8px; padding: 0; border-radius: 999px; border: 1px solid rgba(125,129,93,0.22); background: rgba(255,253,249,0.85); color: #5f6447; cursor: pointer; }
   .forum-card { background: #fffdf9; border-radius: 24px; padding: 18px; border: 1px solid rgba(125, 129, 93, 0.12); box-shadow: 0 14px 30px -26px rgba(51, 41, 31, 0.5); }
   .forum-list { display: grid; gap: 12px; }
   .forum-topic { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer; font: inherit; }
-  .forum-topic__emoji { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: #f4efe6; font-size: 1.4rem; }
+  .forum-topic__emoji { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: #f4efe6; font-size: 1.4rem; color: #7d815d; }
   .forum-topic__text { flex: 1; min-width: 0; }
   .forum-topic__text strong { display: block; font-size: 1rem; color: #33291f; }
   .forum-topic__text span { display: block; margin-top: 2px; font-size: 0.85rem; line-height: 1.4; color: #776a5a; }
@@ -271,7 +273,7 @@ function Join({ onJoined }: { onJoined: (p: ForumProfile) => void }) {
 }
 
 function PostList({ posts, names }: { posts: ForumPost[]; names: Map<string, string> }) {
-  if (!posts.length) return <div className="forum-card forum-empty">No posts yet. Be the first to start a conversation 💛</div>;
+  if (!posts.length) return <div className="forum-card forum-empty">No posts yet. Be the first to start a conversation.</div>;
   return (
     <div className="forum-list">
       {posts.map((p) => (
@@ -281,8 +283,8 @@ function PostList({ posts, names }: { posts: ForumPost[]; names: Map<string, str
           <div className="forum-meta">
             <span>{names.get(p.author_id) ?? "Member"}</span>
             <span>{timeAgo(p.last_activity_at)}</span>
-            <span>💬 {p.reply_count}</span>
-            <span>💛 {p.love_count}</span>
+            <span><Icon name="chat" size={14} /> {p.reply_count}</span>
+            <span><Icon name="heart" size={14} /> {p.love_count}</span>
             {p.hidden && <span style={{ color: "#a65d68" }}>Hidden</span>}
           </div>
         </button>
@@ -355,7 +357,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
 
   return (
     <>
-      <button type="button" className="forum-back" onClick={() => go(`/t/${post.topic}`)}>← {topic.title}</button>
+      <button type="button" className="forum-back" onClick={() => go(`/t/${post.topic}`)}><BackIcon label={topic.title} /></button>
       <article className="forum-card">
         <p className="forum-who">
           {names.get(post.author_id) ?? "Member"} <span>· {timeAgo(post.created_at)}</span>
@@ -374,7 +376,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
               setPost({ ...post, love_count: post.love_count + (loved ? -1 : 1) });
             }}
           >
-            💛 {loved ? "Love sent" : "Send love"} · {post.love_count}
+            <Icon name="heart" size={15} /> {loved ? "Love sent" : "Send love"} · {post.love_count}
           </button>
           <span style={{ flex: 1 }} />
           {post.author_id === meId ? (
@@ -462,7 +464,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
           <form onSubmit={sendReply} style={{ marginTop: replies.length ? 12 : 16 }}>
             <label className="forum-field" style={{ marginBottom: 10 }}>
               <span>Write a reply</span>
-              <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Be kind 💛" style={{ minHeight: 90 }} />
+              <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Be kind" style={{ minHeight: 90 }} />
             </label>
             <button type="submit" className="forum-btn" disabled={busy || !text.trim()}>
               {busy ? "Posting…" : "Reply"}
@@ -495,7 +497,7 @@ function NewPost({ topic, profile }: { topic: TopicId; profile: ForumProfile }) 
   if (profile.banned) return <div className="forum-card forum-empty">You can't post in the community at the moment.</div>;
   return (
     <>
-      <button type="button" className="forum-back" onClick={() => go(`/t/${topic}`)}>← {info.title}</button>
+      <button type="button" className="forum-back" onClick={() => go(`/t/${topic}`)}><BackIcon label={info.title} /></button>
       <form className="forum-card" onSubmit={submit} noValidate>
         <h2>New post in {info.title}</h2>
         <p className="intro" style={{ marginBottom: 16 }}>You're posting as <strong>{profile.nickname}</strong>.</p>
@@ -589,7 +591,7 @@ function ModView() {
   }, [load]);
   return (
     <>
-      <button type="button" className="forum-back" onClick={() => go("")}>← Forum</button>
+      <button type="button" className="forum-back" onClick={() => go("")}><BackIcon label={`Forum`} /></button>
       <p className="eyebrow">Moderator</p>
       <h1>Moderator tools</h1>
       <div className="forum-card" style={{ marginBottom: 6 }}>
@@ -609,7 +611,7 @@ function ModView() {
       <h2 className="forum-section-title">Reports</h2>
       <p className="intro" style={{ marginBottom: 12 }}>Anything reported by three people, or caught by the selling check, is hidden until you decide.</p>
       {loading ? null : items.length === 0 ? (
-        <div className="forum-card forum-empty">Nothing to review. 🌿</div>
+        <div className="forum-card forum-empty">Nothing to review.</div>
       ) : (
         <div className="forum-list">
           {items.map((it) => (
@@ -758,7 +760,7 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
   else if (!access) {
     content = (
       <div className="forum-card forum-empty">
-        The community forum is coming soon. 💛
+        The community forum is coming soon.
       </div>
     );
   } else if (!profile) {
@@ -773,8 +775,8 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
     const info = TOPICS.find((t) => t.id === view.topic)!;
     content = (
       <>
-        <button type="button" className="forum-back" onClick={() => go("")}>← Forum</button>
-        <p className="eyebrow">{info.emoji} Topic</p>
+        <button type="button" className="forum-back" onClick={() => go("")}><BackIcon label={`Forum`} /></button>
+        <p className="eyebrow"><Icon name={info.emoji} size={14} /> Topic</p>
         <h1>{info.title}</h1>
         <p className="intro">{info.blurb}</p>
         {!profile.banned && (
@@ -789,7 +791,7 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
     const topics = TOPICS.filter((t) => t.id !== "partners" || profile.role === "supporter");
     content = (
       <>
-        <button type="button" className="forum-back" onClick={onBack}>← Community</button>
+        <button type="button" className="forum-back" onClick={onBack}><BackIcon label={`Community`} /></button>
         <p className="eyebrow">Community forum</p>
         <h1>Talk to people who get it</h1>
         <p className="intro">
@@ -803,7 +805,7 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
         <div className="forum-list" style={{ marginBottom: 24 }}>
           {topics.map((t) => (
             <button key={t.id} type="button" className="forum-card forum-topic" onClick={() => go(`/t/${t.id}`)}>
-              <span className="forum-topic__emoji" aria-hidden="true">{t.emoji}</span>
+              <span className="forum-topic__emoji" aria-hidden="true"><Icon name={t.emoji} size={24} /></span>
               <span className="forum-topic__text">
                 <strong>{t.title}</strong>
                 <span>{t.blurb}</span>
@@ -828,7 +830,7 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
         <p className="forum-paused" role="status">
           {mod
             ? "New posts are paused. Members can read but not post. Turn it off in Moderator tools."
-            : "New posts are paused for a little while. You can still read and send love. 💛"}
+            : "New posts are paused for a little while. You can still read and send love."}
         </p>
       )}
       {content}

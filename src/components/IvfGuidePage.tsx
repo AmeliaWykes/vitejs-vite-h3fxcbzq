@@ -1,3 +1,5 @@
+import { BackIcon } from "./PageBack";
+import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
 import { FET_STEPS, GLOSSARY, GUIDE_STEPS } from "../data/ivfGuide";
 
@@ -106,7 +108,7 @@ function StepCard({ index, open, onToggle }: { index: number; open: boolean; onT
                 fontWeight: 700,
               }}
             >
-              ⏱ {step.duration}
+              <Icon name="timer" size={14} /> {step.duration}
             </span>
           </span>
           <span
@@ -147,7 +149,7 @@ function StepCard({ index, open, onToggle }: { index: number; open: boolean; onT
 
             <div style={{ marginTop: 10, padding: "12px 14px", borderRadius: 16, background: C.blushSoft }}>
               <p style={{ margin: "0 0 4px", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: C.blush }}>
-                ♥ For partners
+                <Icon name="heart" size={13} /> For partners
               </p>
               <p style={{ margin: 0, fontSize: "0.92rem", lineHeight: 1.6, color: C.body }}>{step.partnerTip}</p>
             </div>
@@ -184,10 +186,12 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
           onClick={onBack}
           className="article-back"
           style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            padding: "8px 14px 8px 12px",
+            display: "inline-grid",
+            placeItems: "center",
+            position: "relative",
+            width: 42,
+            height: 42,
+            padding: 0,
             marginBottom: 22,
             borderRadius: 999,
             border: `1px solid ${C.border}`,
@@ -199,7 +203,7 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
             cursor: "pointer",
           }}
         >
-          <span aria-hidden="true">←</span> Community
+          <BackIcon label="Community" />
         </button>
 
         <p style={eyebrow}>Start here</p>

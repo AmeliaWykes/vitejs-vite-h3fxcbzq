@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useState } from "react";
 import { CollapsibleCard } from "./CollapsibleCard";
 import { readDayHealth } from "./HealthExtras";
@@ -79,7 +80,7 @@ export default function CycleTrends() {
   const lines: string[] = [];
   if (avgSleep !== null) lines.push(`You slept ${avgSleep.toFixed(1)} hours a night on average.`);
   if (avgWater !== null) lines.push(`You drank about ${Math.round(avgWater)} glasses of water on the days you logged it.`);
-  if (moodDays.length) lines.push(lowDays ? `${lowDays} of the ${moodDays.length} days you logged your mood were low or hard.` : `None of the days you logged your mood were low. 💛`);
+  if (moodDays.length) lines.push(lowDays ? `${lowDays} of the ${moodDays.length} days you logged your mood were low or hard.` : `None of the days you logged your mood were low.`);
   if (symDays) lines.push(`You logged symptoms on ${symDays} day${symDays === 1 ? "" : "s"}.`);
 
   return (

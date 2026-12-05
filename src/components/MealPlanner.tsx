@@ -1,3 +1,5 @@
+import { BackIcon } from "./PageBack";
+import { Icon } from "./Icon";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { recipes, type Recipe, type RecipeCategory } from "../data/recipes";
@@ -219,7 +221,7 @@ export default function MealPlanner({ backButton, onBack, onOpenRecipe }: { back
   return (
     <>
       <button type="button" onClick={onBack} className="article-back" style={{ ...backButton, marginBottom: 22 }}>
-        <span aria-hidden="true">←</span> Recipes
+        <BackIcon label="Recipes" />
       </button>
       <p style={{ fontSize: "0.72rem", letterSpacing: "0.18em", textTransform: "uppercase", color: "#9f6d47", fontWeight: 700, margin: "0 0 10px" }}>Plan ahead</p>
       <h1 style={{ fontFamily: DISPLAY, fontSize: "2rem", lineHeight: 1.15, fontWeight: 600, margin: "0 0 8px", color: C.heading }}>Meal planner</h1>
@@ -249,11 +251,11 @@ export default function MealPlanner({ backButton, onBack, onOpenRecipe }: { back
           disabled={!weekIds.length}
           style={{ ...smallButton, background: weekIds.length ? "#7d815d" : "#e7e4da", color: weekIds.length ? "#fff" : C.muted, border: "none", cursor: weekIds.length ? "pointer" : "default" }}
         >
-          🛒 Add week to shopping list
+          <Icon name="basket" size={15} /> Add week to shopping list
         </button>
         {days[6] >= today && (
           <button type="button" onClick={fillWeek} style={smallButton}>
-            ✨ Suggest meals
+            <Icon name="sparkle" size={15} /> Suggest meals
           </button>
         )}
         {weekIds.length > 0 &&

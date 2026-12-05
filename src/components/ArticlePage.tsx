@@ -1,3 +1,5 @@
+import { BackIcon } from "./PageBack";
+import { Icon } from "./Icon";
 import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
 import InjectionMap from "./InjectionMap";
@@ -133,7 +135,7 @@ function InjectionChecklist({ items }: { items: string[] }) {
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
         <span style={{ fontSize: "0.88rem", fontWeight: 700, color: allDone ? "#5f6544" : "#a09382" }}>
-          {allDone ? "All done. Well done you 💛" : ""}
+          {allDone ? "All done. Well done you." : ""}
         </span>
         {completedCount > 0 && (
           <button
@@ -497,7 +499,7 @@ function HelpfulResources() {
           fontWeight: 600,
         }}
       >
-        <span style={{ color: "#c98fa0", fontSize: "0.9rem" }}>✦</span>
+        <span style={{ color: "#c98fa0" }}><Icon name="sparkle" size={16} /></span>
         A Few Places That Might Help
       </h2>
 
@@ -642,7 +644,7 @@ function TwwChecklist() {
                   fontSize: "0.7rem",
                 }}
               >
-                {isChecked ? "♥" : ""}
+                {isChecked ? <Icon name="heart" size={11} stroke={2.6} /> : ""}
               </span>
               <span
                 style={{
@@ -669,7 +671,7 @@ function TwwChecklist() {
             fontStyle: "italic",
           }}
         >
-          ✦ However today went, you showed up for yourself ✦
+          However today went, you showed up for yourself
         </div>
       )}
     </div>
@@ -958,15 +960,15 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
           <button
             onClick={onBack}
             className="article-back"
-            aria-label="Back to Community"
             style={{
               position: "absolute",
               top: 14,
               left: 14,
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "8px 14px 8px 12px",
+              display: "grid",
+              placeItems: "center",
+              width: 42,
+              height: 42,
+              padding: 0,
               borderRadius: 999,
               border: "1px solid rgba(255,255,255,0.4)",
               background: "rgba(255,255,255,0.25)",
@@ -979,7 +981,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
               cursor: "pointer",
             }}
           >
-            <span aria-hidden="true">←</span> Community
+            <BackIcon label="Community" />
           </button>
         </div>
 

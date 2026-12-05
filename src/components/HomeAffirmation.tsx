@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import React from 'react';
 
 const AFFIRMATIONS: string[] = [
@@ -33,7 +34,7 @@ const HomeAffirmation: React.FC = () => {
 
   return (
     <div className="affirmation-card">
-      <span className="affirmation-icon" aria-hidden="true">🌿</span>
+      <span className="affirmation-icon" aria-hidden="true"><Icon name="leaf" size={18} /></span>
       <p className="affirmation-text">{message}</p>
       <style>{`
         .affirmation-card {

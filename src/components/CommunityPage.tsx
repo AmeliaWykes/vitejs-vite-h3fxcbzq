@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import React from "react";
 import { communityArticles, getReadingMinutes } from "../data/communityArticles";
 import { formatMinutes, recipes } from "../data/recipes";
@@ -112,8 +113,8 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
               cursor: "pointer",
             }}
           >
-            <span aria-hidden="true" style={{ flex: "0 0 auto", width: 52, height: 52, borderRadius: 18, display: "grid", placeItems: "center", background: "#fffdf9", fontSize: "1.5rem" }}>
-              💬
+            <span aria-hidden="true" style={{ flex: "0 0 auto", width: 52, height: 52, borderRadius: 18, display: "grid", placeItems: "center", background: "#fffdf9", fontSize: "1.5rem", color: "#a65d68" }}>
+              <Icon name="chat" size={26} />
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: "#a65d68" }}>
@@ -400,7 +401,7 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
                   color: "#33291f",
                 }}
               >
-                <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>{l.icon}</span>
+                <span aria-hidden="true" style={{ color: "#7d815d" }}><Icon name={l.icon} size={24} /></span>
                 <span style={{ fontWeight: 700, fontSize: "0.93rem" }}>{l.title}</span>
                 <span style={{ fontSize: "0.78rem", lineHeight: 1.4, color: "#766858" }}>{l.sub}</span>
               </a>

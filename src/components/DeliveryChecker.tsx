@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 import { DateField } from "./Pickers";
@@ -163,7 +164,7 @@ export default function DeliveryChecker({ bare = false }: { bare?: boolean }) {
         className={bare ? "med-more__row" : undefined}
         style={bare ? undefined : { display: "flex", alignItems: "center", gap: 10, width: "100%", padding: 0, border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
       >
-        {bare && <span className="med-more__icon" aria-hidden="true">📦</span>}
+        {bare && <span className="med-more__icon" aria-hidden="true"><Icon name="box" size={20} /></span>}
         <span style={{ flex: 1, minWidth: 0 }} className={bare ? "med-more__text" : undefined}>
           {bare ? <strong id="delivery-title">Check your delivery</strong> : <h2 id="delivery-title" style={S.title}>Check your delivery</h2>}
           <span style={bare ? undefined : { ...S.sub, display: "block" }}>
@@ -211,7 +212,7 @@ export default function DeliveryChecker({ bare = false }: { bare?: boolean }) {
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4, paddingLeft: 34 }}>
                   <button type="button" style={S.pill(i.fridge)} aria-pressed={i.fridge} onClick={() => setItem(i.id, { fridge: !i.fridge })}>
-                    ❄︎ Fridge
+                    <Icon name="snow" size={14} /> Fridge
                   </button>
                   {expiryFor === i.id ? (
                     <div style={{ flex: "1 1 100%" }}>
@@ -269,7 +270,7 @@ export default function DeliveryChecker({ bare = false }: { bare?: boolean }) {
             </p>
           )}
           {d.items.length > 0 && missing.length === 0 && (
-            <p style={{ margin: "12px 0 0", fontSize: 15, fontWeight: 700, color: "#5f6447" }}>Everything's here. 🌿</p>
+            <p style={{ margin: "12px 0 0", fontSize: 15, fontWeight: 700, color: "#5f6447" }}>Everything's here.</p>
           )}
 
           <label style={{ display: "grid", gap: 6, marginTop: 14, fontSize: 14, fontWeight: 700, color: "#4a3f33" }}>

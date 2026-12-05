@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { plannedAhead } from "../lib/mealPlan";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
@@ -205,7 +206,7 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
       )}
 
       {todo.length > 0 && <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0 }}>{todo.map(row)}</ul>}
-      {todo.length === 0 && jobs.length > 0 && <p style={{ margin: "12px 0 0", fontSize: 15, color: "#5f6447", fontWeight: 700 }}>All done. Thank you. 🌿</p>}
+      {todo.length === 0 && jobs.length > 0 && <p style={{ margin: "12px 0 0", fontSize: 15, color: "#5f6447", fontWeight: 700 }}>All done. Thank you.</p>}
 
       {adding && (
         <form onSubmit={(e) => { e.preventDefault(); add(draft); }} style={{ display: "flex", gap: 8, marginTop: 12 }}>
@@ -244,21 +245,21 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
         <a href="#/recipes/shopping-list" style={linkCard}>
-          <span aria-hidden="true" style={{ fontSize: 20 }}>🛒</span>
+          <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name="basket" size={21} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>Shopping list</span>
             <span style={{ display: "block", fontSize: 12.5, color: "#6f6457" }}>{toBuy ? `${toBuy} ${toBuy === 1 ? "thing" : "things"} to get` : "Add from any recipe"}</span>
           </span>
         </a>
         <a href="#/recipes/meal-plan" style={linkCard}>
-          <span aria-hidden="true" style={{ fontSize: 20 }}>🗓️</span>
+          <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name="calendar" size={21} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>Meal plan</span>
             <span style={{ display: "block", fontSize: 12.5, color: "#6f6457" }}>{mealsAhead ? `${mealsAhead} ${mealsAhead === 1 ? "meal" : "meals"} planned` : "Plan the week"}</span>
           </span>
         </a>
         <a href="#/appointments/clinic-bag" style={linkCard}>
-          <span aria-hidden="true" style={{ fontSize: 20 }}>👜</span>
+          <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name="bag" size={21} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 14.5, fontWeight: 700 }}>Clinic bag</span>
             <span style={{ display: "block", fontSize: 12.5, color: "#6f6457" }}>What to pack</span>

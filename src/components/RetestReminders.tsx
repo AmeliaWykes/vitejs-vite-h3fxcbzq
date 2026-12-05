@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
 import { addDays, daysBetween, niceDate, todayKey } from "../lib/treatmentDates";
 
@@ -93,7 +94,7 @@ export default function RetestReminders({ onBook }: { onBook: (type: string) => 
       {due.map((d) => (
         <section key={d.kind.id} style={S.card} aria-label={`${d.kind.label} may need redoing`}>
           <p style={{ margin: 0, fontSize: 15.5, fontWeight: 800, color: "#33291f" }}>
-            <span aria-hidden="true">⏳ </span>
+            <Icon name="hourglass" size={17} style={{ marginRight: 6 }} />
             {d.kind.label}: {d.daysLeft > 0 ? `3 months is up in ${d.daysLeft} day${d.daysLeft === 1 ? "" : "s"}` : "over 3 months ago"}
           </p>
           <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: "#5a4c3c" }}>

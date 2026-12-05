@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
 import { CollapsibleCard } from "./CollapsibleCard";
@@ -148,7 +149,7 @@ export default function MedicalHistory() {
                 onClick={() => setKind(k.id)}
                 style={{ ...S.chip, ...(kind === k.id ? { background: "#33291f", color: "#fbf8f2", borderColor: "#33291f" } : {}) }}
               >
-                <span aria-hidden="true">{k.icon} </span>
+                <Icon name={k.icon} size={16} style={{ marginRight: 5 }} />
                 {k.label}
               </button>
             ))}
@@ -196,7 +197,7 @@ export default function MedicalHistory() {
             <ul style={{ listStyle: "none", margin: "4px 0 0", padding: 0 }}>
               {g.list.map((m, i) => (
                 <li key={m.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: i ? "1px solid rgba(125,129,93,0.14)" : "none" }}>
-                  <span aria-hidden="true" style={{ fontSize: 18 }}>{g.icon}</span>
+                  <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name={g.icon} size={19} /></span>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <strong style={{ display: "block", fontSize: 15, color: m.past ? "#776a5a" : "#33291f", whiteSpace: "pre-wrap" }}>{m.name}</strong>
                     {(m.when || m.notes || m.past) && (

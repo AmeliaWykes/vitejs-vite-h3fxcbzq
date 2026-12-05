@@ -1,3 +1,5 @@
+import { BackIcon } from "./PageBack";
+import { Icon } from "./Icon";
 import { type CSSProperties } from "react";
 import { recipes } from "../data/recipes";
 import { CUT_DOWN, EATING_WELL_INTRO, FOOD_GROUPS, NO_FADS } from "../data/eatingWell";
@@ -22,7 +24,7 @@ export function NoFadsNote({ short = false }: { short?: boolean }) {
       aria-labelledby={short ? "no-fads-short" : "no-fads"}
     >
       <h2 id={short ? "no-fads-short" : "no-fads"} style={{ display: "flex", gap: 8, alignItems: "baseline", margin: "0 0 8px", fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.15rem", color: C.heading }}>
-        <span aria-hidden="true">🛑</span>
+        <span aria-hidden="true" style={{ color: "#a65d68" }}><Icon name="stop" size={19} /></span>
         {NO_FADS.title}
       </h2>
       {(short ? [NO_FADS.body[0], NO_FADS.body[1]] : NO_FADS.body).map((t) => (
@@ -41,7 +43,7 @@ export default function EatingWell({ backButton, onBack }: { backButton: CSSProp
   return (
     <>
       <button type="button" onClick={onBack} className="article-back" style={{ ...backButton, marginBottom: 22 }}>
-        <span aria-hidden="true">←</span> Recipes
+        <BackIcon label="Recipes" />
       </button>
       <p style={{ fontSize: "0.72rem", letterSpacing: "0.18em", textTransform: "uppercase", color: "#9f6d47", fontWeight: 700, margin: "0 0 10px" }}>Eating well</p>
       <h1 style={{ fontFamily: DISPLAY, fontSize: "2rem", lineHeight: 1.15, fontWeight: 600, margin: "0 0 10px", color: C.heading }}>Food for egg and sperm health</h1>
@@ -52,7 +54,7 @@ export default function EatingWell({ backButton, onBack }: { backButton: CSSProp
         return (
           <section key={g.id} style={card} aria-labelledby={`fg-${g.id}`}>
             <h2 id={`fg-${g.id}`} style={{ display: "flex", gap: 10, alignItems: "center", margin: "0 0 8px", fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.15rem", color: C.heading }}>
-              <span aria-hidden="true" style={{ fontSize: "1.3rem" }}>{g.icon}</span>
+              <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name={g.icon} size={22} /></span>
               {g.title}
             </h2>
             <p style={{ margin: "0 0 10px", fontSize: "0.95rem", lineHeight: 1.6, color: C.body }}>{g.why}</p>

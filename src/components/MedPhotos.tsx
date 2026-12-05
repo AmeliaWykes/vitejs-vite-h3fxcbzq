@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 
@@ -146,7 +147,7 @@ export default function MedPhotos({ bare = false }: { bare?: boolean }) {
       {bare ? (
         <h2 id="med-photos-title" style={{ margin: 0, fontSize: "inherit", fontWeight: "inherit" }}>
           <button type="button" className="med-more__row" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <span className="med-more__icon" aria-hidden="true">📷</span>
+            <span className="med-more__icon" aria-hidden="true"><Icon name="camera" size={20} /></span>
             <span className="med-more__text">
               <strong>Photos of my medication</strong>
               <span>{photos.length ? `${photos.length} photo${photos.length === 1 ? "" : "s"}` : "Boxes, pens and labels"}</span>
@@ -190,7 +191,7 @@ export default function MedPhotos({ bare = false }: { bare?: boolean }) {
         </div>
       ) : (
         <button type="button" style={{ ...S.primary, opacity: full ? 0.5 : 1 }} disabled={full} onClick={() => fileRef.current?.click()}>
-          📷 Add a photo
+          <Icon name="camera" size={18} /> Add a photo
         </button>
       )}
       {full && !pending && <p style={{ margin: "8px 0 0", fontSize: 13, color: "#6f6457" }}>You've reached {MAX_PHOTOS} photos. Delete an old one to add another.</p>}
@@ -220,7 +221,7 @@ export default function MedPhotos({ bare = false }: { bare?: boolean }) {
           ))}
         </ul>
       )}
-      <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "#6f6457" }}>🔒 Only you can see these. They aren't shared with your partner.</p>
+      <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "#6f6457" }}><Icon name="lock" size={14} /> Only you can see these. They aren't shared with your partner.</p>
       </>}
 
       {viewing && (

@@ -1,3 +1,4 @@
+import { BackIcon } from "./PageBack";
 import { useEffect, useState, type CSSProperties } from "react";
 import { recipes, type Recipe } from "../data/recipes";
 
@@ -175,7 +176,7 @@ export default function ShoppingList({ backButton, onBack, onOpenRecipe }: { bac
   return (
     <>
       <button type="button" onClick={onBack} className="article-back" style={{ ...backButton, marginBottom: 22 }}>
-        <span aria-hidden="true">←</span> Recipes
+        <BackIcon label="Recipes" />
       </button>
       <h1 style={{ fontFamily: DISPLAY, fontSize: "2rem", lineHeight: 1.15, fontWeight: 600, margin: "0 0 6px", color: C.heading }}>Shopping list</h1>
       <p style={{ fontSize: "0.98rem", color: C.muted, margin: "0 0 18px", lineHeight: 1.6 }}>

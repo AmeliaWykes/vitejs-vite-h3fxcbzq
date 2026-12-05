@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 
@@ -179,7 +180,7 @@ export default function HomeMoodCheckin({ showWeek = true }: { showWeek?: boolea
     };
   
     writeLogs(logs);
-    setSaveStatus('Saved to your daily log 🌿');
+    setSaveStatus('Saved to your daily log');
     setShowWriteBox(false);
   
     setTimeout(() => {

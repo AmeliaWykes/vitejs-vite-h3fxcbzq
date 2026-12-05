@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import { stageLabel, stagesFor } from "./JourneyMap";
 import { useState, type ReactNode } from "react";
 
@@ -97,14 +98,14 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
             <p>We're so glad you're here. Who's using this phone?</p>
             <div className="tour-choice">
               <button type="button" onClick={() => setStep(1)}>
-                <span className="tour-list-icon" style={{ background: "#eef0e3" }} aria-hidden="true">🌱</span>
+                <span className="tour-list-icon" style={{ background: "#eef0e3" }} aria-hidden="true"><span style={{ color: "#5f6544", display: "inline-flex" }}><Icon name="sprout" size={19} /></span></span>
                 <span>
                   <strong>I'm going through treatment</strong>
                   <span className="sub">Keep track of medication, appointments and more</span>
                 </span>
               </button>
               <button type="button" onClick={onSupporting}>
-                <span className="tour-list-icon" style={{ background: "#f6e6e2" }} aria-hidden="true">💛</span>
+                <span className="tour-list-icon" style={{ background: "#f6e6e2" }} aria-hidden="true"><span style={{ color: "#a65d68", display: "inline-flex" }}><Icon name="heart" size={19} /></span></span>
                 <span>
                   <strong>I'm supporting my partner</strong>
                   <span className="sub">Join them with the code they send you</span>
@@ -117,21 +118,21 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
         {step === 1 && (
           <div className="tour-body">
             <Art bg="#eef0e3">
-              <span style={{ fontSize: 36 }}>🗓️</span>
+              <span style={{ color: "#5f6544", display: "inline-flex" }}><Icon name="calendar" size={40} stroke={1.5} /></span>
             </Art>
             <h1>Everything in one calm place</h1>
             <p>Add things as you go. There's no rush to fill it all in.</p>
             <ul className="tour-list">
               <li>
-                <span className="tour-list-icon" style={{ background: "#eef0e3" }} aria-hidden="true">💊</span>
+                <span className="tour-list-icon" style={{ background: "#eef0e3" }} aria-hidden="true"><span style={{ color: "#5f6544", display: "inline-flex" }}><Icon name="pill" size={19} /></span></span>
                 Medication, with reminders on your phone
               </li>
               <li>
-                <span className="tour-list-icon" style={{ background: "#fbeff0" }} aria-hidden="true">📅</span>
+                <span className="tour-list-icon" style={{ background: "#fbeff0" }} aria-hidden="true"><span style={{ color: "#a65d68", display: "inline-flex" }}><Icon name="calendar" size={19} /></span></span>
                 Appointments, scans and a calendar of your cycle
               </li>
               <li>
-                <span className="tour-list-icon" style={{ background: "#f3efe5" }} aria-hidden="true">🧪</span>
+                <span className="tour-list-icon" style={{ background: "#f3efe5" }} aria-hidden="true"><span style={{ color: "#8a6a3f", display: "inline-flex" }}><Icon name="tube" size={19} /></span></span>
                 Results, embryos and treatment costs
               </li>
             </ul>

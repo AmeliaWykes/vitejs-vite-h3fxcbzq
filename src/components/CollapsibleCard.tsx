@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { Icon, hasIcon } from "./Icon";
 
 /** Shared bits for Health tab cards that fold down to one line. */
 
@@ -43,8 +44,8 @@ export function CardHeader({ id, title, open, onToggle, summary, icon }: { id: s
         style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: 0, border: "none", background: "none", font: "inherit", textAlign: "left", cursor: "pointer" }}
       >
         {icon && (
-          <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 38, height: 38, borderRadius: 12, background: "#f3f0e4", fontSize: 19, flex: "none" }}>
-            {icon}
+          <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 38, height: 38, borderRadius: 12, background: "#f3f0e4", color: "#6c7150", fontSize: 19, flex: "none" }}>
+            {hasIcon(icon) ? <Icon name={icon} size={21} /> : icon}
           </span>
         )}
         <span style={{ flex: 1, minWidth: 0 }}>
