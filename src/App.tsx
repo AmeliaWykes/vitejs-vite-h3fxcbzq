@@ -1,4 +1,4 @@
-import { Icon } from "./components/Icon";
+import { Icon, IconTile } from "./components/Icon";
 import { ageFrom } from "./lib/age";
 import React, { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormEvent } from "react";
@@ -650,7 +650,7 @@ function UpcomingCard({
 type AboutTab = "profile" | "health" | "embryos" | "results" | "expenses";
 
 const ABOUT_TABS: { id: AboutTab; label: string; title: string; intro: string }[] = [
-  { id: "profile", label: "Profile", title: "Your details", intro: "The name the app uses and where you are in your cycle." },
+  { id: "profile", label: "Profile", title: "Your details", intro: "" },
   { id: "health", label: "Health", title: "Weight and steps", intro: "Your weight, BMI and daily steps. Only you can see these." },
   { id: "embryos", label: "Embryos", title: "Embryo bank", intro: "Keep the details and status of each embryo together." },
   { id: "results", label: "Results", title: "Results", intro: "Your blood, scan and treatment results in one place." },
@@ -1654,7 +1654,39 @@ export default function App() {
 
         .profile-form {
           display: grid;
-          gap: 19px;
+          gap: 16px;
+        }
+
+        .profile-section {
+          display: grid;
+          gap: 18px;
+          padding: 20px 18px 22px;
+          border: 1px solid rgba(98, 61, 32, 0.1);
+          border-radius: 26px;
+          background: #fffdf8;
+          box-shadow: 0 12px 28px -20px rgba(68, 55, 37, 0.35);
+        }
+
+        .profile-section-head {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding-bottom: 14px;
+          border-bottom: 1px solid rgba(98, 61, 32, 0.08);
+        }
+
+        .profile-section-title {
+          margin: 0;
+          font-family: "DM Serif Text", serif;
+          font-size: 1.2rem;
+          font-weight: 400;
+          color: #33291f;
+        }
+
+        .profile-section-sub {
+          margin: 2px 0 0;
+          font-size: 0.82rem;
+          color: #8a7a68;
         }
 
         .form-field {
@@ -1668,7 +1700,13 @@ export default function App() {
           font-weight: 800;
         }
 
-        .required-mark {
+.form-field .form-label-text {
+          color: #443725;
+          font-size: 0.88rem;
+          font-weight: 800 !important;
+        }
+
+                .required-mark {
           color: #9f6d47;
         }
 
@@ -2509,12 +2547,20 @@ export default function App() {
               ))}
             </div>
 
-            <p className="about-tab-intro">{ABOUT_TABS.find((t) => t.id === shownAboutTab)?.intro}</p>
+            {ABOUT_TABS.find((t) => t.id === shownAboutTab)?.intro && <p className="about-tab-intro">{ABOUT_TABS.find((t) => t.id === shownAboutTab)?.intro}</p>}
 
             {shownAboutTab === "profile" && !show("journey") && <NotShared what="their details" name={sharerName} />}
             {shownAboutTab === "profile" && show("journey") && (
-            <div className="profile-card">
+            <div className="profile-wrap">
               <form className="profile-form" onSubmit={saveProfile}>
+                <section className="profile-section">
+                  <div className="profile-section-head">
+                    <IconTile name="people" size={40} bg="#fbeff0" ink="#a65d68" radius={14} />
+                    <div>
+                      <h3 className="profile-section-title">About you</h3>
+                      <p className="profile-section-sub">How the app talks to you</p>
+                    </div>
+                  </div>
                 <div className="form-field">
                   <label htmlFor="preferred-name">
                     Preferred name{" "}
@@ -2572,6 +2618,16 @@ export default function App() {
                   }}
                 />
                
+                </section>
+
+                <section className="profile-section">
+                  <div className="profile-section-head">
+                    <IconTile name="hospital" size={40} bg="#eef0e3" ink="#5f6544" radius={14} />
+                    <div>
+                      <h3 className="profile-section-title">Your treatment</h3>
+                      <p className="profile-section-sub">Your clinic and where you are now</p>
+                    </div>
+                  </div>
                 <div className="form-field">
                   <label htmlFor="clinic">My clinic</label>
 
@@ -2744,10 +2800,18 @@ export default function App() {
                   </p>
                 </div>
                
-                <div className="form-field">
-  <label className="form-label">Reasons for IVF/ICSI (optional)</label>
+                </section>
 
-  <p className="form-help" style={{ marginTop: 0 }}>Choose any that apply. Only you can see these. Your path to a family helps the app fit you, for example leaving out sperm sample tips if you're using a donor.</p>
+                <section className="profile-section">
+                  <div className="profile-section-head">
+                    <IconTile name="sprout" size={40} bg="#f6efe2" ink="#9f6d47" radius={14} />
+                    <div>
+                      <h3 className="profile-section-title">Your path to a family</h3>
+                      <p className="profile-section-sub">Optional, and only you can see this</p>
+                    </div>
+                  </div>
+                <div className="form-field">
+  <p className="form-help" style={{ marginTop: 0 }}>Choose any that apply. It helps the app fit you, for example leaving out sperm sample tips if you're using a donor.</p>
   <div className="reasons-picker" ref={reasonsDropdownRef}>
     {profileDraft.reasons.length > 0 && (
       <div className="reasons-chosen">
@@ -2823,9 +2887,7 @@ export default function App() {
   
 </div>
 
-<p className="form-help" style={{ margin: "0 0 16px" }}>
-  Other medical issues, like conditions, operations and allergies, now go in the Health tab.
-</p>
+                </section>
 
 
                 <button className="save-button" type="submit">
