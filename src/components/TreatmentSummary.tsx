@@ -72,7 +72,7 @@ function resultLine(r: Result): string {
 }
 
 const css = `
-  .tsum { max-width: 680px; margin: 0 auto; padding: 24px 18px 130px; font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; color: #33291f; }
+  .tsum { max-width: 680px; margin: 0 auto; padding: 24px 18px 0; font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; color: #33291f; }
   .tsum h1 { margin: 4px 0 6px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2rem; line-height: 1.1; }
   .tsum .tsum-eyebrow { margin: 0; color: #8a5a37; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
   .tsum .tsum-intro { margin: 0 0 16px; color: #6f6457; font-size: 0.95rem; line-height: 1.55; }

@@ -401,6 +401,12 @@ export default function AppointmentTracker({
   bagForPartner = false,
 }: AppointmentTrackerProps & { bagOtherName?: string; bagForPartner?: boolean }) {
  
+  const [bagFromTodo, setBagFromTodo] = useState(() => window.location.hash.endsWith("clinic-bag"));
+  useEffect(() => {
+    const onHash = () => setBagFromTodo(window.location.hash.endsWith("clinic-bag"));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const [customAppointmentType, setCustomAppointmentType] = useState("");
   const [defaultClinic, setDefaultClinic] = useState(readProfileClinic);
   const [appointments, setAppointments] =
@@ -1643,7 +1649,8 @@ export default function AppointmentTracker({
             </span>
             <span aria-hidden="true" style={{ fontWeight: 800, color: "#5f6447" }}>→</span>
           </a>
-          <ClinicBag otherName={bagOtherName} forPartner={bagForPartner} collapsible />
+          {/* The clinic bag lives on the to-do list; it only opens here when that link brings you. */}
+          {bagFromTodo && <ClinicBag otherName={bagOtherName} forPartner={bagForPartner} />}
           <RetestReminders
             key={appointments.length}
             onBook={(type) => {

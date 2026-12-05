@@ -841,9 +841,8 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
   return (
     <div
       style={{
-        minHeight: "100vh",
         background: "linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
-        padding: "16px 16px 120px",
+        padding: "16px 16px 0",
         fontFamily: SANS,
         color: t.body,
       }}
@@ -1030,7 +1029,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                 key={index}
                 style={{
                   position: "relative",
-                  margin: "8px 0 26px",
+                  margin: "8px 0 0",
                   padding: "30px 24px 26px",
                   borderRadius: 24,
                   background: `linear-gradient(160deg, ${t.accentSoft} 0%, #fffdf9 100%)`,

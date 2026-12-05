@@ -110,10 +110,7 @@ a {
 /* Your existing styles remain above this line */
 
 
-/* Keeps page content above the fixed bottom navigation */
-#root {
-  padding-bottom: 9rem;
-}
+/* Space above the fixed bottom navigation is set on .app-main (App.tsx). */
 /* Community & article cards */
 .community-card {
   transition: transform 0.25s ease, box-shadow 0.25s ease;

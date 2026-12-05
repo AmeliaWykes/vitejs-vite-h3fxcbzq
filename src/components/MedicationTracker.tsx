@@ -1451,14 +1451,14 @@ stockUsedPerDose:
               })}
             </ol>
           )}
-          <div className="med-today__foot">
+          {((onLogSideEffects && todayDoses.length > 0) || remindersSlot) && <div className="med-today__foot">
             {onLogSideEffects && todayDoses.length > 0 && (
               <button type="button" className="med-today__se" onClick={onLogSideEffects}>
                 + Log side effects
               </button>
             )}
             {remindersSlot}
-          </div>
+          </div>}
         </section>
       ) : null}
 
@@ -1947,7 +1947,7 @@ stockUsedPerDose:
   .tracker {
     max-width: 640px;
     margin: 0 auto;
-    padding: 24px 0 40px;
+    padding: 24px 0 0;
     font-family: "DM Sans", sans-serif;
     color: #443725;
   }
@@ -2389,7 +2389,7 @@ stockUsedPerDose:
   .med-remind.is-on .med-remind__dot { background: #7d9a5a; }
   .med-remind__link { font-weight: 700; color: #6c7150; }
   .med-trigger-slot:not(:empty) { margin-bottom: 18px; }
-  .med-more { margin: 18px 0; padding: 0 16px; border-radius: 24px; background: #fffdf9; border: 1px solid rgba(125,129,93,0.14); }
+  .med-more { margin: 18px 0 0; padding: 0 16px; border-radius: 24px; background: #fffdf9; border: 1px solid rgba(125,129,93,0.14); }
   .med-more > * + * { border-top: 1px solid rgba(125,129,93,0.12); }
   .med-more__row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 0; border: none; background: none; font: inherit; font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; text-align: left; color: #33291f; cursor: pointer; }
   .med-more__row:disabled { cursor: default; }

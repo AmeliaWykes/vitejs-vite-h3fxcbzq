@@ -127,8 +127,23 @@ export function addLabEmbryosToBank(collectionDate: string): number {
     updatedAt: now,
     fromLabUpdates: true,
   });
+  // Blastocysts already in the bank from their grades, beyond the number frozen, were the ones transferred.
+  let toTransfer = gap.missingTransferred;
+  if (toTransfer && gap.frozen !== null) {
+    let spare = Math.max(0, gap.inBankFrozen - gap.frozen);
+    for (const e of bank) {
+      if (!toTransfer || !spare) break;
+      if (e.dateCollected === collectionDate && e.status === "In Storage" && typeof e.labKey === "string") {
+        e.status = "Transferred";
+        e.updatedAt = now;
+        toTransfer--;
+        spare--;
+      }
+    }
+  }
+  const converted = gap.missingTransferred - toTransfer;
   const added = [
-    ...Array.from({ length: gap.missingTransferred }, () => make("Transferred", "")),
+    ...Array.from({ length: toTransfer }, () => make("Transferred", "")),
     ...Array.from({ length: gap.missingFrozen }, () => make("In Storage", "")),
   ];
   try {
@@ -137,7 +152,7 @@ export function addLabEmbryosToBank(collectionDate: string): number {
     return 0;
   }
   window.dispatchEvent(new Event(BANK_CHANGED));
-  return added.length;
+  return added.length + converted;
 }
 
 /** Plain words for what's missing, e.g. "5 frozen embryos and 1 transferred". */
@@ -146,4 +161,87 @@ export function describeGap(g: LabGap): string {
   if (g.missingFrozen) parts.push(`${g.missingFrozen} frozen ${g.missingFrozen === 1 ? "embryo" : "embryos"}`);
   if (g.missingTransferred) parts.push(`${g.missingTransferred} transferred`);
   return parts.join(" and ");
+}
+
+/** Which blastocyst a bank embryo is, e.g. "day5-2" for the second day 5 blastocyst. */
+export type BlastKey = `day5-${number}` | `day6-${number}`;
+
+/** Grades already in the bank for this collection, by blastocyst (so the list shows edits made in the bank). */
+export function bankGradesFor(collectionDate: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const e of readArray(BANK_KEY)) {
+    if (e.dateCollected === collectionDate && typeof e.labKey === "string") out[e.labKey] = String(e.grade ?? "");
+  }
+  return out;
+}
+
+/**
+ * Makes sure every day 5 and day 6 blastocyst from this collection is in the embryo bank,
+ * with the grade typed on the egg collection appointment. Embryos already in the bank are
+ * matched up rather than added twice, and a grade is never wiped by an empty box.
+ * Returns how many embryos were added and how many grades changed.
+ */
+export function syncBlastocystsToBank(collectionDate: string, day5: string[], day6: string[]): { added: number; updated: number } {
+  const bank = readArray(BANK_KEY);
+  const dates = readArray(UPDATES_KEY)
+    .map((r) => (typeof r.collectionDate === "string" ? r.collectionDate : ""))
+    .filter(Boolean);
+  const roundNumber = roundFor(bank, collectionDate, dates.includes(collectionDate) ? dates : [...dates, collectionDate]);
+  const now = new Date().toISOString();
+  let added = 0;
+  let updated = 0;
+  const wanted: { key: string; day: string; grade: string }[] = [
+    ...day5.map((g, i) => ({ key: `day5-${i + 1}`, day: "Day 5", grade: g.trim() })),
+    ...day6.map((g, i) => ({ key: `day6-${i + 1}`, day: "Day 6", grade: g.trim() })),
+  ];
+  for (const w of wanted) {
+    let e = bank.find((x) => x.dateCollected === collectionDate && x.labKey === w.key);
+    if (!e) {
+      // An embryo already added for this collection (by hand or from the frozen count) gets matched up first.
+      e =
+        bank.find((x) => x.dateCollected === collectionDate && !x.labKey && x.developmentDay === w.day) ??
+        bank.find((x) => x.dateCollected === collectionDate && !x.labKey && !x.developmentDay);
+      if (e) {
+        e.labKey = w.key;
+        if (!e.developmentDay) e.developmentDay = w.day;
+        e.updatedAt = now;
+      }
+    }
+    if (!e) {
+      e = {
+        id: newId(),
+        roundNumber,
+        dateCollected: collectionDate,
+        dateFertilised: plusDays(collectionDate, 1),
+        developmentDay: w.day,
+        grade: "",
+        pgtaStatus: "Untested",
+        pgtmStatus: "Untested",
+        sex: "",
+        fertilisationMethod: "",
+        storageLocation: "",
+        status: "In Storage",
+        transferDate: "",
+        createdAt: now,
+        updatedAt: now,
+        fromLabUpdates: true,
+        labKey: w.key,
+      };
+      bank.push(e);
+      added++;
+    }
+    if (w.grade && e.grade !== w.grade) {
+      e.grade = w.grade;
+      e.updatedAt = now;
+      updated++;
+    }
+  }
+  if (!added && !updated && !wanted.length) return { added, updated };
+  try {
+    localStorage.setItem(BANK_KEY, JSON.stringify(bank));
+  } catch {
+    return { added: 0, updated: 0 };
+  }
+  window.dispatchEvent(new Event(BANK_CHANGED));
+  return { added, updated };
 }

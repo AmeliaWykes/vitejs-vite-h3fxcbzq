@@ -759,10 +759,9 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
   return (
     <div
       style={{
-        minHeight: "100vh",
         background:
           "radial-gradient(120% 50% at 0% 0%, #f6e8d6 0%, rgba(246,232,214,0) 60%), linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
-        padding: open && !showList && !showEating && !showPlan ? "16px 16px 120px" : "24px 20px 120px",
+        padding: open && !showList && !showEating && !showPlan ? "16px 16px 0" : "24px 20px 0",
         fontFamily: SANS,
         color: C.body,
       }}

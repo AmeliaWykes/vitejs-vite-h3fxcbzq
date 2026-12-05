@@ -1,7 +1,7 @@
 import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { addDays, niceDate, todayKey } from "../lib/treatmentDates";
-import { BANK_CHANGED, addLabEmbryosToBank, describeGap, gapFor } from "../lib/embryoLink";
+import { BANK_CHANGED, addLabEmbryosToBank, bankGradesFor, describeGap, gapFor, syncBlastocystsToBank } from "../lib/embryoLink";
 
 /**
  * Embryo updates diary: the calls from the lab after egg collection (day 1, 3, 5, 6),
@@ -19,8 +19,14 @@ interface Round {
   collectionDate: string;
   counts: Partial<Record<StepId, string>>;
   notes: Partial<Record<StepId, string>>;
+  /** Grade of each blastocyst, in order: day 5 ones, then day 6 ones. */
+  grades?: { day5?: string[]; day6?: string[] };
   createdAt: string;
 }
+
+type GradeDay = "day5" | "day6";
+const MAX_GRADED = 30;
+const blastCount = (v: string | undefined) => Math.min(MAX_GRADED, Math.max(0, Number(v?.trim() || 0) || 0));
 
 const STEPS: { id: StepId; day: number | null; label: string; hint: string }[] = [
   { id: "collected", day: 0, label: "Eggs collected", hint: "Egg collection day" },
@@ -194,27 +200,58 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
   const round = findRound(rounds) ?? fromAppointment();
 
   /** Typed changes wait here until Save is pressed. */
-  const [draft, setDraft] = useState<Pick<Round, "counts" | "notes"> | null>(null);
+  const [draft, setDraft] = useState<Pick<Round, "counts" | "notes" | "grades"> | null>(null);
   const [justSaved, setJustSaved] = useState(false);
 
   const update = (field: "counts" | "notes", step: StepId, value: string) => {
     setJustSaved(false);
     setDraft((d) => {
-      const base = d ?? { counts: round.counts, notes: round.notes };
+      const base = d ?? { counts: round.counts, notes: round.notes, grades: round.grades };
       return { ...base, [field]: { ...base[field], [step]: value } };
     });
   };
+
+  // Grades: what's typed, else what was saved here, else what's in the embryo bank.
+  const [bankGrades, setBankGrades] = useState<Record<string, string>>(() => bankGradesFor(appointment.date));
+  useEffect(() => {
+    const refresh = () => setBankGrades(bankGradesFor(appointment.date));
+    window.addEventListener(BANK_CHANGED, refresh);
+    return () => window.removeEventListener(BANK_CHANGED, refresh);
+  }, [appointment.date]);
+  const gradeOf = (g: Round["grades"] | undefined, day: GradeDay, i: number) =>
+    g?.[day]?.[i] ?? round.grades?.[day]?.[i] ?? bankGrades[`${day}-${i + 1}`] ?? "";
+  const updateGrade = (day: GradeDay, i: number, value: string) => {
+    setJustSaved(false);
+    setDraft((d) => {
+      const base = d ?? { counts: round.counts, notes: round.notes, grades: round.grades };
+      const n = blastCount(base.counts[day]);
+      const list = Array.from({ length: n }, (_, k) => gradeOf(base.grades, day, k));
+      list[i] = value.slice(0, 12);
+      return { ...base, grades: { ...base.grades, [day]: list } };
+    });
+  };
+  const [bankSaved, setBankSaved] = useState("");
 
   const saveDraft = () => {
     if (!draft) return;
     const list = readRounds();
     const existing = findRound(list);
     const base = existing ?? round;
-    const next: Round = { ...base, appointmentId: appointment.id, collectionDate: appointment.date, counts: draft.counts, notes: draft.notes };
+    const n5 = blastCount(draft.counts.day5);
+    const n6 = blastCount(draft.counts.day6);
+    const grades = {
+      day5: Array.from({ length: n5 }, (_, i) => gradeOf(draft.grades, "day5", i).trim()),
+      day6: Array.from({ length: n6 }, (_, i) => gradeOf(draft.grades, "day6", i).trim()),
+    };
+    const next: Round = { ...base, appointmentId: appointment.id, collectionDate: appointment.date, counts: draft.counts, notes: draft.notes, grades };
     const saved = existing ? list.map((r) => (r === existing ? next : r)) : [...list, next];
     setRounds(saved);
     writeRounds(saved);
     copyToAppointment(appointment.id, next.counts);
+    if (n5 + n6 > 0) {
+      syncBlastocystsToBank(appointment.date, grades.day5, grades.day6);
+      setBankSaved(`${n5 + n6} ${n5 + n6 === 1 ? "embryo is" : "embryos are"} in your embryo bank`);
+    } else setBankSaved("");
     setDraft(null);
     setJustSaved(true);
   };
@@ -289,10 +326,38 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
                     <input
                       value={r.notes[s.id] ?? ""}
                       onChange={(e) => update("notes", s.id, e.target.value)}
-                      placeholder="Anything else they said? (grades, etc.)"
+                      placeholder={s.id === "day5" || s.id === "day6" ? "Anything else they said?" : "Anything else they said? (grades, etc.)"}
                       aria-label={`Notes for ${s.label}`}
                       style={S.note}
                     />
+                  )}
+                  {(s.id === "day5" || s.id === "day6") && blastCount(r.counts[s.id]) > 0 && (
+                    <div style={{ marginTop: 10 }}>
+                      <p style={{ margin: "0 0 6px", fontSize: 13, fontWeight: 700, color: "#5f6447" }}>Grades</p>
+                      <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+                        {Array.from({ length: blastCount(r.counts[s.id]) }, (_, i) => {
+                          const number = (s.id === "day6" ? blastCount(r.counts.day5) : 0) + i + 1;
+                          const gid = `${appointment.id}-${s.id}-grade-${i}`;
+                          return (
+                            <li key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                              <label htmlFor={gid} style={{ flex: 1, fontSize: 15, color: "#33291f" }}>
+                                Embryo {number}
+                              </label>
+                              <input
+                                id={gid}
+                                value={gradeOf(draft?.grades, s.id as GradeDay, i)}
+                                onChange={(e) => updateGrade(s.id as GradeDay, i, e.target.value)}
+                                placeholder="e.g. 4AA"
+                                autoCapitalize="characters"
+                                autoComplete="off"
+                                aria-label={`Grade for embryo ${number}`}
+                                style={{ ...S.num, width: 110, fontSize: 16 }}
+                              />
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
                   )}
                 </li>
               );
@@ -312,7 +377,12 @@ export default function EmbryoUpdates({ appointment }: { appointment: Collection
               )}
               {!draft && justSaved && (
                 <span role="status" style={{ fontSize: 14, fontWeight: 700, color: "#5f6447" }}>
-                  Saved ✓
+                  Saved ✓{bankSaved && (
+                    <>
+                      {" "}· {bankSaved}.{" "}
+                      <a href="#about/embryos" style={{ color: "#5f6447" }}>See embryo bank →</a>
+                    </>
+                  )}
                 </span>
               )}
             </div>

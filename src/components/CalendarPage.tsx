@@ -125,7 +125,7 @@ const styles = {
   page: {
     maxWidth: 600,
     margin: '0 auto',
-    padding: '24px 20px 120px',
+    padding: '24px 20px 0',
     color: '#443725',
   } satisfies CSSProperties,
 

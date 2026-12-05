@@ -46,10 +46,9 @@ export default function CommunityPage({ onNavigate, forumAvailable }: CommunityP
   return (
     <div
       style={{
-        minHeight: "100vh",
         background:
           "radial-gradient(120% 60% at 100% 0%, #f4e9dc 0%, rgba(244,233,220,0) 60%), linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
-        padding: "32px 20px 120px",
+        padding: "32px 20px 0",
         fontFamily: SANS,
         color: "#3a3226",
       }}

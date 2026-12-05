@@ -193,10 +193,9 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
   return (
     <div
       style={{
-        minHeight: "100vh",
         background:
           "radial-gradient(120% 50% at 100% 0%, #eef0e3 0%, rgba(238,240,227,0) 60%), linear-gradient(180deg, #fbf8f2 0%, #f1f1e7 100%)",
-        padding: "24px 20px 120px",
+        padding: "24px 20px 0",
         fontFamily: SANS,
         color: C.body,
       }}

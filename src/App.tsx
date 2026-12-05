@@ -22,7 +22,7 @@ import MinimiseSection, { MinimiseToggle, useMinimised } from './components/Mini
 import { CalendarHeartArt, CapsuleArt } from './components/LogIcons';
 import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
-import { NotificationsPage, ReminderStatusLine, usePushOn } from "./components/ReminderCard";
+import { NotificationsPage, usePushOn } from "./components/ReminderCard";
 import { hasForumAccess } from "./lib/forum";
 import { DEMO } from "./lib/demo";
 import { localDateKey } from "./lib/injectionSites";
@@ -1265,7 +1265,8 @@ export default function App() {
           max-width: 680px;
           min-height: 100vh;
           margin: 0 auto;
-          padding: 26px 20px 128px;
+          /* Room for the bottom navigation (about 90px tall) plus a small gap. */
+          padding: 26px 20px calc(108px + env(safe-area-inset-bottom));
         }
 
         .home-header {
@@ -2858,7 +2859,6 @@ export default function App() {
           <section className="medication-page" aria-label="Medication">
             {show("medication") ? (
               <MedicationTracker
-                remindersSlot={<ReminderStatusLine bare onOpen={() => navigate("notifications")} />}
                 extrasSlot={<DeliveryChecker bare />}
                 onOpenInjectionTips={() => navigate("injection-tips")}
                 onLogSideEffects={() => {
@@ -2898,11 +2898,6 @@ export default function App() {
   bagOtherName={partnerView ? sync.joined?.name || undefined : sync.partners.find((l) => l.status === "accepted")?.name || undefined}
 />
     ) : <NotShared what="their appointments" name={sharerName} />}
-    {show("appointments") && (
-      <div style={{ marginTop: 24 }}>
-        <ReminderStatusLine onOpen={() => navigate("notifications")} />
-      </div>
-    )}
   </section>
 )}
 
