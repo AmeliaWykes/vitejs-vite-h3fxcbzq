@@ -585,7 +585,7 @@ function RecipeDetail({
               cursor: "pointer",
             }}
           >
-            <span aria-hidden="true">{onList ? "✓" : <Icon name="basket" size={18} />}</span>
+            <span aria-hidden="true">{onList ? "✓" : <Icon name="basket" size={18} color="inherit" />}</span>
             {onList ? "On your shopping list" : "Add to shopping list"}
           </button>
           {onList && (
@@ -980,7 +980,7 @@ export default function RecipesPage({ onBack }: RecipesPageProps) {
             >
               {(["All", "Quick & easy", "Comfort food", ...RECIPE_CATEGORIES, "Air fryer", "Soup maker", "Saved"] as const).map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f} style={pill(filter === f)}>
-                  {f === "Saved" ? <><Icon name="heart" size={14} /> Saved{saved.length ? ` (${saved.length})` : ""}</> : f}
+                  {f === "Saved" ? <><Icon name="heart" size={14} color={filter === f ? "inherit" : undefined} /> Saved{saved.length ? ` (${saved.length})` : ""}</> : f}
                 </button>
               ))}
             </div>

@@ -251,7 +251,7 @@ export default function MealPlanner({ backButton, onBack, onOpenRecipe }: { back
           disabled={!weekIds.length}
           style={{ ...smallButton, background: weekIds.length ? "#7d815d" : "#e7e4da", color: weekIds.length ? "#fff" : C.muted, border: "none", cursor: weekIds.length ? "pointer" : "default" }}
         >
-          <Icon name="basket" size={15} /> Add week to shopping list
+          <Icon name="basket" size={15} color="inherit" /> Add week to shopping list
         </button>
         {days[6] >= today && (
           <button type="button" onClick={fillWeek} style={smallButton}>

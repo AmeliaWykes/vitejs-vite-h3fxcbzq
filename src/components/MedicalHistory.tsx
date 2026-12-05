@@ -149,7 +149,7 @@ export default function MedicalHistory() {
                 onClick={() => setKind(k.id)}
                 style={{ ...S.chip, ...(kind === k.id ? { background: "#33291f", color: "#fbf8f2", borderColor: "#33291f" } : {}) }}
               >
-                <Icon name={k.icon} size={16} style={{ marginRight: 5 }} />
+                <Icon name={k.icon} size={16} style={{ marginRight: 5 }} color={kind === k.id ? "inherit" : undefined} />
                 {k.label}
               </button>
             ))}

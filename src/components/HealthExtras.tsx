@@ -202,7 +202,7 @@ export function SleepCard() {
                   onClick={() => setQuality(q.v)}
                   style={{ flex: 1, minHeight: 50, borderRadius: 16, border: "1px solid rgba(125,129,93,0.3)", background: quality === q.v ? "#33291f" : "#fffdf9", color: quality === q.v ? "#fbf8f2" : "#4a3f33", font: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
                 >
-                  <Icon name={q.icon} size={17} style={{ marginRight: 5 }} />
+                  <Icon name={q.icon} size={17} style={{ marginRight: 5 }} color={quality === q.v ? "inherit" : undefined} />
                   {q.label}
                 </button>
               ))}
@@ -663,7 +663,7 @@ export function DailyHealthLog({ dateKey }: { dateKey: string }) {
                 onClick={() => setNight({ hours: night?.hours ?? 7, quality: q.v })}
                 style={{ flex: 1, minHeight: 44, borderRadius: 14, border: "1px solid rgba(125,129,93,0.3)", background: on ? "#33291f" : "#fffdf9", color: on ? "#fbf8f2" : "#4a3f33", font: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
               >
-                <Icon name={q.icon} size={17} style={{ marginRight: 5 }} />
+                <Icon name={q.icon} size={17} style={{ marginRight: 5 }} color={on ? "inherit" : undefined} />
                 {q.label}
               </button>
             );

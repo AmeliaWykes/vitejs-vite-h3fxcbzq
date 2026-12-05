@@ -194,7 +194,7 @@ export default function RecoveryCheckIn({ partnerView = false }: { partnerView?:
 
       {worried && (
         <div role="alert" style={{ marginTop: 14, padding: 16, borderRadius: 18, background: "#f8dfe2", border: "2px solid #b6505e" }}>
-          <p style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#7a2633" }}><Icon name="phone" size={17} /> Please call your clinic now</p>
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#7a2633" }}><Icon name="phone" size={17} color="inherit" /> Please call your clinic now</p>
           <p style={{ margin: "6px 0 0", fontSize: 14.5, lineHeight: 1.5, color: "#4a2a30" }}>
             {weightJump && !flags.length
               ? "Putting on more than 1kg since yesterday can be a sign of OHSS. It's worth a call to check."

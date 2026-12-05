@@ -644,7 +644,7 @@ function TwwChecklist() {
                   fontSize: "0.7rem",
                 }}
               >
-                {isChecked ? <Icon name="heart" size={11} stroke={2.6} /> : ""}
+                {isChecked ? <Icon name="heart" size={11} stroke={2.6} color="inherit" /> : ""}
               </span>
               <span
                 style={{

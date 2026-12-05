@@ -83,20 +83,35 @@ const FROM_EMOJI: Record<string, string> = {
   "😔": "faceLow", "😣": "faceHard",
 };
 
+/** Each icon's own soft colour, so they brighten the page a little. */
+const PINK = "#c2697a", SAGE = "#6f8a4a", BLUE = "#5b8db0", LILAC = "#7d72b3", AMBER = "#c0893a", CLAY = "#b5704f", RED = "#b5525f";
+const TONE: Record<string, string> = {
+  heart: PINK, blood: PINK, flower: PINK, hands: PINK, envelope: PINK, egg: AMBER, calendar: PINK, people: PINK, dove: LILAC,
+  leaf: SAGE, sprout: SAGE, greens: SAGE, olive: SAGE, grain: AMBER, stethoscope: SAGE, scales: SAGE, steps: SAGE, shoe: SAGE, bowl: SAGE,
+  drop: BLUE, snow: BLUE, fish: BLUE, wind: BLUE, cup: CLAY, thermometer: BLUE, hospital: BLUE, phone: BLUE, car: BLUE,
+  moon: LILAC, sparkle: LILAC, dish: LILAC, tube: LILAC, berries: LILAC, rainbow: LILAC, chat: LILAC, hourglass: LILAC, bell: LILAC,
+  sun: AMBER, chart: AMBER, clock: AMBER, timer: AMBER, pan: AMBER, chef: AMBER, basket: AMBER, box: AMBER, note: AMBER, pencil: AMBER,
+  bag: CLAY, camera: CLAY, lock: CLAY, pill: CLAY, sofa: CLAY, syringe: CLAY,
+  warning: RED, stop: RED,
+  faceGood: "#6f8f4a", faceCalm: "#8a9e62", faceOkay: "#c0963f", faceLow: "#5f86a8", faceHard: "#c06676",
+};
+
 export function hasIcon(name?: string) {
   return !!name && (name in P || name in FROM_EMOJI);
 }
 
-export function Icon({ name, size = 20, stroke = 1.8, style, title }: { name: string; size?: number; stroke?: number; style?: CSSProperties; title?: string }) {
+/** Coloured by default; pass color="inherit" to follow the text colour (e.g. on a dark button). */
+export function Icon({ name, size = 20, stroke = 1.8, style, title, color }: { name: string; size?: number; stroke?: number; style?: CSSProperties; title?: string; color?: string }) {
   const key = name in P ? name : FROM_EMOJI[name];
   if (!key) return <span aria-hidden="true">{name}</span>;
+  const ink = color === "inherit" ? "currentColor" : color ?? TONE[key] ?? "currentColor";
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="currentColor"
+      stroke={ink}
       strokeWidth={stroke}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -111,10 +126,10 @@ export function Icon({ name, size = 20, stroke = 1.8, style, title }: { name: st
 }
 
 /** An icon in a soft rounded tile, for card headers and list rows. */
-export function IconTile({ name, size = 38, bg = "#f3f0e4", ink = "#6c7150", radius = 12 }: { name: string; size?: number; bg?: string; ink?: string; radius?: number }) {
+export function IconTile({ name, size = 38, bg = "#f3f0e4", ink, radius = 12 }: { name: string; size?: number; bg?: string; ink?: string; radius?: number }) {
   return (
     <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: size, height: size, borderRadius: radius, background: bg, color: ink, flex: "none" }}>
-      <Icon name={name} size={Math.round(size * 0.55)} />
+      <Icon name={name} size={Math.round(size * 0.55)} color={ink} />
     </span>
   );
 }

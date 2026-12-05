@@ -191,7 +191,7 @@ export default function MedPhotos({ bare = false }: { bare?: boolean }) {
         </div>
       ) : (
         <button type="button" style={{ ...S.primary, opacity: full ? 0.5 : 1 }} disabled={full} onClick={() => fileRef.current?.click()}>
-          <Icon name="camera" size={18} /> Add a photo
+          <Icon name="camera" size={18} color="inherit" /> Add a photo
         </button>
       )}
       {full && !pending && <p style={{ margin: "8px 0 0", fontSize: 13, color: "#6f6457" }}>You've reached {MAX_PHOTOS} photos. Delete an old one to add another.</p>}
