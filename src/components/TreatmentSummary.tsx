@@ -1,4 +1,5 @@
 import { readMedical, describeMedical, kindLabel } from "./MedicalHistory";
+import { ageFrom } from "../lib/age";
 import { readGp } from "./GpDetails";
 import { latestSmear } from "./CervicalScreening";
 import { bpCategory, readBp } from "./HealthExtras";
@@ -175,6 +176,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
   const asText = () => {
     const lines: string[] = [];
     lines.push(`IVF treatment summary${profile.preferredName ? ` for ${profile.preferredName}` : ""} (${longDate(today)})`);
+    if (ageFrom(profile.dateOfBirth || "") !== null) lines.push(`Date of birth: ${longDate(profile.dateOfBirth)} (age ${ageFrom(profile.dateOfBirth)})`);
     if (profile.clinic) lines.push(`Clinic: ${profile.clinic}`);
     if (gp.nhsNumber) lines.push(`NHS number: ${gp.nhsNumber}`);
     lines.push(`Treatment: ${profile.treatmentType === "IUI" ? "IUI" : "IVF"}`);
@@ -258,6 +260,9 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
 
       <div className="tsum-sheet">
         <p className="tsum-name">{profile.preferredName || "Me"}</p>
+        {ageFrom(profile.dateOfBirth || "") !== null && (
+          <p className="tsum-sub">Born {longDate(profile.dateOfBirth)} · age {ageFrom(profile.dateOfBirth)}</p>
+        )}
         <p className="tsum-sub">Summary made {longDate(today)}</p>
 
         <Section title="Treatment">

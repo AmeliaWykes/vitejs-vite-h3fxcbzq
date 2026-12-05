@@ -1,4 +1,5 @@
 import { Icon } from "./components/Icon";
+import { ageFrom } from "./lib/age";
 import React, { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { FormEvent } from "react";
 
@@ -160,6 +161,8 @@ type Page =
   interface Profile {
     preferredName: string;
     pronouns: string;
+    /** Date of birth, YYYY-MM-DD. */
+    dateOfBirth: string;
     cycleStage: string;
     cycleDay: string;
     /** The date (YYYY-MM-DD) cycleDay was correct on, so it can count up by itself. */
@@ -182,6 +185,7 @@ const MEDICATION_STORAGE_KEY = "ivf-medications";
 const emptyProfile: Profile = {
   preferredName: "",
   pronouns: "",
+  dateOfBirth: "",
   cycleStage: "",
   cycleDay: "",
   cycleDaySetOn: "",
@@ -239,6 +243,52 @@ const frozenTransferProtocols = [
   "Not sure",
   "Other",
 ];
+
+const DOB_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** Day / month / year dropdowns: much quicker than paging back decades in a calendar. */
+function DateOfBirthField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [y0 = "", m0 = "", d0 = ""] = value ? value.split("-") : [];
+  const [parts, setParts] = useState({ d: d0 ? String(Number(d0)) : "", m: m0 ? String(Number(m0)) : "", y: y0 });
+  useEffect(() => {
+    const [y = "", m = "", d = ""] = value ? value.split("-") : [];
+    if (value) setParts({ d: String(Number(d)), m: String(Number(m)), y });
+  }, [value]);
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: 63 }, (_, i) => String(thisYear - 16 - i));
+  const daysIn = parts.y && parts.m ? new Date(Number(parts.y), Number(parts.m), 0).getDate() : 31;
+  const update = (next: { d: string; m: string; y: string }) => {
+    const d = next.d && Number(next.d) > (next.y && next.m ? new Date(Number(next.y), Number(next.m), 0).getDate() : 31) ? "" : next.d;
+    const fixed = { ...next, d };
+    setParts(fixed);
+    if (fixed.d && fixed.m && fixed.y) onChange(`${fixed.y}-${fixed.m.padStart(2, "0")}-${fixed.d.padStart(2, "0")}`);
+    else if (!fixed.d && !fixed.m && !fixed.y) onChange("");
+    else if (value) onChange("");
+  };
+  const age = ageFrom(value);
+  return (
+    <div className="form-field">
+      <span className="form-label-text" id="dob-label" style={{ display: "block", fontWeight: 700, marginBottom: 8 }}>Date of birth</span>
+      <div role="group" aria-labelledby="dob-label" style={{ display: "grid", gridTemplateColumns: "0.8fr 1.4fr 1fr", gap: 8 }}>
+        <select aria-label="Day" value={parts.d} onChange={(e) => update({ ...parts, d: e.target.value })}>
+          <option value="">Day</option>
+          {Array.from({ length: daysIn }, (_, i) => String(i + 1)).map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
+        <select aria-label="Month" value={parts.m} onChange={(e) => update({ ...parts, m: e.target.value })}>
+          <option value="">Month</option>
+          {DOB_MONTHS.map((name, i) => <option key={name} value={String(i + 1)}>{name}</option>)}
+        </select>
+        <select aria-label="Year" value={parts.y} onChange={(e) => update({ ...parts, y: e.target.value })}>
+          <option value="">Year</option>
+          {years.map((y) => <option key={y} value={y}>{y}</option>)}
+        </select>
+      </div>
+      <p className="form-help" aria-live="polite">
+        {age !== null ? <>You're <strong>{age}</strong>.</> : "Optional. We'll work out your age for you."}
+      </p>
+    </div>
+  );
+}
 
 const pronounOptions = [
   "She/her",
@@ -866,6 +916,8 @@ function readProfile(): Profile {
           : "",
       pronouns:
         typeof parsed.pronouns === "string" ? parsed.pronouns : "",
+      dateOfBirth:
+        typeof parsed.dateOfBirth === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.dateOfBirth) ? parsed.dateOfBirth : "",
       cycleStage:
         typeof parsed.cycleStage === "string" ? parsed.cycleStage : "",
       ...currentCycleDay(
@@ -1126,6 +1178,7 @@ export default function App() {
     const cleanedProfile: Profile = {
       preferredName: profileDraft.preferredName.trim(),
       pronouns: profileDraft.pronouns.trim(),
+      dateOfBirth: profileDraft.dateOfBirth,
       cycleStage: profileDraft.cycleStage,
       cycleDay: profileDraft.cycleDay.trim(),
       cycleDaySetOn: profileDraft.cycleDay.trim() ? todayKey() : "",
@@ -2510,6 +2563,14 @@ export default function App() {
                     ))}
                   </select>
                 </div>
+
+                <DateOfBirthField
+                  value={profileDraft.dateOfBirth}
+                  onChange={(dateOfBirth) => {
+                    setProfileDraft((current) => ({ ...current, dateOfBirth }));
+                    setProfileSaved(false);
+                  }}
+                />
                
                 <div className="form-field">
                   <label htmlFor="clinic">My clinic</label>
