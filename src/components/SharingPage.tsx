@@ -315,7 +315,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
               I'm 18 or over. I agree to the{" "}
               <button type="button" onClick={(e) => { e.preventDefault(); setSheet("terms"); }}>terms of use</button> and{" "}
               <button type="button" onClick={(e) => { e.preventDefault(); setSheet("privacy"); }}>privacy policy</button>, and consent to
-              IVF Support storing the health information I add, so the app can work.
+              Hatch IVF storing the health information I add, so the app can work.
             </span>
           </label>
         )}
@@ -457,7 +457,7 @@ function InviteCard() {
   const code = s.inviteCode;
   const share = async () => {
     if (!code) return;
-    const text = `Join me on IVF Support 💛 Open the app, tap "I'm supporting someone" (or About me, then Sharing) and enter this code: ${prettyCode(code)}`;
+    const text = `Join me on Hatch IVF 💛 Open the app, tap "I'm supporting someone" (or About me, then Sharing) and enter this code: ${prettyCode(code)}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -778,7 +778,7 @@ export function WelcomeScreen() {
       <style>{STYLES + WELCOME_STYLES}</style>
       <div className="welcome-inner">
         <img className="welcome-logo" src={`${import.meta.env.BASE_URL}pwa-192x192.png`} alt="" />
-        <h1>IVF Support</h1>
+        <h1>Hatch IVF</h1>
         <p className="welcome-tagline">Your treatment, medication and appointments, in one calm place.</p>
         <AuthForms initialMode="login" />
         <AuthTrust />

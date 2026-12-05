@@ -1,4 +1,4 @@
--- IVF Support: accounts, partner linking and sharing.
+-- Hatch IVF: accounts, partner linking and sharing.
 -- Everything is protected by row level security: people only ever see their own
 -- data, plus the sections a linked partner has chosen to share with them.
 

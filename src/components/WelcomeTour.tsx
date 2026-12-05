@@ -75,7 +75,7 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
   const total = 4;
 
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-label="Welcome to IVF Support">
+    <div className="tour" role="dialog" aria-modal="true" aria-label="Welcome to Hatch IVF">
       <style>{STYLES}</style>
       <div className="tour-inner">
         <div className="tour-top">

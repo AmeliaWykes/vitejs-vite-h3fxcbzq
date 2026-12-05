@@ -28,10 +28,10 @@ export default defineConfig({
       ],
 
       manifest: {
-        name: 'IVF Support',
-        short_name: 'IVF Support',
+        name: 'Hatch IVF',
+        short_name: 'Hatch IVF',
         description:
-          'Personal support for IVF medications, appointments, and cycle tracking.',
+          'Hatch IVF: your treatment, medication and appointments in one calm place.',
         theme_color: '#f3efe5',
         background_color: '#f3efe5',
         display: 'standalone',

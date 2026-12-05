@@ -40,13 +40,13 @@ function Privacy() {
       <p className="eyebrow">Last updated {POLICY_UPDATED}</p>
       <h1>Privacy policy</h1>
       <p>
-        IVF Support helps you keep track of your treatment and share it with a partner, friend or family member if you choose to. This page
+        Hatch IVF helps you keep track of your treatment and share it with a partner, friend or family member if you choose to. This page
         explains, in plain English, what information the app keeps, why, and the choices you have.
       </p>
 
       <h2>Who we are</h2>
       <p>
-        IVF Support is run by {COMPANY.name}, a company registered in England and Wales (company number {COMPANY.number}),
+        Hatch IVF is run by {COMPANY.name}, a company registered in England and Wales (company number {COMPANY.number}),
         registered office {COMPANY.address}. We're responsible for your information (the "data controller").
       </p>
 
@@ -131,7 +131,7 @@ function Privacy() {
       </p>
 
       <h2>Age</h2>
-      <p>IVF Support is for adults aged 18 and over.</p>
+      <p>Hatch IVF is for adults aged 18 and over.</p>
 
       <h2>Changes</h2>
       <p>If we change this policy, we'll update the date at the top and let you know in the app.</p>
@@ -151,16 +151,16 @@ function Terms() {
         how we look after your information.
       </p>
       <p>
-        IVF Support is run by {COMPANY.name}, a company registered in England and Wales, company number {COMPANY.number},
+        Hatch IVF is run by {COMPANY.name}, a company registered in England and Wales, company number {COMPANY.number},
         registered office {COMPANY.address}. You can contact us at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <p>
-        You must be <strong>18 or over</strong> to use IVF Support. You confirm this when you create an account.
+        You must be <strong>18 or over</strong> to use Hatch IVF. You confirm this when you create an account.
       </p>
 
       <h2>2. Not medical advice</h2>
       <p>
-        IVF Support helps you organise your treatment. It is not a medical device, and it does not give medical advice,
+        Hatch IVF helps you organise your treatment. It is not a medical device, and it does not give medical advice,
         diagnose anything or recommend treatment.
       </p>
       <ul>
@@ -227,7 +227,7 @@ function Terms() {
 
       <h2>7. The legal bits</h2>
       <p>
-        <strong>Keeping the app running.</strong> We work hard to keep IVF Support available and your information safe,
+        <strong>Keeping the app running.</strong> We work hard to keep Hatch IVF available and your information safe,
         but we can't promise it will always work without interruption. Sometimes we'll need to update it or fix problems.
       </p>
       <p>
@@ -261,7 +261,7 @@ function Medical() {
       <p className="eyebrow">Please read</p>
       <h1>Not medical advice</h1>
       <p>
-        IVF Support is here to help you organise your treatment and feel a little more supported. It isn't a medical
+        Hatch IVF is here to help you organise your treatment and feel a little more supported. It isn't a medical
         device, and it doesn't give medical advice, diagnose anything or recommend treatment.
       </p>
       <h2>Your clinic comes first</h2>
