@@ -28,10 +28,10 @@ export default defineConfig({
       ],
 
       manifest: {
-        name: 'Hatch IVF',
-        short_name: 'Hatch IVF',
+        name: 'Hatch & Bloom',
+        short_name: 'Hatch & Bloom',
         description:
-          'Hatch IVF: your treatment, medication and appointments in one calm place.',
+          'Hatch & Bloom: your treatment, medication and appointments in one calm place.',
         theme_color: '#f3efe5',
         background_color: '#f3efe5',
         display: 'standalone',

@@ -56,7 +56,7 @@ function event(a: CalendarAppointment): string[] {
 }
 
 export function makeCalendarFile(appts: CalendarAppointment[]): string {
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Hatch IVF//Appointments//EN", "CALSCALE:GREGORIAN", ...appts.flatMap(event), "END:VCALENDAR"].join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Hatch & Bloom//Appointments//EN", "CALSCALE:GREGORIAN", ...appts.flatMap(event), "END:VCALENDAR"].join("\r\n");
 }
 
 /** Opens the file so the phone offers to add it to its calendar. */

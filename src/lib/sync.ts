@@ -601,7 +601,7 @@ export async function downloadMyData(): Promise<string | null> {
     }
   }
   const file = {
-    app: "Hatch IVF",
+    app: "Hatch & Bloom",
     exportedAt: new Date().toISOString(),
     account: { email: state.session?.user.email, name: profile?.display_name ?? "", createdAt: profile?.created_at },
     sharing: {
@@ -617,12 +617,12 @@ export async function downloadMyData(): Promise<string | null> {
       ? { nickname: forumProfile.nickname, role: forumProfile.role, joined: forumProfile.created_at, posts: forumPosts ?? [], replies: forumReplies ?? [] }
       : null,
   };
-  const name = `hatch-ivf-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+  const name = `hatch-and-bloom-my-data-${new Date().toISOString().slice(0, 10)}.json`;
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
   try {
     const shareFile = new File([blob], name, { type: "application/json" });
     if (navigator.canShare?.({ files: [shareFile] })) {
-      await navigator.share({ files: [shareFile], title: "My Hatch IVF data" });
+      await navigator.share({ files: [shareFile], title: "My Hatch & Bloom data" });
       return null;
     }
   } catch (err) {

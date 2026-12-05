@@ -214,7 +214,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
       results.forEach((r) => lines.push(`- ${longDate(r.date)}: ${resultLine(r)}`));
     }
     if (notes.trim()) lines.push("", "OTHER NOTES", notes.trim());
-    lines.push("", "Made with the Hatch IVF app. Not a medical record: please check with the clinic.");
+    lines.push("", "Made with the Hatch & Bloom app. Not a medical record: please check with the clinic.");
     return lines.join("\n");
   };
 
@@ -438,7 +438,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
         </Section>
 
         <p className="tsum-foot">
-          Made with the Hatch IVF app from the details entered by the patient. It isn't a medical record, so please check anything important with the fertility clinic.
+          Made with the Hatch & Bloom app from the details entered by the patient. It isn't a medical record, so please check anything important with the fertility clinic.
         </p>
       </div>
     </section>

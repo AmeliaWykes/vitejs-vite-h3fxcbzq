@@ -153,7 +153,7 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
       )}
       {sync.session && status === "blocked" && (
         <p className="remind-help">
-          <strong>Notifications are turned off for this app.</strong> On iPhone: Settings → Notifications → Hatch IVF →
+          <strong>Notifications are turned off for this app.</strong> On iPhone: Settings → Notifications → Hatch & Bloom →
           Allow Notifications. Then come back here.
         </p>
       )}
