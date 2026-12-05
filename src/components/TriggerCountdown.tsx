@@ -1,9 +1,8 @@
 import { otherPersonName } from "../lib/sync";
-import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 import { DateField, TimeField } from "./Pickers";
-import { addDays, COLLECTION_MATCH, daysBetween, niceDate, niceTime, parseKey, todayKey, upcomingAppointments } from "../lib/treatmentDates";
+import { addDays, COLLECTION_MATCH, daysBetween, niceTime, parseKey, todayKey, upcomingAppointments } from "../lib/treatmentDates";
 
 /**
  * The trigger injection: one injection that has to be done at an exact time

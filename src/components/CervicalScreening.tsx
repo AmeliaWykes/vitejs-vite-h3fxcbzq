@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
 import { CollapsibleCard } from "./CollapsibleCard";
 import { DateField } from "./Pickers";
-import { niceDate, todayKey } from "../lib/treatmentDates";
+import { todayKey } from "../lib/treatmentDates";
 
 /**
  * Cervical screening (smear test) history: dates and results, and roughly when the next one is due.

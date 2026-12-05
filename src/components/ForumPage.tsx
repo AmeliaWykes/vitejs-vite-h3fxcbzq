@@ -249,7 +249,7 @@ function Join({ onJoined }: { onJoined: (p: ForumProfile) => void }) {
           Going through treatment
         </button>
         <button type="button" aria-pressed={role === "supporter"} onClick={() => setRole("supporter")}>
-          Supporting a partner
+          Supporting someone
         </button>
       </div>
       <p className="forum-field" style={{ margin: "0 0 8px" }}>

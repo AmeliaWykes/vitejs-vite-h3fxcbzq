@@ -1,7 +1,7 @@
 import { addDays, format, startOfWeek } from 'date-fns';
 import { getDosesForDate } from './HomeMedicationSummary';
 import { readAppointments } from './HomeAppointmentSummary';
-import { MiniCalendar, MiniPeriodDay, PeriodDropBehind, OvulationCircleBehind, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniOvulation, MiniRise, MiniTest, readBbtRiseDates, readOvulationDates, readSymptomDates } from './LogIcons';
+import { MiniCalendar, PeriodDropBehind, OvulationCircleBehind, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniRise, MiniTest, readBbtRiseDates, readOvulationDates, readSymptomDates } from './LogIcons';
 
 const PERIOD_RANGES_STORAGE_KEY = 'ivf-period-ranges';
 const CYCLE_LOGS_STORAGE_KEY = 'ivf-cycle-logs';

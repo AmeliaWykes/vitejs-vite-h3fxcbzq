@@ -1,4 +1,3 @@
-import { Icon } from "./Icon";
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 
@@ -142,7 +141,7 @@ export default function HomeMoodCheckin({ showWeek = true }: { showWeek?: boolea
       setMood('');
       setShowWriteBox(false);
       const logs = readLogs();
-      const existing = { ...(logs[todayKey] || {}) };
+      const existing = { ...logs[todayKey] };
       delete existing.mood;
       logs[todayKey] = existing;
       writeLogs(logs);

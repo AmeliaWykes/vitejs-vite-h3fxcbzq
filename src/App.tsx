@@ -34,7 +34,6 @@ import ProcedureDayCard from "./components/ProcedureDayCard";
 import PartnerJobs from "./components/PartnerJobs";
 import PartnerPrompts from "./components/PartnerPrompts";
 import CycleComparison from "./components/CycleComparison";
-import ClinicContacts from "./components/ClinicContacts";
 import HcgTracker from "./components/HcgTracker";
 import ContactsCard from "./components/ContactsCard";
 import TriggerCountdown from "./components/TriggerCountdown";

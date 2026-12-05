@@ -704,8 +704,8 @@ export default function Results({ onEditAppointment }: ResultsProps) {
       unit: savedUnit,
       referenceRange: result.referenceRange ?? "",
       notes: result.notes ?? "",
-      sexualHealthResults: { ...emptySexualHealthResults, ...(result.sexualHealthResults ?? {}) },
-      panel: panelRows(result.resultFor).length ? { ...createEmptyPanel(result.resultFor), ...(result.panel ?? {}) } : undefined,
+      sexualHealthResults: { ...emptySexualHealthResults, ...result.sexualHealthResults },
+      panel: panelRows(result.resultFor).length ? { ...createEmptyPanel(result.resultFor), ...result.panel } : undefined,
       endometrialScan: result.endometrialScan
         ? { ...result.endometrialScan }
         : { ...emptyEndometrialScan },

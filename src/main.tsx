@@ -31,6 +31,16 @@ if (!DEMO && 'serviceWorker' in navigator) {
   window.setInterval(checkForUpdate, 30 * 60 * 1000);
 }
 
+// If the app is left open overnight and reopened the next day, everything that says
+// "today" (doses, plan, check-ins) would still show yesterday. Start fresh instead.
+{
+  const dayKey = () => new Date().toDateString();
+  const openedOn = dayKey();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && dayKey() !== openedOn) window.location.reload();
+  });
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

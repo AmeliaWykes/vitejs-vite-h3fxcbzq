@@ -1,4 +1,3 @@
-import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 import ClinicContacts, { readContacts } from "./ClinicContacts";

@@ -4,7 +4,7 @@ import { readGp } from "./GpDetails";
 import { latestSmear } from "./CervicalScreening";
 import { bpCategory, readBp } from "./HealthExtras";
 import { stageLabel } from "./JourneyMap";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { readAppointments } from "./HomeAppointmentSummary";
 import { showMessage } from "./ConfirmSheet";
 import { addDays as addDaysKey, niceTime, readTestDate, todayKey, TRANSFER_MATCH, COLLECTION_MATCH, IUI_MATCH, daysBetween } from "../lib/treatmentDates";

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 import { checkPin, lockIsOn, markUnlocked, needsUnlock, onLockChange, setPin, turnOffLock } from "../lib/appLock";

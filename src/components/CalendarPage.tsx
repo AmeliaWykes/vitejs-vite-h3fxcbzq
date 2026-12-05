@@ -10,18 +10,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import {
-  addDays,
-  addMonths,
-  differenceInCalendarDays,
-  endOfMonth,
-  endOfWeek,
-  format,
-  isSameDay,
-  parseISO,
-  startOfMonth,
-  startOfWeek,
-} from 'date-fns';
+import { addDays, addMonths, differenceInCalendarDays, format, isSameDay, parseISO, startOfMonth, startOfWeek } from 'date-fns';
 
 import { MiniCalendar, MiniDrop, MiniHeart, MiniMucus, MiniShield, MiniSupplement, MiniSymptom, MiniSyringe, MiniTest, MiniRise, MiniOvulation, MiniPeriodDay, PeriodDropBehind, OvulationCircleBehind, bbtRiseDates } from './LogIcons';
 import { basisText, niceDay, ovulationEstimates } from '../lib/ovulation';

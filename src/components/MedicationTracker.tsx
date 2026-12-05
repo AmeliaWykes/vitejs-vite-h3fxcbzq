@@ -8,7 +8,7 @@ import { InjectionSitePicker, quickName } from './InjectionMap';
 import { useRemembered } from './CollapsibleCard';
 import { useContacts } from './ClinicContacts';
 import { isPartnerMode, useSync } from '../lib/sync';
-import { SITES_EVENT, describeDay, loadSiteLog, siteLabel, type SiteLogEntry } from '../lib/injectionSites';
+import { SITES_EVENT, loadSiteLog, type SiteLogEntry } from '../lib/injectionSites';
 import {
   type ChangeEvent,
   type FormEvent,

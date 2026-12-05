@@ -1,4 +1,3 @@
-import { Icon } from "./Icon";
 import { useState } from "react";
 import { CollapsibleCard } from "./CollapsibleCard";
 import { readDayHealth } from "./HealthExtras";

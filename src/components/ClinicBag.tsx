@@ -145,7 +145,7 @@ export default function ClinicBag({ otherName, forPartner = false, collapsible =
   const [bag, setBag] = useState<BagState>(readBag);
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState(false);
-  const [open, setOpen] = useState(() => !collapsible || /clinic-bag$/.test(window.location.hash));
+  const [open, setOpen] = useState(() => !collapsible || window.location.hash.endsWith('clinic-bag'));
   const ref = useRef<HTMLElement>(null);
   const kind: Kind = bag.kind ?? guessKind();
 
@@ -154,7 +154,7 @@ export default function ClinicBag({ otherName, forPartner = false, collapsible =
     window.addEventListener(CHANGED, refresh);
     window.addEventListener("storage", refresh);
     window.addEventListener("ivf-sync-changed", refresh);
-    if (/clinic-bag$/.test(window.location.hash)) window.setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
+    if (window.location.hash.endsWith('clinic-bag')) window.setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 200);
     return () => {
       window.removeEventListener(CHANGED, refresh);
       window.removeEventListener("storage", refresh);

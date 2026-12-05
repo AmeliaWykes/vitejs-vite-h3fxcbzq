@@ -1,4 +1,3 @@
-import { Icon } from "./Icon";
 import React, { useEffect, useState } from 'react';
 import { stagesFor } from './JourneyMap';
 

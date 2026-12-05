@@ -23,19 +23,35 @@ const INJECTION_VIDEOS: VideoItem[] = [
   { label: "Gonal-F Pen", youtubeId: "K_MvNC3y1t0" },
   { label: "Menopur", youtubeId: "HBrRpb436A0" },
   { label: "Cetrotide", youtubeId: "UZlMyra_WNc" },
-  { label: "Lupron", youtubeId: "XY0pVZ0OoE8" },
-  { label: "Trigger Shot", youtubeId: "g6prlFXWDlU" },
-  { label: "PIO Injection", youtubeId: "jr1Y5o7C6a4" },
+  { label: "Leuprorelin (Lupron)", youtubeId: "XY0pVZ0OoE8" },
+  { label: "Trigger injection", youtubeId: "g6prlFXWDlU" },
+  { label: "Progesterone in oil (like Gestone)", youtubeId: "jr1Y5o7C6a4" },
 ];
 
 
 
 
 function getTodayKey(): string {
-  return new Date().toISOString().slice(0, 10);
+  // Local date (not UTC), so the checklist resets at midnight, not 1am in summer.
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Each day's ticks are kept under their own key; tidy away the older ones. */
+function clearOldChecklists() {
+  try {
+    const keep = `injection-checklist-${getTodayKey()}`;
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("injection-checklist-") && k !== keep) localStorage.removeItem(k);
+    }
+  } catch {
+    /* ignore */
+  }
 }
 
 function loadChecklistState(): Record<string, boolean> {
+  clearOldChecklists();
   try {
     const raw = localStorage.getItem(`injection-checklist-${getTodayKey()}`);
     return raw ? JSON.parse(raw) : {};
