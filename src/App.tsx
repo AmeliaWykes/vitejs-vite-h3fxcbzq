@@ -1201,6 +1201,8 @@ export default function App() {
   // Nobody logged in on this phone: show the welcome screen with Log in first.
   if (!DEMO && !sync.ready) return <div style={{ minHeight: "100vh", background: "#f3efe5" }} />;
   if (!DEMO && !sync.session) return <WelcomeScreen />;
+  // Preview only: open the login screen with #welcome so it can be seen.
+  if (DEMO && window.location.hash === "#welcome") return <WelcomeScreen />;
 
   return (
     <div className="ivf-app">

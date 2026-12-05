@@ -6,6 +6,7 @@ import { askConfirm, tell } from "./ConfirmSheet";
 import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
 import { useThemeChoice, type ThemeChoice } from "../lib/theme";
 import { AppLockCard } from "./AppLock";
+import { Icon } from "./Icon";
 import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
@@ -89,6 +90,33 @@ const STYLES = `
   .share-chip--link { border: none; font-family: inherit; cursor: pointer; }
   .share-chip--link:active { transform: scale(0.97); }
   .share-heart { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #f6e6e2; margin-bottom: 10px; }
+
+  /* Log in / create account */
+  .auth-card { padding: 22px 20px 20px; border-radius: 28px; box-shadow: 0 22px 44px -30px rgba(51, 41, 31, 0.55); }
+  .auth-card .share-switcher { background: #f1ece1; margin-bottom: 20px; }
+  .auth-card .share-switcher button[aria-pressed="true"] { background: #fffdf9; color: #33291f; box-shadow: 0 4px 12px -6px rgba(51, 41, 31, 0.35); }
+  .auth-head { margin-bottom: 18px; }
+  .auth-head h2 { font-size: 1.45rem; margin-bottom: 4px; }
+  .share-field .auth-input { position: relative; display: block; font-weight: 400; font-size: 1rem; }
+  .auth-input > svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .share-field .auth-input input { padding-left: 46px; background: #fbf8f2; border-color: rgba(125, 129, 93, 0.22); }
+  .share-field .auth-input input:focus { background: #fffdf9; outline: none; border-color: #8f9b5d; box-shadow: 0 0 0 3px rgba(143, 155, 93, 0.18); }
+  .share-field .auth-input--eye input { padding-right: 52px; }
+  .auth-eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px;
+    display: grid; place-items: center; border: none; border-radius: 12px; background: none; color: #8a7c6b; cursor: pointer;
+  }
+  .auth-hint { font-size: 0.78rem !important; font-weight: 500 !important; color: #8a7c6b !important; }
+  .auth-consent {
+    display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 18px; padding: 12px 14px; border-radius: 16px;
+    background: #f4f2ea; font-size: 0.84rem; line-height: 1.5; color: #5c4f40; cursor: pointer;
+  }
+  .auth-consent input { width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 auto; accent-color: #6c7150; }
+  .auth-consent button { border: none; background: none; padding: 0; font: inherit; font-weight: 700; color: #6c7150; text-decoration: underline; cursor: pointer; }
+  .auth-submit { min-height: 52px; background: #6c7150; box-shadow: 0 12px 22px -14px rgba(79, 84, 58, 0.9); }
+  .auth-forgot { display: block; margin: 6px auto 0; }
+  .auth-trust { list-style: none; margin: 18px 0 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 16px; }
+  .auth-trust li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: #766858; }
 `;
 
 function Heart() {
@@ -144,6 +172,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
   const [info, setInfo] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [sheet, setSheet] = useState<InfoKind | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const setMode = (m: AuthMode) => {
     setModeRaw(m);
     setError(null);
@@ -163,6 +192,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (DEMO) return setInfo("Logging in isn't available in the preview. It works in your real app.");
     if (mode === "forgot") {
       if (!email.includes("@")) return setError("Please enter the email you log in with.");
       return void run(() => sendResetCode(email), () => {
@@ -188,18 +218,31 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
 
   const recovering = mode === "forgot" || mode === "reset";
 
+  const eye = (
+    <button
+      type="button"
+      className="auth-eye"
+      aria-label={showPassword ? "Hide password" : "Show password"}
+      aria-pressed={showPassword}
+      onClick={() => setShowPassword((v) => !v)}
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+        <circle cx="12" cy="12" r="2.8" />
+        {showPassword && <path d="M4 20 20 4" />}
+      </svg>
+    </button>
+  );
+  const heads: Record<AuthMode, [string, string]> = {
+    login: ["Welcome back", "Log in to pick up where you left off."],
+    signup: ["Create your account", "It only takes a minute, and your information is backed up safely."],
+    forgot: ["Forgotten your password?", "Enter the email you log in with and we'll send you a 6-digit code to set a new password."],
+    reset: ["Check your email", `We've sent a 6-digit code to ${email.trim()}. It can take a minute to arrive, so check your spam folder too.`],
+  };
+
   return (
-    <div className="share-card">
-      {recovering ? (
-        <div style={{ marginBottom: 16 }}>
-          <h2>{mode === "forgot" ? "Forgotten your password?" : "Check your email"}</h2>
-          <p>
-            {mode === "forgot"
-              ? "Enter the email you log in with and we'll send you a 6-digit code to set a new password."
-              : `We've sent a 6-digit code to ${email.trim()}. It can take a minute to arrive, so check your spam folder too.`}
-          </p>
-        </div>
-      ) : (
+    <div className="share-card auth-card">
+      {!recovering && (
         <div className="share-switcher" role="group" aria-label="Log in or create an account">
           {(initialMode === "login" ? (["login", "signup"] as const) : (["signup", "login"] as const)).map((m) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
@@ -208,76 +251,76 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
           ))}
         </div>
       )}
+      <div className="auth-head">
+        <h2>{heads[mode][0]}</h2>
+        <p>{heads[mode][1]}</p>
+      </div>
       <form onSubmit={submit} noValidate>
         {mode === "signup" && (
           <label className="share-field">
             <span>Your first name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} />
+            <span className="auth-input">
+              <Icon name="people" size={19} color="#8a7c6b" />
+              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} placeholder="e.g. Sam" />
+            </span>
           </label>
         )}
         {mode !== "reset" && (
           <label className="share-field">
             <span>Email</span>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" />
+            <span className="auth-input">
+              <Icon name="envelope" size={19} color="#8a7c6b" />
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" placeholder="you@example.com" />
+            </span>
           </label>
         )}
         {mode === "reset" && (
           <label className="share-field">
             <span>Code from the email</span>
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/[^0-9 ]/g, ""))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={8}
-              placeholder="123456"
-              style={{ letterSpacing: "0.3em", fontWeight: 700 }}
-            />
+            <span className="auth-input">
+              <Icon name="envelope" size={19} color="#8a7c6b" />
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^0-9 ]/g, ""))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                placeholder="123456"
+                style={{ letterSpacing: "0.3em", fontWeight: 700 }}
+              />
+            </span>
           </label>
         )}
         {mode !== "forgot" && (
-          <label className="share-field">
-            <span>{mode === "reset" ? "New password" : "Password"}</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              placeholder={mode === "login" ? "" : PASSWORD_HINT}
-            />
-          </label>
+          <div className="share-field">
+            <label htmlFor="auth-password"><span>{mode === "reset" ? "New password" : "Password"}</span></label>
+            <span className="auth-input auth-input--eye">
+              <Icon name="lock" size={19} color="#8a7c6b" />
+              <input
+                id="auth-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+              />
+              {eye}
+            </span>
+            {mode !== "login" && <span className="auth-hint">{PASSWORD_HINT}</span>}
+          </div>
         )}
         {mode === "signup" && (
-          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "2px 0 16px", fontSize: "0.86rem", lineHeight: 1.5, color: "#5c4f40" }}>
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              style={{ width: 20, height: 20, marginTop: 1, flex: "0 0 auto", accentColor: "#6c7150" }}
-            />
+          <label className="auth-consent">
+            <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
             <span>
               I'm 18 or over. I agree to the{" "}
-              <button
-                type="button"
-                onClick={() => setSheet("terms")}
-                style={{ border: "none", background: "none", padding: 0, font: "inherit", fontWeight: 700, color: "#6c7150", textDecoration: "underline", cursor: "pointer" }}
-              >
-                terms of use
-              </button>{" "}
-              and{" "}
-              <button
-                type="button"
-                onClick={() => setSheet("privacy")}
-                style={{ border: "none", background: "none", padding: 0, font: "inherit", fontWeight: 700, color: "#6c7150", textDecoration: "underline", cursor: "pointer" }}
-              >
-                privacy policy
-              </button>{" "}
-              and consent to IVF Support storing the health information I add, so the app can work.
+              <button type="button" onClick={(e) => { e.preventDefault(); setSheet("terms"); }}>terms of use</button> and{" "}
+              <button type="button" onClick={(e) => { e.preventDefault(); setSheet("privacy"); }}>privacy policy</button>, and consent to
+              IVF Support storing the health information I add, so the app can work.
             </span>
           </label>
         )}
         {sheet && <InfoSheet kind={sheet} onClose={() => setSheet(null)} />}
-        <button type="submit" className="share-btn share-btn--full" disabled={busy}>
+        <button type="submit" className="share-btn share-btn--full auth-submit" disabled={busy}>
           {busy
             ? "One moment…"
             : { signup: "Create account", login: "Log in", forgot: "Email me a code", reset: "Set new password" }[mode]}
@@ -286,7 +329,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
         {info && <p className="share-note" role="status">{info}</p>}
 
         {mode === "login" && (
-          <button type="button" className="share-btn share-btn--text share-btn--full" style={{ marginTop: 8 }} onClick={() => setMode("forgot")}>
+          <button type="button" className="share-btn share-btn--text auth-forgot" onClick={() => setMode("forgot")}>
             Forgotten your password?
           </button>
         )}
@@ -306,15 +349,19 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
             Back to log in
           </button>
         )}
-        {(mode === "signup" || mode === "login") && (
-          <p className="share-note">
-            {mode === "signup"
-              ? "Your information is backed up to your account and stored securely in the EU."
-              : "Your saved information will load onto this phone."}
-          </p>
-        )}
       </form>
     </div>
+  );
+}
+
+/** Small reassurances under the login card. */
+function AuthTrust() {
+  return (
+    <ul className="auth-trust">
+      <li><Icon name="lock" size={15} color="#6c7150" /> Private and secure</li>
+      <li><Icon name="leaf" size={15} color="#6c7150" /> Stored in the EU</li>
+      <li><Icon name="heart" size={15} color="#b5636f" /> You choose what's shared</li>
+    </ul>
   );
 }
 
@@ -706,19 +753,22 @@ export function NotShared({ what, name }: { what: string; name: string }) {
 
 const WELCOME_STYLES = `
   .welcome {
-    min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
-    display: grid; align-content: center; justify-items: center;
-    padding: calc(32px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
-    background: radial-gradient(120% 70% at 50% 0%, #f8efe6 0%, #f3efe5 55%, #eee9dc 100%);
+    position: fixed; inset: 0; z-index: 50; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: flex; flex-direction: column; box-sizing: border-box;
+    padding: calc(28px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(60% 38% at 0% 0%, rgba(234, 196, 196, 0.45) 0%, transparent 70%),
+      radial-gradient(55% 35% at 100% 8%, rgba(196, 204, 160, 0.4) 0%, transparent 70%),
+      linear-gradient(180deg, #f8f1e8 0%, #f3efe5 60%, #efeadf 100%);
     font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   }
-  .welcome-inner { width: 100%; max-width: 420px; }
+  .welcome-inner { width: 100%; max-width: 420px; margin: auto; }
   .welcome-logo {
-    width: 76px; height: 76px; margin: 0 auto 18px; display: block; border-radius: 22px;
-    box-shadow: 0 16px 32px -20px rgba(51, 41, 31, 0.55);
+    width: 72px; height: 72px; margin: 0 auto 14px; display: block; border-radius: 22px;
+    box-shadow: 0 18px 34px -20px rgba(51, 41, 31, 0.6);
   }
-  .welcome h1 { margin: 0; text-align: center; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2.1rem; color: #33291f; }
-  .welcome-tagline { margin: 8px auto 26px; max-width: 300px; text-align: center; color: #766858; font-size: 0.98rem; line-height: 1.5; }
+  .welcome h1 { margin: 0; text-align: center; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 2.2rem; color: #33291f; }
+  .welcome-tagline { margin: 6px auto 22px; max-width: 290px; text-align: center; color: #766858; font-size: 0.96rem; line-height: 1.5; }
 `;
 
 /** Shown instead of the app when nobody is logged in on this phone. */
@@ -731,6 +781,7 @@ export function WelcomeScreen() {
         <h1>IVF Support</h1>
         <p className="welcome-tagline">Your treatment, medication and appointments, in one calm place.</p>
         <AuthForms initialMode="login" />
+        <AuthTrust />
         <WelcomeLinks />
       </div>
     </main>
