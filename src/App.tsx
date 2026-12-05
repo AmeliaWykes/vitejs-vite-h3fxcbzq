@@ -2669,14 +2669,15 @@ export default function App() {
             setProfileSaved(false);
           }}
           style={{
-            flex: 1,
-            minHeight: 46,
+            minWidth: 76,
+            minHeight: 38,
+            padding: "0 20px",
             borderRadius: 999,
-            border: on ? "none" : "1px solid rgba(125,129,93,0.35)",
+            border: on ? "1px solid #33291f" : "1px solid rgba(125,129,93,0.35)",
             background: on ? "#33291f" : "#fffdf9",
             color: on ? "#fbf8f2" : "#33291f",
             font: "inherit",
-            fontSize: 15,
+            fontSize: 14,
             fontWeight: 700,
             cursor: "pointer",
           }}
