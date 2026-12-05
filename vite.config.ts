@@ -23,8 +23,13 @@ export default defineConfig({
 
       includeAssets: [
         'app-icon.svg',
+        'app-icon-hb.svg',
+        'favicon.ico',
+        'favicon-hb-16.png',
+        'favicon-hb-32.png',
         'pwa-64x64.png',
         'apple-touch-icon-180x180.png',
+        'apple-touch-icon-hb-180.png',
       ],
 
       manifest: {
