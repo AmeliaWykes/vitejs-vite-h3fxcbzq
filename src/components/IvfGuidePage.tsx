@@ -48,7 +48,7 @@ function StepCard({ steps, index, open, onToggle }: { steps: GuideStep[]; index:
   const step = steps[index];
   const isLast = index === steps.length - 1;
   return (
-    <li style={{ display: "flex", gap: 12 }}>
+    <li id={`stepcard-${step.id}`} style={{ display: "flex", gap: 12, scrollMarginTop: 12 }}>
       <div style={{ flex: "0 0 30px", display: "flex", flexDirection: "column", alignItems: "center" }}>
         <span
           aria-hidden="true"
@@ -171,6 +171,18 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
   });
   const steps = frozen ? FET_GUIDE_STEPS : GUIDE_STEPS;
   const [openId, setOpenId] = useState<string | null>(steps[0].id);
+  // Open a step and bring its top into view, so it doesn't land halfway down
+  // when the step above closes.
+  const openStep = (id: string | null) => {
+    setOpenId(id);
+    if (!id) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.getElementById(`stepcard-${id}`);
+      if (!el) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    }));
+  };
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
@@ -264,7 +276,7 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
         </p>
         <ol style={{ listStyle: "none", margin: "0 0 26px", padding: 0 }}>
           {steps.map((s, i) => (
-            <StepCard key={s.id} steps={steps} index={i} open={openId === s.id} onToggle={() => setOpenId(openId === s.id ? null : s.id)} />
+            <StepCard key={s.id} steps={steps} index={i} open={openId === s.id} onToggle={() => openStep(openId === s.id ? null : s.id)} />
           ))}
         </ol>
 
