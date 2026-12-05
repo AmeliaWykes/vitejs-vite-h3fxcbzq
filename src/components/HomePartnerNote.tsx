@@ -186,22 +186,25 @@ const HomePartnerNote: React.FC<{ otherName?: string }> = ({ otherName }) => {
         .partner-note-title { margin: 0; font-family: "DM Serif Text", serif; font-weight: 400; font-size: 1.15rem; color: #33291f; }
         .partner-note-sub { margin: 1px 0 0; font-size: 0.82rem; color: #8a6a66; }
         .partner-note-letter {
-          position: relative; margin-top: 14px; padding: 18px 16px 12px 18px;
-          background: #fffdf9; border-radius: 18px;
+          position: relative; margin-top: 14px; padding: 16px 16px 12px 40px;
+          background-color: #fffdf9; border-radius: 18px;
           box-shadow: 0 8px 20px -16px rgba(51, 41, 31, 0.45);
-          background-image: repeating-linear-gradient(transparent 0 27px, rgba(91, 141, 176, 0.13) 27px 28px);
-          background-position: 0 28px;
+          /* Notepaper: a faint pink margin line and thin blue rules every 22px */
+          background-image:
+            linear-gradient(90deg, transparent 29px, rgba(214, 120, 132, 0.35) 29px 30px, transparent 30px),
+            repeating-linear-gradient(transparent 0 21px, rgba(91, 141, 176, 0.26) 21px 22px);
+          background-position: 0 0, 0 19px;
         }
         .partner-note-quote {
-          position: absolute; top: -6px; left: 10px; font-family: "DM Serif Text", serif; font-size: 3rem; line-height: 1; color: #e2b3ba;
+          position: absolute; top: -4px; left: 6px; font-family: "DM Serif Text", serif; font-size: 2.4rem; line-height: 1; color: #e2b3ba;
         }
         .partner-note-text {
-          margin: 6px 0 4px; font-family: "Caveat", "DM Serif Text", cursive; font-weight: 500; font-size: 1.6rem; line-height: 28px; color: #3f3a52;
+          margin: 0; font-family: "Caveat", "DM Serif Text", cursive; font-weight: 500; font-size: 1.4rem; line-height: 22px; color: #3f3a52;
           white-space: pre-wrap;
         }
-        .partner-note-sign { margin: 2px 0 0; text-align: right; font-family: "Caveat", cursive; font-weight: 600; font-size: 1.45rem; line-height: 1.1; color: #a65d68; }
+        .partner-note-sign { margin: 0; text-align: right; font-family: "Caveat", cursive; font-weight: 600; font-size: 1.3rem; line-height: 22px; color: #a65d68; }
         .partner-note-sign span { font-family: "DM Sans", sans-serif; font-style: normal; font-size: 0.78rem; color: #8a7a68; }
-        .partner-note-empty { margin: 2px 0; font-family: "DM Serif Text", serif; font-style: italic; font-size: 0.98rem; line-height: 1.55; color: #8a7a68; }
+        .partner-note-empty { margin: 0; font-family: "DM Serif Text", serif; font-style: italic; font-size: 0.95rem; line-height: 22px; color: #8a7a68; }
         .partner-note-mine { margin-top: 12px; padding: 0 4px; }
         .partner-note-label {
           margin: 0; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a08a6e;
