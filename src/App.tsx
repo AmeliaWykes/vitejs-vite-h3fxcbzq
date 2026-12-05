@@ -2782,7 +2782,7 @@ export default function App() {
             {shownAboutTab === "health" && <HealthTracker />}
             {shownAboutTab === "embryos" && (show("embryos") ? <><CycleComparison /><EmbryoBank savedClinic={profile.clinic} /></> : <NotShared what="their embryo bank" name={sharerName} />)}
             {shownAboutTab === "results" && !show("results") && <NotShared what="their results" name={sharerName} />}
-            {shownAboutTab === "results" && show("results") && <div style={{ marginBottom: 16 }}><HcgTracker /></div>}
+            {shownAboutTab === "results" && show("results") && <HcgTracker />}
             {shownAboutTab === "results" && show("results") && (
               <Results
                 onEditAppointment={(appointmentId) => {

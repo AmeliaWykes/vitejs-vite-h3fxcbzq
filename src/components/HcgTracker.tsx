@@ -36,6 +36,23 @@ export function readHcg(): Reading[] {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/**
+ * Only show the hCG card once it's relevant: an hCG blood test appointment has been
+ * added and a positive pregnancy test logged. If readings are already saved, keep it.
+ */
+export function hcgCardWanted(): boolean {
+  if (readHcg().length > 0) return true;
+  try {
+    const appts = JSON.parse(localStorage.getItem("ivf-appointments") || "[]");
+    const hasHcgAppt = Array.isArray(appts) && appts.some((a) => /hcg/i.test(String(a?.type ?? "")) || /hcg/i.test(String(a?.customType ?? "")));
+    if (!hasHcgAppt) return false;
+    const logs = JSON.parse(localStorage.getItem("ivf-cycle-logs") || "{}");
+    return !!logs && typeof logs === "object" && Object.values(logs).some((l) => String((l as { pregnancyTest?: string })?.pregnancyTest ?? "").toLowerCase() === "positive");
+  } catch {
+    return false;
+  }
+}
+
 const daysBetween = (a: string, b: string) => Math.round((new Date(`${b}T12:00:00`).getTime() - new Date(`${a}T12:00:00`).getTime()) / 86400000);
 
 /** Hours for the level to double, and the rise scaled to 48 hours. */
@@ -58,12 +75,13 @@ const S = {
 
 export default function HcgTracker() {
   const [readings, setReadings] = useState<Reading[]>(readHcg);
+  const [wanted, setWanted] = useState(hcgCardWanted);
   const [adding, setAdding] = useState(false);
   const [date, setDate] = useState(todayKey());
   const [value, setValue] = useState("");
 
   useEffect(() => {
-    const refresh = () => setReadings(readHcg());
+    const refresh = () => { setReadings(readHcg()); setWanted(hcgCardWanted()); };
     window.addEventListener(RESULTS_EVENT, refresh);
     window.addEventListener("hcg-results-saved", refresh);
     window.addEventListener("ivf-sync-changed", refresh);
@@ -93,7 +111,10 @@ export default function HcgTracker() {
 
   const summary = last ? `${last.value.toLocaleString("en-GB")} IU/L on ${niceDate(last.date, false)}` : "Add your first result after your test";
 
+  if (!wanted) return null;
+
   return (
+    <div style={{ marginBottom: 16 }}>
     <CollapsibleCard id="hcg-title" title="hCG blood tests" icon="🩸" storageKey="ui-results-hcg-open" defaultOpen summary={summary}>
       <p style={S.p}>After a positive test, clinics often check hCG (the pregnancy hormone) in your blood a couple of times, a few days apart, to see that it's rising.</p>
 
@@ -147,5 +168,6 @@ export default function HcgTracker() {
         </button>
       )}
     </CollapsibleCard>
+    </div>
   );
 }
