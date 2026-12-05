@@ -1148,6 +1148,7 @@ export default function App() {
       PROFILE_STORAGE_KEY,
       JSON.stringify(cleanedProfile),
     );
+    window.dispatchEvent(new Event("ivf-profile-changed"));
 
     setProfile(cleanedProfile);
     setProfileDraft(cleanedProfile);
@@ -2685,7 +2686,7 @@ export default function App() {
                 <div className="form-field">
   <label className="form-label">Reasons for IVF/ICSI (optional)</label>
 
-  <p className="form-help" style={{ marginTop: 0 }}>Choose any that apply. Only you can see these.</p>
+  <p className="form-help" style={{ marginTop: 0 }}>Choose any that apply. Only you can see these. Your path to a family helps the app fit you, for example leaving out sperm sample tips if you're using a donor.</p>
   <div className="reasons-picker" ref={reasonsDropdownRef}>
     {profileDraft.reasons.length > 0 && (
       <div className="reasons-chosen">

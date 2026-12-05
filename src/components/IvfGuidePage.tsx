@@ -149,7 +149,7 @@ function StepCard({ index, open, onToggle }: { index: number; open: boolean; onT
 
             <div style={{ marginTop: 10, padding: "12px 14px", borderRadius: 16, background: C.blushSoft }}>
               <p style={{ margin: "0 0 4px", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: C.blush }}>
-                <Icon name="heart" size={13} /> For partners
+                <Icon name="heart" size={13} /> For a partner or supporter
               </p>
               <p style={{ margin: 0, fontSize: "0.92rem", lineHeight: 1.6, color: C.body }}>{step.partnerTip}</p>
             </div>

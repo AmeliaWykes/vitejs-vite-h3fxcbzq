@@ -5,6 +5,7 @@ import { CardHeader, MoreButton, useRemembered } from "./CollapsibleCard";
 import { DateField } from "./Pickers";
 import MedicalHistory from "./MedicalHistory";
 import { PartnerHealthCard } from "./HealthExtras";
+import { useJourney } from "../lib/journey";
 import CervicalScreening from "./CervicalScreening";
 import { addDays, niceDate, todayKey } from "../lib/treatmentDates";
 
@@ -225,6 +226,7 @@ function StepsChart({ entries, goal }: { entries: StepsEntry[]; goal: number }) 
 }
 
 export default function HealthTracker() {
+  const journey = useJourney();
   const [h, setH] = useState<Health>(readHealth);
   const update = (next: Health) => {
     setH(next);
@@ -598,7 +600,7 @@ export default function HealthTracker() {
 
       <MedicalHistory />
       <CervicalScreening />
-      <PartnerHealthCard />
+      {!journey.donorSperm && <PartnerHealthCard />}
 
       <p style={{ ...S.small, textAlign: "center" }}>Everything on this tab is only on your account. It isn't shared with {otherPersonName() || "anyone you link with"}.</p>
     </div>

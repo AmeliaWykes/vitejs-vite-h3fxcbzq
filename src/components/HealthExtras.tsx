@@ -431,7 +431,7 @@ export function PartnerHealthCard({ partnerName }: { partnerName?: string }) {
 
   return (
     <CollapsibleCard id="partner-health-title" title={`${name}'s health`} icon="🤝" storageKey="ui-health-partner-open" summary={summaryBits.length ? summaryBits.join(" · ") : "Weight, BMI and semen analysis"}>
-      <p style={S.p}>Some NHS areas look at both partners' BMI, and the clinic will want the latest semen analysis. Keep them here so they're to hand.</p>
+      <p style={S.p}>If a partner's sperm is being used, some NHS areas look at both of your BMIs and the clinic will want the latest semen analysis. Keep them here so they're to hand.</p>
 
       {/* body */}
       <div style={S.divider}>

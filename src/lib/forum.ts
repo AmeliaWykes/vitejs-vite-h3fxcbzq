@@ -10,7 +10,7 @@ export const TOPICS: { id: TopicId; title: string; blurb: string; emoji: string 
   { id: "transfer-tww", title: "Transfer and the two-week wait", blurb: "Transfer day, the wait, and getting through it", emoji: "⏳" },
   { id: "results", title: "Results and next steps", blurb: "Test day, good news, hard news and what comes next", emoji: "🌈" },
   { id: "self-care", title: "Looking after yourself", blurb: "Feelings, rest, food, work and relationships", emoji: "🫶" },
-  { id: "partners", title: "Partners' corner", blurb: "Just for partners and supporters, a space to be honest", emoji: "💛" },
+  { id: "partners", title: "Partners and supporters", blurb: "Just for partners and supporters, a space to be honest", emoji: "💛" },
 ];
 
 export const GUIDELINES = [

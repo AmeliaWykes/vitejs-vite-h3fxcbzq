@@ -1,11 +1,14 @@
 import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
+import { useJourney } from "../lib/journey";
 import { daysBetween, nextProcedure, niceDate, niceTime, parseKey, todayKey, type ProcedureKind } from "../lib/treatmentDates";
 
 export const PROCEDURE_CHECKS_KEY = "ivf-procedure-checks";
 
 type Item = { id: string; text: string; note?: string };
 type Group = { title: string; items: Item[] };
+
+const SAMPLE_TITLE = "If a partner is giving a sample";
 
 const COLLECTION: Group[] = [
   {
@@ -29,7 +32,7 @@ const COLLECTION: Group[] = [
     ],
   },
   {
-    title: "If your partner is giving a sample",
+    title: SAMPLE_TITLE,
     items: [
       { id: "abstain", text: "Follow the clinic's instructions on not ejaculating beforehand", note: "Usually 2 to 5 days. Check what your clinic said." },
       { id: "sample", text: "Know where and when the sample is needed (at the clinic or brought from home)" },
@@ -104,6 +107,7 @@ const card: CSSProperties = {
 export default function ProcedureDayCard({ soon = false, readOnly = false }: { soon?: boolean; readOnly?: boolean }) {
   const today = todayKey();
   const proc = nextProcedure(today);
+  const journey = useJourney();
   const [checks, setChecks] = useState<Checks>(readChecks);
   // On the home screen, open by itself from the day before.
   const [open, setOpen] = useState(() => !!soon && !!proc && daysBetween(today, proc.date) <= 1);
@@ -119,7 +123,7 @@ export default function ProcedureDayCard({ soon = false, readOnly = false }: { s
   if (soon && away > 3) return null;
 
   const kind: ProcedureKind = proc.kind;
-  const groups = kind === "collection" ? COLLECTION : TRANSFER;
+  const groups = kind === "collection" ? (journey.donorSperm ? COLLECTION.filter((g) => g.title !== SAMPLE_TITLE) : COLLECTION) : TRANSFER;
   const done = new Set(checks[proc.id] ?? []);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   const ticked = groups.reduce((n, g) => n + g.items.filter((i) => done.has(i.id)).length, 0);

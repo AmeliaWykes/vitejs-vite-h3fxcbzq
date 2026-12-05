@@ -2,6 +2,7 @@ import { BackIcon } from "./PageBack";
 import { Icon } from "./Icon";
 import { type CSSProperties } from "react";
 import { recipes } from "../data/recipes";
+import { useJourney } from "../lib/journey";
 import { CUT_DOWN, EATING_WELL_INTRO, FOOD_GROUPS, NO_FADS } from "../data/eatingWell";
 
 const DISPLAY = "'DM Serif Text', Georgia, serif";
@@ -40,16 +41,17 @@ export function NoFadsNote({ short = false }: { short?: boolean }) {
 }
 
 export default function EatingWell({ backButton, onBack }: { backButton: CSSProperties; onBack: () => void }) {
+  const journey = useJourney();
   return (
     <>
       <button type="button" onClick={onBack} className="article-back" style={{ ...backButton, marginBottom: 22 }}>
         <BackIcon label="Recipes" />
       </button>
       <p style={{ fontSize: "0.72rem", letterSpacing: "0.18em", textTransform: "uppercase", color: "#9f6d47", fontWeight: 700, margin: "0 0 10px" }}>Eating well</p>
-      <h1 style={{ fontFamily: DISPLAY, fontSize: "2rem", lineHeight: 1.15, fontWeight: 600, margin: "0 0 10px", color: C.heading }}>Food for egg and sperm health</h1>
+      <h1 style={{ fontFamily: DISPLAY, fontSize: "2rem", lineHeight: 1.15, fontWeight: 600, margin: "0 0 10px", color: C.heading }}>{journey.donorSperm ? "Food for fertility" : "Food for egg and sperm health"}</h1>
       <p style={{ fontSize: "1rem", color: C.muted, margin: "0 0 18px", lineHeight: 1.6 }}>{EATING_WELL_INTRO}</p>
 
-      {FOOD_GROUPS.map((g) => {
+      {FOOD_GROUPS.filter((g) => !(journey.donorSperm && g.id === "partner")).map((g) => {
         const linked = g.recipeIds.map((id) => recipes.find((r) => r.id === id)).filter((r): r is NonNullable<typeof r> => Boolean(r));
         return (
           <section key={g.id} style={card} aria-labelledby={`fg-${g.id}`}>

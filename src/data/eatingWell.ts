@@ -72,7 +72,7 @@ export const FOOD_GROUPS: FoodGroup[] = [
   {
     id: "partner",
     icon: "💙",
-    title: "For your partner: sperm health",
+    title: "If a partner's sperm is being used",
     why: "The same healthy pattern helps sperm too. Zinc and selenium are especially useful, and cutting down on alcohol, stopping smoking and keeping things cool (no laptops on laps or long hot baths) all make a real difference.",
     foods: ["Shellfish and lean meat (zinc)", "Pumpkin seeds", "Eggs and fish (selenium)", "A couple of Brazil nuts", "Tomatoes"],
     recipeIds: ["prawn-veg-stir-fry", "homemade-trail-mix", "pumpkin-seed-energy-bites", "shakshuka"],
@@ -80,9 +80,9 @@ export const FOOD_GROUPS: FoodGroup[] = [
 ];
 
 export const CUT_DOWN: string[] = [
-  "Alcohol: the NHS advises not drinking at all when trying to get pregnant. It's worth your partner cutting down too.",
+  "Alcohol: the NHS advises not drinking at all when trying to get pregnant. If a partner's sperm is being used, it's worth them cutting down too.",
   "Caffeine: keep to under 200mg a day, about two mugs of instant coffee.",
-  "Smoking and vaping, for both of you.",
+  "Smoking and vaping.",
   "Lots of ultra-processed food, sugary drinks and takeaway fats. A treat is fine; it's the everyday pattern that matters.",
 ];
 
