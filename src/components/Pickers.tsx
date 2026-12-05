@@ -518,8 +518,10 @@ export function TimeField({ value, onChange, label = "Time", placeholder = "Choo
 
 function TimeSheet({ title, value, onChange, onClose }: { title: string; value: string; onChange: (v: string) => void; onClose: () => void }) {
   const m = /^(\d{1,2}):(\d{2})/.exec(value || "");
-  const h24 = m ? Number(m[1]) : 9;
-  const mins = m ? Math.min(55, Math.round(Number(m[2]) / 5) * 5) : 0;
+  // With no time set yet, start the wheels on the time it is now.
+  const now = new Date();
+  const h24 = m ? Number(m[1]) : now.getHours();
+  const mins = m ? Math.min(55, Math.round(Number(m[2]) / 5) * 5) : Math.floor(now.getMinutes() / 5) * 5;
   const [hourIdx, setHourIdx] = useState(h24 % 12);
   const [minIdx, setMinIdx] = useState(mins / 5);
   const [periodIdx, setPeriodIdx] = useState(h24 >= 12 ? 1 : 0);
