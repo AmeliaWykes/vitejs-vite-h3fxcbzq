@@ -175,3 +175,10 @@ html.night *::before,
 html.night *::after {
   box-shadow: none !important;
 }
+
+/* Briefly highlights an item you jumped to from another page. */
+.focus-flash { animation: focus-flash 2.2s ease-out; }
+@keyframes focus-flash {
+  0%, 40% { box-shadow: 0 0 0 3px rgba(181, 99, 111, 0.55); }
+  100% { box-shadow: 0 0 0 3px rgba(181, 99, 111, 0); }
+}

@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { useFocusItem } from '../lib/focusItem';
 import type React from 'react';
 import { Fragment } from 'react';
 import { DateField, TimeField } from './Pickers';
@@ -829,6 +830,7 @@ function MedicationTracker({
   const linked = isPartnerMode(sync) || sync.partners.some((l) => l.status === 'accepted');
   const myId = sync.session?.user.id ?? null;
   const [showPast, setShowPast] = useRemembered('ui-med-past-open', false);
+  useFocusItem('medication', () => setShowPast(true));
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   useEffect(() => {
     const refresh = () => setSiteLog(loadSiteLog());
@@ -1866,7 +1868,7 @@ stockUsedPerDose:
                     const dateText = isPast ? `ended ${formatDate(entry.endDate)}` : entry.startDate > today ? `starts ${formatDate(entry.startDate)}` : entry.endDate ? `until ${formatDate(entry.endDate)}` : 'ongoing';
                     const lastSite = !isPast && form === 'injection' && siteLog.length ? siteLog[siteLog.length - 1] : null;
                     return (
-                      <li key={entry.id}>
+                      <li key={entry.id} data-focus-id={entry.id} style={{ borderRadius: 20 }}>
                         <button type="button" className="med-shelf__row" onClick={() => handleEdit(entry)} aria-label={`Edit ${title}`}>
                           <span className="med-shelf__tile" style={{ background: look.bg, color: look.fg }} aria-hidden="true">
                             <MedicationIcon form={form} />

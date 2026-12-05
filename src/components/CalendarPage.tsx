@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { goToItem } from '../lib/focusItem';
 import CycleTrends from './CycleTrends';
 import { DailyHealthLog, bpCategory, readDayHealth } from './HealthExtras';
 import { tell } from './ConfirmSheet';
@@ -772,6 +773,14 @@ function ChevronLeftIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  );
+}
+
+function ChevronRight() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#9a8f80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>
+      <path d="M9 6l6 6-6 6" />
     </svg>
   );
 }
@@ -2215,6 +2224,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               {[
                 ...selectedAppointments.map((a) => ({
                   key: `a-${a.id}`,
+                  id: a.id,
                   time: a.time,
                   title: a.type,
                   sub: [a.clinic, a.location].filter(Boolean).join(' · '),
@@ -2223,6 +2233,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 ...selectedMedications.flatMap((m) =>
                   (m.times?.length ? m.times : ['']).map((t) => ({
                     key: `m-${m.id}-${t}`,
+                    id: m.id,
                     time: t,
                     title: m.name,
                     sub: [m.dose, m.route].filter(Boolean).join(' · '),
@@ -2234,14 +2245,25 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 .map((item, i) => (
                   <li
                     key={item.key}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 12,
-                      padding: '10px 0',
-                      borderTop: i === 0 ? 'none' : '1px solid rgba(125,129,93,0.12)',
-                    }}
+                    style={{ borderTop: i === 0 ? 'none' : '1px solid rgba(125,129,93,0.12)' }}
                   >
+                    <button
+                      type="button"
+                      onClick={() => goToItem(item.kind === 'medication' ? 'medication' : 'appointments', item.id)}
+                      aria-label={`${item.title}, open in ${item.kind === 'medication' ? 'Medication' : 'Appointments'}`}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        width: '100%',
+                        padding: '10px 0',
+                        border: 'none',
+                        background: 'transparent',
+                        font: 'inherit',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                      }}
+                    >
                     <span style={{ flex: '0 0 62px', fontSize: 13, fontWeight: 700, color: '#4a3f33' }}>
                       {item.time ? formatTime(item.time) : 'Any time'}
                     </span>
@@ -2263,6 +2285,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                       <span style={{ display: 'block', fontWeight: 700, color: '#33291f', fontSize: 14.5 }}>{item.title}</span>
                       {item.sub && <span style={{ display: 'block', fontSize: 12.5, color: '#766858' }}>{item.sub}</span>}
                     </span>
+                    <ChevronRight />
+                    </button>
                   </li>
                 ))}
             </ul>
@@ -3814,7 +3838,13 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 </p>
               ) : (
                 selectedMedications.map((medication) => (
-                  <div key={medication.id} style={styles.item}>
+                  <button
+                    type="button"
+                    key={medication.id}
+                    onClick={() => goToItem('medication', medication.id)}
+                    aria-label={`${medication.name}, open in Medication`}
+                    style={{ ...styles.item, width: '100%', border: 'none', borderTop: styles.item.borderTop, background: 'transparent', font: 'inherit', textAlign: 'left', cursor: 'pointer', alignItems: 'center' }}
+                  >
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <p
                         style={{
@@ -3854,7 +3884,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                         </p>
                       )}
                     </div>
-                  </div>
+                    <ChevronRight />
+                  </button>
                 ))
               )}
             </section>
@@ -3907,7 +3938,13 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
         appointment.documents.length > 0;
 
       return (
-        <div key={appointment.id} style={styles.item}>
+        <button
+          type="button"
+          key={appointment.id}
+          onClick={() => goToItem('appointments', appointment.id)}
+          aria-label={`${appointment.type}, open in Appointments`}
+          style={{ ...styles.item, width: '100%', border: 'none', borderTop: styles.item.borderTop, background: 'transparent', font: 'inherit', textAlign: 'left', cursor: 'pointer', alignItems: 'center' }}
+        >
           <div style={{ minWidth: 0, flex: 1 }}>
             <p
               style={{
@@ -4134,7 +4171,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
               </p>
             )}
           </div>
-        </div>
+          <ChevronRight />
+        </button>
       );
     })
   )}

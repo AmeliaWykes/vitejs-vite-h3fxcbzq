@@ -8,6 +8,7 @@ import { addToPhoneCalendar } from "../lib/calendarFile";
 import { nextProcedure } from "../lib/treatmentDates";
 import { DateField, TimeField } from "./Pickers";
 import { askConfirm } from "./ConfirmSheet";
+import { useFocusItem } from "../lib/focusItem";
 import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
@@ -413,6 +414,7 @@ export default function AppointmentTracker({
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showPast, setShowPast] = useState(false);
+  useFocusItem("appointments", () => setShowPast(true));
 
   useEffect(() => {
     if (!isFormOpen) return;
@@ -771,7 +773,7 @@ export default function AppointmentTracker({
       appointment.blastocysts;
 
     return (
-      <article className="appointments__card" key={appointment.id}>
+      <article className="appointments__card" key={appointment.id} data-focus-id={appointment.id}>
         <div className="appointments__card-top">
           <div>
             <div className="appointments__badges">
