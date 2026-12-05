@@ -2400,7 +2400,7 @@ export default function App() {
       )}
 
       <section className="home-support-section">
-        <MinimiseSection id="support" title={partnerView ? `A little love for ${sharerName}` : "A little space for you"}>
+        <MinimiseSection id="support" title={partnerView ? "Looking after each other" : "A little space for you"}>
         {!partnerView && (
         <div className="home-support-grid">
           <HomeMoodCheckin showWeek={false} />
