@@ -263,7 +263,7 @@ Deno.serve(async (req) => {
     }
 
     // ----- Running low on medication (checked at 10am) -----
-    if (prefs.lowStock !== false) {
+    {
       const checkAt = zonedInstant(today, "10:00", "Europe/London").getTime();
       if (inWindow(checkAt)) {
         for (const low of lowStock(medications, statuses, today)) {
@@ -294,7 +294,7 @@ Deno.serve(async (req) => {
     }
 
     // ----- Appointments: 7pm the evening before, and 1 hour before -----
-    if (prefs.appointments !== false) {
+    {
       const apptPartners = partnersOf(ownerId, "appointments");
       const appts = Array.isArray(data["ivf-appointments"]) ? (data["ivf-appointments"] as Record<string, unknown>[]) : [];
       for (const appt of appts) {
@@ -368,6 +368,41 @@ Deno.serve(async (req) => {
     });
   }
 
+  // ----- Morning reminder to log temperature (BBT) and last night's sleep -----
+  const partnerIds = new Set((links ?? []).map((l) => l.partner_id));
+  for (const [userId, data] of owners) {
+    if (partnerIds.has(userId)) continue;
+    const p = (data["ivf-reminder-settings"] ?? {}) as { morningLog?: unknown; morningLogTime?: unknown };
+    if (p.morningLog === false) continue;
+    const time = typeof p.morningLogTime === "string" && /^\d{2}:\d{2}$/.test(p.morningLogTime) ? p.morningLogTime : "07:30";
+    const at = zonedInstant(today, time, "Europe/London").getTime();
+    if (!inWindow(at)) continue;
+    outgoing.push({
+      id: `${userId}|morning-log|${today}`,
+      ownerId: userId,
+      recipients: [userId],
+      url: "#/calendar",
+      tag: `morning-log|${today}`,
+      at,
+      build: () => ({ title: "Good morning ☀️", body: "Before you get up, take your temperature, then log it with how you slept." }),
+    });
+  }
+
+  // Each person chooses which kinds of notification they get (Notifications page).
+  const categoryOf = (tag: string) =>
+    tag.startsWith("trigger|") ? "trigger"
+    : tag.startsWith("stock|") ? "lowStock"
+    : tag.startsWith("appt|") ? (tag.endsWith("|leave") ? "leave" : "appointments")
+    : tag === "partner-note" ? "notes"
+    : tag.startsWith("morning-log|") ? "morningLog"
+    : tag.startsWith("summary|") ? "summary"
+    : "doses";
+  const wants = (userId: string, category: string) => {
+    if (category === "summary" || category === "morningLog") return true; // decided above
+    const p = ((owners.get(userId) ?? {})["ivf-reminder-settings"] ?? {}) as Record<string, unknown>;
+    return p[category] !== false;
+  };
+
   const report: unknown[] = [];
   let sent = 0;
   for (const item of outgoing) {
@@ -376,7 +411,8 @@ Deno.serve(async (req) => {
     // Claim it first, so it is never sent twice even if two runs overlap.
     const { error: claimError } = await db.from("reminders_sent").insert({ id: item.id });
     if (claimError) continue;
-    for (const userId of item.recipients) {
+    const category = categoryOf(item.tag);
+    for (const userId of item.recipients.filter((u) => wants(u, category))) {
       const note = item.build(userId !== item.ownerId, names.get(item.ownerId) ?? "your partner");
       const payload = JSON.stringify({ ...note, url: item.url, tag: item.tag });
       for (const sub of (subs ?? []).filter((s) => s.user_id === userId)) {

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { getPushStatus, sendTestNotification, turnOffPush, turnOnPush, type PushStatus } from "../lib/push";
 import { isPartnerMode, saveOwnSetting, useSync } from "../lib/sync";
 import { DEMO } from "../lib/demo";
-import { REMINDER_SETTINGS_KEY, REMINDER_TIMINGS, readReminderSettings, saveReminderSettings, type ReminderSettings } from "../lib/reminderSettings";
+import { MORNING_LOG_TIMES, REMINDER_SETTINGS_KEY, REMINDER_TIMINGS, readReminderSettings, saveReminderSettings, type ReminderSettings } from "../lib/reminderSettings";
+import { Icon } from "./Icon";
 
 const STYLES = `
   .remind-card {
@@ -37,6 +38,12 @@ const STYLES = `
   .remind-row { display: flex; align-items: center; gap: 14px; }
   .remind-row .remind-text strong { display: block; font-size: 0.88rem; color: #33291f; }
   .remind-row .remind-text span { display: block; font-size: 0.8rem; line-height: 1.4; color: #776a5a; }
+  .remind-settings { gap: 12px; }
+  .remind-group { margin: 6px 0 -2px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #a08a6e; }
+  .remind-group:first-child { margin-top: 0; }
+  .remind-choice { display: grid; gap: 10px; }
+  .remind-choice-icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: #f6f2ea; }
+  .remind-sub { padding-left: 50px; }
 `;
 
 function BellIcon() {
@@ -161,100 +168,78 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
         </div>
       )}
       {message && <p className={`remind-msg${message.error ? " remind-msg--error" : ""}`} role="status">{message.text}</p>}
-      {sync.session && partner && (
-        <div className="remind-settings">
-          <div className="remind-row">
-            <div className="remind-text">
-              <strong>Morning summary</strong>
-              <span>{partner ? `At 8am, ${ownerName}'s plan for the day: doses and appointments.` : "At 8am, your plan for the day: doses and appointments."}</span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.morningSummary ?? partner}
-              aria-label="Morning summary"
-              className="remind-switch"
-              onClick={() => updateSettings({ morningSummary: !(settings.morningSummary ?? partner) })}
-            />
-          </div>
-        </div>
-      )}
-      {sync.session && !partner && (
-        <div className="remind-settings">
-          <div className="remind-row">
-            <div className="remind-text">
-              <strong>Morning summary</strong>
-              <span>{partner ? `At 8am, ${ownerName}'s plan for the day: doses and appointments.` : "At 8am, your plan for the day: doses and appointments."}</span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.morningSummary ?? partner}
-              aria-label="Morning summary"
-              className="remind-switch"
-              onClick={() => updateSettings({ morningSummary: !(settings.morningSummary ?? partner) })}
-            />
-          </div>
+      {(sync.session || DEMO) && <NotificationChoices settings={settings} update={updateSettings} partner={partner} ownerName={ownerName} />}
+    </div>
+  );
+}
 
-          <div>
-            <p className="remind-label" id="remind-timing">Remind me before each dose</p>
-            <div className="remind-chips" role="group" aria-labelledby="remind-timing">
-              {REMINDER_TIMINGS.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  className="remind-chip"
-                  aria-pressed={settings.minutesBefore === t.value}
-                  onClick={() => updateSettings({ minutesBefore: t.value })}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="remind-row">
-            <div className="remind-text">
-              <strong>Appointment reminders</strong>
-              <span>The evening before at 7pm, and 1 hour before.</span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.appointments}
-              aria-label="Appointment reminders"
-              className="remind-switch"
-              onClick={() => updateSettings({ appointments: !settings.appointments })}
-            />
-          </div>
-          <div className="remind-row">
-            <div className="remind-text">
-              <strong>Running low alerts</strong>
-              <span>At 10am when a medication you track stock for has 3 days or less left.</span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.lowStock}
-              aria-label="Running low alerts"
-              className="remind-switch"
-              onClick={() => updateSettings({ lowStock: !settings.lowStock })}
-            />
-          </div>
-          <div className="remind-row">
-            <div className="remind-text">
-              <strong>Hide names in reminders</strong>
-              <span>Shows "Time for your medication" or "Appointment" instead, if others can see your phone.</span>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.hideNames}
-              aria-label="Hide names in reminders"
-              className="remind-switch"
-              onClick={() => updateSettings({ hideNames: !settings.hideNames })}
-            />
-          </div>
+function Choice({ icon, title, text, on, onChange, children }: { icon: string; title: string; text: string; on: boolean; onChange: (v: boolean) => void; children?: React.ReactNode }) {
+  return (
+    <div className="remind-choice">
+      <div className="remind-row">
+        <span className="remind-choice-icon"><Icon name={icon} size={19} /></span>
+        <div className="remind-text">
+          <strong>{title}</strong>
+          <span>{text}</span>
         </div>
+        <button type="button" role="switch" aria-checked={on} aria-label={title} className="remind-switch" onClick={() => onChange(!on)} />
+      </div>
+      {on && children}
+    </div>
+  );
+}
+
+const timeLabel = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
+};
+
+/** The notification centre: every kind of notification, each with its own switch. */
+function NotificationChoices({ settings, update, partner, ownerName }: { settings: ReminderSettings; update: (p: Partial<ReminderSettings>) => void; partner: boolean; ownerName: string }) {
+  const them = partner ? ownerName || "they" : "you";
+  return (
+    <div className="remind-settings">
+      <p className="remind-group">Medication</p>
+      <Choice icon="pill" title="Doses" text={partner ? `When ${them} has a dose due, and a nudge if it isn't ticked.` : "Before each dose, and a nudge if it isn't ticked."} on={settings.doses !== false} onChange={(v) => update({ doses: v })}>
+        {!partner && (
+          <div className="remind-chips remind-sub" role="group" aria-label="How long before each dose">
+            {REMINDER_TIMINGS.map((t) => (
+              <button key={t.value} type="button" className="remind-chip" aria-pressed={settings.minutesBefore === t.value} onClick={() => update({ minutesBefore: t.value })}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </Choice>
+      <Choice icon="syringe" title="Trigger injection" text="1 hour and 15 minutes before, and a nudge after." on={settings.trigger !== false} onChange={(v) => update({ trigger: v })} />
+      <Choice icon="box" title="Running low" text="At 10am when tracked stock has 3 days or less left." on={settings.lowStock} onChange={(v) => update({ lowStock: v })} />
+
+      <p className="remind-group">Appointments</p>
+      <Choice icon="calendar" title="Appointment reminders" text="The evening before at 7pm, and 1 hour before." on={settings.appointments} onChange={(v) => update({ appointments: v })} />
+      <Choice icon="car" title="Time to leave" text="When it's time to set off, for appointments with a travel time." on={settings.leave !== false} onChange={(v) => update({ leave: v })} />
+
+      <p className="remind-group">Each morning</p>
+      <Choice icon="sun" title="Morning summary" text={partner ? `At 8am, ${ownerName || "their"}'s plan for the day: doses and appointments.` : "At 8am, your plan for the day: doses and appointments."} on={settings.morningSummary ?? partner} onChange={(v) => update({ morningSummary: v })} />
+      {!partner && (
+        <Choice icon="thermometer" title="Log temperature and sleep" text="A gentle reminder to take your temperature before you get up, and log how you slept." on={settings.morningLog !== false} onChange={(v) => update({ morningLog: v })}>
+          <div className="remind-chips remind-sub" role="group" aria-label="Time of morning reminder">
+            {MORNING_LOG_TIMES.map((t) => (
+              <button key={t} type="button" className="remind-chip" aria-pressed={(settings.morningLogTime ?? "07:30") === t} onClick={() => update({ morningLogTime: t })}>
+                {timeLabel(t)}
+              </button>
+            ))}
+          </div>
+        </Choice>
+      )}
+
+      <p className="remind-group">From each other</p>
+      <Choice icon="envelope" title="Notes" text={partner ? `When ${them} leaves you a note.` : "When your partner leaves you a note."} on={settings.notes !== false} onChange={(v) => update({ notes: v })} />
+
+      {!partner && (
+        <>
+          <p className="remind-group">Privacy</p>
+          <Choice icon="lock" title="Hide names in reminders" text={'Shows "Time for your medication" or "Appointment" instead, if others can see your phone.'} on={settings.hideNames} onChange={(v) => update({ hideNames: v })} />
+        </>
       )}
     </div>
   );
@@ -331,7 +316,7 @@ export function NotificationsPage({ onSetUpAccount }: { onSetUpAccount: () => vo
         Notifications
       </h1>
       <p style={{ margin: "0 0 18px", color: "#766858", fontSize: "0.98rem", lineHeight: 1.55 }}>
-        Choose what you're reminded about. These settings are for this phone.
+        Pick and choose what you'd like to be notified about.
       </p>
       <ReminderCard onSetUpAccount={onSetUpAccount} />
     </section>
