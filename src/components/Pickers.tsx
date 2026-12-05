@@ -556,3 +556,105 @@ function TimeSheet({ title, value, onChange, onClose }: { title: string; value: 
     </Sheet>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Date of birth                                                       */
+/* ------------------------------------------------------------------ */
+
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+function ageOn(key: string, today = new Date()): number | null {
+  const d = parseKey(key);
+  if (!d) return null;
+  let age = today.getFullYear() - d.getFullYear();
+  if (today.getMonth() < d.getMonth() || (today.getMonth() === d.getMonth() && today.getDate() < d.getDate())) age -= 1;
+  return age >= 0 && age < 120 ? age : null;
+}
+
+/** Date of birth: one tidy field that opens day / month / year wheels, and shows your age. */
+export function BirthDateField({ value, onChange, label = "Date of birth" }: { value: string; onChange: (v: string) => void; label?: string }) {
+  const [open, setOpen] = useState(false);
+  const d = parseKey(value);
+  const age = ageOn(value);
+  return (
+    <>
+      <div style={{ position: "relative" }}>
+        <button type="button" onClick={() => setOpen(true)} style={fieldBox} aria-label={`${label}: ${d ? `${d.getDate()} ${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}` : "not set"}`}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={SAGE} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 20.5h16M5 20.5v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 15.5c1.4 1 2.8 1 4 0s2.6-1 4 0 2.6 1 4 0 1.6-.6 2-.8M12 11.5V8M12 5.5c.9-.9.9-1.8 0-2.5-.9.7-.9 1.6 0 2.5Z" />
+          </svg>
+          <span style={{ flex: 1, color: d ? "#33291f" : "#776a5a", fontWeight: d ? 700 : 600 }}>
+            {d ? `${d.getDate()} ${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}` : "Choose your date of birth"}
+          </span>
+          {age !== null && (
+            <span style={{ padding: "4px 10px", borderRadius: 999, background: "#fbeff0", color: "#a65d68", fontSize: 13, fontWeight: 800, whiteSpace: "nowrap" }}>
+              Age {age}
+            </span>
+          )}
+        </button>
+      </div>
+      {open && <BirthDateSheet title={label} value={value} onChange={onChange} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function BirthDateSheet({ title, value, onChange, onClose }: { title: string; value: string; onChange: (v: string) => void; onClose: () => void }) {
+  const thisYear = new Date().getFullYear();
+  const years = Array.from({ length: 63 }, (_, i) => String(thisYear - 78 + i)); // oldest first, ends 16 years ago
+  const start = parseKey(value) ?? new Date(thisYear - 30, 0, 1);
+  const [dayIdx, setDayIdx] = useState(start.getDate() - 1);
+  const [monthIdx, setMonthIdx] = useState(start.getMonth());
+  const [yearIdx, setYearIdx] = useState(Math.max(0, Math.min(years.length - 1, years.indexOf(String(start.getFullYear())))));
+  const year = Number(years[yearIdx]);
+  const daysIn = new Date(year, monthIdx + 1, 0).getDate();
+  const day = Math.min(dayIdx + 1, daysIn);
+  const days = Array.from({ length: daysIn }, (_, i) => String(i + 1));
+  const result = `${year}-${pad(monthIdx + 1)}-${pad(day)}`;
+  const age = ageOn(result);
+
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <p style={{ margin: "0 0 2px", textAlign: "center", fontFamily: DISPLAY, fontSize: 26, fontWeight: 600, color: "#33291f" }}>
+        {day} {MONTHS_LONG[monthIdx]} {year}
+      </p>
+      <p style={{ margin: "0 0 12px", textAlign: "center", fontSize: 14, fontWeight: 700, color: "#a65d68" }}>{age !== null ? `Age ${age}` : " "}</p>
+      <div style={{ position: "relative", display: "flex", gap: 4, padding: "0 4px", marginBottom: 16 }}>
+        <div
+          aria-hidden="true"
+          style={{ position: "absolute", left: 0, right: 0, top: ROW * 2, height: ROW, borderRadius: 14, background: "#eef0e3", border: "1px solid rgba(125,129,93,0.25)" }}
+        />
+        <div style={{ flex: "0 0 22%", display: "flex" }}>
+          <Wheel key={daysIn} items={days} index={day - 1} onIndex={setDayIdx} label="Day" />
+        </div>
+        <div style={{ flex: 1, display: "flex" }}>
+          <Wheel items={MONTHS_LONG} index={monthIdx} onIndex={setMonthIdx} label="Month" />
+        </div>
+        <div style={{ flex: "0 0 28%", display: "flex" }}>
+          <Wheel items={years} index={yearIdx} onIndex={setYearIdx} label="Year" />
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          onChange(result);
+          onClose();
+        }}
+        style={{ width: "100%", padding: 14, borderRadius: 999, border: "none", background: "#33291f", color: "#fbf8f2", fontFamily: SANS, fontSize: 15, fontWeight: 700, cursor: "pointer" }}
+      >
+        Save date of birth
+      </button>
+      {value && (
+        <button
+          type="button"
+          onClick={() => {
+            onChange("");
+            onClose();
+          }}
+          style={{ display: "block", margin: "10px auto 0", padding: 6, border: "none", background: "none", color: "#9a4a55", fontFamily: SANS, fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+        >
+          Clear
+        </button>
+      )}
+    </Sheet>
+  );
+}
