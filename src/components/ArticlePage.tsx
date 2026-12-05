@@ -2,7 +2,6 @@ import { BackIcon } from "./PageBack";
 import { Icon } from "./Icon";
 import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
-import InjectionMap from "./InjectionMap";
 import TalkingGames from "./TalkingGames";
 import { getReadingMinutes, type Article } from "../data/communityArticles";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
@@ -91,8 +90,15 @@ function InjectionChecklist({ items }: { items: string[] }) {
       <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {items.map((item, i) => {
           const isChecked = !!checked[item];
+          // Split the steps into three easy chunks.
+          const phase = i === 0 ? "Get ready" : i === 3 ? "Inject" : i === items.length - 2 ? "Afterwards" : "";
           return (
-            <li key={item} style={{ borderTop: i === 0 ? "none" : "1px solid rgba(125,129,93,0.14)" }}>
+            <li key={item} style={{ borderTop: i === 0 || phase ? "none" : "1px solid rgba(125,129,93,0.14)" }}>
+              {phase && (
+                <p style={{ margin: i === 0 ? "6px 0 2px" : "16px 0 2px", fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9f6d47" }}>
+                  {phase}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => toggleItem(item)}
@@ -157,21 +163,18 @@ function InjectionChecklist({ items }: { items: string[] }) {
   );
 }
 
-function SiteRotationTracker() {
-  return <InjectionMap title="Your injection sites" />;
-}
 
 /** Injection how-to videos made by UK fertility clinics, so the medicines and terms match UK treatment. */
 const UK_VIDEO_LIBRARIES: { name: string; where: string; covers: string; url: string }[] = [
   {
-    name: "University Hospitals Coventry & Warwickshire",
+    name: "Coventry & Warwickshire",
     where: "NHS fertility clinic",
     covers: "Gonal-f, Ovitrelle and more",
     url: "https://www.uhcw.nhs.uk/ivf/injection-instruction-videos/",
   },
   {
     name: "Hewitt Fertility Centre",
-    where: "Liverpool Women's NHS Foundation Trust",
+    where: "NHS, Liverpool Women's Hospital",
     covers: "Gonal-f, Cetrotide, Ovitrelle and more",
     url: "https://thehewittfertilitycentre.org.uk/patient-information-leaflets-and-videos/video-guidance-how-to-take-your-drugs",
   },
@@ -191,50 +194,45 @@ const UK_VIDEO_LIBRARIES: { name: string; where: string; covers: string; url: st
 
 function VideoLibrary() {
   return (
-    <div style={{ margin: "24px 0" }}>
-      <div style={{ fontFamily: "'DM Sans', ui-sans-serif, system-ui, sans-serif", fontSize: "0.95rem", fontWeight: 700, color: "#5c6e4c", marginBottom: 4 }}>
-        How-to videos from UK clinics
+    <div style={{ margin: "8px 0 26px" }}>
+      <div style={{ fontFamily: DISPLAY, fontSize: "1.3rem", fontWeight: 600, color: "#33291f", marginBottom: 4 }}>
+        Watch how it's done
       </div>
       <p style={{ margin: "0 0 12px", fontSize: "0.85rem", lineHeight: 1.5, color: "#766858" }}>
-        Pick your medicine on the clinic's page. These open on the clinic's website.
+        Videos from UK clinics. Pick your medicine on their page.
       </p>
-      <div style={{ display: "grid", gap: 10 }}>
-        {UK_VIDEO_LIBRARIES.map((v) => (
+      <div style={{ borderRadius: 20, background: "#fffdf8", border: "1px solid rgba(98, 61, 32, 0.12)", boxShadow: "0 8px 24px -18px rgba(51,41,31,0.35)", overflow: "hidden" }}>
+        {UK_VIDEO_LIBRARIES.map((v, i) => (
           <a
             key={v.url}
             href={v.url}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={`${v.name}, ${v.where}. Opens in a new tab`}
             style={{
               display: "flex",
               alignItems: "center",
               gap: 12,
-              padding: "12px 14px",
-              borderRadius: 16,
-              background: "#fffdf8",
-              border: "1px solid rgba(98, 61, 32, 0.12)",
-              boxShadow: "0 2px 8px rgba(74, 90, 67, 0.06)",
+              padding: "13px 14px",
+              borderTop: i === 0 ? "none" : "1px solid rgba(98, 61, 32, 0.08)",
               textDecoration: "none",
               color: "#33291f",
             }}
           >
-            <span aria-hidden="true" style={{ flex: "none", width: 40, height: 40, borderRadius: 12, display: "grid", placeItems: "center", background: "#fbeff0", color: "#a65d68" }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>
+            <span aria-hidden="true" style={{ flex: "none", width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "#fbeff0", color: "#a65d68" }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontWeight: 800, fontSize: "0.95rem" }}>{v.name}</span>
-              <span style={{ display: "block", fontSize: "0.8rem", color: "#8a7a68" }}>{v.where} · {v.covers}</span>
+              <span style={{ display: "block", fontWeight: 800, fontSize: "0.93rem" }}>{v.name}</span>
+              <span style={{ display: "block", fontSize: "0.8rem", color: "#8a7a68" }}>{v.where}</span>
             </span>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9a8f80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "none" }}>
               <path d="M7 17 17 7M9 7h8v8" />
             </svg>
-            <span className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>(opens in a new tab)</span>
           </a>
         ))}
       </div>
-      <div style={{ fontSize: "0.78rem", color: "#9a8f78", fontStyle: "italic", marginTop: 10, textAlign: "center" }}>
-        Brands and pens differ, so always follow the instructions from your own clinic and pharmacist.
-      </div>
+
     </div>
   );
 }
@@ -829,6 +827,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
   let questionNumber = 0;
   const [openSections, setOpenSections] = useState<number[]>([]);
   const isStepChecklist = (heading?: string) => article.id === "injection-tips" && heading === "Today's Injection";
+  const isHelpCard = (heading?: string) => article.id === "injection-tips" && heading === "When to Get Help";
   const [asked, setAsked] = useState<string[]>(() => (isQuestions ? readStringArray(CLINIC_TICKS_KEY) : []));
   const toggleAsked = (q: string) => {
     const next = asked.includes(q) ? asked.filter((x) => x !== q) : [...asked, q];
@@ -1025,6 +1024,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
             return (
               <div key={index}>
                 {isQuestions && <OwnQuestions accent={t.accent} soft={t.accentSoft} border={t.cardBorder} />}
+                {article.id === "injection-tips" && <VideoLibrary />}
 
               <div
                 key={index}
@@ -1081,8 +1081,8 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
             <section
               key={index}
               style={{
-                background: "rgba(255,255,255,0.7)",
-                border: `1px solid ${t.cardBorder}`,
+                background: isHelpCard(section.heading) ? "#fbf0ef" : "rgba(255,255,255,0.7)",
+                border: isHelpCard(section.heading) ? "1px solid rgba(181,99,111,0.25)" : `1px solid ${t.cardBorder}`,
                 borderRadius: 24,
                 padding: "24px 22px",
                 marginBottom: 18,
@@ -1243,7 +1243,6 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                 </div>
               )}
 
-              {article.id === "injection-tips" && section.heading === "Where to Inject" && <SiteRotationTracker />}
 
               {article.id === "talking-together" && section.heading === "Try This: Conversation Cards" && <TalkingGames />}
 
@@ -1259,7 +1258,6 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
         })}
 
         {isTWW && <HelpfulResources />}
-        {article.id === "injection-tips" && <VideoLibrary />}
       </div>
     </div>
   );

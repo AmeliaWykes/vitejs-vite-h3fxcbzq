@@ -1,7 +1,7 @@
 import { BackIcon } from "./PageBack";
 import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
-import { FET_STEPS, GLOSSARY, GUIDE_STEPS } from "../data/ivfGuide";
+import { FET_GUIDE_STEPS, GLOSSARY, GUIDE_STEPS, type GuideStep } from "../data/ivfGuide";
 
 type IvfGuidePageProps = {
   onBack: () => void;
@@ -44,9 +44,9 @@ const sectionTitle: CSSProperties = {
   margin: "0 0 6px",
 };
 
-function StepCard({ index, open, onToggle }: { index: number; open: boolean; onToggle: () => void }) {
-  const step = GUIDE_STEPS[index];
-  const isLast = index === GUIDE_STEPS.length - 1;
+function StepCard({ steps, index, open, onToggle }: { steps: GuideStep[]; index: number; open: boolean; onToggle: () => void }) {
+  const step = steps[index];
+  const isLast = index === steps.length - 1;
   return (
     <li style={{ display: "flex", gap: 12 }}>
       <div style={{ flex: "0 0 30px", display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -161,7 +161,16 @@ function StepCard({ index, open, onToggle }: { index: number; open: boolean; onT
 }
 
 export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProps) {
-  const [openId, setOpenId] = useState<string | null>(GUIDE_STEPS[0].id);
+  // Start on the frozen journey if that's the stage set in About me.
+  const [frozen, setFrozen] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("ivf-profile") || "{}")?.cycleStage === "Frozen embryo transfer";
+    } catch {
+      return false;
+    }
+  });
+  const steps = frozen ? FET_GUIDE_STEPS : GUIDE_STEPS;
+  const [openId, setOpenId] = useState<string | null>(steps[0].id);
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
@@ -216,53 +225,48 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
 
         {/* The journey */}
         <h2 style={sectionTitle}>The journey, step by step</h2>
-        <p style={{ margin: "0 0 14px", fontSize: "0.9rem", color: C.muted }}>
-          A whole cycle usually takes around 4 to 6 weeks from starting injections to test day.
+        <div role="group" aria-label="Type of cycle" style={{ display: "inline-flex", gap: 4, padding: 4, margin: "6px 0 10px", borderRadius: 999, background: "rgba(255,253,249,0.85)", border: `1px solid ${C.border}` }}>
+          {[
+            { on: false, label: "Fresh cycle" },
+            { on: true, label: "Frozen transfer" },
+          ].map((o) => {
+            const active = frozen === o.on;
+            return (
+              <button
+                key={o.label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setFrozen(o.on);
+                  setOpenId((o.on ? FET_GUIDE_STEPS : GUIDE_STEPS)[0].id);
+                }}
+                style={{
+                  padding: "8px 16px",
+                  borderRadius: 999,
+                  border: "none",
+                  background: active ? C.heading : "transparent",
+                  color: active ? "#fbf8f2" : C.body,
+                  fontFamily: SANS,
+                  fontSize: "0.88rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+        <p style={{ margin: "0 0 14px", fontSize: "0.9rem", lineHeight: 1.55, color: C.muted }}>
+          {frozen
+            ? "Using an embryo frozen earlier, so there's no stimulation or egg collection. A frozen cycle usually takes around 3 to 5 weeks."
+            : "A whole cycle usually takes around 4 to 6 weeks from starting injections to test day."}
         </p>
         <ol style={{ listStyle: "none", margin: "0 0 26px", padding: 0 }}>
-          {GUIDE_STEPS.map((s, i) => (
-            <StepCard key={s.id} index={i} open={openId === s.id} onToggle={() => setOpenId(openId === s.id ? null : s.id)} />
+          {steps.map((s, i) => (
+            <StepCard key={s.id} steps={steps} index={i} open={openId === s.id} onToggle={() => setOpenId(openId === s.id ? null : s.id)} />
           ))}
         </ol>
-
-        {/* FET */}
-        <section style={{ ...card, padding: "20px 18px", marginBottom: 26, background: "linear-gradient(155deg, #fbeff0 0%, #fffdf9 65%)" }}>
-          <p style={{ ...eyebrow, color: C.blush }}>Frozen embryo transfer</p>
-          <h2 style={{ ...sectionTitle, fontSize: "1.2rem" }}>Using a frozen embryo</h2>
-          <p style={{ margin: "0 0 12px", fontSize: "0.92rem", lineHeight: 1.6, color: C.muted }}>
-            If you have embryos frozen from an earlier cycle, there's no stimulation or egg collection. Instead, a frozen
-            transfer cycle usually looks like this:
-          </p>
-          <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {FET_STEPS.map((s, i) => (
-              <li key={s.title} style={{ display: "flex", gap: 12, padding: "8px 0", borderTop: i === 0 ? "none" : "1px solid rgba(154,85,96,0.12)" }}>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    flex: "0 0 24px",
-                    height: 24,
-                    borderRadius: "50%",
-                    display: "grid",
-                    placeItems: "center",
-                    background: "#fffdf9",
-                    border: "1px solid rgba(154,85,96,0.25)",
-                    color: C.blush,
-                    fontSize: "0.75rem",
-                    fontWeight: 800,
-                    marginTop: 1,
-                  }}
-                >
-                  {i + 1}
-                </span>
-                <span>
-                  <strong style={{ display: "block", color: C.heading, fontSize: "0.95rem" }}>{s.title}</strong>
-                  <span style={{ fontSize: "0.9rem", lineHeight: 1.55, color: C.body }}>{s.text}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p style={{ margin: "10px 0 0", fontSize: "0.85rem", color: C.muted }}>A frozen cycle usually takes around 3 to 5 weeks.</p>
-        </section>
 
         {/* Glossary */}
         <section style={{ ...card, padding: "20px 18px", marginBottom: 26 }}>

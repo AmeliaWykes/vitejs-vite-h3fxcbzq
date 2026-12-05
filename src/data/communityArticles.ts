@@ -31,7 +31,7 @@ export const communityArticles: Article[] = [
       {
         heading: "Today's Injection",
         paragraphs: [
-          "Tick off each step as you go. It resets every day. This is the general process for a pen injection, so always follow your medicine leaflet and your clinic's instructions.",
+          "Tick each step as you go. It resets every day. Pens differ, so always follow your own medicine leaflet and clinic.",
         ],
         list: [
           "If it's kept in the fridge, take it out 20 to 30 minutes early (if your clinic allows it)",
@@ -48,8 +48,10 @@ export const communityArticles: Article[] = [
       },
       {
         heading: "Where to Inject",
-        paragraphs: [
-          "Usually the tummy, at least 5cm (two finger-widths) from your belly button, or your thighs if your clinic advises. Swap sides each time so one spot doesn't get sore. Log today's spot below to keep track.",
+        list: [
+          "Usually your tummy, at least 5cm (two finger-widths) from your belly button.",
+          "Or the front of your thigh, if your clinic says so.",
+          "Swap sides each time so one spot doesn't get sore. You can keep track of spots on the Medication page.",
         ],
       },
       {
@@ -108,10 +110,10 @@ export const communityArticles: Article[] = [
         ],
       },
       {
-        heading: "For Partners",
-        summary: "Simple ways to help with injections.",
+        heading: "For Whoever Is Helping",
+        summary: "Simple ways a partner, friend or family member can help.",
         list: [
-          "Ask how you can help. Some people want their partner to inject, others just want company.",
+          "Ask how you can help. Some people want someone else to inject, others just want company.",
           "Learn the steps together at the clinic, or with the videos below.",
           "Take care of the practical bits: alarms, laying out supplies, emptying the sharps bin.",
           "Make it a small ritual: a favourite song, a hug, or a cup of tea afterwards.",

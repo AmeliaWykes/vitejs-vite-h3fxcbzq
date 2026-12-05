@@ -141,26 +141,95 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
 ];
 
-export const FET_STEPS: { title: string; text: string }[] = [
+/** A frozen embryo transfer (FET) cycle: no stimulation or egg collection. */
+export const FET_GUIDE_STEPS: GuideStep[] = [
   {
+    id: "fet-start",
+    title: "Planning your frozen transfer",
+    summary: "Choosing which embryo, and how your cycle will be timed.",
+    duration: "A week or two",
+    whatHappens: [
+      "You'll talk to your clinic about which embryo to use, and sign or update consent forms.",
+      "Your clinic chooses either a natural cycle (following your own ovulation) or a medicated cycle (using hormones to control timing).",
+      "You'll usually call the clinic on day 1 of your period to start.",
+    ],
+    howItFeels: "It can feel calmer than a fresh cycle, but hope and nerves can still run high.",
+    partnerTip: "Learn the plan together and pop the key dates in both your calendars.",
+  },
+  {
+    id: "fet-lining",
     title: "Preparing the lining",
-    text: "Either a natural cycle (tracking your own ovulation) or a medicated cycle, usually oestrogen tablets or patches to thicken the womb lining.",
+    summary: "Getting the womb lining thick and ready for an embryo.",
+    duration: "About 2 weeks",
+    whatHappens: [
+      "In a medicated cycle, you'll take oestrogen, usually tablets, patches or gel, to thicken the lining. Some people have a down-regulation injection first.",
+      "In a natural cycle, you'll track ovulation with tests or scans instead, and may not need oestrogen at all.",
+    ],
+    howItFeels: "Oestrogen can bring headaches, tiredness or mood swings for some people.",
+    partnerTip: "Help with reminders for tablets or patches, and go easy on busy plans.",
   },
   {
+    id: "fet-scan",
     title: "Lining scan",
-    text: "A scan checks the lining is thick enough. Your clinic then sets the transfer date.",
+    summary: "A scan checks the lining is thick enough.",
+    duration: "One or two visits",
+    whatHappens: [
+      "An internal ultrasound measures the lining. Clinics often look for around 7 to 8mm or more, with a healthy pattern.",
+      "If it's ready, your clinic sets your transfer date. If not, they may adjust your medication and scan again.",
+    ],
+    howItFeels: "Waiting for the measurement can feel tense. A thinner lining is common and often just needs more time.",
+    partnerTip: "Come to the scan if you can, or be on hand for the news afterwards.",
   },
   {
+    id: "fet-progesterone",
     title: "Progesterone",
-    text: "In medicated cycles, progesterone starts a few days before transfer so the lining is ready.",
+    summary: "Gets the lining ready to welcome the embryo.",
+    duration: "A few days before transfer",
+    whatHappens: [
+      "In a medicated cycle, progesterone starts a set number of days before transfer, timed to match your embryo's age.",
+      "It's usually pessaries or gel, and sometimes injections. You'll keep taking it after transfer.",
+    ],
+    howItFeels: "Progesterone can cause bloating, tiredness and sore breasts, a bit like before a period.",
+    partnerTip: "Set a shared alarm for doses. Timing really matters now.",
   },
   {
+    id: "fet-transfer",
     title: "Thaw and transfer",
-    text: "The embryo is thawed on the day and transferred, just like a fresh transfer.",
+    summary: "The embryo is thawed and placed in the womb.",
+    duration: "About 15 minutes",
+    whatHappens: [
+      "The lab thaws your embryo that morning and checks it's doing well before transfer.",
+      "The transfer itself is just like a fresh one: a thin, soft tube guided by an ultrasound scan, usually with no sedation.",
+      "You may be asked to come with a comfortably full bladder.",
+    ],
+    howItFeels: "Quick, and often very emotional. Some people like to see their embryo on the screen.",
+    partnerTip: "Be there, hold hands, and plan a calm afternoon together.",
   },
   {
-    title: "Two-week wait",
-    text: "You'll usually carry on with your medication until test day, or for longer if the clinic advises.",
+    id: "fet-tww",
+    title: "The two-week wait",
+    summary: "Waiting to find out if the embryo has implanted.",
+    duration: "About 9–14 days",
+    whatHappens: [
+      "You'll carry on with your oestrogen and progesterone exactly as your clinic says. Don't stop them early.",
+      "Everyday life is usually fine. Your clinic will tell you about anything to avoid.",
+      "Symptoms (or no symptoms) don't reliably tell you either way.",
+    ],
+    howItFeels: "For many people, the hardest part. Hope and worry can sit side by side.",
+    partnerTip: "Plan gentle distractions and check in often. The Two-Week Wait article has ideas.",
+  },
+  {
+    id: "fet-test",
+    title: "Test day and what's next",
+    summary: "A pregnancy test on the date your clinic gives you.",
+    duration: "One day",
+    whatHappens: [
+      "You'll take a home urine test or have a blood test, on the exact date your clinic gives you.",
+      "If it's positive, you'll usually keep taking your medication for some weeks, and the clinic books an early scan.",
+      "If it's negative, you'll stop medication when the clinic says, and have a follow-up to talk about next steps.",
+    ],
+    howItFeels: "Whatever the result, it's a lot. It's okay to grieve, celebrate cautiously, or feel numb.",
+    partnerTip: "Plan to be together on test day, and have nothing else planned afterwards.",
   },
 ];
 
