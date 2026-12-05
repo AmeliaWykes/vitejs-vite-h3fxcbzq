@@ -89,8 +89,6 @@ export default function HcgTracker() {
   };
 
   const last = readings[readings.length - 1];
-  const prev = readings[readings.length - 2];
-  const change = last && prev ? hcgChange(prev, last) : null;
   const max = Math.max(1, ...readings.map((r) => r.value));
 
   const summary = last ? `${last.value.toLocaleString("en-GB")} IU/L on ${niceDate(last.date, false)}` : "Add your first result after your test";
@@ -124,19 +122,6 @@ export default function HcgTracker() {
             );
           })}
         </ol>
-      )}
-
-      {change && (
-        <div style={{ marginTop: 14, padding: "12px 14px", borderRadius: 16, background: "#f6f2ea" }}>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: "#4a3f33" }}>
-            {change.rise48 >= 35
-              ? "Your level is going up. In early pregnancy clinics usually like to see a rise of at least about a third to a half every two days, and often it doubles."
-              : change.rise48 >= 0
-                ? "Your level has gone up, a bit more slowly than clinics usually expect. This doesn't tell you what will happen. Your clinic may want another test to see the pattern."
-                : "Your level has gone down. This can be very hard to see. Please speak to your clinic, who will explain what it means for you and what happens next."}
-          </p>
-          <p style={{ ...S.p, fontSize: 12.5 }}>Every pregnancy is different and only your clinic can interpret your results.</p>
-        </div>
       )}
 
       {adding ? (
