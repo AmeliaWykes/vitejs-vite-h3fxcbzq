@@ -271,7 +271,8 @@ function DateSheet({
   const startOffset = (new Date(year, month, 1).getDay() + 6) % 7; // Monday first
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const cells: (number | null)[] = [...Array(startOffset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
-  while (cells.length % 7) cells.push(null);
+  // Always six rows, so the calendar stays the same height from month to month.
+  while (cells.length < 42) cells.push(null);
 
   const allowed = (key: string) => (!min || key >= min) && (!max || key <= max);
   const arrow: CSSProperties = {
@@ -353,7 +354,7 @@ function DateSheet({
               </span>
             ))}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", rowGap: 4, marginBottom: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gridAutoRows: 42, rowGap: 4, marginBottom: 14 }}>
             {cells.map((day, i) => {
               if (!day) return <span key={i} />;
               const key = `${year}-${pad(month + 1)}-${pad(day)}`;

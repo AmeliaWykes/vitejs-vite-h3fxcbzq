@@ -195,7 +195,7 @@ const timeLabel = (t: string) => {
   return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "am" : "pm"}`;
 };
 
-/** Preset wake-up times, or any time for people who work shifts. */
+/** Preset wake-up times, or enter any time. */
 function MorningLogTime({ value, onChange }: { value: string; onChange: (t: string) => void }) {
   const preset = (MORNING_LOG_TIMES as readonly string[]).includes(value);
   const [own, setOwn] = useState(!preset);
@@ -208,13 +208,12 @@ function MorningLogTime({ value, onChange }: { value: string; onChange: (t: stri
           </button>
         ))}
         <button type="button" className="remind-chip" aria-pressed={own} onClick={() => setOwn(true)}>
-          {own && !preset ? timeLabel(value) : "Own time"}
+          {own && !preset ? timeLabel(value) : "Enter time"}
         </button>
       </div>
       {own && (
         <div>
-          <TimeField label="When you usually wake up" value={value} onChange={(t) => t && onChange(t)} compact />
-          <span style={{ display: "block", marginTop: 6, fontSize: "0.8rem", color: "#776a5a" }}>Handy if you work shifts. You can change it whenever your shifts change.</span>
+          <TimeField label="Reminder time" value={value} onChange={(t) => t && onChange(t)} compact />
         </div>
       )}
     </div>

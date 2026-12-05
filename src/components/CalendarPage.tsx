@@ -1566,14 +1566,11 @@ const toggleSupplement = (opt: string) => {
     const start = startOfWeek(startOfMonth(cursorDate), {
       weekStartsOn: 1,
     });
-    const end = endOfWeek(endOfMonth(cursorDate), {
-      weekStartsOn: 1,
-    });
-
+    // Always six weeks, so the calendar keeps the same height from month to month.
     const days: Date[] = [];
     let date = start;
 
-    while (date <= end) {
+    while (days.length < 42) {
       days.push(date);
       date = addDays(date, 1);
     }

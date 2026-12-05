@@ -1209,13 +1209,8 @@ export default function App() {
           min-width: 320px;
           min-height: 100%;
           margin: 0;
-          background:
-            radial-gradient(
-              circle at 100% 0%,
-              rgba(164, 168, 131, 0.22),
-              transparent 30%
-            ),
-            #f3efe5;
+          /* Transparent so the soft texture from index.css shows through. */
+          background: transparent;
           color: #33291f;
         }
 
@@ -1231,13 +1226,7 @@ export default function App() {
 
         .ivf-app {
           min-height: 100vh;
-          background:
-            radial-gradient(
-              circle at -10% 16%,
-              rgba(232, 211, 192, 0.42),
-              transparent 25%
-            ),
-            transparent;
+          background: transparent;
         }
 
         .app-main {
