@@ -412,6 +412,16 @@ export default function AppointmentTracker({
   );
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [showPast, setShowPast] = useState(false);
+
+  useEffect(() => {
+    if (!isFormOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("[data-picker-open]")) setIsFormOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [isFormOpen]);
   const [savedMessage, setSavedMessage] = useState("");
   const [formError, setFormError] = useState("");
   const [isReadingDocuments, setIsReadingDocuments] =
@@ -530,11 +540,6 @@ export default function AppointmentTracker({
     setFormError("");
     setSavedMessage("");
     setIsFormOpen(true);
-  
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
   };
   
   useEffect(() => {
@@ -1050,6 +1055,39 @@ export default function AppointmentTracker({
           padding: 22px;
           background: #fffdf7;
           box-shadow: 0 10px 30px rgba(68, 55, 37, 0.08);
+        }
+
+        .appointments__sheet-bg {
+          position: fixed; inset: 0; z-index: 10000;
+          background: rgba(51, 41, 31, 0.45);
+          display: flex; align-items: flex-end; justify-content: center;
+          animation: appointments-fade 0.15s ease-out;
+        }
+        .appointments__sheet {
+          width: 100%; max-width: 560px; box-sizing: border-box;
+          max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+          margin: 0 !important; border-radius: 26px 26px 0 0 !important;
+          padding-bottom: calc(22px + env(safe-area-inset-bottom)) !important;
+          animation: appointments-up 0.22s ease-out;
+        }
+        @media (min-width: 640px) {
+          .appointments__sheet-bg { align-items: center; padding: 20px; }
+          .appointments__sheet { border-radius: 26px !important; max-height: calc(100dvh - 40px); }
+        }
+        @keyframes appointments-fade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes appointments-up { from { transform: translateY(30px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+        .appointments__sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -22px -22px 18px; padding: 18px 22px 12px; position: sticky; top: -22px; z-index: 2; background: #fffdf7; border-radius: 26px 26px 0 0; }
+        @media (max-width: 640px) { .appointments__sheet-head { margin: -18px -15px 16px; padding: 16px 15px 10px; top: -18px; } }
+        .appointments__sheet-head h2 { margin: 0 !important; }
+        .appointments__sheet-close {
+          flex: none; width: 40px; height: 40px; border-radius: 50%; border: none;
+          background: #f3ede2; color: #443725; display: grid; place-items: center; cursor: pointer;
+        }
+        .appointments__past-toggle {
+          display: flex; align-items: center; justify-content: space-between; gap: 8px;
+          width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 16px;
+          border: 1px solid rgba(68, 55, 37, 0.12); background: #fffdf7;
+          color: #5f6447; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer;
         }
 
         .appointments__form-card h2 {
@@ -1608,7 +1646,6 @@ export default function AppointmentTracker({
             key={appointments.length}
             onBook={(type) => {
               openNewAppointmentForm(type);
-              window.setTimeout(() => document.querySelector(".appointments__form, form")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
             }}
           />
         </div>
@@ -1635,12 +1672,21 @@ export default function AppointmentTracker({
         )}
 
         {isFormOpen && (
-          <section className="appointments__form-card">
-            <h2>
-              {editingId
-                ? "Edit appointment"
-                : "Your next appointment"}
-            </h2>
+          <div
+            className="appointments__sheet-bg"
+            onClick={(e) => { if (e.target === e.currentTarget) closeForm(); }}
+          >
+          <section className="appointments__form-card appointments__sheet" role="dialog" aria-modal="true" aria-labelledby="appointment-sheet-title">
+            <div className="appointments__sheet-head">
+              <h2 id="appointment-sheet-title">
+                {editingId
+                  ? "Edit appointment"
+                  : "Add an appointment"}
+              </h2>
+              <button type="button" className="appointments__sheet-close" onClick={closeForm} aria-label="Close">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
 
             <form
               className="appointments__form"
@@ -1956,6 +2002,7 @@ export default function AppointmentTracker({
               </div>
             </form>
           </section>
+          </div>
         )}
 
         <section className="appointments__section">
@@ -2018,6 +2065,18 @@ export default function AppointmentTracker({
             </span>
           </div>
 
+          {past.length > 0 && (
+            <button
+              type="button"
+              className="appointments__past-toggle"
+              aria-expanded={showPast}
+              onClick={() => setShowPast((v) => !v)}
+            >
+              {showPast ? "Hide past appointments" : `Show ${past.length} past appointment${past.length === 1 ? "" : "s"}`}
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showPast ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+          )}
+
           {past.length === 0 ? (
             <div className="appointments__empty">
               <div
@@ -2039,8 +2098,8 @@ export default function AppointmentTracker({
               <h3>No past appointments</h3>
               <p>Your clinic history will appear here.</p>
             </div>
-          ) : (
-            <div className="appointments__list">
+          ) : !showPast ? null : (
+            <div className="appointments__list" style={{ marginTop: 12 }}>
               {past.map((appointment) =>
                 renderAppointment(appointment, true)
               )}
