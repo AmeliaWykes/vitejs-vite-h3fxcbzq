@@ -29,7 +29,7 @@ export default defineConfig({
 
       manifest: {
         name: 'Hatch & Bloom',
-        short_name: 'Hatch & Bloom',
+        short_name: 'Hatch&Bloom',
         description:
           'Hatch & Bloom: your treatment, medication and appointments in one calm place.',
         theme_color: '#f3efe5',
