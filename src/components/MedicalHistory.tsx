@@ -1,3 +1,4 @@
+import { otherPersonName } from "../lib/sync";
 import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
@@ -224,7 +225,7 @@ export default function MedicalHistory() {
         </button>
       )}
 
-      <p style={S.small}>Only you can see these. They aren't shared with your partner.</p>
+      <p style={S.small}>Only you can see these. They aren't shared with {otherPersonName() || "anyone you link with"}.</p>
     </CollapsibleCard>
   );
 }

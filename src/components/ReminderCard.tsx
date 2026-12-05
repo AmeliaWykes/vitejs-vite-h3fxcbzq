@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { getPushStatus, sendTestNotification, turnOffPush, turnOnPush, type PushStatus } from "../lib/push";
-import { isPartnerMode, saveOwnSetting, useSync } from "../lib/sync";
+import { isPartnerMode, otherPersonName, saveOwnSetting, useSync } from "../lib/sync";
 import { DEMO } from "../lib/demo";
 import { MORNING_LOG_TIMES, REMINDER_SETTINGS_KEY, REMINDER_TIMINGS, readReminderSettings, saveReminderSettings, type ReminderSettings } from "../lib/reminderSettings";
 import { Icon } from "./Icon";
@@ -253,7 +253,7 @@ function NotificationChoices({ settings, update, partner, ownerName }: { setting
       )}
 
       <p className="remind-group">From each other</p>
-      <Choice icon="envelope" title="Notes" text={partner ? `When ${them} leaves you a note.` : "When your partner leaves you a note."} on={settings.notes !== false} onChange={(v) => update({ notes: v })} />
+      <Choice icon="envelope" title="Notes" text={`When ${otherPersonName() || "the person you link with"} leaves you a note.`} on={settings.notes !== false} onChange={(v) => update({ notes: v })} />
 
       {!partner && (
         <>

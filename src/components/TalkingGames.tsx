@@ -1,3 +1,4 @@
+import { useOtherName } from "../lib/sync";
 import { useState, type CSSProperties, type ReactNode } from "react";
 
 /**
@@ -193,6 +194,7 @@ const shuffled = (n: number) => {
 };
 
 export default function TalkingGames() {
+  const otherName = useOtherName("Their");
   const [deckId, setDeckId] = useState<string>(DECKS[0].id);
   const deck = DECKS.find((d) => d.id === deckId) ?? DECKS[0];
   const [order, setOrder] = useState<number[]>(() => shuffled(DECKS[0].cards.length));
@@ -248,7 +250,7 @@ export default function TalkingGames() {
         }}
       >
         <p style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: deck.ink }}>
-          {turn === 0 ? "Your turn to answer" : "Your partner's turn"} · card {pos + 1} of {order.length}
+          {turn === 0 ? "Your turn to answer" : `${otherName}'s turn`} · card {pos + 1} of {order.length}
         </p>
         <p style={{ margin: 0, fontFamily: '"DM Serif Text", Georgia, serif', fontSize: "1.35rem", lineHeight: 1.35, color: "#33291f" }}>
           {deck.cards[order[pos]]}

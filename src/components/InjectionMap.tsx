@@ -250,7 +250,7 @@ export default function InjectionMap({ title = "Injection sites", medication }: 
       </div>
       {showBack && (
         <p style={{ margin: "0 0 4px", fontSize: 13, lineHeight: 1.5, color: "#6f6457" }}>
-          Injections into the muscle (like some progesterone) usually go in the upper, outer part of the bottom. Your nurse will show you or your partner exactly where.
+          Injections into the muscle (like some progesterone) usually go in the upper, outer part of the bottom. Your nurse will show you, or whoever is helping you, exactly where.
         </p>
       )}
 

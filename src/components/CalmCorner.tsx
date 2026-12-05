@@ -1,3 +1,4 @@
+import { otherPersonName } from "../lib/sync";
 import { Icon } from "./Icon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { niceDate, todayKey } from "../lib/treatmentDates";
@@ -182,7 +183,7 @@ function Write() {
           )}
         </>
       )}
-      <p style={{ margin: 0, fontSize: 12.5, color: "#776a5a" }}><Icon name="lock" size={14} /> Only you can see this. It isn't shared with your partner.</p>
+      <p style={{ margin: 0, fontSize: 12.5, color: "#776a5a" }}><Icon name="lock" size={14} /> Only you can see this. It isn't shared with {otherPersonName() || "anyone you link with"}.</p>
     </div>
   );
 }

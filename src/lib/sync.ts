@@ -607,7 +607,7 @@ export async function downloadMyData(): Promise<string | null> {
     sharing: {
       sectionsYouShare: share?.sections ?? [],
       links: (links ?? []).map((l) => ({
-        role: l.owner_id === me ? "you share with your partner" : "your partner shares with you",
+        role: l.owner_id === me ? "you share with them" : "they share with you",
         status: l.status,
         since: l.created_at,
       })),
@@ -751,6 +751,18 @@ export function startSync() {
 }
 
 /** React hook: the current account, link and sharing state. */
+/** The other linked person's first name: who you share with, or whose app you're viewing. */
+export function otherPersonName(s: SyncState = state): string {
+  if (isPartnerMode(s)) return s.joined?.name || "";
+  return s.partners.find((l) => l.status === "accepted")?.name || "";
+}
+
+/** Their name if linked, otherwise a neutral fallback (they may be a partner, friend or relative). */
+export function useOtherName(fallback = "your supporter"): string {
+  const s = useSync();
+  return otherPersonName(s) || fallback;
+}
+
 export function useSync() {
   return useSyncExternalStore(subscribeSync, getSyncState);
 }

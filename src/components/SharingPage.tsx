@@ -1,3 +1,4 @@
+import { otherPersonName } from "../lib/sync";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { DEMO } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
@@ -176,7 +177,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
       if (rule) return setError(rule);
       return void run(() => resetWithCode(email, code, password));
     }
-    if (mode === "signup" && !name.trim()) return setError("Please add your first name, so your partner knows it's you.");
+    if (mode === "signup" && !name.trim()) return setError("Please add your first name, so the person you link with knows it's you.");
     if (mode === "signup" && !agreed) return setError("Please tick the box to confirm you're 18 or over and agree to the terms and privacy policy.");
     if (mode === "signup") {
       const rule = passwordRuleProblem(password);
@@ -409,7 +410,7 @@ function InviteCard() {
   const code = s.inviteCode;
   const share = async () => {
     if (!code) return;
-    const text = `Join me on IVF Support 💛 Open the app, go to Partner sharing, and enter this code: ${prettyCode(code)}`;
+    const text = `Join me on IVF Support 💛 Open the app, tap "I'm supporting someone" (or About me, then Sharing) and enter this code: ${prettyCode(code)}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -427,7 +428,7 @@ function InviteCard() {
       {(run, busy, error) => (
         <div className="share-card share-card--blush">
           <Heart />
-          <h2>Invite your partner</h2>
+          <h2>Invite someone</h2>
           <p>Send them a code to type into the app on their phone. You'll get a request to accept before they can see anything.</p>
           {code ? (
             <>
@@ -476,8 +477,8 @@ function JoinCard() {
     e.preventDefault();
     if (code.replace(/[^a-z0-9]/gi, "").length < 8) return setError("The code has 8 letters and numbers, like ABCD-2345.");
     const ok = await askConfirm({
-      title: "Join your partner?",
-      body: "Once your partner accepts, this phone will show the information they choose to share with you, instead of anything you've added yourself.",
+      title: "Join them?",
+      body: "Once they accept, this phone will show the information they choose to share with you, instead of anything you've added yourself.",
       yes: "Send request",
     });
     if (!ok) return;
@@ -490,7 +491,7 @@ function JoinCard() {
   return (
     <div className="share-card share-card--sage">
       <h2>Got a code?</h2>
-      <p>If your partner has sent you a code, type it in here to ask to join them.</p>
+      <p>If someone has sent you a code, type it in here to ask to join them.</p>
       <form onSubmit={submit} style={{ marginTop: 14 }}>
         <label className="share-field">
           <span>Code</span>
@@ -641,14 +642,14 @@ export default function SharingPage({ onOpenSection }: { onOpenSection?: (sectio
     <section className="share-v2" aria-labelledby="share-title">
       <style>{STYLES}</style>
       <header>
-        <p className="eyebrow">Partner sharing</p>
+        <p className="eyebrow">Sharing</p>
         <h1 id="share-title" className="page-title">
-          {isPartnerMode(s) ? "Your link" : "Share with your partner"}
+          {isPartnerMode(s) ? "Your link" : "Share with someone"}
         </h1>
         <p className="page-intro">
           {s.session
             ? "Keep each other up to date. You choose exactly what's shared."
-            : "Create an account to back up your information and invite your partner. You choose exactly what they can see."}
+            : "Create an account to back up your information and invite your partner, a friend or family member. You choose exactly what they can see."}
         </p>
       </header>
 
@@ -697,7 +698,7 @@ export function NotShared({ what, name }: { what: string; name: string }) {
           </svg>
         </span>
         <h2>Not shared yet</h2>
-        <p>{name} hasn't shared {what} with you. They can switch it on in Partner sharing.</p>
+        <p>{name} hasn't shared {what} with you. They can switch it on in Sharing.</p>
       </div>
     </div>
   );
@@ -874,7 +875,7 @@ function DeleteAccount() {
       <h2>Delete my account</h2>
       <p style={{ marginBottom: 14 }}>
         Permanently deletes your account and everything saved to it: your details, medication, appointments, results,
-        embryos, expenses and notes.{linked ? " Sharing with your partner stops straight away." : ""} This can't be
+        embryos, expenses and notes.{linked ? ` Sharing with ${otherPersonName() || "them"} stops straight away.` : ""} This can't be
         undone, so you may want to download your data first.
       </p>
       {!open ? (

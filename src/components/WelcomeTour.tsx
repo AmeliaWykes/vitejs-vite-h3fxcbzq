@@ -107,7 +107,7 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
               <button type="button" onClick={onSupporting}>
                 <span className="tour-list-icon" style={{ background: "#f6e6e2" }} aria-hidden="true"><span style={{ color: "#a65d68", display: "inline-flex" }}><Icon name="heart" size={19} /></span></span>
                 <span>
-                  <strong>I'm supporting my partner</strong>
+                  <strong>I'm supporting someone</strong>
                   <span className="sub">Join them with the code they send you</span>
                 </span>
               </button>
@@ -144,7 +144,7 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
             <Art bg="#f6e6e2">
               <Heart />
             </Art>
-            <h1>Bring your partner along</h1>
+            <h1>Bring someone along</h1>
             <p>
               Invite them with a code from <strong style={{ color: "#33291f" }}>About me → Sharing</strong>. You choose exactly
               what they can see, and can change it at any time.

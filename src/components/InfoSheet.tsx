@@ -40,7 +40,7 @@ function Privacy() {
       <p className="eyebrow">Last updated {POLICY_UPDATED}</p>
       <h1>Privacy policy</h1>
       <p>
-        IVF Support helps you keep track of your treatment and share it with your partner if you choose to. This page
+        IVF Support helps you keep track of your treatment and share it with a partner, friend or family member if you choose to. This page
         explains, in plain English, what information the app keeps, why, and the choices you have.
       </p>
 
@@ -54,7 +54,7 @@ function Privacy() {
       <ul>
         <li>We only keep what you add, so the app can work and back it up.</li>
         <li>We never sell your information, show adverts or use tracking.</li>
-        <li>Your partner only sees the sections you switch on.</li>
+        <li>Anyone you link with only sees the sections you switch on.</li>
         <li>You can download everything or delete your account at any time, from the Account page.</li>
       </ul>
 
@@ -90,9 +90,9 @@ function Privacy() {
       </ul>
       <p>The EU has the same level of data protection as the UK, recognised under UK law.</p>
 
-      <h2>Your partner</h2>
+      <h2>People you link with</h2>
       <p>
-        If you link with a partner, they can see and add to the sections you switch on, and leave you notes. They can't
+        If you link with a partner or supporter, they can see and add to the sections you switch on, and leave you notes. They can't
         see anything else, or change your profile and stage. You can change what's shared, or stop sharing, at any time.
       </p>
 
@@ -172,18 +172,18 @@ function Terms() {
 
       <h2>3. Your account</h2>
       <ul>
-        <li>Each account is for one person. Please don't share your login, even with your partner. Link your accounts instead.</li>
+        <li>Each account is for one person. Please don't share your login, even with someone you're close to. Link your accounts instead.</li>
         <li>Keep your password safe. If you think someone else knows it, change it from the Account page.</li>
         <li>You're responsible for what's added to your account. Please keep it accurate.</li>
       </ul>
 
-      <h2>4. Sharing with a partner</h2>
+      <h2>4. Sharing with a partner or supporter</h2>
       <p>
         You can link your account with a partner or supporter. You approve each request, and you choose which sections
         they can see.
       </p>
       <ul>
-        <li>Your partner can view and add to the sections you share. They can't change your profile or treatment stage.</li>
+        <li>The person you link with can view and add to the sections you share. They can't change your profile or treatment stage.</li>
         <li>You can change what's shared, or stop sharing, at any time.</li>
         <li>Only link with someone you trust. Anything you share may be seen by them.</li>
       </ul>

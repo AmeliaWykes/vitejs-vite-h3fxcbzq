@@ -1,3 +1,4 @@
+import { otherPersonName } from "../lib/sync";
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
 import { CollapsibleCard } from "./CollapsibleCard";
@@ -248,7 +249,7 @@ export default function CervicalScreening() {
 
       <p style={S.small}>
         Across the UK, people aged 25 to 64 are invited every 3 or 5 years. Some people are still on 3-yearly tests, and move to every 5 years after their next clear result. Your result letter says when you're next due. Book through your GP surgery or a sexual health clinic.
-        These details are only on your account and aren't shared with your partner.
+        These details are only on your account and aren't shared with {otherPersonName() || "anyone you link with"}.
       </p>
     </CollapsibleCard>
   );

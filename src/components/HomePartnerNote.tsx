@@ -73,7 +73,7 @@ const HomePartnerNote: React.FC<{ otherName?: string }> = ({ otherName }) => {
     .filter(([id, n]) => id !== myId && n?.text)
     .sort((a, b) => (b[1].at || '').localeCompare(a[1].at || ''))[0]?.[1];
 
-  const them = otherName?.trim() || theirs?.name?.trim() || 'your partner';
+  const them = otherName?.trim() || theirs?.name?.trim() || 'your supporter';
   const Them = them.charAt(0).toUpperCase() + them.slice(1);
 
   const handleSave = () => {

@@ -29,7 +29,7 @@ const COLLECTION: Group[] = [
     ],
   },
   {
-    title: "For your partner",
+    title: "If your partner is giving a sample",
     items: [
       { id: "abstain", text: "Follow the clinic's instructions on not ejaculating beforehand", note: "Usually 2 to 5 days. Check what your clinic said." },
       { id: "sample", text: "Know where and when the sample is needed (at the clinic or brought from home)" },
@@ -58,9 +58,9 @@ const TRANSFER: Group[] = [
     ],
   },
   {
-    title: "For your partner",
+    title: "For whoever comes with you",
     items: [
-      { id: "come", text: "Check whether partners can come into the room" },
+      { id: "come", text: "Check whether they can come into the room with you" },
       { id: "drive", text: "Drive, so you can both just head home and rest" },
     ],
   },

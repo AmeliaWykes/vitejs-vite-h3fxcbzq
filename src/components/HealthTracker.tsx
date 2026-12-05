@@ -1,3 +1,4 @@
+import { otherPersonName } from "../lib/sync";
 import { useState, type CSSProperties } from "react";
 import { askConfirm } from "./ConfirmSheet";
 import { CardHeader, MoreButton, useRemembered } from "./CollapsibleCard";
@@ -599,7 +600,7 @@ export default function HealthTracker() {
       <CervicalScreening />
       <PartnerHealthCard />
 
-      <p style={{ ...S.small, textAlign: "center" }}>Everything on this tab is only on your account. It isn't shared with your partner.</p>
+      <p style={{ ...S.small, textAlign: "center" }}>Everything on this tab is only on your account. It isn't shared with {otherPersonName() || "anyone you link with"}.</p>
     </div>
   );
 }

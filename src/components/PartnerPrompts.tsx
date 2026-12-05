@@ -156,7 +156,7 @@ export default function PartnerPrompts({ partnerView = false, partnerName }: { p
   return (
     <section style={card} aria-labelledby="partner-prompts-title">
       <p id="partner-prompts-title" style={{ margin: 0, fontSize: 11.5, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9a5560" }}>
-        {partnerView ? "How you can help today" : `How ${partnerName || "your partner"} can help today`}
+        {partnerView ? "How you can help today" : `How ${partnerName || "your supporter"} can help today`}
       </p>
       {prompts.map((pr, i) => (
         <div key={pr.title} style={{ marginTop: i ? 16 : 8, paddingTop: i ? 14 : 0, borderTop: i ? "1px solid rgba(154,85,96,0.15)" : "none" }}>

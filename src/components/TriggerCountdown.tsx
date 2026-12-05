@@ -1,3 +1,4 @@
+import { otherPersonName } from "../lib/sync";
 import { Icon } from "./Icon";
 import { useEffect, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
@@ -327,7 +328,7 @@ export default function TriggerCountdown({ soon = false, partnerView = false, hi
 
       {!taken && left > 0 && (
         <p style={S.small}>
-          Phone reminders come 1 hour and 15 minutes before{partnerView ? "" : " (to your partner too, if you share Medication)"}, if reminders are switched on.
+          Phone reminders come 1 hour and 15 minutes before{partnerView ? "" : ` (to ${otherPersonName() || "the person you link with"} too, if you share Medication)`}, if reminders are switched on.
         </p>
       )}
     </section>

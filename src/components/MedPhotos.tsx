@@ -1,3 +1,4 @@
+import { otherPersonName } from "../lib/sync";
 import { Icon } from "./Icon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { askConfirm, showMessage } from "./ConfirmSheet";
@@ -221,7 +222,7 @@ export default function MedPhotos({ bare = false }: { bare?: boolean }) {
           ))}
         </ul>
       )}
-      <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "#6f6457" }}><Icon name="lock" size={14} /> Only you can see these. They aren't shared with your partner.</p>
+      <p style={{ margin: "12px 0 0", fontSize: 12.5, color: "#6f6457" }}><Icon name="lock" size={14} /> Only you can see these. They aren't shared with {otherPersonName() || "anyone you link with"}.</p>
       </>}
 
       {viewing && (

@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
     o[r.key] = decode(r.data);
     owners.set(r.owner_id, o);
   }
-  const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name || "your partner"]));
+  const names = new Map((profiles ?? []).map((p) => [p.id, p.display_name || "Someone"]));
   const sharedSections = new Map((shares ?? []).map((s) => [s.owner_id, (s.sections ?? []) as string[]]));
   const partnersOf = (ownerId: string, section: string) =>
     (sharedSections.get(ownerId) ?? []).includes(section)
@@ -356,7 +356,7 @@ Deno.serve(async (req) => {
     const everyone = [ownerId, ...(links ?? []).filter((l) => l.owner_id === ownerId).map((l) => l.partner_id)];
     const recipients = everyone.filter((id) => id !== writerId);
     if (!recipients.length) continue;
-    const writer = rest.join("|").trim() || names.get(writerId) || "Your partner";
+    const writer = rest.join("|").trim() || names.get(writerId) || "Someone";
     outgoing.push({
       id: `${ownerId}|note|${iso}`,
       ownerId,
@@ -406,14 +406,14 @@ Deno.serve(async (req) => {
   const report: unknown[] = [];
   let sent = 0;
   for (const item of outgoing) {
-    report.push({ id: item.id, recipients: item.recipients.length, at: new Date(item.at).toISOString(), preview: item.build(false, names.get(item.ownerId) ?? "your partner") });
+    report.push({ id: item.id, recipients: item.recipients.length, at: new Date(item.at).toISOString(), preview: item.build(false, names.get(item.ownerId) ?? "Someone") });
     if (dryRun) continue;
     // Claim it first, so it is never sent twice even if two runs overlap.
     const { error: claimError } = await db.from("reminders_sent").insert({ id: item.id });
     if (claimError) continue;
     const category = categoryOf(item.tag);
     for (const userId of item.recipients.filter((u) => wants(u, category))) {
-      const note = item.build(userId !== item.ownerId, names.get(item.ownerId) ?? "your partner");
+      const note = item.build(userId !== item.ownerId, names.get(item.ownerId) ?? "Someone");
       const payload = JSON.stringify({ ...note, url: item.url, tag: item.tag });
       for (const sub of (subs ?? []).filter((s) => s.user_id === userId)) {
         try {
