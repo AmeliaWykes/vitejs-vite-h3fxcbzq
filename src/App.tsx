@@ -2459,6 +2459,12 @@ export default function App() {
                     </div>
                   </div>
                   <div className="about-quick">
+                    <button type="button" className="about-quick-btn" onClick={() => navigate("account")} aria-label="Account: lock and night mode">
+                      <span className="about-quick-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /></svg>
+                      </span>
+                      Account
+                    </button>
                     <button type="button" className="about-quick-btn" onClick={() => navigate("sharing")} aria-label={`Sharing: ${shareSub}`}>
                       <span className="about-quick-icon about-quick-icon--blush" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#a65d68" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20Z" /></svg>
@@ -2472,12 +2478,6 @@ export default function App() {
                         {pushOn !== null && <span className={`about-quick-dot${pushOn ? " about-quick-dot--on" : ""}`} />}
                       </span>
                       Reminders
-                    </button>
-                    <button type="button" className="about-quick-btn" onClick={() => navigate("account")} aria-label="Account: lock and night mode">
-                      <span className="about-quick-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5f6447" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" /></svg>
-                      </span>
-                      Account
                     </button>
                     <button type="button" className="about-quick-btn" onClick={() => navigate("summary")} aria-label="Treatment summary: one page to show a doctor or nurse">
                       <span className="about-quick-icon about-quick-icon--blush" aria-hidden="true">
