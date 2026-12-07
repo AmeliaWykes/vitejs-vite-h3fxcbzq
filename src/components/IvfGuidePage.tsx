@@ -1,6 +1,7 @@
 import { BackIcon } from "./PageBack";
 import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
+import { TOPICS, type Topic, type TopicBlock, type TopicPart } from "../data/ivfTopics";
 import { FET_GUIDE_STEPS, FRESH_PROTOCOLS, FROZEN_PROTOCOLS, GLOSSARY, GUIDE_STEPS, type GuideStep, type Protocol } from "../data/ivfGuide";
 
 type IvfGuidePageProps = {
@@ -260,7 +261,106 @@ function ProtocolCard({ p, open, mine, onToggle }: { p: Protocol; open: boolean;
   );
 }
 
-type Section = "journey" | "protocols" | "words";
+function Block({ b, mine }: { b: TopicBlock; mine: (match?: string[]) => boolean }) {
+  if (b.kind === "p") return <p style={{ ...bodyText, margin: "0 0 10px" }}>{b.text}</p>;
+  if (b.kind === "list")
+    return (
+      <div style={{ marginBottom: 8 }}>
+        <Bullets items={b.items} />
+      </div>
+    );
+  if (b.kind === "steps")
+    return (
+      <ol style={{ listStyle: "none", margin: "0 0 10px", padding: 0 }}>
+        {b.items.map((it, i) => (
+          <li key={i} style={{ display: "flex", gap: 12, paddingBottom: i === b.items.length - 1 ? 0 : 12 }}>
+            <span style={{ flex: "0 0 auto", display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: "50%", border: `2.5px solid ${C.sage}`, background: "#fffdf9", marginTop: 4 }} />
+              {i < b.items.length - 1 && <span aria-hidden="true" style={{ flex: 1, width: 2, background: "rgba(125,129,93,0.2)", marginTop: 4 }} />}
+            </span>
+            <span>
+              <span style={{ display: "block", fontWeight: 800, fontSize: "0.92rem", color: C.heading }}>{it.title}</span>
+              <span style={{ display: "block", marginTop: 2, fontSize: "0.92rem", lineHeight: 1.55, color: C.body }}>{it.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    );
+  if (b.kind === "rows")
+    return (
+      <div style={{ marginBottom: 10, borderRadius: 16, border: `1px solid ${C.border}`, background: "#fffdf9", overflow: "hidden" }}>
+        {b.items.map((it, i) => {
+          const yours = mine(it.match);
+          return (
+            <div key={i} style={{ display: "flex", gap: 10, padding: "11px 13px", borderTop: i === 0 ? "none" : `1px solid ${C.border}` }}>
+              {it.dot && <span aria-hidden="true" style={{ flex: "0 0 12px", height: 12, borderRadius: "50%", background: it.dot, marginTop: 4 }} />}
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+                  <span style={{ fontWeight: 800, fontSize: "0.92rem", color: C.heading }}>{it.title}</span>
+                  {yours && <span style={{ padding: "1px 8px", borderRadius: 999, background: C.heading, color: "#fbf8f2", fontSize: "0.68rem", fontWeight: 800 }}>On your list</span>}
+                </span>
+                {it.tag && <span style={{ display: "block", marginTop: 1, fontSize: "0.78rem", fontWeight: 700, color: C.sageDark }}>{it.tag}</span>}
+                <span style={{ display: "block", marginTop: 3, fontSize: "0.9rem", lineHeight: 1.55, color: C.body }}>{it.text}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    );
+  const urgent = b.tone === "urgent";
+  const warm = b.tone === "warm";
+  return (
+    <div style={{ display: "flex", gap: 10, margin: "0 0 10px", padding: "12px 14px", borderRadius: 16, background: urgent ? "#fbeceb" : warm ? C.blushSoft : "#f8f4ec" }}>
+      <span aria-hidden="true" style={{ color: urgent ? "#a3403a" : warm ? C.blush : "#9f6d47", marginTop: 2 }}>
+        <Icon name={urgent ? "warning" : warm ? "heart" : "note"} size={16} />
+      </span>
+      <p style={{ ...bodyText, fontSize: "0.9rem", color: urgent ? "#6e2a25" : C.body }}>{b.text}</p>
+    </div>
+  );
+}
+
+function TopicCard({ t, open, onToggle, myMeds }: { t: Topic; open: boolean; onToggle: () => void; myMeds: string[] }) {
+  const mine = (match?: string[]) => Boolean(match?.some((m) => myMeds.some((name) => name.includes(m))));
+  // Medicines on your list get their own part first.
+  const parts: TopicPart[] = (() => {
+    const yours = t.parts.flatMap((p) => p.blocks).flatMap((b) => (b.kind === "rows" ? b.items.filter((it) => mine(it.match)) : []));
+    const unique = yours.filter((it, i) => yours.findIndex((x) => x.title === it.title) === i);
+    return unique.length ? [{ label: "On your list", blocks: [{ kind: "rows", items: unique }] }, ...t.parts] : t.parts;
+  })();
+  const [tab, setTab] = useState(parts[0].label);
+  const part = parts.find((p) => p.label === tab) ?? parts[0];
+  const id = `topic-${t.id}`;
+  return (
+    <div id={`topiccard-${t.id}`} style={{ ...card, marginBottom: 10, overflow: "hidden", scrollMarginTop: 12 }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={id}
+        style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "14px 16px", border: "none", background: "none", textAlign: "left", cursor: "pointer", fontFamily: SANS }}
+      >
+        <span aria-hidden="true" style={{ flex: "0 0 40px", height: 40, borderRadius: 14, background: C.sageSoft, color: C.sageDark, display: "grid", placeItems: "center" }}>
+          <Icon name={t.icon} size={20} />
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontFamily: DISPLAY, fontSize: "1.02rem", fontWeight: 600, color: C.heading }}>{t.title}</span>
+          <span style={{ display: "block", marginTop: 2, fontSize: "0.86rem", lineHeight: 1.45, color: C.muted }}>{t.blurb}</span>
+        </span>
+        <span aria-hidden="true" style={chevron(open)}>⌄</span>
+      </button>
+      {open && (
+        <div id={id} style={{ padding: "0 16px 8px" }}>
+          {parts.length > 1 && <Pills label="Show" value={part.label} onChange={setTab} options={parts.map((p) => ({ id: p.label, label: p.label }))} />}
+          {part.blocks.map((b, i) => (
+            <Block key={`${part.label}-${i}`} b={b} mine={mine} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+type Section = "journey" | "protocols" | "guides" | "words";
 
 export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "For a supporter" }: IvfGuidePageProps) {
   const [section, setSection] = useState<Section>("journey");
@@ -297,6 +397,25 @@ export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "
     }));
   };
 
+  const [openTopic, setOpenTopic] = useState<string | null>(null);
+  const openTopicCard = (id: string | null) => {
+    setOpenTopic(id);
+    if (!id) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.getElementById(`topiccard-${id}`);
+      if (!el) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    }));
+  };
+  const myMeds = (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem("ivf-medications") || "[]");
+      return Array.isArray(v) ? v.map((m) => String(m?.name ?? "").toLowerCase()).filter(Boolean) : [];
+    } catch {
+      return [] as string[];
+    }
+  })();
   const [query, setQuery] = useState("");
   const [openWords, setOpenWords] = useState<string[]>([]);
   const q = query.trim().toLowerCase();
@@ -304,9 +423,10 @@ export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "
   const toggleWord = (t: string) => setOpenWords((w) => (w.includes(t) ? w.filter((x) => x !== t) : [...w, t]));
 
   const sections: { id: Section; label: string }[] = [
-    { id: "journey", label: "The journey" },
+    { id: "journey", label: "Journey" },
     { id: "protocols", label: "Protocols" },
-    { id: "words", label: "IVF words" },
+    { id: "guides", label: "Guides" },
+    { id: "words", label: "Words" },
   ];
 
   return (
@@ -334,7 +454,7 @@ export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "
         <p style={{ fontSize: "1rem", lineHeight: 1.55, color: C.muted, margin: "0 0 18px" }}>A gentle, jargon-free guide for you and anyone supporting you.</p>
 
         {/* One section at a time */}
-        <div role="tablist" aria-label="Sections" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4, padding: 4, marginBottom: 16, borderRadius: 16, background: "rgba(255,253,249,0.85)", border: `1px solid ${C.border}` }}>
+        <div role="tablist" aria-label="Sections" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 4, padding: 4, marginBottom: 16, borderRadius: 16, background: "rgba(255,253,249,0.85)", border: `1px solid ${C.border}` }}>
           {sections.map((o) => {
             const on = section === o.id;
             return (
@@ -352,7 +472,7 @@ export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "
           })}
         </div>
 
-        {section !== "words" && (
+        {(section === "journey" || section === "protocols") && (
           <div role="group" aria-label="Type of cycle" style={{ display: "inline-flex", gap: 4, padding: 4, margin: "0 0 10px", borderRadius: 999, background: "rgba(255,253,249,0.85)", border: `1px solid ${C.border}` }}>
             {[
               { on: false, label: "Fresh cycle" },
@@ -407,6 +527,16 @@ export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "
             <p style={{ margin: "4px 4px 18px", fontSize: "0.85rem", lineHeight: 1.55, color: C.muted }}>
               Not sure which one you're on? Ask your clinic, then add it in About me so it's marked here.
             </p>
+          </>
+        )}
+
+        {section === "guides" && (
+          <>
+            <p style={{ margin: "0 0 14px", fontSize: "0.9rem", lineHeight: 1.55, color: C.muted }}>Short guides to the things people often wonder about. Tap one to open it.</p>
+            {TOPICS.map((t) => (
+              <TopicCard key={t.id} t={t} myMeds={myMeds} open={openTopic === t.id} onToggle={() => openTopicCard(openTopic === t.id ? null : t.id)} />
+            ))}
+            <div style={{ height: 8 }} />
           </>
         )}
 
