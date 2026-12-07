@@ -233,6 +233,12 @@ export const communityArticles: Article[] = [
         ],
       },
       {
+        heading: "Messages You Can Send",
+        paragraphs: [
+          "Sometimes the hardest part is finding the words. Pick a topic, then copy a message or send it straight from here. Change anything you like, and fill in the bits in [brackets].",
+        ],
+      },
+      {
         heading: "What Helps (to Share With Them)",
         paragraphs: [
           "People who love you often want to help but don't know how. It's okay to tell them. You could share this list:",

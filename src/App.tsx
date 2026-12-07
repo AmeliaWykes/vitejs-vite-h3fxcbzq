@@ -2988,6 +2988,7 @@ export default function App() {
         key={article.id}
         article={article}
         onBack={() => navigate("community")}
+        onOpenArticle={(id) => navigate(id as Page)}
       />
     )
 )}

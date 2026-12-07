@@ -3,7 +3,8 @@ import { Icon } from "./Icon";
 import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
 import TalkingGames from "./TalkingGames";
-import { getReadingMinutes, type Article } from "../data/communityArticles";
+import { communityArticles, getReadingMinutes, type Article } from "../data/communityArticles";
+import { MESSAGE_GROUPS, READ_NEXT } from "../data/familyMessages";
 import { markRead, savedArticles, toggleSaved } from "../lib/articleShelf";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
@@ -13,6 +14,7 @@ import CalmCorner from "../components/CalmCorner";
 interface ArticlePageProps {
   article: Article;
   onBack: () => void;
+  onOpenArticle?: (id: string) => void;
 }
 
 
@@ -728,6 +730,92 @@ function ShareListButton({ title, items }: { title: string; items: string[] }) {
   );
 }
 
+function MessageLibrary({ accent, soft, border }: { accent: string; soft: string; border: string }) {
+  const [group, setGroup] = useState(MESSAGE_GROUPS[0].id);
+  const [flash, setFlash] = useState<string | null>(null);
+  const current = MESSAGE_GROUPS.find((g) => g.id === group) ?? MESSAGE_GROUPS[0];
+  const send = async (text: string) => {
+    const nav = navigator as Navigator & { share?: (d: { text?: string }) => Promise<void> };
+    if (nav.share) {
+      try {
+        await nav.share({ text });
+        return;
+      } catch {
+        /* cancelled: fall back to copying */
+      }
+    }
+    const ok = await copyText(text);
+    setFlash(ok ? text : null);
+    if (ok) window.setTimeout(() => setFlash(null), 1800);
+  };
+  return (
+    <div style={{ marginTop: 12 }}>
+      <div role="tablist" aria-label="Message topics" style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+        {MESSAGE_GROUPS.map((g) => {
+          const on = g.id === group;
+          return (
+            <button
+              key={g.id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => setGroup(g.id)}
+              style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? accent : border}`, background: on ? accent : "#fffdf9", color: on ? "#fff" : "#4a3f33", fontFamily: SANS, fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}
+            >
+              {g.label}
+            </button>
+          );
+        })}
+      </div>
+      <ul role="tabpanel" style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }}>
+        {current.messages.map((m) => (
+          <li key={m} style={{ padding: "12px 14px", borderRadius: 16, background: soft, border: `1px solid ${border}` }}>
+            <p style={{ margin: "0 0 10px", fontSize: "0.95rem", lineHeight: 1.55, color: "#33291f" }}>{m}</p>
+            <div style={{ display: "flex", gap: 8 }}>
+              <CopyButton text={m} accent={accent} />
+              <button
+                type="button"
+                onClick={() => void send(m)}
+                style={{ padding: "5px 11px", borderRadius: 999, border: "none", background: accent, color: "#fff", fontFamily: SANS, fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}
+              >
+                {flash === m ? "Copied ✓" : "Send"}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ReadNext({ ids, onOpen, t }: { ids: string[]; onOpen: (id: string) => void; t: ArticleTheme }) {
+  const items = ids.map((id) => communityArticles.find((a) => a.id === id)).filter((a): a is Article => Boolean(a));
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby="read-next" style={{ marginTop: 26 }}>
+      <h2 id="read-next" style={{ margin: "0 0 10px", fontFamily: DISPLAY, fontSize: "1.25rem", fontWeight: 600, color: t.heading }}>Read next</h2>
+      <div style={{ display: "grid", gap: 10 }}>
+        {items.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            onClick={() => onOpen(a.id)}
+            style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: 10, borderRadius: 20, border: `1px solid ${t.cardBorder}`, background: "rgba(255,255,255,0.7)", textAlign: "left", cursor: "pointer", fontFamily: SANS }}
+          >
+            <img src={a.image} alt="" style={{ flex: "0 0 64px", width: 64, height: 64, borderRadius: 14, objectFit: "cover", background: t.accentSoft }} />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: "block", fontFamily: DISPLAY, fontSize: "1.02rem", color: t.heading }}>{a.title}</span>
+              <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontSize: "0.84rem", lineHeight: 1.4, color: t.muted }}>{a.subtitle}</span>
+              <span style={{ display: "block", marginTop: 2, fontSize: "0.76rem", fontWeight: 700, color: t.accent }}>{getReadingMinutes(a)} min read</span>
+            </span>
+            <span aria-hidden="true" style={{ color: t.accent, fontSize: "1.3rem" }}>›</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function OwnQuestions({ accent, soft, border }: { accent: string; soft: string; border: string }) {
   const [own, setOwn] = useState<string[]>(() => readStringArray(CLINIC_OWN_KEY));
   const [draft, setDraft] = useState("");
@@ -976,7 +1064,7 @@ function WeekPledges({ accent, soft, border }: { accent: string; soft: string; b
   );
 }
 
-export default function ArticlePage({ article, onBack }: ArticlePageProps) {
+export default function ArticlePage({ article, onBack, onOpenArticle }: ArticlePageProps) {
   const isTWW = article.id === "two-week-wait";
   const isQuestions = article.id === "clinic-questions";
   const t = isTWW ? TWW_THEME : DEFAULT_THEME;
@@ -1450,6 +1538,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
               )}
 
               {article.id === "for-supporters" && section.heading === "This Week, I'll…" && <WeekPledges accent={t.accent} soft={t.accentSoft} border={t.cardBorder} />}
+              {isFamily && section.heading === "Messages You Can Send" && <MessageLibrary accent={t.accent} soft={t.accentSoft} border={t.cardBorder} />}
               {article.id === "intimacy" && section.heading === "Ideas for Closeness" && <ClosenessIdea accent={t.accent} soft={t.accentSoft} border={t.cardBorder} />}
 
               {isTWW && section.heading === "Things That Might Help" && <TwwChecklist />}
@@ -1464,6 +1553,8 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
         })}
 
         {isTWW && <HelpfulResources />}
+
+        {onOpenArticle && <ReadNext ids={READ_NEXT[article.id] ?? []} onOpen={onOpenArticle} t={t} />}
       </div>
     </div>
   );
