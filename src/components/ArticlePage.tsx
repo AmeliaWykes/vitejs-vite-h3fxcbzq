@@ -863,6 +863,41 @@ function mondayKey() {
 }
 
 /** A weekly list of small ways to help, ticked off on this phone. Resets each Monday. */
+const CLOSENESS_IDEAS = [
+  "Have a long bath or shower together, no phones.",
+  "Give each other a ten-minute hand or foot massage.",
+  "Go to bed early just to talk, with a no-treatment-talk rule.",
+  "Recreate your first date, or somewhere you went early on.",
+  "Hold hands on a walk somewhere new.",
+  "Cook something together and eat it by candlelight.",
+  "Write each other a short note about something you love about them.",
+  "Have a lazy morning in bed with breakfast.",
+  "Slow dance in the kitchen to a song that means something to you.",
+  "Watch a film under one blanket, properly cuddled up.",
+  "Book a night away, or a night in with the house to yourselves.",
+  "Take turns choosing a date night this month.",
+  "Look through old photos together.",
+  "Kiss for longer than you usually would, with no pressure for more.",
+];
+
+function ClosenessIdea({ accent, soft, border }: { accent: string; soft: string; border: string }) {
+  const [i, setI] = useState(() => Math.floor(Math.random() * CLOSENESS_IDEAS.length));
+  return (
+    <div style={{ marginTop: 12, padding: "16px 16px 14px", borderRadius: 18, background: soft, border: `1px solid ${border}` }}>
+      <p aria-live="polite" style={{ margin: "0 0 12px", fontFamily: DISPLAY, fontSize: "1.12rem", lineHeight: 1.4, color: "#33291f" }}>
+        {CLOSENESS_IDEAS[i]}
+      </p>
+      <button
+        type="button"
+        onClick={() => setI((n) => (n + 1 + Math.floor(Math.random() * (CLOSENESS_IDEAS.length - 1))) % CLOSENESS_IDEAS.length)}
+        style={{ padding: "9px 16px", borderRadius: 999, border: "none", background: accent, color: "#fff", fontFamily: SANS, fontSize: "0.88rem", fontWeight: 700, cursor: "pointer" }}
+      >
+        Another idea
+      </button>
+    </div>
+  );
+}
+
 function WeekPledges({ accent, soft, border }: { accent: string; soft: string; border: string }) {
   const key = `support-pledges-${mondayKey()}`;
   const [done, setDone] = useState<string[]>(() => {
@@ -1385,6 +1420,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
               )}
 
               {article.id === "for-supporters" && section.heading === "This Week, I'll…" && <WeekPledges accent={t.accent} soft={t.accentSoft} border={t.cardBorder} />}
+              {article.id === "intimacy" && section.heading === "Ideas for Closeness" && <ClosenessIdea accent={t.accent} soft={t.accentSoft} border={t.cardBorder} />}
 
               {isTWW && section.heading === "Things That Might Help" && <TwwChecklist />}
 
