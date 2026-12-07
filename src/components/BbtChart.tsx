@@ -129,10 +129,8 @@ export default function BbtTrendChart({
   const yFor = (v: number) => paddingTop + ((chartMaximum - v) / chartRange) * chartHeight;
 
   const points = readings.map((reading, index) => {
-    const x =
-      readings.length === 1
-        ? paddingLeft + chartWidth / 2
-        : paddingLeft + 10 + (index / (readings.length - 1)) * (chartWidth - 20);
+    // Evenly spaced as if there were a full week, so a few readings sit side by side rather than stretched out.
+    const x = paddingLeft + 14 + index * ((chartWidth - 28) / (WINDOW_SIZE - 1));
     return { ...reading, x, y: yFor(reading.value) };
   });
 

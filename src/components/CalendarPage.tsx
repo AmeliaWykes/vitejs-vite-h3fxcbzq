@@ -628,6 +628,19 @@ const BBT_FACTORS = [
 ];
 
 /** The usual time someone takes their temperature: the middle of their last 14 saved times. */
+/** Puts the decimal point in as the temperature is typed, e.g. 366 → 36.6 (°F: 978 → 97.8, 1004 → 100.4). */
+function formatBbtTyping(raw: string, unit: 'C' | 'F'): string {
+  const digits = raw.replace(/[^0-9]/g, '');
+  const whole = unit === 'F' && digits.startsWith('1') ? 3 : 2;
+  if (digits.length <= whole) return digits;
+  return `${digits.slice(0, whole)}.${digits.slice(whole, whole + 2)}`;
+}
+
+const nowHHMM = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
 function usualBbtTime(logs: Record<string, { bbtTime?: string }>, exceptKey: string): string | null {
   const mins = Object.entries(logs)
     .filter(([k, l]) => k !== exceptKey && typeof l?.bbtTime === 'string' && /^\d{2}:\d{2}$/.test(l.bbtTime))
@@ -1886,7 +1899,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
       cervicalMucus: cervicalMucus || undefined,
       bbt: bbt || undefined,
       bbtUnit: bbt ? bbtUnit : undefined,
-      bbtTime: bbt && bbtTime ? bbtTime : undefined,
+      // No time typed: use the time it was logged.
+      bbtTime: bbt ? bbtTime || nowHHMM() : undefined,
       bbtFactors: bbt && bbtFactors.length ? bbtFactors : undefined,
       flowSpotting: flowSpotting || undefined,
       flowColor: flowColor || undefined,
@@ -3158,7 +3172,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
     <input
       value={bbt}
-      onChange={(e) => setBbt(e.target.value)}
+      onChange={(e) => setBbt(formatBbtTyping(e.target.value, bbtUnit))}
       placeholder="36.6"
       inputMode="decimal"
       aria-label="Temperature"
