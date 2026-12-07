@@ -113,7 +113,7 @@ const S = {
  * `title` e.g. "Callum's jobs" (on your phone) or "Your jobs" (on his).
  * `forPartner` tweaks the wording when it's the supporting partner looking.
  */
-export default function PartnerJobs({ title, forPartner = false }: { title: string; forPartner?: boolean }) {
+export default function PartnerJobs({ title, forPartner = false, linked = true }: { title: string; forPartner?: boolean; linked?: boolean }) {
   const mealsAhead = plannedAhead();
   const [jobs, setJobs] = useState<Job[]>(readJobs);
   const [draft, setDraft] = useState("");
@@ -201,7 +201,7 @@ export default function PartnerJobs({ title, forPartner = false }: { title: stri
       </div>
       {jobs.length === 0 && !adding && (
         <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6f6457" }}>
-          Little jobs to share the load. Either of you can add things and tick them off.
+          {linked ? "Little jobs to share the load. Either of you can add things and tick them off." : "Little jobs to keep on top of. Add them here and tick them off as you go."}
         </p>
       )}
 

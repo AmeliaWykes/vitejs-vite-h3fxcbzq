@@ -718,8 +718,8 @@ const ABOUT_STYLES = `
     box-shadow: 0 8px 20px -16px rgba(51, 41, 31, 0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .about-v2 .about-tab {
-    min-height: 40px; padding: 0 2px; border: none; border-radius: 999px; background: transparent;
-    font: inherit; font-size: 0.8rem; font-weight: 700; color: #766858; cursor: pointer;
+    min-height: 40px; padding: 0 8px; border: none; border-radius: 999px; background: transparent;
+    font: inherit; font-size: 0.8rem; font-weight: 700; color: #766858; cursor: pointer; white-space: nowrap;
   }
   .about-v2 .about-tab--active { background: #33291f; color: #fbf8f2; }
 
@@ -994,6 +994,8 @@ export default function App() {
   }, [sync.session]);
   const partnerView = isPartnerMode(sync);
   const sharerName = sync.joined?.name || "Your partner";
+  const linkedName = sync.partners.find((l) => l.status === "accepted")?.name || undefined;
+  const isLinked = partnerView || (!!sync.session && sync.partners.some((l) => l.status === "accepted"));
   const [dataVersion, setDataVersion] = useState(0);
   useEffect(
     () =>
@@ -2245,7 +2247,7 @@ export default function App() {
         </button>
       )}
 
-      {(partnerView || (!!sync.session && sync.partners.some((l) => l.status === "accepted"))) && (
+      {isLinked && (
         <HomePartnerNote otherName={partnerView ? sharerName : sync.partners.find((l) => l.status === "accepted")?.name || undefined} />
       )}
 
@@ -2437,9 +2439,9 @@ export default function App() {
         <div style={{ marginTop: partnerView ? 0 : 14 }}>
           <CalmCorner collapsible />
         </div>
-        <PartnerPrompts partnerView={partnerView} partnerName={sync.partners.find((l) => l.status === "accepted")?.name || undefined} />
+        {isLinked && <PartnerPrompts partnerView={partnerView} partnerName={linkedName} />}
         <div style={{ marginTop: 14 }}>
-          <PartnerJobs forPartner={partnerView} title="Our to-do list" />
+          <PartnerJobs forPartner={partnerView} linked={isLinked} title={isLinked ? "Our to-do list" : "To-do list"} />
         </div>
         </MinimiseSection>
       </section>
@@ -2525,7 +2527,7 @@ export default function App() {
               className="about-tabs"
               role="tablist"
               aria-label="About me sections"
-              style={{ gridTemplateColumns: `repeat(${aboutTabs.length}, 1fr)` }}
+              style={{ gridTemplateColumns: `repeat(${aboutTabs.length}, auto)` }}
             >
               {aboutTabs.map((t) => (
                 <button
@@ -2801,7 +2803,7 @@ export default function App() {
       onClick={() => setReasonsDropdownOpen((open) => !open)}
     >
       {reasonsDropdownOpen ? "Done" : profileDraft.reasons.length ? "Change reasons" : "Choose reasons"}
-      <span className={`reasons-chevron ${reasonsDropdownOpen ? "open" : ""}`} aria-hidden="true">▾</span>
+      <span className={`reasons-chevron ${reasonsDropdownOpen ? "open" : ""}`} aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block" }}><path d="m6 9 6 6 6-6" /></svg></span>
     </button>
     {reasonsDropdownOpen && (
       <div className="reasons-groups">
@@ -2922,7 +2924,7 @@ export default function App() {
   onAppointmentEditOpened={() => {setAppointmentToEditId(null);
   }}
   bagForPartner={partnerView}
-  bagOtherName={partnerView ? sync.joined?.name || undefined : sync.partners.find((l) => l.status === "accepted")?.name || undefined}
+  bagOtherName={partnerView ? sync.joined?.name || undefined : linkedName}
 />
     ) : <NotShared what="their appointments" name={sharerName} />}
   </section>

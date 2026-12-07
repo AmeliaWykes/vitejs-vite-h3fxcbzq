@@ -176,7 +176,7 @@ export default function ClinicBag({ otherName, forPartner = false, collapsible =
   const groups: { title: string; items: { key: string; text: string; ownId?: string }[] }[] = [
     { title: "Every visit", items: EVERY_VISIT.map((t) => ({ key: `e:${t}`, text: t })) },
     { title: forPartner ? `For ${otherName || "your supporter"}` : "For you", items: LISTS[kind].you.map((t) => ({ key: `y:${t}`, text: t })) },
-    { title: forPartner ? "For you" : `For ${otherName || "your supporter"}`, items: LISTS[kind].partner.map((t) => ({ key: `p:${t}`, text: t })) },
+    { title: forPartner ? "For you" : (otherName ? `For ${otherName}` : "For whoever comes with you"), items: LISTS[kind].partner.map((t) => ({ key: `p:${t}`, text: t })) },
   ];
   if (bag.own.length) groups.push({ title: "Your own", items: bag.own.map((o) => ({ key: `o:${o.id}`, text: o.text, ownId: o.id })) });
 
