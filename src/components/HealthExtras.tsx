@@ -584,7 +584,8 @@ function Stepper({ icon, label, value, onChange, step = 1, text }: { icon: strin
  * Water, caffeine, sleep and blood pressure for one day, shown inside the daily log.
  * Each saves straight away, under the same keys the Health tab and summary use.
  */
-export function DailyHealthLog({ dateKey }: { dateKey: string }) {
+export function DailyHealthLog({ dateKey, part }: { dateKey: string; /** Show just one section, so each can sit in its own place in the log. */ part?: "drinks" | "sleep" | "bp" }) {
+  const show = (p: "drinks" | "sleep" | "bp") => !part || part === p;
   const [drinks, setDrinks] = useState<Drinks>(() => read<Drinks>(DRINKS_KEY, {}));
   const [sleep, setSleep] = useState<Sleep>(() => read<Sleep>(SLEEP_KEY, {}));
   const [bp, setBp] = useState<BpReading[]>(readBp);
@@ -636,13 +637,13 @@ export function DailyHealthLog({ dateKey }: { dateKey: string }) {
 
   return (
     <>
-      <div>
+      {show("drinks") && <div>
         <p style={LOG_H}>Water and caffeine</p>
         <Stepper icon="💧" label="Water" value={water} onChange={(v) => setDrink("water", v)} text={`${water} glass${water === 1 ? "" : "es"} · aim for 6 to 8`} />
         <Stepper icon="☕" label="Tea, coffee or cola" value={caffeine} onChange={(v) => setDrink("caffeine", v)} text={`${caffeine} cup${caffeine === 1 ? "" : "s"}`} />
-      </div>
+      </div>}
 
-      <div>
+      {show("sleep") && <div>
         <p style={LOG_H}>Sleep the night before</p>
         <Stepper
           icon="🌙"
@@ -669,9 +670,9 @@ export function DailyHealthLog({ dateKey }: { dateKey: string }) {
             );
           })}
         </div>
-      </div>
+      </div>}
 
-      <div>
+      {show("bp") && <div>
         <p style={LOG_H}>Blood pressure</p>
         {todays.map((r) => {
           const c = bpCategory(r.sys, r.dia);
@@ -708,7 +709,7 @@ export function DailyHealthLog({ dateKey }: { dateKey: string }) {
         {todays.some((r) => bpCategory(r.sys, r.dia).tone === "high") && (
           <p style={{ ...LOG_SMALL, color: "#8a3a2c" }}>That reading is high. Sit quietly for 5 minutes and check again. If it stays high, contact your GP or clinic today, or call 111.</p>
         )}
-      </div>
+      </div>}
     </>
   );
 }

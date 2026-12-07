@@ -3164,6 +3164,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                   </div>
                 </div>
 
+                <DailyHealthLog part="drinks" dateKey={getDateKey(selectedDate)} key={`drinks-${getDateKey(selectedDate)}`} />
+
                 {/* BBT (one reading per date) */}
 <div id="bbt-log" style={{ scrollMarginTop: 16 }}>
   <label style={{ display: 'block', color: '#766858', fontSize: 14, fontWeight: 800, marginBottom: 6 }}>
@@ -3465,6 +3467,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
   </div>
 )}
 </div>
+
+                <DailyHealthLog part="sleep" dateKey={getDateKey(selectedDate)} key={`sleep-${getDateKey(selectedDate)}`} />
 
                 {/* Flow & spotting */}
                 <div>
@@ -3804,7 +3808,7 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 </div>
 
                 
-                <DailyHealthLog dateKey={getDateKey(selectedDate)} key={getDateKey(selectedDate)} />
+                <DailyHealthLog part="bp" dateKey={getDateKey(selectedDate)} key={`bp-${getDateKey(selectedDate)}`} />
               </div>
             </section>
 
