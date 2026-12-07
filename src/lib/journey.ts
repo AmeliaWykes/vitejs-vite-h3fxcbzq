@@ -7,13 +7,18 @@ import { useEffect, useState } from "react";
 
 const DONOR_SPERM = ["Donor sperm", "Donor embryos", "Same-sex couple (two women)", "Solo parent by choice"];
 
-function reasons(): string[] {
+function profile(): { reasons?: unknown; treatmentType?: unknown; surrogateName?: unknown } {
   try {
     const p = JSON.parse(localStorage.getItem("ivf-profile") || "{}");
-    return Array.isArray(p?.reasons) ? p.reasons : [];
+    return p && typeof p === "object" ? p : {};
   } catch {
-    return [];
+    return {};
   }
+}
+
+function reasons(): string[] {
+  const r = profile().reasons;
+  return Array.isArray(r) ? r : [];
 }
 
 /** Guides written for couples: left out of suggestions for someone doing this on their own. */
@@ -24,13 +29,24 @@ export interface Journey {
   donorSperm: boolean;
   /** Doing it on their own. */
   solo: boolean;
+  /** Two men. */
+  twoMen: boolean;
+  /** Embryos carried by a surrogate: medication and appointments are the surrogate's. */
+  surrogacy: boolean;
+  /** "Sarah's", or "your surrogate's" when no name is saved. */
+  surrogateOwn: string;
 }
 
 export function getJourney(): Journey {
   const r = reasons();
+  const p = profile();
+  const name = typeof p.surrogateName === "string" ? p.surrogateName.trim() : "";
   return {
     donorSperm: r.some((x) => DONOR_SPERM.includes(x)),
     solo: r.includes("Solo parent by choice"),
+    twoMen: r.includes("Same-sex couple (two men)"),
+    surrogacy: p.treatmentType === "Surrogacy",
+    surrogateOwn: name ? `${name}'s` : "your surrogate's",
   };
 }
 

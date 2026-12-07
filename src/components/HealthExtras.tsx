@@ -15,6 +15,8 @@ export const DRINKS_KEY = "ivf-drinks";
 export const SLEEP_KEY = "ivf-sleep";
 export const BP_KEY = "ivf-blood-pressure";
 export const PARTNER_HEALTH_KEY = "ivf-partner-health";
+/** Your own semen analysis results (two men, where either of you might give the sample). */
+export const OWN_SEMEN_KEY = "ivf-own-semen";
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -380,8 +382,10 @@ const SEMEN_FIELDS: { key: keyof SemenResult; label: string; unit: string; limit
   { key: "morphology", label: "Normal forms (morphology)", unit: "%", limit: 4 },
 ];
 
-export function PartnerHealthCard({ partnerName }: { partnerName?: string }) {
-  const [ph, setPh] = useState<PartnerHealth>(() => ({ ...EMPTY_PARTNER, ...read<Partial<PartnerHealth>>(PARTNER_HEALTH_KEY, {}) }));
+/** `self`: your own sperm tests only (weight and BMI are already on this tab). */
+export function PartnerHealthCard({ partnerName, self = false }: { partnerName?: string; self?: boolean }) {
+  const key = self ? OWN_SEMEN_KEY : PARTNER_HEALTH_KEY;
+  const [ph, setPh] = useState<PartnerHealth>(() => ({ ...EMPTY_PARTNER, ...read<Partial<PartnerHealth>>(key, {}) }));
   const [editBody, setEditBody] = useState(false);
   const [addingSemen, setAddingSemen] = useState(false);
   const [height, setHeight] = useState("");
@@ -393,7 +397,7 @@ export function PartnerHealthCard({ partnerName }: { partnerName?: string }) {
   const name = ph.name || partnerName || "Your partner";
   const save = (next: PartnerHealth) => {
     setPh(next);
-    write(PARTNER_HEALTH_KEY, next);
+    write(key, next);
   };
   const bmi = ph.heightCm && ph.weightKg ? ph.weightKg / (ph.heightCm / 100) ** 2 : null;
   const semen = [...(Array.isArray(ph.semen) ? ph.semen : [])].sort((a, b) => b.date.localeCompare(a.date));
@@ -430,11 +434,21 @@ export function PartnerHealthCard({ partnerName }: { partnerName?: string }) {
   const summaryBits = [bmi ? `BMI ${bmi.toFixed(1)}` : "", latestSemen ? `semen analysis ${niceDate(latestSemen.date, false)}` : ""].filter(Boolean);
 
   return (
-    <CollapsibleCard id="partner-health-title" title={`${name}'s health`} icon="🤝" storageKey="ui-health-partner-open" summary={summaryBits.length ? summaryBits.join(" · ") : "Weight, BMI and semen analysis"}>
-      <p style={S.p}>If a partner's sperm is being used, some NHS areas look at both of your BMIs and the clinic will want the latest semen analysis. Keep them here so they're to hand.</p>
+    <CollapsibleCard
+      id={self ? "own-semen-title" : "partner-health-title"}
+      title={self ? "Your sperm tests" : `${name}'s health`}
+      icon="🤝"
+      storageKey={self ? "ui-health-own-semen-open" : "ui-health-partner-open"}
+      summary={self ? (latestSemen ? `Latest ${niceDate(latestSemen.date, false)}` : "Semen analysis results") : summaryBits.length ? summaryBits.join(" · ") : "Weight, BMI and semen analysis"}
+    >
+      <p style={S.p}>
+        {self
+          ? "Your clinic will want your latest semen analysis. Keep your results here so they're to hand."
+          : "If a partner's sperm is being used, some NHS areas look at both of your BMIs and the clinic will want the latest semen analysis. Keep them here so they're to hand."}
+      </p>
 
       {/* body */}
-      <div style={S.divider}>
+      {!self && <div style={S.divider}>
         {!editBody ? (
           <div style={{ display: "flex", gap: 10 }}>
             <div style={S.stat}>
@@ -473,7 +487,7 @@ export function PartnerHealthCard({ partnerName }: { partnerName?: string }) {
             {ph.weightKg || ph.heightCm ? "Update weight and height" : "Add weight and height"}
           </button>
         )}
-      </div>
+      </div>}
 
       {/* semen analysis */}
       <div style={S.divider}>
@@ -551,7 +565,7 @@ export function PartnerHealthCard({ partnerName }: { partnerName?: string }) {
           "Typical" uses the World Health Organization's reference values. A result below them doesn't mean you can't conceive, and many couples go on to have treatment that works. Your clinic will explain what your results mean for you.
         </p>
       </div>
-      <p style={S.p}>Only you can see this card. If {name === "Your partner" ? "your partner" : name} uses the app, they can track their own health on their phone too.</p>
+      {!self && <p style={S.p}>Only you can see this card. If {name === "Your partner" ? "your partner" : name} uses the app, they can track their own health on their phone too.</p>}
     </CollapsibleCard>
   );
 }

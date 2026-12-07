@@ -9,6 +9,7 @@ import { useRemembered } from './CollapsibleCard';
 import { useContacts } from './ClinicContacts';
 import { isPartnerMode, useSync } from '../lib/sync';
 import { SITES_EVENT, loadSiteLog, type SiteLogEntry } from '../lib/injectionSites';
+import { useJourney } from '../lib/journey';
 import {
   type ChangeEvent,
   type FormEvent,
@@ -822,6 +823,8 @@ function MedicationTracker({
   onLogSideEffects?: () => void;
   onOpenInjectionTips?: () => void;
 } = {}) {
+  const journey = useJourney();
+  const surrogateOwn = journey.surrogateOwn.charAt(0).toUpperCase() + journey.surrogateOwn.slice(1);
   const [siteLog, setSiteLog] = useState<SiteLogEntry[]>(loadSiteLog);
   const [askSiteFor, setAskSiteFor] = useState<string | null>(null);
   const [missedHelp, setMissedHelp] = useState<string | null>(null);
@@ -1195,7 +1198,7 @@ stockUsedPerDose:
       <header className="tracker__header">
         <div className="tracker__title-row">
           <div>
-            <p className="tracker__eyebrow">Your routine</p>
+            <p className="tracker__eyebrow">{journey.surrogacy ? `${surrogateOwn} routine` : 'Your routine'}</p>
             <h1>Medication</h1>
           </div>
           {(entries.length > 0 || isFormOpen) && (
@@ -1210,7 +1213,9 @@ stockUsedPerDose:
           )}
         </div>
         <p className="tracker__intro">
-          Every dose, time and reminder in one calm place.
+          {journey.surrogacy
+            ? `Keep track of ${journey.surrogateOwn} medication, if you're helping with doses and reminders.`
+            : 'Every dose, time and reminder in one calm place.'}
         </p>
       </header>
 

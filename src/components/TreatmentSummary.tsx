@@ -4,6 +4,7 @@ import { readGp } from "./GpDetails";
 import { latestSmear } from "./CervicalScreening";
 import { bpCategory, readBp } from "./HealthExtras";
 import { stageLabel } from "./JourneyMap";
+import { getJourney } from "../lib/journey";
 import { useState, type ReactNode } from "react";
 import { readAppointments } from "./HomeAppointmentSummary";
 import { showMessage } from "./ConfirmSheet";
@@ -127,7 +128,8 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
   const conditions = medical.map(describeMedical);
   const gp = readGp();
   const gpLine = [gp.surgery, gp.doctor, gp.phone].filter(Boolean).join(", ");
-  const smear = latestSmear();
+  const twoMen = getJourney().twoMen;
+  const smear = twoMen ? null : latestSmear();
   const meds = read<Med[]>("ivf-medications", []).filter((m) => m && m.name && (!m.endDate || m.endDate >= today));
   const bp = readBp().slice(-1)[0];
   const bpText = bp ? `${bp.sys}/${bp.dia}${bp.pulse ? `, pulse ${bp.pulse}` : ""} (${bpCategory(bp.sys, bp.dia).label.toLowerCase()}), ${longDate(bp.date)}` : "";
@@ -179,7 +181,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
     if (ageFrom(profile.dateOfBirth || "") !== null) lines.push(`Date of birth: ${longDate(profile.dateOfBirth)} (age ${ageFrom(profile.dateOfBirth)})`);
     if (profile.clinic) lines.push(`Clinic: ${profile.clinic}`);
     if (gp.nhsNumber) lines.push(`NHS number: ${gp.nhsNumber}`);
-    lines.push(`Treatment: ${profile.treatmentType === "IUI" ? "IUI" : "IVF"}`);
+    lines.push(`Treatment: ${profile.treatmentType === "IUI" ? "IUI" : profile.treatmentType === "Surrogacy" ? "IVF with a surrogate" : "IVF"}`);
     if (profile.cycleStage) lines.push(`Stage: ${stageLabel(profile.cycleStage)}${protocol ? ` (${protocol})` : ""}${cycleDay ? `, cycle day ${cycleDay}` : ""}`);
     if (reasons.length) lines.push("", "REASONS FOR IVF", ...reasons.map((r) => `- ${r}`));
     if (conditions.length) lines.push("", "OTHER MEDICAL ISSUES", ...medical.map((m) => `- ${kindLabel(m.kind)}: ${describeMedical(m)}`));
@@ -270,7 +272,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
             <dl>
               {row("Clinic", profile.clinic)}
               {row("NHS number", gp.nhsNumber)}
-              {row("Treatment", profile.treatmentType === "IUI" ? "IUI (intrauterine insemination)" : "IVF")}
+              {row("Treatment", profile.treatmentType === "IUI" ? "IUI (intrauterine insemination)" : profile.treatmentType === "Surrogacy" ? "IVF with a surrogate" : "IVF")}
               {row("Stage", profile.cycleStage ? stageLabel(profile.cycleStage) : "")}
               {row("Protocol", protocol)}
               {row("Cycle day", cycleDay)}
@@ -328,7 +330,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
           )}
         </Section>
 
-        <Section title="Cervical screening (smear test)">
+        {!twoMen && <Section title="Cervical screening (smear test)">
           {smear ? (
             <dl>
               {row("Last test", smear.date)}
@@ -339,7 +341,7 @@ export default function TreatmentSummary({ canEditNotes = true }: { canEditNotes
           ) : (
             <p className="tsum-empty">Add your last smear test in About me → Health.</p>
           )}
-        </Section>
+        </Section>}
 
         <Section title="Current medication">
           {meds.length ? (

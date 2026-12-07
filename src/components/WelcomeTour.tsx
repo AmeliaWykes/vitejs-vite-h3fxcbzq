@@ -10,7 +10,7 @@ interface WelcomeTourProps {
   name: string;
   stages?: string[];
   /** Finished as the person going through treatment. `family` is a "path to a family" reason, or "" for a woman and man together. */
-  onFinish: (details: { cycleStage: string; clinic: string; treatmentType: "IVF" | "IUI"; family?: string }) => void;
+  onFinish: (details: { cycleStage: string; clinic: string; treatmentType: "IVF" | "IUI" | "Surrogacy"; family?: string }) => void;
   /** They're here to support a partner: go and enter a code. */
   onSupporting: () => void;
   onSkip: () => void;
@@ -79,7 +79,7 @@ const FAMILIES: { id: string; label: string; sub: string; reason: string }[] = [
 export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSkip }: WelcomeTourProps) {
   const [step, setStep] = useState(0);
   const [stage, setStage] = useState("");
-  const [treatmentType, setTreatmentType] = useState<"IVF" | "IUI">("IVF");
+  const [treatmentType, setTreatmentType] = useState<"IVF" | "IUI" | "Surrogacy">("IVF");
   const shownStages = stages && treatmentType === "IVF" ? stages : stagesFor(treatmentType);
   const [clinic, setClinic] = useState("");
   const [family, setFamily] = useState("");
@@ -138,7 +138,12 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
                   role="radio"
                   aria-checked={family === f.id}
                   className={family === f.id ? "tour-choice--on" : undefined}
-                  onClick={() => setFamily(f.id)}
+                  onClick={() => {
+                    setFamily(f.id);
+                    // Two men usually work with a surrogate: start them there (they can change it).
+                    if (f.id === "mm") { setTreatmentType("Surrogacy"); setStage(""); }
+                    else if (treatmentType === "Surrogacy") { setTreatmentType("IVF"); setStage(""); }
+                  }}
                 >
                   <span>
                     <strong>{f.label}</strong>
@@ -193,7 +198,7 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
             <h1>Where are you in treatment?</h1>
             <p>This helps the app show the right things. You can change it later.</p>
             <div className="tour-chips" role="group" aria-label="Type of treatment" style={{ marginBottom: 14 }}>
-              {(["IVF", "IUI"] as const).map((t) => (
+              {(["IVF", "IUI", "Surrogacy"] as const).map((t) => (
                 <button
                   key={t}
                   type="button"

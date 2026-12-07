@@ -599,7 +599,9 @@ export default function HealthTracker() {
       </section>
 
       <MedicalHistory />
-      <CervicalScreening />
+      {/* Two men: no smear tests, and both of you may have sperm tests. */}
+      {!journey.twoMen && <CervicalScreening />}
+      {journey.twoMen && <PartnerHealthCard self />}
       {!journey.donorSperm && <PartnerHealthCard />}
 
       <p style={{ ...S.small, textAlign: "center" }}>Everything on this tab is only on your account. It isn't shared with {otherPersonName() || "anyone you link with"}.</p>

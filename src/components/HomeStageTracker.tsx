@@ -22,6 +22,58 @@ const STORAGE_KEY = 'ivf-stage-checklist';
 // These are general examples of common appointments/tasks, not medical advice —
 // edit them to match your own clinic's plan.
 const DEFAULT_ITEMS: Record<string, string[]> = {
+  // Surrogacy (intended parents). UK law points are kept to plain facts.
+  'Surrogacy planning': [
+    'First consultation with a fertility clinic',
+    'Talked to a surrogacy organisation or a solicitor about how UK surrogacy works',
+    'Found our surrogate, or started looking',
+    'Got to know each other and talked through what everyone expects',
+    'Written surrogacy agreement (not legally binding in the UK, but it helps everyone)',
+    'Agreed how the surrogate\'s expenses will be covered',
+    'Implications counselling for everyone involved',
+    'Screening bloods for both of us',
+    'Semen analysis done',
+    'Signed consent forms',
+  ],
+  'Surrogacy eggs': [
+    'Decided where the eggs will come from (a donor or our surrogate)',
+    'Egg donor chosen and matched, if using one',
+    'Donor screening and information received',
+    'Decided whose sperm will be used',
+    'Egg collection date confirmed',
+  ],
+  'Surrogacy embryos': [
+    'Sperm sample given on the day',
+    'Fertilisation update from the embryology team',
+    'Embryo updates written down',
+    'Talked to the clinic about freezing any extra embryos',
+  ],
+  'Surrogacy transfer': [
+    'Our surrogate has started preparation medication',
+    'Lining scan done',
+    'Transfer date and time confirmed',
+    'Decided who\'s going to be there on the day',
+    'Transfer day',
+  ],
+  'Surrogacy wait': [
+    'Test date confirmed',
+    'Agreed with our surrogate how and when we\'ll hear the result',
+    'Planned something to take our minds off the wait',
+  ],
+  'Surrogacy pregnancy': [
+    'First pregnancy scan',
+    'Agreed which antenatal appointments we\'ll go to',
+    'Hospital told about the surrogacy arrangement',
+    'Talked through the birth plan with our surrogate',
+    'Checked our leave and pay at work',
+  ],
+  'Parental order': [
+    'Birth registered (our surrogate is named on the first birth certificate)',
+    'Applied for a parental order (must be within 6 months of the birth)',
+    'Court hearing attended, if needed',
+    'Parental order granted',
+    'New birth certificate received',
+  ],
   Preparing: [
     'Initial consultation with the clinic',
     'Baseline scan and hormone bloods (e.g. AMH)',

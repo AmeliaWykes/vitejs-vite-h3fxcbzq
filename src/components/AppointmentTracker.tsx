@@ -11,6 +11,7 @@ import { askConfirm } from "./ConfirmSheet";
 import { useFocusItem } from "../lib/focusItem";
 import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
+import { useJourney } from "../lib/journey";
 import {
   getNextTreatmentRoundNumber,
   readTreatmentRounds,
@@ -401,6 +402,7 @@ export default function AppointmentTracker({
   bagForPartner = false,
 }: AppointmentTrackerProps & { bagOtherName?: string; bagForPartner?: boolean }) {
  
+  const journey = useJourney();
   const [bagFromTodo, setBagFromTodo] = useState(() => window.location.hash.endsWith("clinic-bag"));
   useEffect(() => {
     const onHash = () => setBagFromTodo(window.location.hash.endsWith("clinic-bag"));
@@ -1626,8 +1628,9 @@ export default function AppointmentTracker({
             <h1>Appointments</h1>
 
             <p className="appointments__intro">
-              Keep your upcoming visits, results, notes, and clinic
-              documents together.
+              {journey.surrogacy
+                ? `Keep ${journey.surrogateOwn} scans and appointments, and your own clinic visits, together with notes and documents.`
+                : "Keep your upcoming visits, results, notes, and clinic documents together."}
             </p>
           </div>
 

@@ -185,12 +185,14 @@ type Page =
     clinic: string;
     reasons: string[];
     reasonsOther: string;
-    /** "IVF" (the default when blank) or "IUI". Changes the stages and hides IVF-only parts. */
+    /** "IVF" (the default when blank), "IUI" or "Surrogacy". Changes the stages and hides IVF-only parts. */
     treatmentType: string;
     /** Other health conditions, allergies aside (e.g. thyroid, asthma, past surgery). */
     healthConditions: string;
     stimulationProtocol: string;
     frozenTransferProtocol: string;
+    /** Surrogacy only: the surrogate's first name, used instead of "you" for medication and appointments. */
+    surrogateName: string;
   }
 
 const PROFILE_STORAGE_KEY = "ivf-profile";
@@ -211,6 +213,7 @@ healthConditions: "",
 treatmentType: "",
 stimulationProtocol: "",
 frozenTransferProtocol: "",
+surrogateName: "",
 };
 
 /** Pages not on the bottom menu get a back button at the top. */
@@ -931,7 +934,7 @@ function readProfile(): Profile {
           : "",
       healthConditions:
         typeof parsed.healthConditions === "string" ? parsed.healthConditions : "",
-      treatmentType: parsed.treatmentType === "IUI" ? "IUI" : parsed.treatmentType === "IVF" ? "IVF" : "",
+      treatmentType: parsed.treatmentType === "IUI" || parsed.treatmentType === "IVF" || parsed.treatmentType === "Surrogacy" ? parsed.treatmentType : "",
       stimulationProtocol:
         typeof parsed.stimulationProtocol === "string"
           ? parsed.stimulationProtocol
@@ -940,6 +943,7 @@ function readProfile(): Profile {
         typeof parsed.frozenTransferProtocol === "string"
           ? parsed.frozenTransferProtocol
           : "",
+      surrogateName: typeof parsed.surrogateName === "string" ? parsed.surrogateName : "",
     };
   } catch {
     return emptyProfile;
@@ -1190,6 +1194,7 @@ export default function App() {
       treatmentType: profileDraft.treatmentType,
       stimulationProtocol: profileDraft.stimulationProtocol,
       frozenTransferProtocol: profileDraft.frozenTransferProtocol,
+      surrogateName: profileDraft.surrogateName.trim(),
     };
 
     if (!cleanedProfile.preferredName) {
@@ -2649,8 +2654,8 @@ export default function App() {
                 </div>
                 <div className="form-field">
   <span className="form-label-text" id="treatment-type-label" style={{ display: "block", fontWeight: 700, marginBottom: 8 }}>Type of treatment</span>
-  <div role="group" aria-labelledby="treatment-type-label" style={{ display: "flex", gap: 8 }}>
-    {(["IVF", "IUI"] as const).map((t) => {
+  <div role="group" aria-labelledby="treatment-type-label" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+    {(["IVF", "IUI", "Surrogacy"] as const).map((t) => {
       const on = (profileDraft.treatmentType || "IVF") === t;
       return (
         <button
@@ -2687,9 +2692,29 @@ export default function App() {
   <p className="form-help">
     {(profileDraft.treatmentType || "IVF") === "IUI"
       ? "IUI (intrauterine insemination): sperm is placed in the womb around ovulation. The app shows IUI stages and hides the egg and embryo parts."
-      : "IVF, including frozen embryo transfers."}
+      : profileDraft.treatmentType === "Surrogacy"
+        ? "Surrogacy: your embryos are carried by a surrogate. The app shows surrogacy stages, and medication and appointments as your surrogate's."
+        : "IVF, including frozen embryo transfers."}
   </p>
 </div>
+{profileDraft.treatmentType === "Surrogacy" && (
+  <div className="form-field">
+    <label htmlFor="surrogate-name">Your surrogate's first name (optional)</label>
+    <input
+      id="surrogate-name"
+      name="surrogate-name"
+      type="text"
+      autoComplete="off"
+      value={profileDraft.surrogateName}
+      onChange={(event) => {
+        setProfileDraft((current) => ({ ...current, surrogateName: event.target.value }));
+        setProfileSaved(false);
+      }}
+      placeholder="e.g. Sarah"
+    />
+    <p className="form-help">Used on the Medication and Appointments pages, so it's clear whose they are.</p>
+  </div>
+)}
                 <div className="form-field">
   <label htmlFor="cycle-stage">Cycle stage</label>
 
