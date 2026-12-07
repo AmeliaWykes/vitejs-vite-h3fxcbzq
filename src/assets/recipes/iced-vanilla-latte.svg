@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a tall glass of iced decaf vanilla latte with ice cubes and a paper straw">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1ea"/><stop offset="1" stop-color="#d3dcc9"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#e2e8da" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#e2e8da" opacity="0.6"/>
+  <g transform="translate(66 258) rotate(-8)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(80 56)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#9aa77c"/><path transform="translate(326 48) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#9aa77c"/><circle cx="352" cy="114" r="3" fill="#9aa77c"/>
+  <ellipse cx="200" cy="250" rx="80" ry="12" fill="#000" opacity="0.07"/>
+  <rect x="210" y="40" width="10" height="110" rx="4" transform="rotate(10 215 95)" fill="#f2c9c4"/>
+  <g transform="rotate(10 215 95)" fill="#ffffff" opacity="0.8"><rect x="210" y="52" width="10" height="6"/><rect x="210" y="72" width="10" height="6"/><rect x="210" y="92" width="10" height="6"/></g>
+  <path d="M146 90 L 158 238 C 160 248, 240 248, 242 238 L 254 90 Z" fill="#ffffff" opacity="0.55"/>
+  <path d="M150 128 L 158 236 C 160 244, 240 244, 242 236 L 250 128 Z" fill="#b98a62"/>
+  <path d="M150 128 L 154 176 C 180 186, 222 170, 246 178 L 250 128 Z" fill="#efe2cc"/>
+  <path d="M154 176 C 180 186, 222 170, 246 178 L 245 190 C 222 182, 180 198, 155 188 Z" fill="#d7b994"/>
+  <g fill="#ffffff" opacity="0.85" stroke="#e6eef2" stroke-width="2"><rect x="164" y="118" width="26" height="24" rx="5" transform="rotate(-12 177 130)"/><rect x="200" y="112" width="26" height="24" rx="5" transform="rotate(14 213 124)"/><rect x="182" y="140" width="24" height="22" rx="5" transform="rotate(4 194 151)"/></g>
+  <ellipse cx="200" cy="90" rx="54" ry="8" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+  <path d="M160 100 L 168 220" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+  <g transform="translate(300 222) rotate(-20)"><path d="M-30 0 C -20 -6, 20 -6, 30 0 C 20 6, -20 6, -30 0 Z" fill="#3f2a1e"/><path d="M-26 0 C -10 -2, 10 2, 26 0" stroke="#5a3d2b" stroke-width="1.4" fill="none"/></g>
+</svg>
