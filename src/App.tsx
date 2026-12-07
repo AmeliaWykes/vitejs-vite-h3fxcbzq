@@ -227,6 +227,7 @@ const stimulationProtocols = [
   "Antagonist protocol",
   "Long agonist protocol",
   "Short agonist / flare protocol",
+  "Progestin-primed (PPOS)",
   "Mild stimulation",
   "Natural-cycle IVF",
   "DuoStim",

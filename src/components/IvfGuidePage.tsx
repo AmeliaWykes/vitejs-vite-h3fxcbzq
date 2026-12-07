@@ -1,7 +1,7 @@
 import { BackIcon } from "./PageBack";
 import { Icon } from "./Icon";
 import { useState, type CSSProperties } from "react";
-import { FET_GUIDE_STEPS, GLOSSARY, GUIDE_STEPS, type GuideStep } from "../data/ivfGuide";
+import { FET_GUIDE_STEPS, FRESH_PROTOCOLS, FROZEN_PROTOCOLS, GLOSSARY, GUIDE_STEPS, type GuideStep, type Protocol } from "../data/ivfGuide";
 
 type IvfGuidePageProps = {
   onBack: () => void;
@@ -160,6 +160,54 @@ function StepCard({ steps, index, open, onToggle }: { steps: GuideStep[]; index:
   );
 }
 
+const detailLabel: CSSProperties = { margin: "12px 0 4px", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: C.sage };
+
+function ProtocolCard({ p, open, mine, onToggle }: { p: Protocol; open: boolean; mine: boolean; onToggle: () => void }) {
+  const id = `protocol-${p.name.replace(/[^a-z]+/gi, "-").toLowerCase()}`;
+  return (
+    <div style={{ borderTop: `1px solid ${C.border}` }}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={id}
+        style={{ display: "flex", alignItems: "flex-start", gap: 10, width: "100%", padding: "13px 0", border: "none", background: "none", textAlign: "left", cursor: "pointer", fontFamily: SANS }}
+      >
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+            <span style={{ fontFamily: DISPLAY, fontSize: "1.02rem", fontWeight: 600, color: C.heading }}>{p.name.replace(" / ", " or ")}</span>
+            {mine && <span style={{ padding: "2px 9px", borderRadius: 999, background: C.heading, color: "#fbf8f2", fontSize: "0.7rem", fontWeight: 800 }}>Yours</span>}
+          </span>
+          {p.alsoCalled && <span style={{ display: "block", marginTop: 1, fontSize: "0.8rem", color: C.muted }}>Also called: {p.alsoCalled}</span>}
+          <span style={{ display: "block", marginTop: 4, fontSize: "0.9rem", lineHeight: 1.5, color: C.body }}>{p.summary}</span>
+        </span>
+        <span aria-hidden="true" style={{ flex: "0 0 auto", marginTop: 2, color: C.sage, fontSize: "1.1rem", transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}>⌄</span>
+      </button>
+      {open && (
+        <div id={id} style={{ padding: "0 0 16px" }}>
+          <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, background: C.sageSoft, color: C.sageDark, fontSize: "0.75rem", fontWeight: 700 }}>
+            <Icon name="timer" size={14} /> {p.length}
+          </span>
+          <p style={detailLabel}>How it works</p>
+          <ol style={{ margin: 0, paddingLeft: 20 }}>
+            {p.howItWorks.map((t, i) => (
+              <li key={i} style={{ padding: "3px 0", fontSize: "0.93rem", lineHeight: 1.6, color: C.body }}>{t}</li>
+            ))}
+          </ol>
+          <p style={detailLabel}>Often used for</p>
+          <p style={{ margin: 0, fontSize: "0.93rem", lineHeight: 1.6, color: C.body }}>{p.oftenUsedFor}</p>
+          <p style={detailLabel}>Medicines you might hear about</p>
+          <p style={{ margin: 0, fontSize: "0.93rem", lineHeight: 1.6, color: C.body }}>{p.medicines}</p>
+          <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 16, background: "#f8f4ec" }}>
+            <p style={{ margin: "0 0 4px", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9f6d47" }}>Good to know</p>
+            <p style={{ margin: 0, fontSize: "0.92rem", lineHeight: 1.6, color: C.body }}>{p.goodToKnow}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProps) {
   // Start on the frozen journey if that's the stage set in About me.
   const [frozen, setFrozen] = useState(() => {
@@ -170,6 +218,16 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
     }
   });
   const steps = frozen ? FET_GUIDE_STEPS : GUIDE_STEPS;
+  const [openProtocol, setOpenProtocol] = useState<string | null>(null);
+  const myProtocols = (() => {
+    try {
+      const p = JSON.parse(localStorage.getItem("ivf-profile") || "{}");
+      return [p?.stimulationProtocol, p?.frozenTransferProtocol].filter((x): x is string => typeof x === "string" && x !== "");
+    } catch {
+      return [] as string[];
+    }
+  })();
+  const protocols = frozen ? FROZEN_PROTOCOLS : FRESH_PROTOCOLS;
   const [openId, setOpenId] = useState<string | null>(steps[0].id);
   // Open a step and bring its top into view, so it doesn't land halfway down
   // when the step above closes.
@@ -278,6 +336,29 @@ export default function IvfGuidePage({ onBack, onOpenArticle }: IvfGuidePageProp
             <StepCard key={s.id} steps={steps} index={i} open={openId === s.id} onToggle={() => openStep(openId === s.id ? null : s.id)} />
           ))}
         </ol>
+
+        {/* Protocols */}
+        <section style={{ ...card, padding: "20px 18px 6px", marginBottom: 26 }}>
+          <p style={{ ...eyebrow, color: C.sage }}>Your treatment plan</p>
+          <h2 style={{ ...sectionTitle, fontSize: "1.2rem" }}>{frozen ? "Ways to prepare for a frozen transfer" : "Types of protocol"}</h2>
+          <p style={{ margin: "0 0 10px", fontSize: "0.9rem", lineHeight: 1.55, color: C.muted }}>
+            {frozen
+              ? "A frozen transfer can be prepared in a few different ways. Your clinic will pick the one that suits your cycle."
+              : "A protocol is your medication plan: which medicines you take, and when. Your clinic picks one based on your tests, age and any earlier rounds."}
+          </p>
+          {protocols.map((p) => (
+            <ProtocolCard
+              key={p.name}
+              p={p}
+              mine={myProtocols.includes(p.name)}
+              open={openProtocol === p.name}
+              onToggle={() => setOpenProtocol(openProtocol === p.name ? null : p.name)}
+            />
+          ))}
+          <p style={{ margin: 0, padding: "12px 0 14px", borderTop: `1px solid ${C.border}`, fontSize: "0.85rem", lineHeight: 1.55, color: C.muted }}>
+            Not sure which one you're on? Ask your clinic, then add it in About me so it's marked here.
+          </p>
+        </section>
 
         {/* Glossary */}
         <section style={{ ...card, padding: "20px 18px", marginBottom: 26 }}>
