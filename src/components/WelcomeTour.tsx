@@ -9,8 +9,8 @@ import { useState, type ReactNode } from "react";
 interface WelcomeTourProps {
   name: string;
   stages?: string[];
-  /** Finished as the person going through treatment. */
-  onFinish: (details: { cycleStage: string; clinic: string; treatmentType: "IVF" | "IUI" }) => void;
+  /** Finished as the person going through treatment. `family` is a "path to a family" reason, or "" for a woman and man together. */
+  onFinish: (details: { cycleStage: string; clinic: string; treatmentType: "IVF" | "IUI"; family?: string }) => void;
   /** They're here to support a partner: go and enter a code. */
   onSupporting: () => void;
   onSkip: () => void;
@@ -38,6 +38,7 @@ const STYLES = `
   .tour-choice { display: grid; gap: 12px; margin-top: 8px; }
   .tour-choice button { display: flex; gap: 14px; align-items: center; width: 100%; padding: 16px; border-radius: 22px; text-align: left; cursor: pointer;
     background: #fffdf9; border: 1px solid rgba(125, 129, 93, 0.2); box-shadow: 0 10px 24px -22px rgba(51, 41, 31, 0.5); font: inherit; }
+  .tour-choice button.tour-choice--on { border: 2px solid #6c7150; background: #f2f3ea; padding: 15px; }
   .tour-choice strong { display: block; font-size: 1.02rem; color: #33291f; }
   .tour-choice span.sub { display: block; font-size: 0.86rem; color: #776a5a; margin-top: 2px; }
   .tour-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
@@ -66,13 +67,23 @@ const Heart = ({ size = 38 }: { size?: number }) => (
   </svg>
 );
 
+/** Who's on this journey. `reason` matches the "Your path to a family" choices in About me. */
+const FAMILIES: { id: string; label: string; sub: string; reason: string }[] = [
+  { id: "mf", label: "Me and my partner", sub: "A woman and a man", reason: "" },
+  { id: "ff", label: "Two women", sub: "Same-sex couple", reason: "Same-sex couple (two women)" },
+  { id: "mm", label: "Two men", sub: "Same-sex couple", reason: "Same-sex couple (two men)" },
+  { id: "solo", label: "Just me", sub: "Solo parent by choice", reason: "Solo parent by choice" },
+  { id: "other", label: "Something else", sub: "Or you'd rather not say", reason: "" },
+];
+
 export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSkip }: WelcomeTourProps) {
   const [step, setStep] = useState(0);
   const [stage, setStage] = useState("");
   const [treatmentType, setTreatmentType] = useState<"IVF" | "IUI">("IVF");
   const shownStages = stages && treatmentType === "IVF" ? stages : stagesFor(treatmentType);
   const [clinic, setClinic] = useState("");
-  const total = 4;
+  const [family, setFamily] = useState("");
+  const total = 5;
 
   return (
     <div className="tour" role="dialog" aria-modal="true" aria-label="Welcome to Hatch & Bloom">
@@ -117,6 +128,30 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
 
         {step === 1 && (
           <div className="tour-body">
+            <h1>Who's on this journey?</h1>
+            <p>So the app talks to you in the right way. You can change it later in About me.</p>
+            <div className="tour-choice" role="radiogroup" aria-label="Who's on this journey">
+              {FAMILIES.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={family === f.id}
+                  className={family === f.id ? "tour-choice--on" : undefined}
+                  onClick={() => setFamily(f.id)}
+                >
+                  <span>
+                    <strong>{f.label}</strong>
+                    <span className="sub">{f.sub}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="tour-body">
             <Art bg="#eef0e3">
               <span style={{ color: "#5f6544", display: "inline-flex" }}><Icon name="calendar" size={40} stroke={1.5} /></span>
             </Art>
@@ -139,21 +174,21 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
           </div>
         )}
 
-        {step === 2 && (
+        {step === 3 && (
           <div className="tour-body">
             <Art bg="#f6e6e2">
               <Heart />
             </Art>
-            <h1>Bring someone along</h1>
+            <h1>{family === "solo" ? "Bring someone in, if you like" : "Bring someone along"}</h1>
             <p>
-              Invite them with a code from <strong style={{ color: "#33291f" }}>About me → Sharing</strong>. You choose exactly
+              {family === "solo" ? "A friend or family member can follow along and help. " : ""}Invite them with a code from <strong style={{ color: "#33291f" }}>About me → Sharing</strong>. You choose exactly
               what they can see, and can change it at any time.
             </p>
             <p>They can leave you little notes of support on your home page too.</p>
           </div>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <div className="tour-body">
             <h1>Where are you in treatment?</h1>
             <p>This helps the app show the right things. You can change it later.</p>
@@ -192,9 +227,9 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
             <button
               type="button"
               className="tour-next"
-              onClick={() => (step < total - 1 ? setStep(step + 1) : onFinish({ cycleStage: stage, clinic: clinic.trim(), treatmentType }))}
+              onClick={() => (step < total - 1 ? setStep(step + 1) : onFinish({ cycleStage: stage, clinic: clinic.trim(), treatmentType, family: FAMILIES.find((f) => f.id === family)?.reason ?? undefined }))}
             >
-              {step < total - 1 ? "Next" : "Get started"}
+              {step === 1 && !family ? "Skip this" : step < total - 1 ? "Next" : "Get started"}
             </button>
             <button type="button" className="tour-back" onClick={() => setStep(step - 1)}>
               Back

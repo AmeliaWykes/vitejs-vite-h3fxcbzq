@@ -285,6 +285,9 @@ const pronounOptions = [
 type ReasonOption = { label: string; hint?: string };
 type ReasonCategory = { label: string; options: ReasonOption[] };
 
+/** The "who's on this journey" answers from the welcome tour (one at a time). */
+const FAMILY_TYPES = ["Same-sex couple (two women)", "Same-sex couple (two men)", "Solo parent by choice"];
+
 const REASON_CATEGORIES: ReasonCategory[] = [
   {
     label: "Ovaries and eggs",
@@ -331,7 +334,7 @@ const REASON_CATEGORIES: ReasonCategory[] = [
     ],
   },
   {
-    label: "Our path to a family",
+    label: "Path to a family",
     options: [
       { label: "Same-sex couple (two women)" },
       { label: "Same-sex couple (two men)" },
@@ -1022,7 +1025,7 @@ export default function App() {
     sync.session.user.user_metadata?.tour_done !== true &&
     !profile.preferredName &&
     !profile.cycleStage;
-  const finishTour = (details?: { cycleStage: string; clinic: string; treatmentType: string }) => {
+  const finishTour = (details?: { cycleStage: string; clinic: string; treatmentType: string; family?: string }) => {
     setTourDone(true);
     void supabase.auth.updateUser({ data: { tour_done: true } });
     const updated = {
@@ -1032,6 +1035,11 @@ export default function App() {
       ...(details?.clinic ? { clinic: details.clinic } : {}),
       ...(details?.treatmentType ? { treatmentType: details.treatmentType } : {}),
     };
+    // Who's on the journey: swap any earlier family-type answer for the new one.
+    if (details && details.family !== undefined) {
+      const kept = (Array.isArray(updated.reasons) ? updated.reasons : []).filter((r: string) => !FAMILY_TYPES.includes(r));
+      updated.reasons = details.family ? [...kept, details.family] : kept;
+    }
     if (updated.preferredName || details) {
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updated));
       setProfile(updated);
