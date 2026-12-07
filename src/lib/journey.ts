@@ -21,6 +21,12 @@ function reasons(): string[] {
   return Array.isArray(r) ? r : [];
 }
 
+/**
+ * Surrogacy (built mainly for two men) is switched off for now: the "Two men" sign-up
+ * choice and the Surrogacy treatment type are hidden. Set to true to turn it back on.
+ */
+export const SURROGACY_ENABLED = false;
+
 /** Guides written for couples: left out of suggestions for someone doing this on their own. */
 export const COUPLE_ONLY_ARTICLES = ["talking-together", "intimacy"];
 

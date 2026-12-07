@@ -1,6 +1,7 @@
 import { Icon } from "./Icon";
 import { stageLabel, stagesFor } from "./JourneyMap";
 import { useState, type ReactNode } from "react";
+import { SURROGACY_ENABLED } from "../lib/journey";
 
 /**
  * A short welcome for someone who has just created an account: who's using the
@@ -68,13 +69,15 @@ const Heart = ({ size = 38 }: { size?: number }) => (
 );
 
 /** Who's on this journey. `reason` matches the "Your path to a family" choices in About me. */
-const FAMILIES: { id: string; label: string; sub: string; reason: string }[] = [
+const ALL_FAMILIES: { id: string; label: string; sub: string; reason: string }[] = [
   { id: "mf", label: "Me and my partner", sub: "A woman and a man", reason: "" },
   { id: "ff", label: "Two women", sub: "Same-sex couple", reason: "Same-sex couple (two women)" },
   { id: "mm", label: "Two men", sub: "Same-sex couple", reason: "Same-sex couple (two men)" },
   { id: "solo", label: "Just me", sub: "Solo parent by choice", reason: "Solo parent by choice" },
   { id: "other", label: "Something else", sub: "Or you'd rather not say", reason: "" },
 ];
+const FAMILIES = ALL_FAMILIES.filter((f) => SURROGACY_ENABLED || f.id !== "mm");
+const TREATMENT_TYPES = (["IVF", "IUI", "Surrogacy"] as const).filter((t) => SURROGACY_ENABLED || t !== "Surrogacy");
 
 export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSkip }: WelcomeTourProps) {
   const [step, setStep] = useState(0);
@@ -198,7 +201,7 @@ export default function WelcomeTour({ name, stages, onFinish, onSupporting, onSk
             <h1>Where are you in treatment?</h1>
             <p>This helps the app show the right things. You can change it later.</p>
             <div className="tour-chips" role="group" aria-label="Type of treatment" style={{ marginBottom: 14 }}>
-              {(["IVF", "IUI", "Surrogacy"] as const).map((t) => (
+              {TREATMENT_TYPES.map((t) => (
                 <button
                   key={t}
                   type="button"

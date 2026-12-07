@@ -28,6 +28,7 @@ import { DEMO } from "./lib/demo";
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
+import { SURROGACY_ENABLED } from "./lib/journey";
 import { ConfirmHost } from "./components/ConfirmSheet";
 import TwoWeekWait from "./components/TwoWeekWait";
 import ProcedureDayCard from "./components/ProcedureDayCard";
@@ -2655,7 +2656,7 @@ export default function App() {
                 <div className="form-field">
   <span className="form-label-text" id="treatment-type-label" style={{ display: "block", fontWeight: 700, marginBottom: 8 }}>Type of treatment</span>
   <div role="group" aria-labelledby="treatment-type-label" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-    {(["IVF", "IUI", "Surrogacy"] as const).map((t) => {
+    {(["IVF", "IUI", "Surrogacy"] as const).filter((t) => SURROGACY_ENABLED || t !== "Surrogacy" || profileDraft.treatmentType === "Surrogacy").map((t) => {
       const on = (profileDraft.treatmentType || "IVF") === t;
       return (
         <button
