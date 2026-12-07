@@ -42,6 +42,10 @@ export function NoFadsNote({ short = false }: { short?: boolean }) {
 
 export default function EatingWell({ backButton, onBack }: { backButton: CSSProperties; onBack: () => void }) {
   const journey = useJourney();
+  // No partner's sperm: talk about eggs only, and about "you" rather than "both of you" when solo.
+  let intro = EATING_WELL_INTRO;
+  if (journey.donorSperm) intro = intro.replace("Eggs and sperm take", "Eggs take");
+  if (journey.solo) intro = intro.replace(", for both of you.", ".");
   return (
     <>
       <button type="button" onClick={onBack} className="article-back" style={{ ...backButton, marginBottom: 22 }}>
@@ -49,7 +53,7 @@ export default function EatingWell({ backButton, onBack }: { backButton: CSSProp
       </button>
       <p style={{ fontSize: "0.72rem", letterSpacing: "0.18em", textTransform: "uppercase", color: "#9f6d47", fontWeight: 700, margin: "0 0 10px" }}>Eating well</p>
       <h1 style={{ fontFamily: DISPLAY, fontSize: "2rem", lineHeight: 1.15, fontWeight: 600, margin: "0 0 10px", color: C.heading }}>{journey.donorSperm ? "Food for fertility" : "Food for egg and sperm health"}</h1>
-      <p style={{ fontSize: "1rem", color: C.muted, margin: "0 0 18px", lineHeight: 1.6 }}>{EATING_WELL_INTRO}</p>
+      <p style={{ fontSize: "1rem", color: C.muted, margin: "0 0 18px", lineHeight: 1.6 }}>{intro}</p>
 
       {FOOD_GROUPS.filter((g) => !(journey.donorSperm && g.id === "partner")).map((g) => {
         const linked = g.recipeIds.map((id) => recipes.find((r) => r.id === id)).filter((r): r is NonNullable<typeof r> => Boolean(r));
@@ -59,7 +63,7 @@ export default function EatingWell({ backButton, onBack }: { backButton: CSSProp
               <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name={g.icon} size={22} /></span>
               {g.title}
             </h2>
-            <p style={{ margin: "0 0 10px", fontSize: "0.95rem", lineHeight: 1.6, color: C.body }}>{g.why}</p>
+            <p style={{ margin: "0 0 10px", fontSize: "0.95rem", lineHeight: 1.6, color: C.body }}>{journey.donorSperm ? g.why.replace(" for both partners", "") : g.why}</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {g.foods.map((f) => (
                 <span key={f} style={{ padding: "5px 11px", borderRadius: 999, background: "#eceee0", color: "#4f5a35", fontSize: "0.82rem", fontWeight: 600 }}>{f}</span>
