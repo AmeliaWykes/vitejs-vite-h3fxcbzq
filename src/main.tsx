@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { startSync } from './lib/sync'
-import { DEMO, seedDemoData } from './lib/demo'
+import { DEMO, demoMode, seedDemoData } from './lib/demo'
 import { startTapTargets } from './lib/tapTargets'
 import { startTheme } from './lib/theme'
 
-if (DEMO) seedDemoData();
+if (DEMO) {
+  // Sample data only for a pretend log in; a pretend new account starts empty.
+  if (demoMode() === 'login') seedDemoData();
+}
 else startSync();
 startTapTargets();
 startTheme();

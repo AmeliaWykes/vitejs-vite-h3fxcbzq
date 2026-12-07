@@ -1,6 +1,6 @@
 import { otherPersonName } from "../lib/sync";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { DEMO } from "../lib/demo";
+import { DEMO, demoLogIn, demoSignUp } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import { askConfirm, tell } from "./ConfirmSheet";
 import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
@@ -192,7 +192,16 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (DEMO) return setInfo("Logging in isn't available in the preview. It works in your real app.");
+    if (DEMO) {
+      // Preview: any email and password work. Nothing is sent anywhere.
+      if (mode === "signup") {
+        if (!name.trim()) return setError("Please add your first name, so the person you link with knows it's you.");
+        if (!agreed) return setError("Please tick the box to confirm you're 18 or over and agree to the terms and privacy policy.");
+        return demoSignUp(name);
+      }
+      if (mode === "login") return demoLogIn();
+      return setInfo("Resetting a password isn't available in the preview. It works in your real app.");
+    }
     if (mode === "forgot") {
       if (!email.includes("@")) return setError("Please enter the email you log in with.");
       return void run(() => sendResetCode(email), () => {
@@ -780,6 +789,12 @@ export function WelcomeScreen() {
         <img className="welcome-logo" src={`${import.meta.env.BASE_URL}pwa-192x192.png`} alt="" />
         <h1>Hatch & Bloom</h1>
         <p className="welcome-tagline">Your treatment, medication and appointments, in one calm place.</p>
+        {DEMO && (
+          <p role="note" style={{ margin: "0 0 16px", padding: "10px 14px", borderRadius: 14, background: "#33291f", color: "#fbf8f2", fontSize: "0.86rem", lineHeight: 1.5, textAlign: "center" }}>
+            Preview: any email and password will work. <strong>Create account</strong> runs the sign-up for a new person.{" "}
+            <strong>Log in</strong> opens the app with sample information.
+          </p>
+        )}
         <AuthForms initialMode="login" />
         <AuthTrust />
         <WelcomeLinks />

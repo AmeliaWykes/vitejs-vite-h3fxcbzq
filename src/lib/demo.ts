@@ -4,6 +4,67 @@
  */
 export const DEMO = import.meta.env.VITE_DEMO === "1";
 
+/*
+ * Pretend logging in, for the preview only. "login" opens the app with sample data;
+ * "signup" starts an empty new account and runs the welcome tour, so each choice in
+ * it can be tried. Nothing leaves the browser.
+ */
+const DEMO_MODE_KEY = "demo:mode";
+const DEMO_NAME_KEY = "demo:name";
+const DEMO_TOUR_KEY = "demo:tour-done";
+
+export function demoMode(): "login" | "signup" | null {
+  try {
+    const v = localStorage.getItem(DEMO_MODE_KEY);
+    return v === "login" || v === "signup" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function demoName(): string {
+  try {
+    return localStorage.getItem(DEMO_NAME_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function demoTourDone(): boolean {
+  try {
+    return localStorage.getItem(DEMO_TOUR_KEY) === "1";
+  } catch {
+    return true;
+  }
+}
+
+export function markDemoTourDone() {
+  try {
+    localStorage.setItem(DEMO_TOUR_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+}
+
+function restart(mode: "login" | "signup" | null, name = "") {
+  try {
+    localStorage.clear();
+    if (mode) localStorage.setItem(DEMO_MODE_KEY, mode);
+    if (name) localStorage.setItem(DEMO_NAME_KEY, name);
+  } catch {
+    /* ignore */
+  }
+  window.location.hash = mode ? "#/home" : "";
+  window.location.reload();
+}
+
+/** Log in: the app with sample data. */
+export const demoLogIn = () => restart("login");
+/** Create an account: an empty account and the welcome tour. */
+export const demoSignUp = (name: string) => restart("signup", name.trim());
+/** Back to the log in screen, clearing everything. */
+export const demoStartAgain = () => restart(null);
+
 function isoDate(offsetDays: number) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);

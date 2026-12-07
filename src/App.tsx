@@ -24,7 +24,7 @@ import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import { NotificationsPage, usePushOn } from "./components/ReminderCard";
 import { hasForumAccess } from "./lib/forum";
-import { DEMO } from "./lib/demo";
+import { DEMO, demoMode, demoName, demoStartAgain, demoTourDone, markDemoTourDone } from "./lib/demo";
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
@@ -1021,7 +1021,7 @@ export default function App() {
   // Welcome tour: once, for a brand new account with nothing set up yet.
   // Remembered on the account (not the phone), so it shows once per person.
   const [tourDone, setTourDone] = useState(false);
-  const showTour =
+  const showTour = (DEMO && !tourDone && demoMode() === "signup" && !demoTourDone()) ||
     !DEMO &&
     !tourDone &&
     !!sync.session &&
@@ -1032,10 +1032,11 @@ export default function App() {
     !profile.cycleStage;
   const finishTour = (details?: { cycleStage: string; clinic: string; treatmentType: string; family?: string }) => {
     setTourDone(true);
-    void supabase.auth.updateUser({ data: { tour_done: true } });
+    if (DEMO) markDemoTourDone();
+    else void supabase.auth.updateUser({ data: { tour_done: true } });
     const updated = {
       ...readProfile(),
-      preferredName: readProfile().preferredName || sync.myName,
+      preferredName: readProfile().preferredName || (DEMO ? demoName() : sync.myName),
       ...(details?.cycleStage ? { cycleStage: details.cycleStage } : {}),
       ...(details?.clinic ? { clinic: details.clinic } : {}),
       ...(details?.treatmentType ? { treatmentType: details.treatmentType } : {}),
@@ -1243,7 +1244,7 @@ export default function App() {
   if (!DEMO && !sync.ready) return <div style={{ minHeight: "100vh", background: "#f3efe5" }} />;
   if (!DEMO && !sync.session) return <WelcomeScreen />;
   // Preview only: open the login screen with #welcome so it can be seen.
-  if (DEMO && window.location.hash === "#welcome") return <WelcomeScreen />;
+  if (DEMO && (window.location.hash === "#welcome" || !demoMode())) return <WelcomeScreen />;
 
   return (
     <div className="ivf-app">
@@ -2194,14 +2195,22 @@ export default function App() {
             textAlign: "center", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em",
           }}
         >
-          Preview · sample data
+          {demoMode() === "signup" ? "Preview · new account" : "Preview · sample data"}
+          {" · "}
+          <button
+            type="button"
+            onClick={demoStartAgain}
+            style={{ border: "none", background: "none", padding: "4px 2px", color: "#f2c9cf", font: "inherit", textDecoration: "underline", cursor: "pointer" }}
+          >
+            Start again
+          </button>
         </div>
       )}
       <ConfirmHost />
       <AppLockGate />
       {showTour && (
         <WelcomeTour
-          name={sync.myName}
+          name={DEMO ? demoName() : sync.myName}
           onFinish={(details) => {
             finishTour(details);
             navigate("home");
