@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of three golden salmon fishcakes on a plate with peas and a wedge of lemon">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e6e4"/><stop offset="1" stop-color="#ecc6c4"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <circle cx="300" cy="78" r="64" fill="#f1d3d1" opacity="0.8"/>
+  <circle cx="86" cy="226" r="54" fill="#f1d3d1" opacity="0.6"/>
+  <g transform="translate(66 258) rotate(-8) scale(1.05)"><path d="M0 0 C 10 -20, 22 -40, 40 -56" fill="none" stroke="#7d815d" stroke-width="2.5" stroke-linecap="round"/><path transform="translate(10.0 -14.0) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(18.0 -25.2) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/><path transform="translate(26.0 -36.4) rotate(-5) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#a4a883"/><path transform="translate(34.0 -47.6) rotate(-115) scale(0.55)" d="M0 0 C 8 -14, 26 -16, 38 -6 C 26 6, 10 8, 0 0 Z" fill="#8f9b5d"/></g>
+  <path transform="translate(330 50)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#c98fa0"/><path transform="translate(92 58) scale(0.8)" d="M0 -9 L2.6 -2.6 L9 0 L2.6 2.6 L0 9 L-2.6 2.6 L-9 0 L-2.6 -2.6 Z" fill="#c98fa0"/><circle cx="352" cy="114" r="3" fill="#c98fa0"/>
+  <ellipse cx="206" cy="248" rx="136" ry="16" fill="#000" opacity="0.07"/>
+  <ellipse cx="200" cy="170" rx="140" ry="82" fill="#fffaf2"/>
+  <ellipse cx="200" cy="170" rx="116" ry="66" fill="none" stroke="#efe3d0" stroke-width="3"/>
+  <g>
+    <ellipse cx="150" cy="168" rx="38" ry="24" fill="#c98a42"/><ellipse cx="150" cy="162" rx="36" ry="20" fill="#e3a957"/><g fill="#f2c47b"><circle cx="140" cy="156" r="2.4"/><circle cx="158" cy="160" r="2"/><circle cx="148" cy="166" r="2.2"/><circle cx="164" cy="154" r="1.8"/></g>
+    <ellipse cx="226" cy="146" rx="38" ry="24" fill="#c98a42"/><ellipse cx="226" cy="140" rx="36" ry="20" fill="#e3a957"/><g fill="#f2c47b"><circle cx="216" cy="134" r="2.4"/><circle cx="234" cy="138" r="2"/><circle cx="224" cy="144" r="2.2"/><circle cx="240" cy="132" r="1.8"/></g>
+    <ellipse cx="216" cy="198" rx="38" ry="24" fill="#c98a42"/><ellipse cx="216" cy="192" rx="36" ry="20" fill="#e3a957"/><g fill="#f2c47b"><circle cx="206" cy="186" r="2.4"/><circle cx="224" cy="190" r="2"/><circle cx="214" cy="196" r="2.2"/><circle cx="230" cy="184" r="1.8"/></g>
+  </g>
+  <g fill="#7fa64a"><circle cx="276" cy="176" r="6"/><circle cx="288" cy="168" r="6"/><circle cx="284" cy="184" r="6"/><circle cx="296" cy="180" r="6"/><circle cx="270" cy="190" r="6"/><circle cx="300" cy="166" r="5.5"/></g>
+  <g fill="#9cc066"><circle cx="274" cy="174" r="2"/><circle cx="286" cy="166" r="2"/><circle cx="282" cy="182" r="2"/></g>
+  <g transform="translate(110 210) rotate(-20)"><path d="M-22 0 A 22 22 0 0 1 22 0 Z" fill="#f4d56a"/><path d="M-17 0 A 17 17 0 0 1 17 0 Z" fill="#fbeaa6"/><path d="M0 0 L-10 -13 M0 0 L0 -17 M0 0 L10 -13" stroke="#f4d56a" stroke-width="1.6"/></g>
+</svg>
