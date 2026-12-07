@@ -7,6 +7,7 @@ import { getReadingMinutes, type Article } from "../data/communityArticles";
 import { markRead, savedArticles, toggleSaved } from "../lib/articleShelf";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
+import CalmCorner from "../components/CalmCorner";
 
 
 interface ArticlePageProps {
@@ -818,6 +819,98 @@ function OwnQuestions({ accent, soft, border }: { accent: string; soft: string; 
   );
 }
 
+/** "Try:" and "Avoid:" get a small label, and "old → new" thought swaps show as two lines. */
+function richItem(item: string, accent: string) {
+  const tag = /^(Try|Avoid): (.*)$/.exec(item);
+  if (tag) {
+    const good = tag[1] === "Try";
+    return (
+      <>
+        <span style={{ display: "inline-block", marginRight: 8, padding: "1px 8px", borderRadius: 999, background: good ? "#eef0e3" : "#fbeceb", color: good ? "#5f6544" : "#a3403a", fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", verticalAlign: "1px" }}>
+          {tag[1]}
+        </span>
+        {tag[2]}
+      </>
+    );
+  }
+  const swap = item.split(" → ");
+  if (swap.length === 2) {
+    return (
+      <>
+        <span style={{ display: "block", color: "#8a7d6d", textDecoration: "line-through", textDecorationColor: "rgba(138,125,109,0.5)" }}>{swap[0]}</span>
+        <span style={{ display: "block", marginTop: 4, fontWeight: 600, color: accent }}>{swap[1]}</span>
+      </>
+    );
+  }
+  return item;
+}
+
+const PLEDGES = [
+  "Ask how they're feeling, and really listen",
+  "Cook a meal or bring a treat",
+  "Help with an injection, or keep them company",
+  "Go to an appointment, or offer a lift",
+  "Take one chore off their list",
+  "Plan something fun that has nothing to do with IVF",
+  "Send a kind message on a hard day",
+  "Check in with yourself, and do something for you",
+];
+
+function mondayKey() {
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** A weekly list of small ways to help, ticked off on this phone. Resets each Monday. */
+function WeekPledges({ accent, soft, border }: { accent: string; soft: string; border: string }) {
+  const key = `support-pledges-${mondayKey()}`;
+  const [done, setDone] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
+    }
+  });
+  const toggle = (item: string) => {
+    const next = done.includes(item) ? done.filter((x) => x !== item) : [...done, item];
+    setDone(next);
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+  return (
+    <div style={{ marginTop: 12 }}>
+      <p style={{ margin: "0 0 8px", fontSize: "0.82rem", fontWeight: 700, color: accent }}>
+        {done.length} of {PLEDGES.length} this week{done.length >= 3 ? " · lovely work" : ""}
+      </p>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+        {PLEDGES.map((item) => {
+          const on = done.includes(item);
+          return (
+            <li key={item}>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(item)}
+                style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "11px 12px", borderRadius: 14, border: `1px solid ${border}`, background: on ? soft : "#fffdf9", textAlign: "left", cursor: "pointer", fontFamily: SANS, fontSize: "0.94rem", lineHeight: 1.45, color: "#33291f" }}
+              >
+                <span aria-hidden="true" style={{ flex: "0 0 24px", height: 24, borderRadius: 8, border: on ? "none" : `1.5px solid ${accent}`, background: on ? "#7d815d" : "transparent", color: "#fff", display: "grid", placeItems: "center", fontSize: "0.8rem", fontWeight: 800 }}>
+                  {on ? "✓" : ""}
+                </span>
+                <span>{item}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export default function ArticlePage({ article, onBack }: ArticlePageProps) {
   const isTWW = article.id === "two-week-wait";
   const isQuestions = article.id === "clinic-questions";
@@ -832,7 +925,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
   let questionNumber = 0;
   const [openSections, setOpenSections] = useState<number[]>([]);
   const isStepChecklist = (heading?: string) => article.id === "injection-tips" && heading === "Today's Injection";
-  const isHelpCard = (heading?: string) => article.id === "injection-tips" && heading === "When to Get Help";
+  const isHelpCard = (heading?: string) => (article.id === "injection-tips" && heading === "When to Get Help") || heading === "If You Need Help Now";
   const [asked, setAsked] = useState<string[]>(() => (isQuestions ? readStringArray(CLINIC_TICKS_KEY) : []));
   const toggleAsked = (q: string) => {
     const next = asked.includes(q) ? asked.filter((x) => x !== q) : [...asked, q];
@@ -1041,7 +1134,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                           {section.list.map((item, i) => (
                             <li key={i} style={{ display: "flex", gap: 12, padding: "7px 0", fontSize: "0.96rem", lineHeight: 1.6, color: t.body }}>
                               <span aria-hidden="true" style={{ flex: "0 0 7px", height: 7, borderRadius: "50%", background: t.accent, opacity: 0.7, marginTop: 9 }} />
-                              <span>{item}</span>
+                              <span>{richItem(item, t.accent)}</span>
                             </li>
                           ))}
                         </ul>
@@ -1241,7 +1334,7 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
                             }}
                           />
                         )}
-                        <span style={{ flex: 1 }}>{item}</span>
+                        <span style={{ flex: 1 }}>{richItem(item, t.accent)}</span>
                         {isReply && <CopyButton text={item.replace(/^\u201c|\u201d.*$/g, "")} accent={t.accent} />}
                       </li>
                     );
@@ -1278,6 +1371,20 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
 
 
               {article.id === "talking-together" && section.heading === "Try This: Conversation Cards" && <TalkingGames />}
+
+              {article.id === "mental-health" && section.heading === "How Are You Today?" && (
+                <div style={{ marginTop: 14 }}>
+                  <HomeMoodCheckin />
+                </div>
+              )}
+
+              {article.id === "mental-health" && section.heading === "Try It Now: A Calming Minute" && (
+                <div style={{ marginTop: 14 }}>
+                  <CalmCorner />
+                </div>
+              )}
+
+              {article.id === "for-supporters" && section.heading === "This Week, I'll…" && <WeekPledges accent={t.accent} soft={t.accentSoft} border={t.cardBorder} />}
 
               {isTWW && section.heading === "Things That Might Help" && <TwwChecklist />}
 

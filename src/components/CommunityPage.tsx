@@ -5,6 +5,7 @@ import { FET_GUIDE_STEPS, FRESH_PROTOCOLS, FROZEN_PROTOCOLS, GLOSSARY, GUIDE_STE
 import { TOPICS } from "../data/ivfTopics";
 import { formatMinutes, recipes } from "../data/recipes";
 import { CATEGORY_STYLE, RecipeArt, openRecipe } from "./RecipesPage";
+import { TOPICS as FORUM_TOPICS } from "../lib/forum";
 import { SHELF_CHANGED, readArticles, savedArticles, toggleSaved } from "../lib/articleShelf";
 
 interface CommunityPageProps {
@@ -292,6 +293,40 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
           </section>
         ) : (
           <>
+            {/* The forum, front and centre */}
+            {forumAvailable && (
+              <section
+                aria-labelledby="forum-hero"
+                style={{ position: "relative", overflow: "hidden", margin: "16px 0 0", padding: "18px 18px 16px", borderRadius: 26, background: "linear-gradient(150deg, #f6dfe0 0%, #fbefec 45%, #fffaf6 100%)", border: "1px solid rgba(166,93,104,0.22)", boxShadow: "0 16px 34px -22px rgba(140,70,80,0.55)" }}
+              >
+                <svg aria-hidden="true" viewBox="0 0 120 90" style={{ position: "absolute", right: -8, top: -6, width: 130, opacity: 0.9 }}>
+                  <rect x="40" y="10" width="70" height="40" rx="16" fill="#fffdf9" />
+                  <path d="M92 50l8 12 2-12z" fill="#fffdf9" />
+                  <rect x="12" y="38" width="62" height="36" rx="14" fill="#d79a9f" />
+                  <path d="M26 74l-6 10 12-10z" fill="#d79a9f" />
+                  <circle cx="62" cy="30" r="3.2" fill="#d79a9f" /><circle cx="75" cy="30" r="3.2" fill="#d79a9f" /><circle cx="88" cy="30" r="3.2" fill="#d79a9f" />
+                  <path d="M43 52c-2-5-11-6-11 0 0 5 11 11 11 11s11-6 11-11c0-6-9-5-11 0Z" fill="#fffdf9" transform="translate(0 -4)" />
+                </svg>
+                <p style={{ margin: "0 0 4px", fontSize: "0.7rem", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#a65d68" }}>Community forum</p>
+                <h2 id="forum-hero" style={{ maxWidth: "70%", margin: "0 0 6px", fontFamily: DISPLAY, fontSize: "1.45rem", lineHeight: 1.2, fontWeight: 600, color: INK }}>Talk to people who really get it</h2>
+                <p style={{ maxWidth: "78%", margin: "0 0 14px", fontSize: "0.9rem", lineHeight: 1.5, color: "#6f5d58" }}>Ask questions, share how you're feeling, and support others going through IVF. Only your nickname is shown.</p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
+                  {FORUM_TOPICS.filter((t) => t.id !== "partners" || partnerView).map((t) => (
+                    <a key={t.id} href={`#/forum/t/${t.id}`} style={{ padding: "6px 11px", borderRadius: 999, background: "rgba(255,253,249,0.85)", border: "1px solid rgba(166,93,104,0.2)", color: "#7d4450", fontSize: "0.78rem", fontWeight: 700, textDecoration: "none" }}>
+                      {t.title}
+                    </a>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => open("forum")}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 18px", borderRadius: 999, border: "none", background: "#8c4a56", color: "#fffaf6", fontFamily: SANS, fontSize: "0.92rem", fontWeight: 700, cursor: "pointer", boxShadow: "0 8px 18px -10px rgba(140,74,86,0.8)" }}
+                >
+                  <Icon name="chat" size={17} color="inherit" /> Open the forum
+                </button>
+              </section>
+            )}
+
             {/* For where you are now */}
             <SectionTitle eyebrow={stageLabel ? `Right now · ${stageLabel}` : "A good place to start"} title={partnerView ? "For you right now" : "For where you are now"} />
             <div style={{ display: "grid", gridTemplateColumns: `repeat(${suggestions.length}, minmax(0, 1fr))`, gap: 10 }}>
@@ -331,25 +366,8 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
             )}
 
             {/* Talk */}
-            <SectionTitle eyebrow="Talk" title="You're not on your own" />
+            <SectionTitle eyebrow="Support" title="You're not on your own" />
             <div style={{ display: "grid", gap: 10 }}>
-              {forumAvailable && (
-                <button
-                  type="button"
-                  onClick={() => open("forum")}
-                  className="community-card"
-                  style={{ ...card, display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", background: "linear-gradient(155deg, #fbf1ee 0%, #fffdf9 70%)", border: "1px solid rgba(181,99,111,0.18)", textAlign: "left", cursor: "pointer", fontFamily: SANS }}
-                >
-                  <span aria-hidden="true" style={{ flex: "0 0 auto", width: 46, height: 46, borderRadius: 16, display: "grid", placeItems: "center", background: "#fffdf9", color: "#a65d68" }}>
-                    <Icon name="chat" size={24} color="inherit" />
-                  </span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: "block", fontFamily: DISPLAY, fontSize: "1.08rem", color: INK }}>Community forum</span>
-                    <span style={{ display: "block", fontSize: "0.85rem", color: MUTED }}>Talk to people who get it. Share, ask and support each other.</span>
-                  </span>
-                  <span aria-hidden="true" style={{ color: "#a65d68", fontSize: "1.3rem" }}>›</span>
-                </button>
-              )}
               <section aria-labelledby="need-to-talk" style={{ ...card, padding: "14px 16px" }}>
                 <h3 id="need-to-talk" style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 4px", fontFamily: DISPLAY, fontSize: "1.08rem", fontWeight: 600, color: INK }}>
                   <Icon name="heart" size={18} /> Need to talk to someone?
