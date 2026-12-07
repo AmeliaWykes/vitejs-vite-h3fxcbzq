@@ -18,6 +18,10 @@ export interface Recipe {
   tip?: string;
   /** A relaxed, cosy favourite rather than a "super healthy" one. */
   comfort?: boolean;
+  /** Allergens the ingredient check can't spot on its own. */
+  allergens?: import("./allergens").Allergen[];
+  /** Allergens the ingredient check wrongly picks up. */
+  notAllergens?: import("./allergens").Allergen[];
 }
 
 export const RECIPE_CATEGORIES: RecipeCategory[] = ["Breakfast", "Lunch", "Soups", "Dinner", "Snacks", "Smoothies", "Drinks"];

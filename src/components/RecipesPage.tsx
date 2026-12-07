@@ -19,6 +19,8 @@ import {
   type RecipeCategory,
 } from "../data/recipes";
 
+import { getAllergens } from "../data/allergens";
+
 const RECIPE_ART = import.meta.glob<string>("../assets/recipes/*.svg", { eager: true, import: "default" });
 
 export function getRecipeArt(id: string): string | undefined {
@@ -47,6 +49,46 @@ const CATEGORY_STYLE: Record<RecipeCategory, { bg: string; ink: string; soft: st
   Smoothies: { bg: "linear-gradient(135deg, #e6f0e6 0%, #bcd6c2 100%)", ink: "#4f7a5e", soft: "#e7f1ea" },
   Drinks: { bg: "linear-gradient(135deg, #f0e8ee 0%, #d9c6d6 100%)", ink: "#7d5a78", soft: "#f3ebf1" },
 };
+
+/** UK allergens worked out from the ingredients, with a note to check labels. */
+function AllergenInfo({ recipe }: { recipe: Recipe }) {
+  const { contains, optional } = getAllergens(recipe);
+  const chip = (a: string, soft: boolean) => (
+    <span
+      key={a}
+      style={{
+        padding: "4px 10px",
+        borderRadius: 999,
+        background: soft ? "transparent" : "#f6e4e3",
+        border: soft ? "1px dashed #c99a9f" : "1px solid transparent",
+        color: "#8a4650",
+        fontSize: "0.8rem",
+        fontWeight: 700,
+      }}
+    >
+      {a}
+    </span>
+  );
+  return (
+    <div style={{ marginTop: 14, padding: "12px 14px", borderRadius: 16, background: "#fbf6f4", border: "1px solid rgba(154,85,96,0.16)" }}>
+      <p style={{ margin: "0 0 8px", fontSize: "0.78rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "#8a4650" }}>Allergens</p>
+      {contains.length > 0 ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{contains.map((a) => chip(a, false))}</div>
+      ) : (
+        <p style={{ margin: 0, fontSize: "0.9rem", color: C.body }}>None of the 14 main allergens in these ingredients.</p>
+      )}
+      {optional.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 8 }}>
+          <span style={{ fontSize: "0.82rem", color: C.muted }}>In optional extras:</span>
+          {optional.map((a) => chip(a, true))}
+        </div>
+      )}
+      <p style={{ margin: "10px 0 0", fontSize: "0.78rem", lineHeight: 1.45, color: C.muted }}>
+        Worked out from the ingredients listed. Always check the labels on shop-bought items like stock cubes, curry paste, sauces, granola and chocolate, as brands vary.
+      </p>
+    </div>
+  );
+}
 
 /** The recipe's own illustration, falling back to a simple meal icon. */
 function RecipeArt({ recipe, iconSize }: { recipe: Recipe; iconSize: number }) {
@@ -564,6 +606,7 @@ function RecipeDetail({
             );
           })}
         </ul>
+        <AllergenInfo recipe={recipe} />
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14 }}>
           <button
             type="button"
