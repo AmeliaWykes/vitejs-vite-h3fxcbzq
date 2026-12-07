@@ -362,10 +362,23 @@ function TopicCard({ t, open, onToggle, myMeds }: { t: Topic; open: boolean; onT
 
 type Section = "journey" | "protocols" | "guides" | "words";
 
+/** Where to open, if another page (like Community search) asked for a particular tab. Read once. */
+function takeOpenTarget(): { section?: Section; frozen?: boolean; topic?: string; query?: string } {
+  try {
+    const raw = sessionStorage.getItem("ivf-guide-open");
+    sessionStorage.removeItem("ivf-guide-open");
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "For a supporter" }: IvfGuidePageProps) {
-  const [section, setSection] = useState<Section>("journey");
+  const [target] = useState(takeOpenTarget);
+  const [section, setSection] = useState<Section>(target.section ?? "journey");
   // Start on the frozen journey if that's the stage set in About me.
   const [frozen, setFrozen] = useState(() => {
+    if (typeof target.frozen === "boolean") return target.frozen;
     try {
       return JSON.parse(localStorage.getItem("ivf-profile") || "{}")?.cycleStage === "Frozen embryo transfer";
     } catch {
@@ -397,7 +410,7 @@ export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "
     }));
   };
 
-  const [openTopic, setOpenTopic] = useState<string | null>(null);
+  const [openTopic, setOpenTopic] = useState<string | null>(target.topic ?? null);
   const openTopicCard = (id: string | null) => {
     setOpenTopic(id);
     if (!id) return;
@@ -416,7 +429,7 @@ export default function IvfGuidePage({ onBack, onOpenArticle, supporterLabel = "
       return [] as string[];
     }
   })();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(target.query ?? "");
   const [openWords, setOpenWords] = useState<string[]>([]);
   const q = query.trim().toLowerCase();
   const terms = q ? GLOSSARY.filter((g) => g.term.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q)) : GLOSSARY;

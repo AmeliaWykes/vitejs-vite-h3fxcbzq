@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a calm crescent moon above a cup of tea with steam">
+  <defs>
+    <linearGradient id="bgMH" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3eee6"/>
+      <stop offset="1" stop-color="#e6e2d8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgMH)"/>
+  <circle cx="300" cy="96" r="76" fill="#e2dfe8" opacity="0.85"/>
+  <circle cx="104" cy="206" r="82" fill="#ecd2c6" opacity="0.7"/>
+  <path d="M262 74a42 42 0 1 0 30 70 34 34 0 1 1-30-70Z" fill="#fffaf2"/>
+  <path d="M140 160h112v34a40 40 0 0 1-40 40h-32a40 40 0 0 1-40-40Z" fill="#000" opacity="0.06" transform="translate(0 6)"/>
+  <path d="M140 160h112v34a40 40 0 0 1-40 40h-32a40 40 0 0 1-40-40Z" fill="#a4a883"/>
+  <path d="M252 172h12a18 18 0 0 1 0 36h-14" fill="none" stroke="#a4a883" stroke-width="10"/>
+  <path d="M170 140c-8-10 8-16 0-28M196 140c-8-10 8-16 0-28M222 140c-8-10 8-16 0-28" fill="none" stroke="#c7bba6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M196 196c-2-6-12-7-12-1 0 6 12 12 12 12s12-6 12-12c0-6-10-5-12 1Z" fill="#fffaf2"/>
+  <path d="M332 214c18-4 30 4 34 18-16 4-28-2-34-18Z" fill="#a4a883"/>
+  <path d="M60 92c-14-8-16-22-8-34 12 8 14 20 8 34Z" fill="#a4a883"/>
+  <path d="M352 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#c9a46a" opacity="0.8"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a small frosted vial with a snowflake and a heart">
+  <defs>
+    <linearGradient id="bgFT" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef0ea"/>
+      <stop offset="1" stop-color="#e1e6e2"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgFT)"/>
+  <circle cx="300" cy="96" r="76" fill="#dbe5e3" opacity="0.85"/>
+  <circle cx="104" cy="206" r="82" fill="#ecd2c6" opacity="0.7"/>
+  <rect x="168" y="78" width="64" height="20" rx="8" fill="#7d815d"/>
+  <rect x="172" y="96" width="56" height="132" rx="26" fill="#000" opacity="0.06" transform="translate(0 6)"/>
+  <rect x="172" y="96" width="56" height="132" rx="26" fill="#fffaf2"/>
+  <rect x="180" y="150" width="40" height="70" rx="18" fill="#d9e4e6"/>
+  <g stroke="#8fa9ad" stroke-width="4" stroke-linecap="round">
+    <path d="M200 112v32M186 120l28 16M186 136l28-16"/>
+  </g>
+  <path d="M200 196c-2-6-12-7-12-1 0 6 12 12 12 12s12-6 12-12c0-6-10-5-12 1Z" fill="#d77b8f"/>
+  <path d="M332 214c18-4 30 4 34 18-16 4-28-2-34-18Z" fill="#a4a883"/>
+  <path d="M60 92c-14-8-16-22-8-34 12 8 14 20 8 34Z" fill="#a4a883"/>
+  <path d="M352 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#c9a46a" opacity="0.8"/>
+</svg>

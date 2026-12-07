@@ -126,6 +126,14 @@ type Page =
   | "talking-together"
   | "iui-guide"
   | "clinic-questions"
+  | "egg-collection-day"
+  | "frozen-transfer"
+  | "mental-health"
+  | "for-supporters"
+  | "intimacy"
+  | "everyday-life"
+  | "hard-days"
+  | "pregnancy-after-ivf"
   | "recipes"
   | "sharing"
   | "account"
@@ -148,6 +156,14 @@ type Page =
     "talking-together",
     "iui-guide",
     "clinic-questions",
+    "egg-collection-day",
+    "frozen-transfer",
+    "mental-health",
+    "for-supporters",
+    "intimacy",
+    "everyday-life",
+    "hard-days",
+    "pregnancy-after-ivf",
     "recipes",
     "sharing",
     "account",
@@ -382,6 +398,14 @@ function isPage(value: string): value is Page {
     "talking-together",
     "iui-guide",
     "clinic-questions",
+    "egg-collection-day",
+    "frozen-transfer",
+    "mental-health",
+    "for-supporters",
+    "intimacy",
+    "everyday-life",
+    "hard-days",
+    "pregnancy-after-ivf",
     "recipes",
     "sharing",
     "account",
@@ -2903,7 +2927,7 @@ export default function App() {
 )}
 
 {currentPage === "community" && (
-  <CommunityPage onNavigate={(page) => navigate(page as Page)} forumAvailable={forumAvailable} />
+  <CommunityPage onNavigate={(page) => navigate(page as Page)} forumAvailable={forumAvailable} partnerView={partnerView} />
 )}
 
 {currentPage === "forum" && <ForumPage onBack={() => navigate("community")} />}

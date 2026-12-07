@@ -4,6 +4,7 @@ import { DateField } from "./Pickers";
 import { useEffect, useState } from "react";
 import TalkingGames from "./TalkingGames";
 import { getReadingMinutes, type Article } from "../data/communityArticles";
+import { markRead, savedArticles, toggleSaved } from "../lib/articleShelf";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
 
@@ -822,6 +823,10 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
   const isQuestions = article.id === "clinic-questions";
   const t = isTWW ? TWW_THEME : DEFAULT_THEME;
   const minutes = getReadingMinutes(article);
+  const [saved, setSaved] = useState(() => savedArticles().includes(article.id));
+  useEffect(() => {
+    markRead(article.id);
+  }, [article.id]);
   const lastIndex = article.sections.length - 1;
 
   let questionNumber = 0;
@@ -897,6 +902,35 @@ export default function ArticlePage({ article, onBack }: ArticlePageProps) {
             }}
           >
             <BackIcon label="Community" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSaved(toggleSaved(article.id))}
+            aria-pressed={saved}
+            aria-label={saved ? "Saved. Tap to remove from saved" : "Save for later"}
+            style={{
+              position: "absolute",
+              top: 14,
+              right: 14,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              height: 42,
+              padding: "0 14px",
+              borderRadius: 999,
+              border: "1px solid rgba(255,255,255,0.5)",
+              background: saved ? "#33291f" : "rgba(255,255,255,0.7)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              color: saved ? "#fbf8f2" : "#33291f",
+              fontFamily: SANS,
+              fontSize: "0.82rem",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            <Icon name="bookmark" size={16} color="inherit" />
+            {saved ? "Saved" : "Save"}
           </button>
         </div>
 

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illustration of a trainer shoe and a water bottle on a path">
+  <defs>
+    <linearGradient id="bgEL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3efe4"/>
+      <stop offset="1" stop-color="#e5e4d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bgEL)"/>
+  <circle cx="300" cy="96" r="76" fill="#dfe1d2" opacity="0.85"/>
+  <circle cx="104" cy="206" r="82" fill="#ecd2c6" opacity="0.7"/>
+  <path d="M60 246c80-30 200-30 280 0" fill="none" stroke="#e4dccb" stroke-width="14" stroke-linecap="round"/>
+  <path d="M112 206c0-20 14-34 34-34l20 12 40 6c22 4 34 14 34 26v8H112Z" fill="#000" opacity="0.06" transform="translate(0 6)"/>
+  <path d="M112 206c0-20 14-34 34-34l20 12 40 6c22 4 34 14 34 26v8H112Z" fill="#fffaf2"/>
+  <path d="M112 214h128" stroke="#a4a883" stroke-width="10" stroke-linecap="round"/>
+  <path d="M160 184l8 10M176 186l6 10M192 188l4 10" stroke="#c99a7e" stroke-width="4" stroke-linecap="round"/>
+  <rect x="262" y="120" width="40" height="100" rx="14" fill="#000" opacity="0.06" transform="translate(0 6)"/>
+  <rect x="262" y="120" width="40" height="100" rx="14" fill="#8fb0b4"/>
+  <rect x="270" y="106" width="24" height="18" rx="6" fill="#7d815d"/>
+  <rect x="270" y="150" width="24" height="36" rx="8" fill="#fffaf2" opacity="0.6"/>
+  <path d="M332 214c18-4 30 4 34 18-16 4-28-2-34-18Z" fill="#a4a883"/>
+  <path d="M60 92c-14-8-16-22-8-34 12 8 14 20 8 34Z" fill="#a4a883"/>
+  <path d="M352 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#c9a46a" opacity="0.8"/>
+</svg>

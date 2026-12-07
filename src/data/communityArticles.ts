@@ -4,6 +4,7 @@ import familyFriendsArt from "../assets/illustrations/family-friends.svg";
 import clinicQuestionsArt from "../assets/illustrations/clinic-questions.svg";
 import talkingTogetherArt from "../assets/illustrations/talking-together.svg";
 import iuiGuideArt from "../assets/illustrations/iui-guide.svg";
+import { moreArticles } from "./moreArticles";
 
 export interface ArticleSection {
   heading?: string;
@@ -555,6 +556,7 @@ export const communityArticles: Article[] = [
       },
     ],
   },
+  ...moreArticles,
 ];
 export function getReadingMinutes(article: Article): number {
   const text = [
