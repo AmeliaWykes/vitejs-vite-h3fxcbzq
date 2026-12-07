@@ -24,15 +24,6 @@ export interface Topic {
   parts: TopicPart[];
 }
 
-/** HFEA add-on rating colours (the five-colour system introduced in 2023). */
-export const RATING = {
-  green: "#5f8a4e",
-  yellow: "#d9b440",
-  grey: "#9a958c",
-  black: "#2b2620",
-  red: "#b5474b",
-};
-
 export const TOPICS: Topic[] = [
   {
     id: "lab",
@@ -153,60 +144,6 @@ export const TOPICS: Topic[] = [
               { title: "Clexane, aspirin, prednisolone", tag: "Prescribed for some people", text: "Blood thinners or steroids, only used for particular medical reasons. Only take these if your clinic or doctor has prescribed them.", match: ["clexane", "enoxaparin", "aspirin", "prednisolone"] },
             ],
           },
-        ],
-      },
-    ],
-  },
-  {
-    id: "addons",
-    title: "Add-ons: are they worth it?",
-    icon: "sparkle",
-    blurb: "Extras clinics may offer, and what the evidence says.",
-    parts: [
-      {
-        label: "The ratings",
-        blocks: [
-          { kind: "p", text: "Add-ons are optional extras, often at extra cost. The HFEA (the UK fertility regulator) rates each one on whether it improves your chance of having a baby." },
-          {
-            kind: "rows",
-            items: [
-              { title: "Green", dot: RATING.green, text: "Good-quality studies show it works." },
-              { title: "Yellow", dot: RATING.yellow, text: "Some evidence it may help, but more research is needed." },
-              { title: "Grey", dot: RATING.grey, text: "Not enough good evidence to say either way." },
-              { title: "Black", dot: RATING.black, text: "Studies show it makes no difference." },
-              { title: "Red", dot: RATING.red, text: "Studies suggest it may lower your chances, or there are safety concerns." },
-            ],
-          },
-          { kind: "p", text: "Ratings for most patients, at the time of writing:" },
-          {
-            kind: "rows",
-            items: [
-              { title: "Elective freeze-all", dot: RATING.yellow, text: "Freezing all embryos and transferring later, rather than fresh." },
-              { title: "Endometrial scratch", dot: RATING.yellow, text: "Gently scratching the womb lining before treatment. Rated grey for people with repeated failed implantation." },
-              { title: "Assisted hatching", dot: RATING.grey, text: "Making a small opening in the embryo's outer shell." },
-              { title: "Intrauterine culture", dot: RATING.grey, text: "Growing embryos inside the womb in a small device for a short time." },
-              { title: "Time-lapse imaging", dot: RATING.black, text: "Taking constant photos of embryos as they grow, to help choose one." },
-              { title: "PICSI", dot: RATING.black, text: "Choosing sperm for ICSI by how they bind to a gel." },
-              { title: "Platelet-rich plasma (PRP)", dot: RATING.red, text: "Using a concentrate from your own blood in the ovaries or womb." },
-            ],
-          },
-          { kind: "note", text: "Ratings change as new research comes out. Check the HFEA website for the latest, and for add-ons not listed here, such as embryo glue, PGT-A and immune tests." },
-        ],
-      },
-      {
-        label: "Questions to ask",
-        blocks: [
-          {
-            kind: "list",
-            items: [
-              "What's the HFEA rating for this, and why do you recommend it for me?",
-              "What evidence is there that it helps someone in my situation?",
-              "Are there any risks to me or the embryo?",
-              "How much does it cost, and is it included in my package?",
-              "What would happen if I didn't have it?",
-            ],
-          },
-          { kind: "note", tone: "warm", text: "It's fine to say no. A good clinic won't pressure you, and turning down an add-on won't affect the rest of your care." },
         ],
       },
     ],
