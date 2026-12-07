@@ -1,6 +1,7 @@
 import { Icon } from "./Icon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { IUI_MATCH, upcomingAppointments, procedureKind } from "../lib/treatmentDates";
+import { useJourney } from "../lib/journey";
 
 /**
  * A reusable "what to pack" list for clinic visits. Shared on both phones (like the partner jobs),
@@ -79,6 +80,9 @@ const LISTS: Record<Kind, { you: string[]; partner: string[] }> = {
   },
 };
 
+/** Things only the second person needs: their own ID, the sperm sample, and snacks for waiting. */
+const SECOND_PERSON_ONLY = /photo ID|sample pot|for the wait/i;
+
 const empty = (): BagState => ({ ticked: { scan: [], collection: [], transfer: [], iui: [] }, own: [] });
 
 function readBag(): BagState {
@@ -148,6 +152,7 @@ export default function ClinicBag({ otherName, forPartner = false, collapsible =
   const [open, setOpen] = useState(() => !collapsible || window.location.hash.endsWith('clinic-bag'));
   const ref = useRef<HTMLElement>(null);
   const kind: Kind = bag.kind ?? guessKind();
+  const journey = useJourney();
 
   useEffect(() => {
     const refresh = () => setBag(readBag());
@@ -173,11 +178,20 @@ export default function ClinicBag({ otherName, forPartner = false, collapsible =
     save({ ...bag, kind, ticked: { ...bag.ticked, [kind]: list } });
   };
 
+  // The second person's list (their ID, a sperm sample) only makes sense when someone is linked.
+  // On your own, the practical bits (getting home, parking) move into your list instead.
+  const linked = forPartner || Boolean(otherName);
+  const partnerItems = LISTS[kind].partner
+    .filter((t) => !(journey.donorSperm && /sample pot/i.test(t)))
+    .map((t) => ({ key: `p:${t}`, text: t }));
+  const youItems = LISTS[kind].you.map((t) => ({ key: `y:${t}`, text: t }));
   const groups: { title: string; items: { key: string; text: string; ownId?: string }[] }[] = [
     { title: "Every visit", items: EVERY_VISIT.map((t) => ({ key: `e:${t}`, text: t })) },
-    { title: forPartner ? `For ${otherName || "your supporter"}` : "For you", items: LISTS[kind].you.map((t) => ({ key: `y:${t}`, text: t })) },
-    { title: forPartner ? "For you" : (otherName ? `For ${otherName}` : "For whoever comes with you"), items: LISTS[kind].partner.map((t) => ({ key: `p:${t}`, text: t })) },
+    linked
+      ? { title: forPartner ? `For ${otherName || "your supporter"}` : "For you", items: youItems }
+      : { title: "For you", items: [...youItems, ...partnerItems.filter((i) => !SECOND_PERSON_ONLY.test(i.text))] },
   ];
+  if (linked && partnerItems.length) groups.push({ title: forPartner ? "For you" : `For ${otherName}`, items: partnerItems });
   if (bag.own.length) groups.push({ title: "Your own", items: bag.own.map((o) => ({ key: `o:${o.id}`, text: o.text, ownId: o.id })) });
 
   const total = groups.reduce((n, g) => n + g.items.length, 0);
