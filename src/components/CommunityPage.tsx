@@ -365,40 +365,6 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
               </>
             )}
 
-            {/* Talk */}
-            <SectionTitle eyebrow="Support" title="You're not on your own" />
-            <div style={{ display: "grid", gap: 10 }}>
-              <section aria-labelledby="need-to-talk" style={{ ...card, padding: "14px 16px" }}>
-                <h3 id="need-to-talk" style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 4px", fontFamily: DISPLAY, fontSize: "1.08rem", fontWeight: 600, color: INK }}>
-                  <Icon name="heart" size={18} /> Need to talk to someone?
-                </h3>
-                <p style={{ margin: "0 0 8px", fontSize: "0.85rem", lineHeight: 1.5, color: MUTED }}>It's always okay to reach out.</p>
-                {[
-                  { title: "Your clinic's counsellor", sub: "Every licensed UK clinic must offer counselling. Just ask.", href: "", label: "" },
-                  { title: "Fertility Network UK", sub: "Free support line, groups and information.", href: "https://fertilitynetworkuk.org", label: "Visit" },
-                  { title: "Samaritans", sub: "Free, any time, day or night: 116 123", href: "tel:116123", label: "Call" },
-                ].map((r) => (
-                  <div key={r.title} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: "1px solid rgba(125,129,93,0.12)" }}>
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: "block", fontWeight: 700, fontSize: "0.92rem", color: INK }}>{r.title}</span>
-                      <span style={{ display: "block", fontSize: "0.82rem", lineHeight: 1.4, color: MUTED }}>{r.sub}</span>
-                    </span>
-                    {r.href && (
-                      <a
-                        href={r.href}
-                        target={r.href.startsWith("http") ? "_blank" : undefined}
-                        rel="noreferrer"
-                        style={{ flex: "0 0 auto", padding: "8px 14px", borderRadius: 999, background: "#eef0e3", color: "#5f6544", fontSize: "0.82rem", fontWeight: 700, textDecoration: "none" }}
-                      >
-                        {r.label}
-                      </a>
-                    )}
-                  </div>
-                ))}
-                <p style={{ margin: "6px 0 0", fontSize: "0.78rem", lineHeight: 1.45, color: MUTED }}>In an emergency, call 999.</p>
-              </section>
-            </div>
-
             {/* Learn */}
             <SectionTitle eyebrow="Learn" title="Understanding treatment" />
             <button
@@ -533,6 +499,41 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
           })}
         </div>
         </section>
+
+            {/* Talk */}
+            <div style={{ height: 8 }} />
+            <SectionTitle eyebrow="Support" title="You're not on your own" />
+            <div style={{ display: "grid", gap: 10 }}>
+              <section aria-labelledby="need-to-talk" style={{ ...card, padding: "14px 16px" }}>
+                <h3 id="need-to-talk" style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 0 4px", fontFamily: DISPLAY, fontSize: "1.08rem", fontWeight: 600, color: INK }}>
+                  <Icon name="heart" size={18} /> Need to talk to someone?
+                </h3>
+                <p style={{ margin: "0 0 8px", fontSize: "0.85rem", lineHeight: 1.5, color: MUTED }}>It's always okay to reach out.</p>
+                {[
+                  { title: "Your clinic's counsellor", sub: "Every licensed UK clinic must offer counselling. Just ask.", href: "", label: "" },
+                  { title: "Fertility Network UK", sub: "Free support line, groups and information.", href: "https://fertilitynetworkuk.org", label: "Visit" },
+                  { title: "Samaritans", sub: "Free, any time, day or night: 116 123", href: "tel:116123", label: "Call" },
+                ].map((r) => (
+                  <div key={r.title} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: "1px solid rgba(125,129,93,0.12)" }}>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: "block", fontWeight: 700, fontSize: "0.92rem", color: INK }}>{r.title}</span>
+                      <span style={{ display: "block", fontSize: "0.82rem", lineHeight: 1.4, color: MUTED }}>{r.sub}</span>
+                    </span>
+                    {r.href && (
+                      <a
+                        href={r.href}
+                        target={r.href.startsWith("http") ? "_blank" : undefined}
+                        rel="noreferrer"
+                        style={{ flex: "0 0 auto", padding: "8px 14px", borderRadius: 999, background: "#eef0e3", color: "#5f6544", fontSize: "0.82rem", fontWeight: 700, textDecoration: "none" }}
+                      >
+                        {r.label}
+                      </a>
+                    )}
+                  </div>
+                ))}
+                <p style={{ margin: "6px 0 0", fontSize: "0.78rem", lineHeight: 1.45, color: MUTED }}>In an emergency, call 999.</p>
+              </section>
+            </div>
           </>
         )}
       </div>
