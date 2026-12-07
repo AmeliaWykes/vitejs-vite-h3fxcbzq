@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 
 import BottomNav from "./components/BottomNav";
 import HomeWeekCalendar from './components/HomeWeekCalendar';
-import HomeMedicationSummary from "./components/HomeMedicationSummary";
+import HomeMedicationSummary, { setDoseStatus } from "./components/HomeMedicationSummary";
 import HomeAppointmentSummary from "./components/HomeAppointmentSummary";
 import HomePaymentsDue from "./components/HomePaymentDue";
 import HomeStageTracker from './components/HomeStageTracker';
@@ -29,7 +29,7 @@ import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
 import { SURROGACY_ENABLED } from "./lib/journey";
-import { ConfirmHost } from "./components/ConfirmSheet";
+import { ConfirmHost, showMessage } from "./components/ConfirmSheet";
 import TwoWeekWait from "./components/TwoWeekWait";
 import ProcedureDayCard from "./components/ProcedureDayCard";
 import PartnerJobs from "./components/PartnerJobs";
@@ -430,7 +430,7 @@ function getPageFromHash(): Page {
 
   const value = window.location.hash
     .replace(/^#\/?/, "")
-    .split("/")[0]
+    .split(/[/?]/)[0]
     .toLowerCase();
 
   if (isPage(value) && activePages.includes(value)) {
@@ -1159,6 +1159,43 @@ export default function App() {
     };
   }, []);
   
+  // "Taken ✓" on a dose reminder opens #/medication?taken=<dose>: tick it off and say so.
+  // Waits until this phone has caught up with the account, so the tick isn't overwritten.
+  const syncReady = DEMO || sync.ready;
+  useEffect(() => {
+    if (!syncReady) return;
+    const markFromReminder = () => {
+      const match = window.location.hash.match(/[?&]taken=([^&]+)/);
+      if (!match) return;
+      window.history.replaceState(null, "", "#/medication");
+      setCurrentPage("medication");
+      let key = "";
+      try {
+        key = decodeURIComponent(match[1]);
+      } catch {
+        return;
+      }
+      const medicationId = key.split("|")[0];
+      if (!medicationId) return;
+      let alreadyDone = false;
+      let medName = "";
+      try {
+        const history = JSON.parse(localStorage.getItem("ivf-dose-history") || "{}");
+        alreadyDone = Boolean(history && typeof history === "object" && history[key]?.status);
+        const meds = JSON.parse(localStorage.getItem(MEDICATION_STORAGE_KEY) || "[]");
+        const med = Array.isArray(meds) ? meds.find((m: { id?: unknown }) => m?.id === medicationId) : null;
+        medName = typeof med?.name === "string" ? med.name : "";
+      } catch {
+        /* unreadable: still try to mark it */
+      }
+      if (!alreadyDone) setDoseStatus({ medicationId, occurrenceKey: key }, "taken");
+      showMessage(alreadyDone ? "That dose was already ticked off." : `${medName || "Dose"} marked as taken ✓`);
+    };
+    markFromReminder();
+    window.addEventListener("hashchange", markFromReminder);
+    return () => window.removeEventListener("hashchange", markFromReminder);
+  }, [syncReady]);
+
   const reasonsDropdownRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

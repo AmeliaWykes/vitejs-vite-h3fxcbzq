@@ -45,7 +45,80 @@ const STYLES = `
   .remind-choice { display: grid; gap: 10px; }
   .remind-choice-icon { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: #f6f2ea; }
   .remind-sub { padding-left: 50px; }
+
+  /* "How they'll look": pretend phone notifications */
+  .rp { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid rgba(125, 129, 93, 0.14); }
+  .rp-intro { margin: 0; font-size: 0.82rem; line-height: 1.45; color: #776a5a; }
+  .rp-phone { display: grid; gap: 8px; padding: 12px; border-radius: 22px; background: linear-gradient(160deg, #3b3a33 0%, #2a2925 100%); }
+  .rp-note { display: grid; gap: 4px; padding: 10px 12px; border-radius: 16px; background: rgba(250, 247, 240, 0.96); }
+  .rp-head { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: #6f665a; }
+  .rp-app { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 5px; background: #4f5338; }
+  .rp-app img { width: 12px; height: 12px; display: block; }
+  .rp-title { margin: 0; font-size: 0.92rem; font-weight: 700; color: #22201b; }
+  .rp-body { margin: 0; font-size: 0.84rem; line-height: 1.4; color: #4f4a42; }
+  .rp-actions { display: flex; gap: 16px; margin-top: 4px; }
+  .rp-actions span { font-size: 0.82rem; font-weight: 700; color: #4f5338; }
 `;
+
+/** First medication and next appointment, so the examples use the person's own things where possible. */
+function exampleBits() {
+  let med = { name: "Progesterone", dose: "400 mg", route: "" };
+  let appt = { type: "Lining scan", clinic: "" };
+  try {
+    const meds = JSON.parse(localStorage.getItem("ivf-medications") || "[]");
+    const m = Array.isArray(meds) ? meds.find((x) => x && typeof x.name === "string" && x.name.trim()) : null;
+    if (m) med = { name: m.name.replace(/\s*\(.*\)\s*$/, "").trim() || m.name, dose: typeof m.dose === "string" ? m.dose : "", route: typeof m.route === "string" ? m.route : "" };
+    const appts = JSON.parse(localStorage.getItem("ivf-appointments") || "[]");
+    const a = Array.isArray(appts) ? appts.find((x) => x && typeof x.type === "string" && x.type.trim()) : null;
+    if (a) appt = { type: a.type.replace(/\s*\(.*\)\s*$/, "").trim() || a.type, clinic: typeof a.clinic === "string" ? a.clinic.trim() : "" };
+  } catch {
+    /* use the made-up examples */
+  }
+  return { med, appt };
+}
+
+function ReminderPreview({ hideNames, partner, ownerName }: { hideNames: boolean; partner: boolean; ownerName: string }) {
+  const { med, appt } = exampleBits();
+  const other = otherPersonName();
+  const what = [med.name, med.dose].filter(Boolean).join(" ");
+  const apptName = hideNames ? "Appointment" : appt.type;
+  const where = appt.clinic ? ` at ${appt.clinic}` : "";
+  const notes: { title: string; body: string; actions?: string[] }[] = partner
+    ? [
+        { title: `💊 Reminder for ${ownerName}`, body: hideNames ? `${ownerName}'s 8pm medication is due.` : `${what} is due at 8pm.` },
+        { title: `📅 ${ownerName}'s appointment tomorrow`, body: `${apptName} at 9:15am${where}.` },
+      ]
+    : [
+        hideNames
+          ? { title: "💊 Time for your medication", body: "Your 8pm dose is due. Open the app to see it.", actions: ["Taken ✓", "Open"] }
+          : { title: `💊 ${what}`, body: `Due at 8pm${med.route ? ` · ${med.route}` : ""}`, actions: ["Taken ✓", "Open"] },
+        { title: `📅 Tomorrow: ${apptName}`, body: `9:15am${where}. Sleep well 💛` },
+      ];
+  if (other) notes.push({ title: `💌 ${other} left you a note`, body: "Open the app to read it." });
+  return (
+    <div className="rp" aria-label="Examples of how reminders look">
+      <p className="remind-group" style={{ margin: 0 }}>How they'll look</p>
+      <p className="rp-intro">Examples on a phone's lock screen. On Android you can tick a dose off straight from the reminder.</p>
+      <div className="rp-phone">
+        {notes.map((n) => (
+          <div className="rp-note" key={n.title}>
+            <div className="rp-head">
+              <span className="rp-app" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}notification-badge-96.png`} alt="" /></span>
+              Hatch &amp; Bloom · now
+            </div>
+            <p className="rp-title">{n.title}</p>
+            <p className="rp-body">{n.body}</p>
+            {n.actions && (
+              <div className="rp-actions" aria-hidden="true">
+                {n.actions.map((a) => <span key={a}>{a}</span>)}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function BellIcon() {
   return (
@@ -170,6 +243,7 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
       )}
       {message && <p className={`remind-msg${message.error ? " remind-msg--error" : ""}`} role="status">{message.text}</p>}
       {(sync.session || DEMO) && <NotificationChoices settings={settings} update={updateSettings} partner={partner} ownerName={ownerName} />}
+      <ReminderPreview hideNames={settings.hideNames} partner={partner} ownerName={ownerName || "them"} />
     </div>
   );
 }

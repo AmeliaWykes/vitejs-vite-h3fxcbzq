@@ -48,7 +48,7 @@ function message(dose: Dose, kind: Kind, forPartner: boolean, ownerName: string)
     }
     return hidden
       ? { title: "Did you take it?", body: `Your ${t} medication isn't marked as taken yet.` }
-      : { title: `Did you take your ${dose.name}?`, body: `It was due at ${t}. Tap to mark it as taken.` };
+      : { title: `Did you take your ${dose.name}?`, body: `It was due at ${t}. Tap Taken if you have.` };
   }
   if (kind === "due") {
     return hidden
@@ -81,7 +81,7 @@ async function sendTest(req: Request) {
     try {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-        JSON.stringify({ title: "Reminders are working 💛", body: "This is how your medication reminders will look.", url: "#/medication", tag: "test" }),
+        JSON.stringify({ title: "🌱 Reminders are working", body: "This is how your reminders will look.", url: "#/medication", tag: "test" }),
         { TTL: 600, urgency: "high" },
       );
       sent++;
@@ -140,6 +140,8 @@ Deno.serve(async (req) => {
     url: string;
     tag: string;
     at: number;
+    /** Dose reminders: the dose, so the person having treatment can tap Taken. */
+    taken?: string;
     build: (forPartner: boolean, ownerName: string) => { title: string; body: string };
   }
   const outgoing: Outgoing[] = [];
@@ -176,6 +178,7 @@ Deno.serve(async (req) => {
           url: "#/medication",
           tag: `${dose.occurrenceKey}|${kind}`,
           at,
+          taken: dose.occurrenceKey,
           build: (forPartner, ownerName) => message(dose, kind, forPartner, ownerName),
         });
       }
@@ -330,7 +333,7 @@ Deno.serve(async (req) => {
               if (kind === "leave") {
                 return forPartner
                   ? { title: `Time to leave for ${ownerName}'s appointment`, body: `${what} at ${when}${where}.` }
-                  : { title: `Time to leave 🚗`, body: `${what} at ${when}${where}. Take your folder and a drink.` };
+                  : { title: `Time to leave`, body: `${what} at ${when}${where}. Take your folder and a drink.` };
               }
               if (kind === "eve") {
                 return forPartner
@@ -364,7 +367,7 @@ Deno.serve(async (req) => {
       url: "#/home",
       tag: "partner-note",
       at,
-      build: () => ({ title: `${writer} left you a note 💌`, body: "Open the app to read it." }),
+      build: () => ({ title: `${writer} left you a note`, body: "Open the app to read it." }),
     });
   }
 
@@ -384,7 +387,7 @@ Deno.serve(async (req) => {
       url: "#/calendar",
       tag: `morning-log|${today}`,
       at,
-      build: () => ({ title: Number(time.slice(0, 2)) < 12 ? "Good morning ☀️" : "Time to log ☀️", body: "Before you get up, take your temperature, then log it with how you slept." }),
+      build: () => ({ title: Number(time.slice(0, 2)) < 12 ? "Good morning" : "Time to log", body: "Before you get up, take your temperature, then log it with how you slept." }),
     });
   }
 
@@ -397,6 +400,10 @@ Deno.serve(async (req) => {
     : tag.startsWith("morning-log|") ? "morningLog"
     : tag.startsWith("summary|") ? "summary"
     : "doses";
+  // One small picture per kind of reminder, so they're easy to tell apart at a glance.
+  const EMOJI: Record<string, string> = {
+    doses: "💊", trigger: "💉", lowStock: "📦", appointments: "📅", leave: "🚗", notes: "💌", morningLog: "🌡️", summary: "☀️",
+  };
   const wants = (userId: string, category: string) => {
     if (category === "summary" || category === "morningLog") return true; // decided above
     const p = ((owners.get(userId) ?? {})["ivf-reminder-settings"] ?? {}) as Record<string, unknown>;
@@ -414,7 +421,17 @@ Deno.serve(async (req) => {
     const category = categoryOf(item.tag);
     for (const userId of item.recipients.filter((u) => wants(u, category))) {
       const note = item.build(userId !== item.ownerId, names.get(item.ownerId) ?? "Someone");
-      const payload = JSON.stringify({ ...note, url: item.url, tag: item.tag });
+      const isOwner = userId === item.ownerId;
+      const payload = JSON.stringify({
+        ...note,
+        title: EMOJI[category] ? `${EMOJI[category]} ${note.title}` : note.title,
+        url: item.url,
+        tag: item.tag,
+        urgent: category === "trigger",
+        ...(item.taken && isOwner
+          ? { taken: item.taken, actions: [{ action: "taken", title: "Taken ✓" }, { action: "open", title: "Open" }] }
+          : {}),
+      });
       for (const sub of (subs ?? []).filter((s) => s.user_id === userId)) {
         try {
           await webpush.sendNotification(
