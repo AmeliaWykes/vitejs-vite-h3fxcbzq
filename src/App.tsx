@@ -2245,7 +2245,9 @@ export default function App() {
         </button>
       )}
 
-      <HomePartnerNote otherName={partnerView ? sharerName : sync.partners.find((l) => l.status === "accepted")?.name || undefined} />
+      {(partnerView || (!!sync.session && sync.partners.some((l) => l.status === "accepted"))) && (
+        <HomePartnerNote otherName={partnerView ? sharerName : sync.partners.find((l) => l.status === "accepted")?.name || undefined} />
+      )}
 
       {show("countdown") && <TestDayResult partnerView={partnerView} />}
 
