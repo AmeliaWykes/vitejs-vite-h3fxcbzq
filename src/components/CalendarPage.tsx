@@ -3773,6 +3773,8 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
     </div>
   );
 })()}
+                <DailyHealthLog part="bp" dateKey={getDateKey(selectedDate)} key={`bp-${getDateKey(selectedDate)}`} />
+
                 {/* Notes */}
                 <div>
                   <label
@@ -3808,7 +3810,6 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
                 </div>
 
                 
-                <DailyHealthLog part="bp" dateKey={getDateKey(selectedDate)} key={`bp-${getDateKey(selectedDate)}`} />
               </div>
             </section>
 
