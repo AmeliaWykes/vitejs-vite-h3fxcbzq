@@ -388,7 +388,7 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
             {group("learn", learn)}
 
             {/* Look after yourselves */}
-            <SectionTitle eyebrow="Wellbeing" title="Look after yourselves" />
+            <SectionTitle eyebrow="Wellbeing" title={solo ? "Look after yourself" : "Look after yourselves"} />
             {group("care", care)}
 
             <div style={{ height: 18 }} />

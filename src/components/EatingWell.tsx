@@ -83,7 +83,7 @@ export default function EatingWell({ backButton, onBack }: { backButton: CSSProp
       <section style={card} aria-labelledby="cut-down">
         <h2 id="cut-down" style={{ margin: "0 0 8px", fontFamily: DISPLAY, fontWeight: 600, fontSize: "1.15rem", color: C.heading }}>Worth cutting down on</h2>
         <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-          {CUT_DOWN.map((t) => (
+          {CUT_DOWN.map((line) => (journey.donorSperm ? line.replace(/ If a partner's sperm is being used[^.]*\./, "") : line)).map((t) => (
             <li key={t} style={{ display: "flex", gap: 12, padding: "6px 0", fontSize: "0.94rem", lineHeight: 1.6, color: C.body }}>
               <span aria-hidden="true" style={{ flex: "0 0 8px", height: 8, borderRadius: "50%", background: C.sage, marginTop: 8 }} />
               <span>{t}</span>
