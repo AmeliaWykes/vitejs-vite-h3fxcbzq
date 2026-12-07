@@ -2949,6 +2949,11 @@ export default function App() {
   <IvfGuidePage
     onBack={() => navigate("community")}
     onOpenArticle={(id) => navigate(id as Page)}
+    supporterLabel={(() => {
+      if (partnerView) return "For you";
+      const name = sync.partners.find((l) => l.status === "accepted")?.name;
+      return name ? `For ${name}` : "For a supporter";
+    })()}
   />
 )}
 
