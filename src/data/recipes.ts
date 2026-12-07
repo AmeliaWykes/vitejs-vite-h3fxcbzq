@@ -2370,38 +2370,6 @@ export const recipes: Recipe[] = [
     ],
     tip: "Assemble it the night before and keep it in the fridge, then bake when you get home.",
   },
-  {
-    id: "corned-beef-hash",
-    title: "Corned Beef Hash",
-    description: "Crispy, golden and proper old-school comfort.",
-    category: "Dinner",
-    comfort: true,
-    minutes: 40,
-    serves: 4,
-    nutrients: ["Iron", "Protein", "Vitamin B12"],
-    why: "A cheap, filling tea from the cupboard. Corned beef brings iron and vitamin B12, and adding carrots, peas and an egg on top makes it a proper meal.",
-    ingredients: [
-      "750g potatoes, cut into 2cm cubes (no need to peel)",
-      "1 tbsp oil and a knob of butter",
-      "1 onion, chopped",
-      "1 carrot, finely diced",
-      "1 x 340g tin corned beef, chilled and cut into chunks",
-      "1 tbsp Worcestershire sauce",
-      "1 tsp English mustard (optional)",
-      "A handful of frozen peas",
-      "4 eggs (optional)",
-      "Black pepper, and ketchup or brown sauce to serve",
-    ],
-    method: [
-      "Boil the potatoes for 8 to 10 minutes, until just tender. Drain well and leave to steam dry for a few minutes.",
-      "Heat the oil and butter in a large frying pan. Add the onion and carrot and cook for 8 minutes, until soft.",
-      "Add the potatoes and press them down. Fry for 10 minutes without stirring too much, so they go crispy, then turn.",
-      "Add the corned beef, Worcestershire sauce, mustard and peas. Gently mix, then press down again and cook for 8 to 10 minutes, turning now and then, until crispy in places and piping hot.",
-      "Meanwhile, fry or poach the eggs, if using.",
-      "Season with black pepper and serve with an egg on top.",
-    ],
-    tip: "Chill the tin in the fridge first so the corned beef cuts into neat chunks. It's already salty, so taste before adding any salt. Corned beef is cooked, so it's fine to eat when trying to conceive and in pregnancy.",
-  },
 ];
 
 export const FOOD_SAFETY_NOTES: string[] = [
