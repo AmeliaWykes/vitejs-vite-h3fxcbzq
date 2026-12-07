@@ -7,6 +7,7 @@ import { formatMinutes, recipes } from "../data/recipes";
 import { CATEGORY_STYLE, RecipeArt, openRecipe } from "./RecipesPage";
 import { TOPICS as FORUM_TOPICS } from "../lib/forum";
 import { SHELF_CHANGED, readArticles, savedArticles, toggleSaved } from "../lib/articleShelf";
+import { COUPLE_ONLY_ARTICLES, useJourney } from "../lib/journey";
 
 interface CommunityPageProps {
   onNavigate: (page: string) => void;
@@ -164,13 +165,15 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
 
   // "For where you are now"
   const { stage } = readProfile();
+  const { solo } = useJourney();
   const suggestions = useMemo(() => {
     let ids = partnerView ? ["for-supporters", ...(FOR_STAGE[stage] ?? ["ivf-guide", "talking-together"])] : FOR_STAGE[stage] ?? ["ivf-guide", "clinic-questions", "mental-health"];
     // Around Christmas, the hard days article is worth a nudge.
     const m = new Date().getMonth();
     if (m === 11) ids = [...ids.slice(0, 2), "hard-days"];
+    if (solo) ids = [...ids.filter((id) => !COUPLE_ONLY_ARTICLES.includes(id)), "everyday-life", "mental-health"];
     return [...new Set(ids)].slice(0, 3);
-  }, [stage, partnerView]);
+  }, [stage, partnerView, solo]);
   const stageLabel = stage ? stage.replace("IUI preparing", "Preparing for IUI").replace("Insemination", "IUI day") : "";
 
   // Search across everything
@@ -212,7 +215,7 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const saved = savedIds.map(byId).filter((a): a is Article => Boolean(a));
-  const care = CARE_IDS.map(byId).filter((a): a is Article => Boolean(a));
+  const care = CARE_IDS.filter((id) => !(solo && COUPLE_ONLY_ARTICLES.includes(id))).map(byId).filter((a): a is Article => Boolean(a));
   const learn = communityArticles.filter((a) => !CARE_IDS.includes(a.id));
 
   const group = (id: string, items: Article[], limit = 4) => {

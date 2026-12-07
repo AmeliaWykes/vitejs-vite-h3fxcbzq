@@ -6,6 +6,7 @@ import TalkingGames from "./TalkingGames";
 import { communityArticles, getReadingMinutes, type Article } from "../data/communityArticles";
 import { MESSAGE_GROUPS, READ_NEXT } from "../data/familyMessages";
 import { markRead, savedArticles, toggleSaved } from "../lib/articleShelf";
+import { COUPLE_ONLY_ARTICLES, useJourney } from "../lib/journey";
 import HomeMoodCheckin from "../components/HomeMoodCheckin";
 import DailyAffirmation from "../components/DailyAffirmation";
 import CalmCorner from "../components/CalmCorner";
@@ -1065,6 +1066,7 @@ function WeekPledges({ accent, soft, border }: { accent: string; soft: string; b
 }
 
 export default function ArticlePage({ article, onBack, onOpenArticle }: ArticlePageProps) {
+  const { solo } = useJourney();
   const isTWW = article.id === "two-week-wait";
   const isQuestions = article.id === "clinic-questions";
   const t = isTWW ? TWW_THEME : DEFAULT_THEME;
@@ -1554,7 +1556,13 @@ export default function ArticlePage({ article, onBack, onOpenArticle }: ArticleP
 
         {isTWW && <HelpfulResources />}
 
-        {onOpenArticle && <ReadNext ids={READ_NEXT[article.id] ?? []} onOpen={onOpenArticle} t={t} />}
+        {onOpenArticle && (
+          <ReadNext
+            ids={solo ? [...(READ_NEXT[article.id] ?? []).filter((id) => !COUPLE_ONLY_ARTICLES.includes(id)), "everyday-life", "mental-health", "family-friends", "hard-days"].filter((id, i, a) => id !== article.id && a.indexOf(id) === i).slice(0, 2) : READ_NEXT[article.id] ?? []}
+            onOpen={onOpenArticle}
+            t={t}
+          />
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { otherPersonName } from "../lib/sync";
+import { useJourney } from "../lib/journey";
 import { Icon } from "./Icon";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { niceDate, todayKey } from "../lib/treatmentDates";
@@ -204,7 +205,8 @@ function Helped() {
     save([...list, t]);
     setDraft("");
   };
-  const ideas = HELPED_IDEAS.filter((i) => !list.some((x) => x.toLowerCase() === i.toLowerCase()));
+  const { solo } = useJourney();
+  const ideas = HELPED_IDEAS.map((i) => (solo && i === "Talking to my partner" ? "Talking to someone I trust" : i)).filter((i) => !list.some((x) => x.toLowerCase() === i.toLowerCase()));
 
   return (
     <div style={{ display: "grid", gap: 10 }}>

@@ -16,6 +16,9 @@ function reasons(): string[] {
   }
 }
 
+/** Guides written for couples: left out of suggestions for someone doing this on their own. */
+export const COUPLE_ONLY_ARTICLES = ["talking-together", "intimacy"];
+
 export interface Journey {
   /** No partner's sperm involved: donor sperm or embryos, two women, or solo. */
   donorSperm: boolean;
