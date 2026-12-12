@@ -873,6 +873,11 @@ const LANDING_STYLES = `
   .landing-expect ul { list-style: none; margin: 0; padding: 0; }
   .landing-expect li { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; font-size: 0.95rem; line-height: 1.45; }
   .landing-expect li svg { flex: none; margin-top: 2px; }
+  .landing-name { margin: 0 0 22px; padding: 22px 20px; border-radius: 22px; background: #eef0e3; text-align: left; }
+  .landing-name h2 { margin: 0 0 10px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.35rem; color: #33291f; }
+  .landing-name p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.55; color: #4a4036; }
+  .landing-name p:last-child { margin-bottom: 0; }
+  .landing-name strong { color: #4f5536; }
   .landing-follow { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; background: #4f5536; color: #fbf8f2; font-weight: 600; text-decoration: none; }
   .landing-tester { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(125, 129, 93, 0.2); font-size: 0.9rem; color: #5c5247; }
   .landing-tester button { margin-top: 8px; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(79, 85, 54, 0.35); background: transparent; color: #4f5536; font: inherit; font-weight: 600; cursor: pointer; }
@@ -927,6 +932,16 @@ function ComingSoon({ onTester }: { onTester: () => void }) {
         ))}
       </div>
       <p className="landing-hint">Swipe to see more. Screens show made-up sample information.</p>
+      <section className="landing-name" aria-labelledby="landing-name-title">
+        <h2 id="landing-name-title">Why "Hatch & Bloom"?</h2>
+        <p>
+          <strong>Hatch</strong> is for the eggs and embryos at the heart of treatment, and all the small, hopeful beginnings along the way.
+        </p>
+        <p>
+          <strong>Bloom</strong> is for you: looking after yourself and the people beside you, however your story unfolds.
+        </p>
+        <p>Together, they're a gentle reminder that you don't have to do this alone.</p>
+      </section>
       <section className="landing-expect" aria-labelledby="landing-expect-title">
         <h2 id="landing-expect-title">What to expect</h2>
         <ul>
