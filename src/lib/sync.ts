@@ -581,7 +581,7 @@ export async function downloadMyData(): Promise<string | null> {
   await pushPending();
   const [{ data: forumProfile }, { data: forumPosts }, { data: forumReplies }] = await Promise.all([
     supabase.from("forum_profiles").select("nickname,role,created_at").eq("user_id", me).maybeSingle(),
-    supabase.from("forum_posts").select("topic,title,body,created_at").eq("author_id", me),
+    supabase.from("forum_posts").select("topic,title,body,created_at,photo_path,photo_status").eq("author_id", me),
     supabase.from("forum_replies").select("post_id,body,created_at").eq("author_id", me),
   ]);
   const [{ data: rows, error }, { data: profile }, { data: links }, { data: share }] = await Promise.all([
@@ -648,6 +648,8 @@ export async function deleteMyAccount(): Promise<string | null> {
   } catch {
     // reminders not set up on this phone
   }
+  // Forum photos are files, not table rows, so they're removed separately first.
+  await import("./forum").then((f) => f.deleteAllMyPhotos()).catch(() => {});
   const { error } = await supabase.rpc("delete_my_account");
   if (error) return friendly(error.message);
   writePending([]);

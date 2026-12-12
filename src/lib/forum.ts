@@ -17,6 +17,7 @@ export const GUIDELINES = [
   "Be kind. Everyone here is going through something hard.",
   "Share experiences, not medical advice. Always check with your clinic.",
   "Keep it anonymous: no full names, clinic staff names or photos of people.",
+  "Photos are checked by a moderator first, then shown blurred with a warning. No faces, nudity, or paperwork with names or hospital numbers.",
   "Respect every path, outcome and decision.",
   "No selling, swapping or asking to buy medicines (including leftover fertility medicines), eggs, sperm, embryos or surrogacy. Accounts that do will be removed from the community.",
   "No adverts or asking for money.",
@@ -40,7 +41,10 @@ export interface ForumPost {
   love_count: number;
   created_at: string;
   last_activity_at: string;
+  photo_path?: string | null;
+  photo_status?: PhotoStatus | null;
 }
+export type PhotoStatus = "pending" | "approved" | "declined";
 export interface ForumReply {
   id: string;
   post_id: string;
@@ -69,6 +73,17 @@ function friendly(message: string) {
 
 // ---------- preview (demo) data ----------
 
+const svg = (body: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">${body}</svg>`)}`;
+const DEMO_STASH = svg(
+  `<rect width="400" height="300" fill="#e9dfcf"/><rect x="40" y="120" width="140" height="120" rx="8" fill="#f8f5ef" stroke="#b9ab94"/><rect x="40" y="150" width="140" height="22" fill="#7d8fb3"/>` +
+    `<rect x="200" y="90" width="150" height="150" rx="8" fill="#fffdf9" stroke="#b9ab94"/><rect x="200" y="120" width="150" height="26" fill="#c77d7d"/>` +
+    `<rect x="60" y="60" width="170" height="26" rx="13" fill="#dfe6ee" stroke="#8aa0b8" transform="rotate(-12 140 70)"/><rect x="230" y="50" width="22" height="14" rx="3" fill="#8aa0b8" transform="rotate(-12 140 70)"/>`,
+);
+const DEMO_EMBRYO = svg(
+  `<rect width="400" height="300" fill="#1f2326"/><circle cx="200" cy="150" r="105" fill="#3a4044"/><circle cx="200" cy="150" r="88" fill="#5c6468"/>` +
+    `<circle cx="172" cy="128" r="34" fill="#8a9296"/><circle cx="228" cy="128" r="34" fill="#848c90"/><circle cx="172" cy="176" r="34" fill="#7e868a"/><circle cx="228" cy="176" r="34" fill="#8a9296"/>`,
+);
+
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
 const demo = {
   profile: null as ForumProfile | null,
@@ -82,6 +97,8 @@ const demo = {
     { id: "d1", topic: "stims", author_id: "u1", title: "Day 6 of stims and so bloated", body: "Is anyone else feeling like a balloon? Any tips that actually helped you?", hidden: false, reply_count: 2, love_count: 5, created_at: hoursAgo(5), last_activity_at: hoursAgo(1) },
     { id: "d2", topic: "transfer-tww", author_id: "u2", title: "How are you all getting through the 2WW?", body: "Day 4 post transfer. Trying to stay busy but my mind keeps wandering. What's helping you?", hidden: false, reply_count: 1, love_count: 8, created_at: hoursAgo(20), last_activity_at: hoursAgo(3) },
     { id: "d3", topic: "self-care", author_id: "u3", title: "Telling work about treatment", body: "Did you tell your manager? I'm worried about all the appointments.", hidden: false, reply_count: 0, love_count: 2, created_at: hoursAgo(30), last_activity_at: hoursAgo(30) },
+    { id: "d6", topic: "stims", author_id: "u3", title: "My stims stash for this round", body: "Fridge is officially taken over. Day 1 tomorrow, wish me luck!", hidden: false, reply_count: 0, love_count: 6, created_at: hoursAgo(12), last_activity_at: hoursAgo(12), photo_path: "u3/stash.jpg", photo_status: "approved" },
+    { id: "d7", topic: "transfer-tww", author_id: "u2", title: "Our little embryo", body: "The clinic gave us a photo on transfer day. Feeling so emotional.", hidden: false, reply_count: 0, love_count: 0, created_at: hoursAgo(2), last_activity_at: hoursAgo(2), photo_path: "u2/embryo.jpg", photo_status: "pending" },
     { id: "d4", topic: "partners", author_id: "u4", title: "Feeling a bit helpless", body: "My wife is doing all the hard parts. How do other partners help day to day?", hidden: false, reply_count: 0, love_count: 3, created_at: hoursAgo(8), last_activity_at: hoursAgo(8) },
   ] as ForumPost[],
   replies: [
@@ -103,6 +120,10 @@ const demo = {
   paused: false,
   mods: [{ user_id: "demo-me", nickname: "" }, { user_id: "u3", nickname: "QuietStrength" }],
   banned: new Set<string>(["u7"]),
+  photos: new Map<string, string>([
+    ["u3/stash.jpg", DEMO_STASH],
+    ["u2/embryo.jpg", DEMO_EMBRYO],
+  ]),
 };
 demo.names.set("u5", "QuickSale22");
 demo.names.set("u6", "Helper_88");
@@ -173,14 +194,105 @@ export async function getPost(id: string): Promise<{ post: ForumPost | null; rep
   return { post: (post as ForumPost) ?? null, replies: (replies as ForumReply[]) ?? [] };
 }
 
-export async function createPost(topic: TopicId, title: string, body: string): Promise<{ id?: string; error?: string }> {
+export async function createPost(topic: TopicId, title: string, body: string, photo?: Blob | null): Promise<{ id?: string; error?: string }> {
+  const path = photo ? `${me()}/${crypto.randomUUID()}.jpg` : null;
   if (DEMO) {
-    const post: ForumPost = { id: `d${Date.now()}`, topic, author_id: me(), title: title.trim(), body: body.trim(), hidden: false, reply_count: 0, love_count: 0, created_at: new Date().toISOString(), last_activity_at: new Date().toISOString() };
+    if (photo && path) demo.photos.set(path, URL.createObjectURL(photo));
+    const post: ForumPost = { id: `d${Date.now()}`, topic, author_id: me(), title: title.trim(), body: body.trim(), hidden: false, reply_count: 0, love_count: 0, created_at: new Date().toISOString(), last_activity_at: new Date().toISOString(), photo_path: path, photo_status: path ? "pending" : null };
     demo.posts.unshift(post);
     return { id: post.id };
   }
-  const { data, error } = await supabase.from("forum_posts").insert({ topic, title: title.trim(), body: body.trim(), author_id: me() }).select("id").single();
-  return error ? { error: friendly(error.message) } : { id: data.id };
+  if (photo && path) {
+    const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, photo, { contentType: "image/jpeg" });
+    if (error) return { error: /payload too large|size/i.test(error.message) ? "That photo is too big. Please try a smaller one." : friendly(error.message) };
+  }
+  const { data, error } = await supabase.from("forum_posts").insert({ topic, title: title.trim(), body: body.trim(), author_id: me(), photo_path: path }).select("id").single();
+  if (error) {
+    if (path) await supabase.storage.from(PHOTO_BUCKET).remove([path]);
+    return { error: friendly(error.message) };
+  }
+  return { id: data.id };
+}
+
+// ---------- photos ----------
+
+const PHOTO_BUCKET = "forum-photos";
+
+/**
+ * Shrinks a chosen photo and turns it into a plain JPEG. Redrawing it also removes
+ * hidden details like the place it was taken and the phone model.
+ */
+export async function preparePhoto(file: File): Promise<Blob> {
+  if (!file.type.startsWith("image/")) throw new Error("Please choose a photo.");
+  let source: CanvasImageSource & { width: number; height: number };
+  try {
+    source = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    source = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("That photo couldn't be opened. Please try another."));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  const MAX = 1600;
+  const scale = Math.min(1, MAX / Math.max(source.width, source.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(source.width * scale);
+  canvas.height = Math.round(source.height * scale);
+  canvas.getContext("2d")!.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  if (!blob) throw new Error("That photo couldn't be opened. Please try another.");
+  return blob;
+}
+
+/** A short-lived link to show a photo (only works for people allowed to see it). */
+export async function photoUrl(path: string): Promise<string | null> {
+  if (DEMO) return demo.photos.get(path) ?? null;
+  const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrl(path, 3600);
+  return data?.signedUrl ?? null;
+}
+
+/** Posts whose photo is waiting for a moderator. */
+export async function listPendingPhotos(): Promise<ForumPost[]> {
+  if (DEMO) return [...demo.posts, ...demo.hiddenPosts].filter((p) => p.photo_status === "pending");
+  const { data } = await supabase.from("forum_posts").select("*").eq("photo_status", "pending").order("created_at");
+  return (data as ForumPost[]) ?? [];
+}
+
+export async function approvePhoto(postId: string): Promise<string | null> {
+  if (DEMO) {
+    const p = demo.posts.find((x) => x.id === postId);
+    if (p) p.photo_status = "approved";
+    return null;
+  }
+  const { error } = await supabase.from("forum_posts").update({ photo_status: "approved" }).eq("id", postId);
+  return error ? friendly(error.message) : null;
+}
+
+/** Deletes the photo file; the post stays, and its author is told the photo wasn't added. */
+export async function declinePhoto(post: ForumPost): Promise<string | null> {
+  if (DEMO) {
+    const p = demo.posts.find((x) => x.id === post.id);
+    if (p) {
+      p.photo_status = "declined";
+      p.photo_path = null;
+    }
+    return null;
+  }
+  if (post.photo_path) await supabase.storage.from(PHOTO_BUCKET).remove([post.photo_path]);
+  const { error } = await supabase.from("forum_posts").update({ photo_status: "declined", photo_path: null }).eq("id", post.id);
+  return error ? friendly(error.message) : null;
+}
+
+/** Removes every forum photo this person uploaded (used when deleting the account). */
+export async function deleteAllMyPhotos() {
+  if (DEMO) return;
+  const folder = me();
+  if (!folder) return;
+  const { data } = await supabase.storage.from(PHOTO_BUCKET).list(folder, { limit: 1000 });
+  const paths = (data ?? []).map((f) => `${folder}/${f.name}`);
+  if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths);
 }
 
 export async function createReply(postId: string, body: string): Promise<string | null> {
@@ -236,11 +348,12 @@ export async function blockUser(userId: string): Promise<string | null> {
   return error && !/duplicate/i.test(error.message) ? friendly(error.message) : null;
 }
 
-export async function deletePost(id: string) {
+export async function deletePost(id: string, photoPath?: string | null) {
   if (DEMO) {
     demo.posts = demo.posts.filter((p) => p.id !== id);
     return null;
   }
+  if (photoPath) await supabase.storage.from(PHOTO_BUCKET).remove([photoPath]);
   const { error } = await supabase.from("forum_posts").delete().eq("id", id);
   return error ? friendly(error.message) : null;
 }

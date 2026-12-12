@@ -64,7 +64,7 @@ function Privacy() {
         <li><strong>What you add:</strong> treatment details, medication and doses, appointments, results, embryo details, cycle and symptom logs, mood check-ins, notes, saved recipes and expenses. This is health information.</li>
         <li><strong>Sharing:</strong> who you're linked with and which sections you share.</li>
         <li><strong>Reminders:</strong> your reminder settings and, if you switch reminders on, a technical address for your phone so notifications can reach it.</li>
-        <li><strong>Community forum:</strong> if you join, your nickname, whether you're going through treatment or supporting a partner, and what you post, reply, report or block.</li>
+        <li><strong>Community forum:</strong> if you join, your nickname, whether you're going through treatment or supporting a partner, what you post, reply, report or block, and any photo you add to a post.</li>
       </ul>
 
       <h2>Why we keep it</h2>
@@ -102,6 +102,12 @@ function Privacy() {
         Partners' corner is only visible to partners and supporters. Moderators can hide posts, and remove people who
         break the community guidelines. They only see Partners' corner posts that have been reported. You can delete
         your own posts and replies at any time.
+      </p>
+      <p>
+        <strong>Photos.</strong> You can add one photo to a post. Before it's uploaded, the app shrinks it and removes hidden
+        details such as where it was taken. Only you and the moderators can see it until a moderator checks it. Once
+        added, other members see it blurred and marked as sensitive, with a warning before it opens. If a moderator
+        doesn't add it, the photo is deleted. Deleting your post or your account deletes its photo too.
       </p>
 
       <h2>How long we keep it</h2>
@@ -196,6 +202,7 @@ function Terms() {
           <strong>eggs, sperm, embryos or surrogacy</strong>;
         </li>
         <li>post anything unkind, threatening, hateful or sexually explicit;</li>
+        <li>post photos showing faces, nudity, or paperwork with names or hospital numbers;</li>
         <li>share other people's personal details, or your own contact details to arrange private deals;</li>
         <li>post adverts, spam or requests for money;</li>
         <li>give medical instructions as if you were a professional, or pretend to be someone you're not.</li>

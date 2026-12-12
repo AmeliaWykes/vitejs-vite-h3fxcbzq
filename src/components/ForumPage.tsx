@@ -1,6 +1,6 @@
 import { BackIcon } from "./PageBack";
 import { Icon } from "./Icon";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { DEMO } from "../lib/demo";
 import { askConfirm, showMessage } from "./ConfirmSheet";
 import { useSync } from "../lib/sync";
@@ -8,7 +8,12 @@ import {
   GUIDELINES,
   TOPICS,
   addModerator,
+  approvePhoto,
   banUser,
+  declinePhoto,
+  listPendingPhotos,
+  photoUrl,
+  preparePhoto,
   getPostsPaused,
   listModerators,
   listRemovedMembers,
@@ -120,6 +125,22 @@ const STYLES = `
   .forum-section-title { margin: 26px 4px 10px !important; font-size: 1.15rem !important; }
   .forum-paused { margin: 0 0 14px; padding: 12px 16px; border-radius: 16px; background: #f9eeda; color: #7a5a2e; font-size: 0.92rem; font-weight: 600; line-height: 1.45; }
   .forum-empty { text-align: center; padding: 28px 18px; color: #776a5a; font-size: 0.95rem; }
+  .forum-photo { position: relative; display: block; width: 100%; margin: 14px 0 0; padding: 0; border: none; border-radius: 18px; overflow: hidden; background: #e9e2d5; cursor: pointer; aspect-ratio: 4 / 3; }
+  .forum-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .forum-photo--blur img { filter: blur(26px) saturate(0.7); transform: scale(1.15); }
+  .forum-photo__veil { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 16px; background: rgba(51, 41, 31, 0.28); color: #fffdf9; text-align: center; }
+  .forum-photo__veil strong { font-size: 1rem; }
+  .forum-photo__veil span { font-size: 0.84rem; opacity: 0.92; }
+  .forum-photo__chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 253, 249, 0.92); color: #33291f; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+  .forum-photo-note { margin: 14px 0 0; padding: 10px 12px; border-radius: 14px; background: #f3efe5; display: flex; gap: 12px; align-items: center; font-size: 0.86rem; line-height: 1.45; color: #5c4f40; }
+  .forum-photo-note img { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+  .forum-photo-pick { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .forum-photo-pick img { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; }
+  .forum-photo-pick .forum-btn { min-height: 44px; padding: 0 18px; font-size: 0.9rem; }
+  .forum-viewer { position: fixed; inset: 0; z-index: 10001; background: #14110e; display: flex; align-items: center; justify-content: center; }
+  .forum-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .forum-viewer button { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; min-height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: rgba(255, 253, 249, 0.92); color: #33291f; font: inherit; font-weight: 700; cursor: pointer; }
+  .forum-mod-photo { width: 100%; max-height: 320px; object-fit: contain; border-radius: 14px; background: #f3efe5; margin-top: 10px; cursor: zoom-in; }
 `;
 
 type View = { name: "home" } | { name: "topic"; topic: TopicId } | { name: "post"; id: string } | { name: "new"; topic: TopicId } | { name: "mod" };
@@ -272,6 +293,91 @@ function Join({ onJoined }: { onJoined: (p: ForumProfile) => void }) {
   );
 }
 
+/** Full-screen photo. */
+function PhotoViewer({ src, onClose }: { src: string; onClose: () => void }) {
+  useEffect(() => {
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = before;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+  return (
+    <div className="forum-viewer" role="dialog" aria-modal="true" aria-label="Photo" onClick={onClose}>
+      <img src={src} alt="Photo shared with the post" onClick={(e) => e.stopPropagation()} />
+      <button type="button" onClick={onClose}>Close</button>
+    </div>
+  );
+}
+
+function usePhotoUrl(path?: string | null) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    setUrl(null);
+    if (path) void photoUrl(path).then(setUrl);
+  }, [path]);
+  return url;
+}
+
+/** An approved photo: blurred, marked sensitive, and only shown after a warning. */
+function SensitivePhoto({ path }: { path: string }) {
+  const url = usePhotoUrl(path);
+  const [warning, setWarning] = useState(false);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="forum-photo forum-photo--blur" onClick={() => setWarning(true)} aria-label="Sensitive photo. Tap to view.">
+        {url && <img src={url} alt="" />}
+        <span className="forum-photo__veil">
+          <span className="forum-photo__chip"><Icon name="warning" size={14} /> Sensitive</span>
+          <strong>Tap to view photo</strong>
+        </span>
+      </button>
+      {warning && (
+        <div className="forum-sheet-bg" onClick={() => setWarning(false)}>
+          <div className="forum-sheet" role="dialog" aria-modal="true" aria-label="Sensitive photo" onClick={(e) => e.stopPropagation()}>
+            <div className="forum-sheet__grab" />
+            <h2>Sensitive photo</h2>
+            <p className="intro" style={{ margin: "6px 0 18px", fontSize: "0.95rem" }}>
+              This photo might show things like test results, scans, injections or bruising. It could be hard to see,
+              especially on a tough day. It's fine to leave it.
+            </p>
+            <div style={{ display: "grid", gap: 8 }}>
+              <button type="button" className="forum-btn forum-btn--full" disabled={!url} onClick={() => { setWarning(false); setOpen(true); }}>
+                View photo
+              </button>
+              <button type="button" className="forum-btn forum-btn--ghost forum-btn--full" onClick={() => setWarning(false)}>
+                Not now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {open && url && <PhotoViewer src={url} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** What the author sees while their photo is waiting, or if it wasn't added. */
+function MyPhotoStatus({ post }: { post: ForumPost }) {
+  const url = usePhotoUrl(post.photo_status === "pending" ? post.photo_path : null);
+  if (post.photo_status === "pending") {
+    return (
+      <p className="forum-photo-note">
+        {url && <img src={url} alt="Your photo" />}
+        <span>A moderator is checking your photo. Only you can see it until then.</span>
+      </p>
+    );
+  }
+  if (post.photo_status === "declined") {
+    return <p className="forum-photo-note">A moderator didn't add your photo, as it may not fit the photo guidelines. Your post is still up.</p>;
+  }
+  return null;
+}
+
 function PostList({ posts, names }: { posts: ForumPost[]; names: Map<string, string> }) {
   if (!posts.length) return <div className="forum-card forum-empty">No posts yet. Be the first to start a conversation.</div>;
   return (
@@ -285,6 +391,7 @@ function PostList({ posts, names }: { posts: ForumPost[]; names: Map<string, str
             <span>{timeAgo(p.last_activity_at)}</span>
             <span><Icon name="chat" size={14} /> {p.reply_count}</span>
             <span><Icon name="heart" size={14} /> {p.love_count}</span>
+            {p.photo_status === "approved" && <span><Icon name="camera" size={14} /> Photo</span>}
             {p.hidden && <span style={{ color: "#a65d68" }}>Hidden</span>}
           </div>
         </button>
@@ -365,6 +472,8 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
         <h1 className="forum-full" style={{ marginTop: 6 }}>{post.title}</h1>
         {post.hidden && <p className="forum-hidden">Hidden while a moderator reviews it.</p>}
         <p className="forum-body">{post.body}</p>
+        {post.photo_path && post.photo_status === "approved" && <SensitivePhoto path={post.photo_path} />}
+        {post.author_id === meId && <MyPhotoStatus post={post} />}
         <div className="forum-actions">
           <button
             type="button"
@@ -385,7 +494,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
               className="forum-link forum-link--danger"
               onClick={async () => {
                 if (!(await confirm({ title: "Delete your post?", body: "Its replies will be deleted too.", yes: "Delete", danger: true }))) return;
-                await deletePost(id);
+                await deletePost(id, post.photo_path);
                 go(`/t/${post.topic}`);
               }}
             >
@@ -480,16 +589,29 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
 function NewPost({ topic, profile }: { topic: TopicId; profile: ForumProfile }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const info = TOPICS.find((t) => t.id === topic)!;
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+  const pickPhoto = async (file?: File) => {
+    if (!file) return;
+    setError(null);
+    try {
+      const blob = await preparePhoto(file);
+      setPhoto({ blob, url: URL.createObjectURL(blob) });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That photo couldn't be opened. Please try another.");
+    }
+  };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (title.trim().length < 3) return setError("Please give your post a short title.");
     if (!body.trim()) return setError("Please write a little about what's on your mind.");
     setBusy(true);
     setError(null);
-    const res = await createPost(topic, title, body);
+    const res = await createPost(topic, title, body, photo?.blob);
     setBusy(false);
     if (res.error) return setError(res.error);
     go(`/p/${res.id}`);
@@ -509,8 +631,31 @@ function NewPost({ topic, profile }: { topic: TopicId; profile: ForumProfile }) 
           <span>What's on your mind?</span>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} style={{ minHeight: 160 }} />
         </label>
-        <p style={{ margin: "0 0 14px", fontSize: "0.82rem", color: "#776a5a" }}>
+        <p className="forum-field" style={{ margin: "0 0 8px" }}>
+          <span>Photo (optional)</span>
+        </p>
+        <div className="forum-photo-pick">
+          {photo && <img src={photo.url} alt="Your chosen photo" />}
+          <button type="button" className="forum-btn forum-btn--ghost" onClick={() => fileRef.current?.click()}>
+            <Icon name="camera" size={16} /> {photo ? "Change photo" : "Add a photo"}
+          </button>
+          {photo && (
+            <button type="button" className="forum-link forum-link--danger" onClick={() => setPhoto(null)}>Remove</button>
+          )}
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              void pickPhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </div>
+        <p style={{ margin: "0 0 14px", fontSize: "0.82rem", lineHeight: 1.5, color: "#776a5a" }}>
           Please don't include full names, clinic staff names or anything that could identify you.
+          {photo && " A moderator checks your photo before anyone else sees it. It will show blurred, with a warning. No faces, nudity, or paperwork with names or hospital numbers."}
         </p>
         <button type="submit" className="forum-btn forum-btn--full" disabled={busy}>
           {busy ? "Posting…" : "Post"}
@@ -521,11 +666,41 @@ function NewPost({ topic, profile }: { topic: TopicId; profile: ForumProfile }) 
   );
 }
 
+/** One photo waiting for a moderator. */
+function PendingPhoto({ post, author, onDone, onRemoveMember }: { post: ForumPost; author: string; onDone: () => void; onRemoveMember: () => void }) {
+  const url = usePhotoUrl(post.photo_path);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const decide = async (approve: boolean) => {
+    setBusy(true);
+    const err = approve ? await approvePhoto(post.id) : await declinePhoto(post);
+    setBusy(false);
+    if (err) return showToast(err);
+    showToast(approve ? "Photo added. It shows blurred, with a warning." : "Photo removed. The post stays up.");
+    onDone();
+  };
+  return (
+    <div className="forum-card">
+      <p className="forum-who">{author} <span>· {timeAgo(post.created_at)} · {TOPICS.find((t) => t.id === post.topic)?.title}</span></p>
+      <h3 style={{ margin: "6px 0 4px", fontFamily: '"DM Serif Text", Georgia, serif', fontWeight: 400, color: "#33291f" }}>{post.title}</h3>
+      <p style={{ margin: 0, fontSize: "0.92rem", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{post.body}</p>
+      {url ? <img className="forum-mod-photo" src={url} alt="Photo waiting to be checked" onClick={() => setOpen(true)} /> : <div className="forum-mod-photo" style={{ height: 180 }} />}
+      <div className="forum-actions">
+        <button type="button" className="forum-btn" disabled={busy} onClick={() => void decide(true)}>Add photo</button>
+        <button type="button" className="forum-btn forum-btn--ghost" disabled={busy} onClick={() => void decide(false)}>Don't add</button>
+        <button type="button" className="forum-link forum-link--danger" onClick={onRemoveMember}>Remove member</button>
+      </div>
+      {open && url && <PhotoViewer src={url} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
 function ModView() {
   const [items, setItems] = useState<
     { key: string; target: { postId?: string; replyId?: string }; title: string; body: string; author: string; authorId: string; reasons: string[]; hidden: boolean }[]
   >([]);
   const [loading, setLoading] = useState(true);
+  const [photos, setPhotos] = useState<{ post: ForumPost; author: string }[]>([]);
   const [confirm, confirmEl] = useConfirm();
   const [paused, setPaused] = useState(false);
   const [mods, setMods] = useState<Moderator[]>([]);
@@ -582,8 +757,10 @@ function ModView() {
         if (reply) out.push({ key, target: g.target, title: "Reply", body: reply.body, author: "", authorId: reply.author_id, reasons: g.reasons, hidden: reply.hidden });
       }
     }
-    const names = await getNicknames(out.map((o) => o.authorId));
+    const waiting = await listPendingPhotos();
+    const names = await getNicknames([...out.map((o) => o.authorId), ...waiting.map((p) => p.author_id)]);
     setItems(out.map((o) => ({ ...o, author: names.get(o.authorId) ?? "Member" })));
+    setPhotos(waiting.map((post) => ({ post, author: names.get(post.author_id) ?? "Member" })));
     setLoading(false);
   }, []);
   useEffect(() => {
@@ -607,6 +784,32 @@ function ModView() {
           <button type="button" role="switch" aria-checked={paused} aria-label="Pause new posts" className="forum-switch" onClick={() => void togglePause()} />
         </div>
       </div>
+
+      {photos.length > 0 && (
+        <>
+          <h2 className="forum-section-title">Photos to check</h2>
+          <p className="intro" style={{ marginBottom: 12 }}>
+            Only add photos with no faces, nudity, or names and hospital numbers on paperwork. Members see them blurred, with a warning.
+          </p>
+          <div className="forum-list">
+            {photos.map(({ post, author }) => (
+              <PendingPhoto
+                key={post.id}
+                post={post}
+                author={author}
+                onDone={() => void load()}
+                onRemoveMember={async () => {
+                  if (!(await confirm({ title: `Remove ${author}?`, body: "They won't be able to post or reply in the forum again. Their photo won't be added.", yes: "Remove member", danger: true }))) return;
+                  await banUser(post.author_id);
+                  await declinePhoto(post);
+                  void loadPeople();
+                  void load();
+                }}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       <h2 className="forum-section-title">Reports</h2>
       <p className="intro" style={{ marginBottom: 12 }}>Anything reported by three people, or caught by the selling check, is hidden until you decide.</p>
