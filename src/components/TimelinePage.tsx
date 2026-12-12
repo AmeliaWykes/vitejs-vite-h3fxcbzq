@@ -2,26 +2,26 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import { DateField } from "./Pickers";
-import { MOMENT_IDEAS, TIMELINE_EVENT, buildTimeline, deleteMoment, saveMoment, type Moment, type TimelineItem } from "../lib/timeline";
+import { TIMELINE_EVENT, deleteMoment, milestoneIdeas, saveMoment, sortedMoments, type Moment } from "../lib/timeline";
 import { myTogetherId, todayKey } from "../lib/together";
 
 /**
- * "Our journey": everything so far on one timeline, newest first, with a few
- * things coming up at the top. Either linked person can add their own moments.
+ * "Our milestones": the big steps and little moments, oldest first so it reads
+ * like a story. Either linked person can add, edit or delete them.
  */
 export default function TimelinePage({
-  show,
+  treatmentType,
   linked,
   otherName,
   solo,
 }: {
-  show: { appointments: boolean; medication: boolean; embryos: boolean; countdown: boolean };
+  treatmentType?: string;
   linked: boolean;
   otherName?: string;
   solo?: boolean;
 }) {
   const [, setTick] = useState(0);
-  const [editing, setEditing] = useState<Moment | "new" | null>(null);
+  const [editing, setEditing] = useState<Moment | { preset: string } | null>(null);
   useEffect(() => {
     const refresh = () => setTick((n) => n + 1);
     window.addEventListener(TIMELINE_EVENT, refresh);
@@ -32,86 +32,119 @@ export default function TimelinePage({
     };
   }, []);
 
-  const { past, coming } = buildTimeline(show);
-  const months = new Map<string, TimelineItem[]>();
-  for (const item of past) {
-    const label = new Date(`${item.date}T12:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-    months.set(label, [...(months.get(label) ?? []), item]);
+  const moments = sortedMoments();
+  const groups = new Map<string, Moment[]>();
+  for (const m of moments) {
+    const label = new Date(`${m.date}T12:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    groups.set(label, [...(groups.get(label) ?? []), m]);
   }
+  const ideas = milestoneIdeas(treatmentType);
+  const added = new Set(moments.map((m) => m.title.trim().toLowerCase()));
+  // Suggest what usually comes after the latest step you've added.
+  const steps = [...ideas[0].items, ...ideas[1].items];
+  const reached = Math.max(-1, ...steps.map((st, i) => (added.has(st.toLowerCase()) ? i : -1)));
+  const nextUp = steps.slice(reached + 1).filter((i) => !added.has(i.toLowerCase())).slice(0, 2);
   const me = myTogetherId();
-  const title = solo ? "My journey" : "Our journey";
+  const our = solo ? "My" : "Our";
 
   return (
     <section className="tl" aria-labelledby="tl-title">
       <header className="tl-head">
-        <h1 id="tl-title">{title}</h1>
+        <h1 id="tl-title">{our} milestones</h1>
         <p>
-          Every step so far, in one place. Appointments, medication and embryos appear on their own.
-          {linked ? ` You and ${otherName || "your partner"} can both add your own moments.` : " Add your own moments too."}
+          The big steps and little moments, from your first referral to now.
+          {linked ? ` You and ${otherName || "your partner"} can both add to it.` : ""}
         </p>
-        <button type="button" className="tl-add" onClick={() => setEditing("new")}>
-          <Icon name="sprout" size={17} color="inherit" /> Add a moment
+        <button type="button" className="tl-add" onClick={() => setEditing({ preset: "" })}>
+          <Icon name="sprout" size={17} color="inherit" /> Add a milestone
         </button>
       </header>
 
-      {coming.length > 0 && (
-        <div className="tl-group">
-          <p className="tl-month">Coming up</p>
-          <ol className="tl-list">
-            {coming.map((item) => (
-              <Row key={item.key} item={item} faded />
+      {moments.length === 0 ? (
+        <div className="tl-start">
+          <p className="tl-start__title">Where did it all start?</p>
+          <p className="tl-start__text">Add your first milestone. You can always go back and fill in dates later.</p>
+          <div className="tl-ideas">
+            {ideas[0].items.slice(0, 3).map((idea) => (
+              <button key={idea} type="button" className="tl-idea" onClick={() => setEditing({ preset: idea })}>+ {idea}</button>
             ))}
-          </ol>
-        </div>
-      )}
-
-      {past.length === 0 ? (
-        <p className="tl-empty">Nothing here yet. As you add appointments and medication, or your own moments, they'll appear here.</p>
-      ) : (
-        [...months].map(([label, items]) => (
-          <div key={label} className="tl-group">
-            <p className="tl-month">{label}</p>
-            <ol className="tl-list">
-              {items.map((item) => (
-                <Row
-                  key={item.key}
-                  item={item}
-                  by={item.moment ? (item.moment.by === me ? (linked ? "You" : undefined) : item.moment.name || otherName) : undefined}
-                  onEdit={item.moment ? () => setEditing(item.moment!) : undefined}
-                />
-              ))}
-            </ol>
           </div>
-        ))
+        </div>
+      ) : (
+        <>
+          {[...groups].map(([label, items]) => (
+            <div key={label} className="tl-group">
+              <p className="tl-month">{label}</p>
+              <ol className="tl-list">
+                {items.map((m) => (
+                  <Row key={m.id} moment={m} by={m.by === me ? (linked ? "You" : undefined) : m.name || otherName} onEdit={() => setEditing(m)} />
+                ))}
+              </ol>
+            </div>
+          ))}
+          {nextUp.length > 0 && (
+            <div className="tl-next">
+              <span className="tl-dot tl-dot--next" aria-hidden="true"><Icon name="sprout" size={16} color="inherit" /></span>
+              <div>
+                <p className="tl-date">What's next?</p>
+                <div className="tl-ideas" style={{ marginTop: 6 }}>
+                  {nextUp.map((idea) => (
+                    <button key={idea} type="button" className="tl-idea" onClick={() => setEditing({ preset: idea })}>+ {idea}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
-      {editing && createPortal(<MomentSheet moment={editing === "new" ? null : editing} onClose={() => setEditing(null)} />, document.body)}
+      {editing &&
+        createPortal(
+          <MomentSheet
+            moment={"id" in editing ? editing : null}
+            preset={"preset" in editing ? editing.preset : ""}
+            ideas={ideas}
+            added={added}
+            onClose={() => setEditing(null)}
+          />,
+          document.body,
+        )}
       <style>{STYLES}</style>
     </section>
   );
 }
 
-function Row({ item, faded, by, onEdit }: { item: TimelineItem; faded?: boolean; by?: string; onEdit?: () => void }) {
-  const day = new Date(`${item.date}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+function Row({ moment, by, onEdit }: { moment: Moment; by?: string; onEdit: () => void }) {
+  const day = new Date(`${moment.date}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   return (
-    <li className={`tl-row tl-row--${item.kind}${faded ? " tl-row--faded" : ""}`}>
-      <span className="tl-dot" aria-hidden="true"><Icon name={item.icon} size={16} color="inherit" /></span>
+    <li className="tl-row">
+      <span className="tl-dot" aria-hidden="true"><Icon name="sprout" size={16} color="inherit" /></span>
       <div className="tl-body">
         <p className="tl-date">{day}{by ? ` · Added by ${by}` : ""}</p>
-        <p className="tl-title">{item.title}</p>
-        {item.detail && <p className={item.kind === "moment" ? "tl-note" : "tl-detail"}>{item.kind === "moment" ? `“${item.detail}”` : item.detail}</p>}
+        <p className="tl-title">{moment.title}</p>
+        {moment.note && <p className="tl-note">“{moment.note}”</p>}
       </div>
-      {onEdit && (
-        <button type="button" className="tl-edit" onClick={onEdit} aria-label={`Edit “${item.title}”`}>
-          <Icon name="pencil" size={16} color="inherit" />
-        </button>
-      )}
+      <button type="button" className="tl-edit" onClick={onEdit} aria-label={`Edit “${moment.title}”`}>
+        <Icon name="pencil" size={16} color="inherit" />
+      </button>
     </li>
   );
 }
 
-function MomentSheet({ moment, onClose }: { moment: Moment | null; onClose: () => void }) {
-  const [title, setTitle] = useState(moment?.title ?? "");
+function MomentSheet({
+  moment,
+  preset,
+  ideas,
+  added,
+  onClose,
+}: {
+  moment: Moment | null;
+  preset: string;
+  ideas: { group: string; items: string[] }[];
+  added: Set<string>;
+  onClose: () => void;
+}) {
+  const [title, setTitle] = useState(moment?.title ?? preset);
   const [date, setDate] = useState(moment?.date ?? todayKey());
   const [note, setNote] = useState(moment?.note ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -131,17 +164,23 @@ function MomentSheet({ moment, onClose }: { moment: Moment | null; onClose: () =
   return (
     <div className="tl-sheet-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="tl-sheet" role="dialog" aria-modal="true" aria-labelledby="tl-sheet-title">
-        <h2 id="tl-sheet-title">{moment ? "Edit moment" : "Add a moment"}</h2>
-        {!moment && (
-          <div className="tl-ideas" role="group" aria-label="Ideas">
-            {MOMENT_IDEAS.map((idea) => (
-              <button key={idea} type="button" className="tl-idea" aria-pressed={title === idea} onClick={() => setTitle(idea)}>{idea}</button>
-            ))}
-          </div>
-        )}
+        <h2 id="tl-sheet-title">{moment ? "Edit milestone" : "Add a milestone"}</h2>
+        {!moment && !preset &&
+          ideas.map(({ group, items }) => (
+            <div key={group} className="tl-idea-group">
+              <p className="tl-idea-group__label">{group}</p>
+              <div className="tl-ideas" role="group" aria-label={group}>
+                {items.map((idea) => (
+                  <button key={idea} type="button" className="tl-idea" aria-pressed={title === idea} onClick={() => setTitle(idea)}>
+                    {added.has(idea.toLowerCase()) && <Icon name="check" size={13} color="inherit" />} {idea}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         <label className="tl-field">
           <span>What happened</span>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="e.g. First scan" />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="Pick one above, or write your own" />
         </label>
         <div className="tl-field">
           <DateField value={date} onChange={setDate} label="When" max={todayKey()} required quick={["today", "yesterday"]} />
@@ -191,13 +230,17 @@ const STYLES = `
   .tl-list { margin: 0; padding: 0; list-style: none; }
   .tl-row { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 0 0 18px; }
   .tl-row::before { content: ""; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: #ece3d3; }
-  .tl-list .tl-row:last-child::before { display: none; }
+  .tl-group:last-of-type .tl-list .tl-row:last-child::before { display: none; }
   .tl-dot { flex: none; position: relative; z-index: 1; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #f1ebe0; color: #7a6c5c; }
-  .tl-row--moment .tl-dot { background: #e9eddc; color: #5a5f40; }
-  .tl-row--embryos .tl-dot { background: #e6eef4; color: #4c6a80; }
-  .tl-row--test .tl-dot { background: #fbe6e9; color: #9a5560; }
-  .tl-row--faded { opacity: 0.7; }
-  .tl-row--faded .tl-dot { background: transparent; border: 1.5px dashed #d8cfbf; }
+  .tl-row .tl-dot { background: #e9eddc; color: #5a5f40; }
+  .tl-dot--next { background: transparent; border: 1.5px dashed #c9cfb0; color: #8a8f6c; box-sizing: border-box; }
+  .tl-next { display: flex; align-items: flex-start; gap: 12px; margin-top: 4px; }
+  .tl-start { margin-top: 22px; padding: 16px; border-radius: 20px; background: #fffdf9; border: 1px solid rgba(160, 138, 110, 0.2); }
+  .tl-start__title { margin: 0; font-family: "DM Serif Text", Georgia, serif; font-size: 1.2rem; color: #33291f; }
+  .tl-start__text { margin: 4px 0 12px; font-size: 0.9rem; line-height: 1.45; color: #6a5e50; }
+  .tl-idea-group { margin-bottom: 10px; }
+  .tl-idea-group__label { margin: 0 0 6px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #a08a6e; }
+  .tl-idea { display: inline-flex; align-items: center; gap: 4px; }
   .tl-body { flex: 1; min-width: 0; padding-top: 2px; }
   .tl-date { margin: 0; font-size: 0.78rem; color: #8a7a68; }
   .tl-title { margin: 2px 0 0; font-size: 1rem; font-weight: 700; color: #33291f; }

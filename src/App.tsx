@@ -241,7 +241,7 @@ const PAGE_NAMES: Record<string, string> = {
   forum: "Forum",
   "time-off": "Time off",
   "ivf-guide": "IVF guide",
-  timeline: "Our journey",
+  timeline: "Milestones",
 };
 
 /** Which "right now" panels can show for the stage chosen in About me. No stage chosen: go by dates alone. */
@@ -2421,7 +2421,7 @@ export default function App() {
         {partnerView || profile.preferredName ? (
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
             <button type="button" className="journey-link" onClick={() => navigate("timeline")}>
-              {isLinked || !getJourney().solo ? "Our journey so far →" : "My journey so far →"}
+              {isLinked || !getJourney().solo ? "Our milestones →" : "My milestones →"}
             </button>
             {!partnerView && (
               <button type="button" className="journey-link" onClick={() => navigate("about")}>
@@ -3067,7 +3067,7 @@ export default function App() {
 {currentPage === "summary" && <TreatmentSummary canEditNotes={!partnerView} />}
 {currentPage === "timeline" && (
   <TimelinePage
-    show={{ appointments: show("appointments"), medication: show("medication"), embryos: show("embryos"), countdown: show("countdown") }}
+    treatmentType={profile.treatmentType}
     linked={isLinked}
     otherName={partnerView ? sharerName : linkedName}
     solo={!isLinked && getJourney().solo}
