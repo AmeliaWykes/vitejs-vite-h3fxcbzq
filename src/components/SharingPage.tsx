@@ -856,9 +856,13 @@ const WELCOME_STYLES = `
 const LANDING_STYLES = `
   .landing { text-align: center; color: #33291f; }
   .landing-kicker { margin: 4px 0 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #a65d68; }
-  .landing-peek { margin: 8px -16px 0; padding: 4px 16px 18px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .landing-peek {
+    --shot: min(280px, 72vw);
+    margin: 8px -16px 0; display: flex;
+    /* Side padding so the first and last screens sit in the middle. */
+    padding: 4px calc((100% + 32px - var(--shot)) / 2) 18px; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .landing-peek::-webkit-scrollbar { display: none; }
-  .landing-shot { flex: 0 0 72%; max-width: 300px; scroll-snap-align: center; margin: 0; }
+  .landing-shot { flex: 0 0 var(--shot); scroll-snap-align: center; margin: 0; }
   .landing-phone { background: #33291f; border-radius: 34px; padding: 7px; box-shadow: 0 22px 40px -26px rgba(51, 41, 31, 0.7); }
   .landing-phone img { display: block; width: 100%; aspect-ratio: 9 / 15; object-fit: cover; object-position: top; border-radius: 28px; background: #f3efe5; }
   .landing-shot figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.45; color: #5c5247; }
