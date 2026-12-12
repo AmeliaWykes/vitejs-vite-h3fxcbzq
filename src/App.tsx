@@ -25,7 +25,7 @@ import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import { NotificationsPage, usePushOn } from "./components/ReminderCard";
 import { hasForumAccess } from "./lib/forum";
-import { DEMO, demoMode, demoName, demoStartAgain, demoTourDone, markDemoTourDone } from "./lib/demo";
+import { DEMO, demoMode, demoName, demoPartner, demoStartAgain, demoTourDone, markDemoTourDone } from "./lib/demo";
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
@@ -1003,9 +1003,9 @@ export default function App() {
   }, [sync.session]);
   const partnerView = isPartnerMode(sync);
   const sharerName = sync.joined?.name || "Your partner";
-  // The preview's sample data pretends to be linked with "Sam", so the together features show.
-  const demoLinked = DEMO && demoMode() === "login";
-  const linkedName = sync.partners.find((l) => l.status === "accepted")?.name || (demoLinked ? "Sam" : undefined);
+  // In the preview, a pretend partner (Sharing page) stands in for a real link.
+  const demoLinked = !!demoPartner();
+  const linkedName = sync.partners.find((l) => l.status === "accepted")?.name || (demoLinked ? demoPartner() : undefined);
   const isLinked = demoLinked || partnerView || (!!sync.session && sync.partners.some((l) => l.status === "accepted"));
   const [dataVersion, setDataVersion] = useState(0);
   useEffect(

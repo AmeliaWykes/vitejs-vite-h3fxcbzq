@@ -1,6 +1,6 @@
 import { otherPersonName } from "../lib/sync";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { DEMO, demoLogIn, demoSignUp } from "../lib/demo";
+import { DEMO, demoLogIn, demoPartner, demoSignUp, setDemoPartner } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import { askConfirm, tell } from "./ConfirmSheet";
 import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
@@ -689,6 +689,39 @@ function JoinedCard({ link, onOpenSection }: { link: Link; onOpenSection?: (sect
   );
 }
 
+/** Preview only: pretend to link with someone, so the partner features can be seen. */
+function DemoPartnerCard() {
+  const current = demoPartner();
+  const [name, setName] = useState("");
+  return (
+    <div className="share-card">
+      <p className="share-note" style={{ marginTop: 0 }}>
+        Preview: real linking works in your app. Here you can pretend to link with someone, to see the partner features.
+      </p>
+      {current ? (
+        <>
+          <p style={{ margin: "12px 0", fontWeight: 700, color: "#33291f" }}>You're linked with {current} (pretend).</p>
+          <button type="button" className="share-btn share-btn--full" onClick={() => setDemoPartner("")}>Unlink {current}</button>
+        </>
+      ) : (
+        <form
+          style={{ marginTop: 12 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            setDemoPartner(name.trim() || "Sam");
+          }}
+        >
+          <label className="share-field">
+            <span>Their first name</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Sam" maxLength={30} />
+          </label>
+          <button type="submit" className="share-btn share-btn--sage share-btn--full">Link a pretend partner</button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 export default function SharingPage({ onOpenSection }: { onOpenSection?: (section: SectionId) => void }) {
   const s = useSync();
   const requests = s.partners.filter((l) => l.status === "pending");
@@ -710,9 +743,7 @@ export default function SharingPage({ onOpenSection }: { onOpenSection?: (sectio
       </header>
 
       {DEMO ? (
-        <div className="share-card">
-          <p className="share-note" style={{ marginTop: 0 }}>This isn't available in the preview. It works in your real app.</p>
-        </div>
+        <DemoPartnerCard />
       ) : !s.ready ? null : !s.session ? (
         <AuthForms />
       ) : (

@@ -4,7 +4,7 @@
  * sees both. The reminder service sends the other person a notification when
  * someone saves what they need or taps "Thinking of you".
  */
-import { DEMO } from "./demo";
+import { DEMO, demoPartner } from "./demo";
 import { getSyncState } from "./sync";
 
 export const NEEDS_KEY = "ivf-needs-today";
@@ -129,16 +129,17 @@ export function needInfo(id: NeedId) {
 
 /** Sample entries for the preview, so the card shows what the other person sees. */
 export function seedTogetherDemo() {
-  if (!DEMO || localStorage.getItem(NEEDS_KEY)) return;
+  const name = demoPartner();
+  if (!DEMO || !name || localStorage.getItem(NEEDS_KEY)) return;
   const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
   localStorage.setItem(
     NEEDS_KEY,
     JSON.stringify({
       v: 1,
       people: {
-        "demo-partner": { date: todayKey(), needs: ["near", "distraction"], text: "Just be near me · A distraction", note: "Long day at work. Film night?", name: "Sam", at: hoursAgo(2) },
+        "demo-partner": { date: todayKey(), needs: ["near", "distraction"], text: "Just be near me · A distraction", note: "Long day at work. Film night?", name, at: hoursAgo(2) },
       },
     }),
   );
-  localStorage.setItem(LOVE_KEY, JSON.stringify({ v: 1, people: { "demo-partner": { at: hoursAgo(1), name: "Sam" } } }));
+  localStorage.setItem(LOVE_KEY, JSON.stringify({ v: 1, people: { "demo-partner": { at: hoursAgo(1), name } } }));
 }

@@ -10,10 +10,8 @@ import { startTheme } from './lib/theme'
 
 if (DEMO) {
   // Sample data only for a pretend log in; a pretend new account starts empty.
-  if (demoMode() === 'login') {
-    seedDemoData();
-    seedTogetherDemo();
-  }
+  if (demoMode() === 'login') seedDemoData();
+  seedTogetherDemo();
 }
 else startSync();
 startTapTargets();

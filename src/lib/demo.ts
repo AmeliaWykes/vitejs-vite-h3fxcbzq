@@ -12,6 +12,7 @@ export const DEMO = import.meta.env.VITE_DEMO === "1";
 const DEMO_MODE_KEY = "demo:mode";
 const DEMO_NAME_KEY = "demo:name";
 const DEMO_TOUR_KEY = "demo:tour-done";
+const DEMO_PARTNER_KEY = "demo:partner";
 
 export function demoMode(): "login" | "signup" | null {
   try {
@@ -46,10 +47,33 @@ export function markDemoTourDone() {
   }
 }
 
+/** The pretend linked partner's name ("" when nobody is linked). */
+export function demoPartner(): string {
+  if (!DEMO) return "";
+  try {
+    return localStorage.getItem(DEMO_PARTNER_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+/** Link (or unlink, with "") a pretend partner, then reload so every screen updates. */
+export function setDemoPartner(name: string) {
+  try {
+    if (name.trim()) localStorage.setItem(DEMO_PARTNER_KEY, name.trim());
+    else localStorage.removeItem(DEMO_PARTNER_KEY);
+  } catch {
+    /* ignore */
+  }
+  window.location.reload();
+}
+
 function restart(mode: "login" | "signup" | null, name = "") {
   try {
     localStorage.clear();
     if (mode) localStorage.setItem(DEMO_MODE_KEY, mode);
+    // The sample data comes with a pretend partner, Sam; a new account starts on its own.
+    if (mode === "login") localStorage.setItem(DEMO_PARTNER_KEY, "Sam");
     if (name) localStorage.setItem(DEMO_NAME_KEY, name);
   } catch {
     /* ignore */

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { createClient, type RealtimeChannel, type Session } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig";
 import { newPasswordProblem } from "./passwordCheck";
+import { demoPartner } from "./demo";
 
 /**
  * Accounts, partner linking and online sync.
@@ -758,7 +759,7 @@ export function startSync() {
 /** The other linked person's first name: who you share with, or whose app you're viewing. */
 export function otherPersonName(s: SyncState = state): string {
   if (isPartnerMode(s)) return s.joined?.name || "";
-  return s.partners.find((l) => l.status === "accepted")?.name || "";
+  return s.partners.find((l) => l.status === "accepted")?.name || demoPartner();
 }
 
 /** Their name if linked, otherwise a neutral fallback (they may be a partner, friend or relative). */
