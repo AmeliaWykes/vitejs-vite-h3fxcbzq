@@ -132,8 +132,7 @@ export function needInfo(id: NeedId) {
   return NEEDS.find((x) => x.id === id)!;
 }
 
-// ----- A supporter's own check-in -----
-export const CHECKIN_KEY = "ivf-checkins";
+// ----- A supporter's own check-in: private, and it never leaves their phone -----
 export const CHECKIN_MOODS = ["Good", "Calm", "Okay", "Low", "Struggling"] as const;
 export type CheckinMood = (typeof CHECKIN_MOODS)[number];
 export const CHECKIN_WORDS: Record<CheckinMood, string> = {
@@ -143,23 +142,13 @@ export const CHECKIN_WORDS: Record<CheckinMood, string> = {
   Low: "Feeling low",
   Struggling: "Having a hard day",
 };
-export interface CheckinEntry {
-  date: string;
-  mood: CheckinMood;
-  note?: string;
-  /** The mood in words, for the notification. */
-  text: string;
-  name?: string;
-  at: string;
-}
 export interface MyCheckin {
   mood: CheckinMood;
   note?: string;
-  shared: boolean;
 }
 
 const isMood = (m: unknown): m is CheckinMood => CHECKIN_MOODS.includes(m as CheckinMood);
-/** My own history stays on this phone (it's not an "ivf-" key, so it never syncs). */
+/** Not an "ivf-" key, so it is never synced or seen by anyone else. */
 const historyKey = () => `my-checkins:${myTogetherId()}`;
 
 export function readMyCheckins(): Record<string, MyCheckin> {
@@ -167,7 +156,7 @@ export function readMyCheckins(): Record<string, MyCheckin> {
     const v = JSON.parse(localStorage.getItem(historyKey()) || "{}");
     if (v && typeof v === "object") {
       const out: Record<string, MyCheckin> = {};
-      for (const [d, e] of Object.entries(v as Record<string, MyCheckin>)) if (e && isMood(e.mood)) out[d] = e;
+      for (const [d, e] of Object.entries(v as Record<string, MyCheckin>)) if (e && isMood(e.mood)) out[d] = { mood: e.mood, ...(e.note ? { note: e.note } : {}) };
       return out;
     }
   } catch {
@@ -176,20 +165,15 @@ export function readMyCheckins(): Record<string, MyCheckin> {
   return {};
 }
 
-/** Today's check-in: from this phone, or (after a reinstall) the shared copy. */
 export function myCheckinToday(): MyCheckin | null {
-  const today = todayKey();
-  const local = readMyCheckins()[today];
-  if (local) return local;
-  const shared = readPeople<CheckinEntry>(CHECKIN_KEY)[myTogetherId()];
-  return shared && shared.date === today && isMood(shared.mood) ? { mood: shared.mood, note: shared.note, shared: true } : null;
+  return readMyCheckins()[todayKey()] ?? null;
 }
 
-export function saveMyCheckin(mood: CheckinMood | null, note: string, share: boolean) {
+export function saveMyCheckin(mood: CheckinMood | null, note: string) {
   const today = todayKey();
   const history = readMyCheckins();
   const text = note.trim().slice(0, 140);
-  if (mood) history[today] = { mood, ...(text ? { note: text } : {}), shared: share };
+  if (mood) history[today] = { mood, ...(text ? { note: text } : {}) };
   else delete history[today];
   // Keep a fortnight, which is plenty for the week view.
   for (const d of Object.keys(history).sort().slice(0, -14)) delete history[d];
@@ -198,27 +182,7 @@ export function saveMyCheckin(mood: CheckinMood | null, note: string, share: boo
   } catch {
     /* storage full or blocked */
   }
-
-  const people = readPeople<CheckinEntry>(CHECKIN_KEY);
-  const me = myTogetherId();
-  const before = people[me];
-  if (mood && share) {
-    // Only a new mood or note sends a new notification.
-    const same = before && before.date === today && before.mood === mood && (before.note || "") === text;
-    people[me] = same ? before : { date: today, mood, ...(text ? { note: text } : {}), text: CHECKIN_WORDS[mood], name: myName(), at: new Date().toISOString() };
-  } else if (before) delete people[me];
-  writePeople(CHECKIN_KEY, people);
-}
-
-/** The other person's check-in, if they shared one today. */
-export function readTheirCheckin(): CheckinEntry | null {
-  const me = myTogetherId();
-  const today = todayKey();
-  const latest = Object.entries(readPeople<CheckinEntry>(CHECKIN_KEY))
-    .filter(([id, e]) => id !== me && e && e.date === today && isMood(e.mood))
-    .map(([, e]) => e)
-    .sort((a, b) => b.at.localeCompare(a.at))[0];
-  return latest ?? null;
+  window.dispatchEvent(new Event(TOGETHER_EVENT));
 }
 
 /** Sample entries for the preview, so the card shows what the other person sees. */
@@ -226,18 +190,11 @@ export function seedTogetherDemo() {
   const name = demoPartner();
   if (!DEMO || !name) return;
   const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
-  if (!localStorage.getItem(CHECKIN_KEY)) {
-    localStorage.setItem(
-      CHECKIN_KEY,
-      JSON.stringify({
-        v: 1,
-        people: { "demo-partner": { date: todayKey(), mood: "Okay", text: CHECKIN_WORDS.Okay, note: "Bit tired, but I'm alright. Just want the next scan done.", name, at: hoursAgo(4) } },
-      }),
-    );
-    // The same check-in on "Sam's phone", with a few earlier days, for the week view.
+  if (!localStorage.getItem("my-checkins:demo-partner")) {
+    // A few days of check-ins on "Sam's phone", for the week view.
     const days: [number, CheckinMood][] = [[1, "Low"], [2, "Okay"], [4, "Calm"], [5, "Good"]];
-    const history: Record<string, MyCheckin> = { [todayKey()]: { mood: "Okay", note: "Bit tired, but I'm alright. Just want the next scan done.", shared: true } };
-    for (const [n, mood] of days) history[todayKey(new Date(Date.now() - n * 86400_000))] = { mood, shared: false };
+    const history: Record<string, MyCheckin> = {};
+    for (const [n, mood] of days) history[todayKey(new Date(Date.now() - n * 86400_000))] = { mood };
     localStorage.setItem("my-checkins:demo-partner", JSON.stringify(history));
   }
   if (localStorage.getItem(NEEDS_KEY)) return;

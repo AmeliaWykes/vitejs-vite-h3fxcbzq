@@ -2521,7 +2521,7 @@ export default function App() {
       <section className="home-support-section">
         <MinimiseSection id="support" title="A little space for you">
         <div className="home-support-grid">
-          {partnerView ? <PartnerCheckin myName={myLinkedName} otherName={sharerName} /> : <HomeMoodCheckin showWeek={false} />}
+          {partnerView ? <PartnerCheckin myName={myLinkedName} /> : <HomeMoodCheckin showWeek={false} />}
         </div>
         <div style={{ marginTop: 14 }}>
           <CalmCorner collapsible />

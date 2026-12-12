@@ -12,18 +12,15 @@ import {
 } from "../lib/together";
 
 /**
- * The supporter's own check-in: how they're doing, just for them unless they
- * choose to share it. Shown on the supporter's home page only.
+ * The supporter's own check-in: how they're doing. Private: it stays on their
+ * phone and is never shared. Shown on the supporter's home page only.
  */
-export default function PartnerCheckin({ myName, otherName }: { myName?: string; otherName?: string }) {
-  const Them = (otherName?.trim() || "your partner").replace(/^./, (c) => c.toUpperCase());
+export default function PartnerCheckin({ myName }: { myName?: string }) {
   const [, setTick] = useState(0);
   const saved = myCheckinToday();
   const [editing, setEditing] = useState(!saved);
   const [mood, setMood] = useState<CheckinMood | null>(saved?.mood ?? null);
   const [note, setNote] = useState(saved?.note ?? "");
-  const [share, setShare] = useState(saved?.shared ?? false);
-  const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
     const refresh = () => setTick((n) => n + 1);
@@ -32,16 +29,13 @@ export default function PartnerCheckin({ myName, otherName }: { myName?: string;
   }, []);
 
   const save = () => {
-    saveMyCheckin(mood, note, share);
+    saveMyCheckin(mood, note);
     setEditing(!mood);
-    setJustSaved(true);
   };
   const change = () => {
     const s = myCheckinToday();
     setMood(s?.mood ?? null);
     setNote(s?.note ?? "");
-    setShare(s?.shared ?? false);
-    setJustSaved(false);
     setEditing(true);
   };
 
@@ -54,7 +48,7 @@ export default function PartnerCheckin({ myName, otherName }: { myName?: string;
   return (
     <div className="mood-checkin-card pcheck">
       <h4 className="mood-checkin-title">How are you doing{myName ? `, ${myName}` : ""}?</h4>
-      <p className="pcheck-sub">Supporting someone through treatment is a lot too. This is just for you.</p>
+      <p className="pcheck-sub">Supporting someone through treatment is a lot too. This is just for you. It stays on your phone and nobody else can see it.</p>
 
       {editing ? (
         <>
@@ -84,15 +78,11 @@ export default function PartnerCheckin({ myName, otherName }: { myName?: string;
                 placeholder="Anything on your mind? (optional)"
                 aria-label="Anything on your mind"
               />
-              <label className="pcheck-share">
-                <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
-                <span>Let {Them} see how I'm doing</span>
-              </label>
             </>
           )}
           <div className="pcheck-actions">
             <button type="button" className="pcheck-save" disabled={!mood && !saved} onClick={save}>
-              {mood ? "Save" : "Clear today"}
+              {mood || !saved ? "Save" : "Clear today"}
             </button>
             {saved && <button type="button" className="pcheck-link" onClick={() => setEditing(false)}>Cancel</button>}
           </div>
@@ -104,8 +94,7 @@ export default function PartnerCheckin({ myName, otherName }: { myName?: string;
             <strong>{CHECKIN_WORDS[saved.mood]} today</strong>
             {saved.note && <span className="pcheck-done__note">“{saved.note}”</span>}
             <span className="pcheck-done__who">
-              <Icon name={saved.shared ? "people" : "lock"} size={13} color="inherit" />{" "}
-              {saved.shared ? (justSaved ? `Shared with ${Them}. They'll get a notification.` : `Shared with ${Them}`) : "Only you can see this"}
+              <Icon name="lock" size={13} color="inherit" /> Only you can see this
             </span>
           </div>
           <button type="button" className="pcheck-link" onClick={change}>Change</button>
@@ -154,8 +143,6 @@ export default function PartnerCheckin({ myName, otherName }: { myName?: string;
           width: 100%; box-sizing: border-box; margin-top: 12px; padding: 10px 14px; border-radius: 14px; resize: none;
           border: 1px solid rgba(160, 138, 110, 0.3); background: #fffdf9; font: inherit; font-size: 1rem; color: #33291f;
         }
-        .pcheck-share { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; font-size: 0.9rem; font-weight: 700; color: #4a3f33; cursor: pointer; }
-        .pcheck-share input { width: 20px; height: 20px; accent-color: #6c7150; }
         .pcheck-actions { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
         .pcheck-save { min-height: 42px; padding: 0 20px; border: none; border-radius: 999px; background: #33291f; color: #fbf8f2; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
         .pcheck-save:disabled { opacity: 0.4; cursor: default; }
