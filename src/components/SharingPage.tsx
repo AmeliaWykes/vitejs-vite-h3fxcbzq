@@ -30,6 +30,12 @@ import {
 } from "../lib/sync";
 
 const STYLES = `
+  .share-circle { display: flex !important; align-items: center; gap: 12px; margin-top: 16px; text-decoration: none; color: inherit; }
+  .share-circle__icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #e9eddc; color: #4f5536; }
+  .share-circle__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .share-circle__text strong { font-size: 1rem; color: #33291f; }
+  .share-circle__text span { font-size: 0.86rem; line-height: 1.4; color: #7a6c5c; }
+  .share-circle__arrow { color: #6c7150; font-size: 1.4rem; }
   .share-v2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .share-v2 .eyebrow { color: #9f6d47; font-weight: 700; letter-spacing: 0.16em; font-size: 0.72rem; text-transform: uppercase; margin: 0; }
   .share-v2 .page-title { font-family: "DM Serif Text", Georgia, serif; font-size: 2rem; line-height: 1.15; color: #33291f; margin: 6px 0 6px; font-weight: 400; }
@@ -771,6 +777,15 @@ export default function SharingPage({ onOpenSection }: { onOpenSection?: (sectio
           )}
         </>
       )}
+
+      <a className="share-card share-circle" href="#/circle">
+        <span className="share-circle__icon" aria-hidden="true"><Icon name="people" size={20} color="inherit" /></span>
+        <span className="share-circle__text">
+          <strong>Support circle</strong>
+          <span>Keep family and friends updated by WhatsApp or text. They don't need the app.</span>
+        </span>
+        <span aria-hidden="true" className="share-circle__arrow">›</span>
+      </a>
     </section>
   );
 }

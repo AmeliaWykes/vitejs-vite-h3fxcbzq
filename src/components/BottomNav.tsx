@@ -29,7 +29,8 @@ export type Page =
   | "summary"
   | "time-off"
   | "forum"
-  | "timeline";
+  | "timeline"
+  | "circle";
 
 interface BottomNavProps {
   currentPage: Page;

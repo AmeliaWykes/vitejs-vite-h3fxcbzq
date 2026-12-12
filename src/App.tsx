@@ -14,6 +14,7 @@ import HomeMoodCheckin from './components/HomeMoodCheckin';
 import PartnerCheckin from './components/PartnerCheckin';
 import PartnerGuide from './components/PartnerGuide';
 import TimelinePage from './components/TimelinePage';
+import SupportCircle from './components/SupportCircle';
 import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeTogether from './components/HomeTogether';
@@ -147,7 +148,8 @@ type Page =
   | "summary"
   | "time-off"
   | "forum"
-  | "timeline";
+  | "timeline"
+  | "circle";
 
   const activePages: Page[] = [
     "home",
@@ -179,6 +181,7 @@ type Page =
     "time-off",
     "forum",
     "timeline",
+    "circle",
   ];
   
   interface Profile {
@@ -225,7 +228,7 @@ surrogateName: "",
 };
 
 /** Pages not on the bottom menu get a back button at the top. */
-const BACK_PAGES: string[] = ["about", "account", "summary", "notifications", "sharing", "timeline"];
+const BACK_PAGES: string[] = ["about", "account", "summary", "notifications", "sharing", "timeline", "circle"];
 const PAGE_NAMES: Record<string, string> = {
   home: "Home",
   about: "About me",
@@ -242,6 +245,7 @@ const PAGE_NAMES: Record<string, string> = {
   "time-off": "Time off",
   "ivf-guide": "IVF guide",
   timeline: "Milestones",
+  circle: "Support circle",
 };
 
 /** Which "right now" panels can show for the stage chosen in About me. No stage chosen: go by dates alone. */
@@ -429,6 +433,7 @@ function isPage(value: string): value is Page {
     "time-off",
     "forum",
     "timeline",
+    "circle",
   ].includes(value);
 }
 
@@ -3072,6 +3077,7 @@ export default function App() {
 {currentPage === "account" && <AccountPage />}
 
 {currentPage === "summary" && <TreatmentSummary canEditNotes={!partnerView} />}
+{currentPage === "circle" && <SupportCircle />}
 {currentPage === "timeline" && (
   <TimelinePage
     treatmentType={profile.treatmentType}
