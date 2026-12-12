@@ -542,6 +542,13 @@ const HOME_STYLES = `
     border: none; background: none; color: #6c7150; cursor: pointer;
     font: inherit; font-size: 0.92rem; font-weight: 700;
   }
+  .home-v2 .journey-pills { display: flex; gap: 8px; margin-top: 10px; }
+  .home-v2 .journey-link--pill {
+    flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap;
+    gap: 5px; padding: 0 10px; border-radius: 999px; font-size: 0.84rem;
+    background: #fbe6e9; color: #9a5560;
+  }
+  .home-v2 .journey-link--details { background: #e9eddc; color: #4f5536; }
   .home-v2 .journey-button {
     min-height: 40px; margin-top: 18px; padding: 0 18px;
     border: 1px solid rgba(125, 129, 93, 0.35);
@@ -2419,13 +2426,13 @@ export default function App() {
         />
 
         {partnerView || profile.preferredName ? (
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-            <button type="button" className="journey-link" onClick={() => navigate("timeline")}>
-              {isLinked || !getJourney().solo ? "Our milestones →" : "My milestones →"}
+          <div className="journey-pills">
+            <button type="button" className="journey-link journey-link--pill" onClick={() => navigate("timeline")}>
+              <Icon name="sprout" size={15} color="inherit" /> {isLinked || !getJourney().solo ? "Our milestones" : "My milestones"} ›
             </button>
             {!partnerView && (
-              <button type="button" className="journey-link" onClick={() => navigate("about")}>
-                Update my details →
+              <button type="button" className="journey-link journey-link--pill journey-link--details" onClick={() => navigate("about")}>
+                <Icon name="pencil" size={15} color="inherit" /> Update details ›
               </button>
             )}
           </div>
