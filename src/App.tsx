@@ -19,6 +19,7 @@ import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeTogether from './components/HomeTogether';
 import HomeTogetherNudge from './components/HomeTogetherNudge';
+import { HomeFeedbackPrompt } from './components/Feedback';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap, { stageLabel, stagesFor } from './components/JourneyMap';
 import PageBack, { BackIcon, backCircle } from './components/PageBack';
@@ -2560,6 +2561,8 @@ export default function App() {
         )}
         </MinimiseSection>
       </section>
+
+      <HomeFeedbackPrompt linkedName={(partnerView ? sharerName : linkedName) || undefined} />
 
       <aside className="support-note">
         <p>

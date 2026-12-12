@@ -1,3 +1,4 @@
+import { FeedbackCard } from "./Feedback";
 import { otherPersonName } from "../lib/sync";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { DEMO, demoAsPartner, demoLogIn, demoPartner, demoSignUp, setDemoAsPartner, setDemoPartner } from "../lib/demo";
@@ -944,6 +945,7 @@ export function AccountPage() {
           Download my data
         </button>
       </div>
+      <FeedbackCard linkedName={otherPersonName() || undefined} />
       <div className="share-card">
         <h2>Log out</h2>
         <p style={{ marginBottom: 14 }}>
