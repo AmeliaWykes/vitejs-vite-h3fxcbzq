@@ -430,7 +430,7 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
 
   const doneCount = items.filter((item) => item.checked).length;
   // Collapsed: just the next few steps still to do.
-  const NEXT_COUNT = 2;
+  const NEXT_COUNT = 1;
   const nextSteps = new Set(
     items
       .map((item, i) => ({ item, i }))
@@ -455,6 +455,17 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
     color: '#6c7150',
   };
   /** Full-size pill buttons for the actions under the list. */
+  const stepLink: React.CSSProperties = {
+    minHeight: 40,
+    padding: 0,
+    border: 'none',
+    background: 'none',
+    font: 'inherit',
+    fontSize: 14,
+    fontWeight: 700,
+    color: '#5f6544',
+    cursor: 'pointer',
+  };
   const pillButton: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -601,28 +612,42 @@ export default function HomeStageTracker({ cycleStage, onAdvanceStage, readOnly 
           {collapsed && nextSteps.size === 0 && (
             <p style={{ margin: '6px 0 0', fontSize: 14, color: '#5f6544', fontWeight: 600 }}>All steps done for this stage.</p>
           )}
-          {items.length > NEXT_COUNT && !manage && (
-            <button
-              type="button"
-              onClick={() => setShowAll((v) => !v)}
-              style={{ ...pillButton, marginTop: 10, width: '100%' }}
-            >
-              {showAll ? 'Show fewer' : `Show all ${items.length} steps`}
-            </button>
+          {/* Small links rather than big buttons, so the card stays short. */}
+          {!manage && (items.length > NEXT_COUNT || !readOnly) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8 }}>
+            {items.length > NEXT_COUNT ? (
+              <button type="button" onClick={() => setShowAll((v) => !v)} style={stepLink}>
+                {showAll ? 'Show fewer' : `See all ${items.length} steps`}
+              </button>
+            ) : <span />}
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={() => {
+                  setManage(true);
+                  setEditingIndex(null);
+                  setIsAdding(false);
+                }}
+                style={{ ...stepLink, color: '#8a7d68' }}
+              >
+                Edit steps
+              </button>
+            )}
+          </div>
           )}
 
-          {!readOnly && (
+          {!readOnly && manage && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 10 }}>
             <button
               type="button"
               onClick={() => {
-                setManage((m) => !m);
+                setManage(false);
                 setEditingIndex(null);
                 setIsAdding(false);
               }}
-              style={{ ...pillButton, flex: 1, ...(manage ? { background: '#33291f', color: '#fbf8f2', border: 'none' } : {}) }}
+              style={{ ...pillButton, flex: 1, background: '#33291f', color: '#fbf8f2', border: 'none' }}
             >
-              {manage ? 'Done editing' : 'Edit steps'}
+              Done editing
             </button>
             {manage && !isAdding && (
               <button type="button" onClick={openAddForm} style={{ ...pillButton, flex: 1 }}>

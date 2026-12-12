@@ -525,10 +525,10 @@ const HOME_STYLES = `
     font-size: 0.78rem; font-weight: 700;
   }
   .home-v2 .journey-link {
-    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
-    width: 100%; min-height: 46px; margin-top: 12px; padding: 0 18px;
-    border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; cursor: pointer;
-    font: inherit; font-size: 1rem; font-weight: 700;
+    position: relative; z-index: 1; display: inline-flex; align-items: center;
+    min-height: 40px; margin-top: 4px; padding: 0;
+    border: none; background: none; color: #6c7150; cursor: pointer;
+    font: inherit; font-size: 0.92rem; font-weight: 700;
   }
   .home-v2 .journey-button {
     min-height: 40px; margin-top: 18px; padding: 0 18px;
@@ -2449,15 +2449,6 @@ export default function App() {
       </MinimiseSection>
       )}
 
-      {isLinked && (
-      <MinimiseSection id="together" title={`You & ${partnerView ? sharerName : linkedName || "your supporter"}`}>
-        <HomePartnerNote otherName={partnerView ? sharerName : linkedName} />
-        <div style={{ marginTop: 12 }}>
-          <HomeTogether otherName={partnerView ? sharerName : linkedName} />
-        </div>
-      </MinimiseSection>
-      )}
-
       {show("expenses") && (
       <HomePaymentsDue
         onOpenExpenses={() => {
@@ -2497,8 +2488,22 @@ export default function App() {
       </MinimiseSection>
       )}
 
+      {/* Everything the two of you share, in one place. */}
+      {isLinked && (
+      <MinimiseSection id="together" title={`You & ${partnerView ? sharerName : linkedName || "your supporter"}`}>
+        <HomePartnerNote otherName={partnerView ? sharerName : linkedName} />
+        <div style={{ marginTop: 12 }}>
+          <HomeTogether otherName={partnerView ? sharerName : linkedName} />
+        </div>
+        <PartnerPrompts partnerView={partnerView} partnerName={linkedName} />
+        <div style={{ marginTop: 12 }}>
+          <PartnerJobs forPartner={partnerView} linked title="Our to-do list" />
+        </div>
+      </MinimiseSection>
+      )}
+
       <section className="home-support-section">
-        <MinimiseSection id="support" title={partnerView ? "Here for each other" : "A little space for you"}>
+        <MinimiseSection id="support" title="A little space for you">
         {!partnerView && (
         <div className="home-support-grid">
           <HomeMoodCheckin showWeek={false} />
@@ -2507,10 +2512,11 @@ export default function App() {
         <div style={{ marginTop: partnerView ? 0 : 14 }}>
           <CalmCorner collapsible />
         </div>
-        {isLinked && <PartnerPrompts partnerView={partnerView} partnerName={linkedName} />}
+        {!isLinked && (
         <div style={{ marginTop: 14 }}>
-          <PartnerJobs forPartner={partnerView} linked={isLinked} title={isLinked ? "Our to-do list" : "To-do list"} />
+          <PartnerJobs forPartner={partnerView} linked={false} title="To-do list" />
         </div>
+        )}
         </MinimiseSection>
       </section>
 
