@@ -178,6 +178,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
+  const [accessCode, setAccessCode] = useState("");
   const [sheet, setSheet] = useState<InfoKind | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const setMode = (m: AuthMode) => {
@@ -203,6 +204,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
       // Preview: any email and password work. Nothing is sent anywhere.
       if (mode === "signup") {
         if (!name.trim()) return setError("Please add your first name, so the person you link with knows it's you.");
+        if (!accessCode.trim()) return setError(CODE_NEEDED);
         if (!agreed) return setError("Please tick the box to confirm you're 18 or over and agree to the terms and privacy policy.");
         return demoSignUp(name);
       }
@@ -224,12 +226,13 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
       return void run(() => resetWithCode(email, code, password));
     }
     if (mode === "signup" && !name.trim()) return setError("Please add your first name, so the person you link with knows it's you.");
+    if (mode === "signup" && !accessCode.trim()) return setError(CODE_NEEDED);
     if (mode === "signup" && !agreed) return setError("Please tick the box to confirm you're 18 or over and agree to the terms and privacy policy.");
     if (mode === "signup") {
       const rule = passwordRuleProblem(password);
       if (rule) return setError(rule);
     } else if (!password) return setError("Please enter your password.");
-    void run(() => (mode === "signup" ? signUp(name, email, password) : logIn(email, password)));
+    void run(() => (mode === "signup" ? signUp(name, email, password, accessCode) : logIn(email, password)));
   };
 
   const recovering = mode === "forgot" || mode === "reset";
@@ -279,6 +282,24 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
               <Icon name="people" size={19} color="#8a7c6b" />
               <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} placeholder="e.g. Sam" />
             </span>
+          </label>
+        )}
+        {mode === "signup" && (
+          <label className="share-field">
+            <span>Tester or partner code</span>
+            <span className="auth-input">
+              <Icon name="lock" size={19} color="#8a7c6b" />
+              <input
+                value={accessCode}
+                onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={40}
+                placeholder="From the person who invited you"
+              />
+            </span>
+            <span className="auth-hint">Hatch & Bloom is being tested before launch, so you need a code to join.</span>
           </label>
         )}
         {mode !== "reset" && (
@@ -369,6 +390,8 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
     </div>
   );
 }
+
+const CODE_NEEDED = "Please enter the tester or partner code you were given. Hatch & Bloom isn't open to everyone yet.";
 
 /** Small reassurances under the login card. */
 function AuthTrust() {
@@ -830,24 +853,139 @@ const WELCOME_STYLES = `
   .welcome-tagline { margin: 6px auto 22px; max-width: 290px; text-align: center; color: #766858; font-size: 0.96rem; line-height: 1.5; }
 `;
 
+const LANDING_STYLES = `
+  .landing { text-align: center; color: #33291f; }
+  .landing-kicker { margin: 4px 0 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #a65d68; }
+  .landing-peek { margin: 8px -16px 0; padding: 4px 16px 18px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .landing-peek::-webkit-scrollbar { display: none; }
+  .landing-shot { flex: 0 0 72%; max-width: 300px; scroll-snap-align: center; margin: 0; }
+  .landing-phone { background: #33291f; border-radius: 34px; padding: 7px; box-shadow: 0 22px 40px -26px rgba(51, 41, 31, 0.7); }
+  .landing-phone img { display: block; width: 100%; aspect-ratio: 9 / 15; object-fit: cover; object-position: top; border-radius: 28px; background: #f3efe5; }
+  .landing-shot figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.45; color: #5c5247; }
+  .landing-shot figcaption strong { display: block; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.2rem; color: #4f5536; margin-bottom: 2px; }
+  .landing-hint { margin: 0 0 22px; font-size: 0.82rem; color: #766858; }
+  .landing-expect { margin: 0 0 22px; padding: 20px 20px 8px; border-radius: 22px; background: #fbf8f2; border: 1px solid rgba(125, 129, 93, 0.18); text-align: left; }
+  .landing-expect h2 { margin: 0 0 10px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.35rem; color: #33291f; }
+  .landing-expect ul { list-style: none; margin: 0; padding: 0; }
+  .landing-expect li { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; font-size: 0.95rem; line-height: 1.45; }
+  .landing-expect li svg { flex: none; margin-top: 2px; }
+  .landing-follow { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; background: #4f5536; color: #fbf8f2; font-weight: 600; text-decoration: none; }
+  .landing-tester { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(125, 129, 93, 0.2); font-size: 0.9rem; color: #5c5247; }
+  .landing-tester button { margin-top: 8px; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(79, 85, 54, 0.35); background: transparent; color: #4f5536; font: inherit; font-weight: 600; cursor: pointer; }
+  .welcome-back { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 6px; padding: 0 4px; border: 0; background: none; color: #6c7150; font: inherit; font-weight: 600; cursor: pointer; }
+`;
+
+const PEEK = [
+  { img: "home", title: "Everything in one place", text: "Where you are in treatment, what's coming up, and notes from the people supporting you." },
+  { img: "medication", title: "Every dose, calmly", text: "Reminders, a tick when it's done, and a nudge before you run low." },
+  { img: "appointments", title: "Plans you can find", text: "Clinic visits, checklists and the questions you want to ask, all together." },
+  { img: "partner", title: "Bring your people along", text: "A partner, friend or family member can follow along and help, from their own phone." },
+];
+
+const EXPECT = [
+  "Gentle, clear and free of jargon",
+  "For couples, same-sex couples, solo parents and supporters",
+  "Your information stays private, and you can delete it any time",
+  "Supports your clinic plan, never replaces it",
+];
+
+const TESTER_KEY = "hb-tester-login";
+
+function wantsLogin() {
+  if (window.location.hash === "#login") return true;
+  try {
+    return localStorage.getItem(TESTER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** The public "Coming soon" page people see before launch. */
+function ComingSoon({ onTester }: { onTester: () => void }) {
+  const base = import.meta.env.BASE_URL;
+  return (
+    <div className="landing">
+      <img className="welcome-logo" src={`${base}pwa-192x192.png`} alt="" />
+      <p className="landing-kicker">Coming soon</p>
+      <h1>Hatch & Bloom</h1>
+      <p className="welcome-tagline">A calm IVF companion for you and the people beside you.</p>
+      <div className="landing-peek" aria-label="A first look at the app">
+        {PEEK.map((p) => (
+          <figure className="landing-shot" key={p.img}>
+            <div className="landing-phone">
+              <img src={`${base}landing/${p.img}.jpg`} alt={`The ${p.title.toLowerCase()} screen, with sample information`} loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>{p.title}</strong>
+              {p.text}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="landing-hint">Swipe to see more. Screens show made-up sample information.</p>
+      <section className="landing-expect" aria-labelledby="landing-expect-title">
+        <h2 id="landing-expect-title">What to expect</h2>
+        <ul>
+          {EXPECT.map((t) => (
+            <li key={t}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6c7150" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M8 12.5l2.5 2.5L16 9.5" />
+              </svg>
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <a className="landing-follow" href="https://www.instagram.com/hatchandbloomivf/" target="_blank" rel="noopener noreferrer">
+        Follow @hatchandbloomivf for launch news
+      </a>
+      <div className="landing-tester">
+        Helping us test the app?
+        <br />
+        <button type="button" onClick={onTester}>Tester log in</button>
+      </div>
+      <WelcomeLinks />
+    </div>
+  );
+}
+
 /** Shown instead of the app when nobody is logged in on this phone. */
 export function WelcomeScreen() {
+  const [login, setLogin] = useState(wantsLogin);
+  const showLogin = (on: boolean) => {
+    try {
+      if (on) localStorage.setItem(TESTER_KEY, "1");
+      else localStorage.removeItem(TESTER_KEY);
+    } catch {
+      /* private browsing: just don't remember */
+    }
+    setLogin(on);
+    document.querySelector(".welcome")?.scrollTo(0, 0);
+  };
   return (
     <main className="welcome share-v2">
-      <style>{STYLES + WELCOME_STYLES}</style>
+      <style>{STYLES + WELCOME_STYLES + LANDING_STYLES}</style>
       <div className="welcome-inner">
-        <img className="welcome-logo" src={`${import.meta.env.BASE_URL}pwa-192x192.png`} alt="" />
-        <h1>Hatch & Bloom</h1>
-        <p className="welcome-tagline">Your treatment, medication and appointments, in one calm place.</p>
-        {DEMO && (
-          <p role="note" style={{ margin: "0 0 16px", padding: "10px 14px", borderRadius: 14, background: "#33291f", color: "#fbf8f2", fontSize: "0.86rem", lineHeight: 1.5, textAlign: "center" }}>
-            Preview: any email and password will work. <strong>Create account</strong> runs the sign-up for a new person.{" "}
-            <strong>Log in</strong> opens the app with sample information.
-          </p>
+        {!login ? (
+          <ComingSoon onTester={() => showLogin(true)} />
+        ) : (
+          <>
+            <button type="button" className="welcome-back" onClick={() => showLogin(false)}>‹ Back</button>
+            <img className="welcome-logo" src={`${import.meta.env.BASE_URL}pwa-192x192.png`} alt="" />
+            <h1>Hatch & Bloom</h1>
+            <p className="welcome-tagline">Your treatment, medication and appointments, in one calm place.</p>
+            {DEMO && (
+              <p role="note" style={{ margin: "0 0 16px", padding: "10px 14px", borderRadius: 14, background: "#33291f", color: "#fbf8f2", fontSize: "0.86rem", lineHeight: 1.5, textAlign: "center" }}>
+                Preview: any email and password will work. <strong>Create account</strong> runs the sign-up for a new person (any code works).{" "}
+                <strong>Log in</strong> opens the app with sample information.
+              </p>
+            )}
+            <AuthForms initialMode="login" />
+            <AuthTrust />
+            <WelcomeLinks />
+          </>
         )}
-        <AuthForms initialMode="login" />
-        <AuthTrust />
-        <WelcomeLinks />
       </div>
     </main>
   );

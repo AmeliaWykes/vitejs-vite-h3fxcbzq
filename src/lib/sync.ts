@@ -489,6 +489,8 @@ function resubscribe() {
 // ---------- public actions ----------
 
 function friendly(message: string) {
+  if (/SIGNUP_CODE_INVALID|database error saving new user/i.test(message))
+    return "That code didn't work. Please check it with the person who gave it to you.";
   if (/invalid login credentials/i.test(message)) return "That email and password don't match. Please try again.";
   if (/already registered|already exists/i.test(message)) return "There's already an account with that email. Try logging in instead.";
   if (/password should be at least|at least \d+ characters/i.test(message)) return "Please use at least 10 characters.";
@@ -503,14 +505,15 @@ function friendly(message: string) {
   return message;
 }
 
-export async function signUp(name: string, email: string, password: string) {
+export async function signUp(name: string, email: string, password: string, accessCode: string) {
   const problem = await newPasswordProblem(password);
   if (problem) return problem;
   const { error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
     // Records when they agreed to the privacy policy and health-data consent.
-    options: { data: { display_name: name.trim(), consented_at: new Date().toISOString() } },
+    // access_code: the tester code (or a partner code) needed to join before launch.
+    options: { data: { display_name: name.trim(), consented_at: new Date().toISOString(), access_code: accessCode.trim() } },
   });
   return error ? friendly(error.message) : null;
 }
