@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { getSyncState } from '../lib/sync';
+import { myTogetherId } from '../lib/together';
 
 /**
  * Notes between the two of you: each person has one note they can write or change
@@ -14,7 +15,6 @@ const PARTNER_NOTE_DATE_KEY = 'ivf-partner-note-date';
 type Note = { text: string; at: string; name?: string };
 type Notes = Record<string, Note>;
 
-const ME_OFFLINE = 'me';
 
 /** The saved date can carry who wrote it: "iso|userId|name". */
 function parseStamp(raw: string): { iso: string; by: string; name: string } {
@@ -46,7 +46,7 @@ function loadNotes(): Notes {
 /** The newest note from the other person (for the "left you a note" banner). */
 export function theirLatestNote(): { at: string; name?: string } | null {
   const notes = loadNotes();
-  const myId = getSyncState().session?.user.id ?? ME_OFFLINE;
+  const myId = myTogetherId();
   const n = Object.entries(notes)
     .filter(([id, x]) => id !== myId && x?.text)
     .sort((a, b) => (b[1].at || '').localeCompare(a[1].at || ''))[0]?.[1];
@@ -76,7 +76,7 @@ const HomePartnerNote: React.FC<{ otherName?: string }> = ({ otherName }) => {
   }, []);
 
   const sync = getSyncState();
-  const myId = sync.session?.user.id ?? ME_OFFLINE;
+  const myId = myTogetherId();
   const mine = notes[myId];
   // Their note: the newest one not written by me.
   const theirs = Object.entries(notes)

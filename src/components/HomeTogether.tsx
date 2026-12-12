@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getSyncState } from "../lib/sync";
 import { Icon } from "./Icon";
+import { MOODS, MoodFace } from "./HomeMoodCheckin";
 import {
   LOVE_GAP_MS,
   MAX_NEEDS,
@@ -8,7 +9,9 @@ import {
   TOGETHER_EVENT,
   myLastLove,
   needInfo,
+  CHECKIN_WORDS,
   readLoveForMe,
+  readTheirCheckin,
   readNeeds,
   saveMyNeeds,
   sendThinkingOfYou,
@@ -43,6 +46,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
 
   const { mine, theirs } = readNeeds();
   const love = readLoveForMe();
+  const checkin = readTheirCheckin();
   const them = otherName?.trim() || theirs?.name || love?.name || "your supporter";
   const Them = them.charAt(0).toUpperCase() + them.slice(1);
   const online = !!getSyncState().session;
@@ -107,6 +111,18 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
         <p className="together-love" role="status">
           <Icon name="heart" size={14} /> {Them} is thinking of you <span>· {ago(love.at)}</span>
         </p>
+      )}
+
+      {checkin && (
+        <div className="together-checkin">
+          <span className="together-checkin__face" aria-hidden="true">
+            <MoodFace mood={checkin.mood} fill={MOODS.find((m) => m.label === checkin.mood)?.fill ?? "#ece2cf"} />
+          </span>
+          <div>
+            <p className="together-checkin__line">{Them} checked in: {CHECKIN_WORDS[checkin.mood].toLowerCase()} <span>· {ago(checkin.at)}</span></p>
+            {checkin.note && <p className="together-note">“{checkin.note}”</p>}
+          </div>
+        </div>
       )}
 
       <div className="together-mine">
@@ -185,6 +201,11 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
         .together-empty { margin: 6px 0 0; font-size: 0.88rem; color: #8a7a68; }
         .together-love { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; font-size: 0.85rem; font-weight: 700; color: #6a4a1c; }
         .together-love span:last-child { font-weight: 500; color: #8a7a68; }
+        .together-checkin { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; }
+        .together-checkin__face { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #f7f2e9; }
+        .together-checkin__face svg { width: 24px; height: 24px; }
+        .together-checkin__line { margin: 7px 0 0; font-size: 0.85rem; font-weight: 700; color: #4a3f33; }
+        .together-checkin__line span { font-weight: 500; color: #8a7a68; }
         .together-mine { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(160, 138, 110, 0.16); }
         .together-hint { margin: 4px 0 0; font-size: 0.82rem; color: #8a7a68; }
         .together-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import { openSection } from "./Minimise";
 import { theirLatestNote } from "./HomePartnerNote";
-import { TOGETHER_EVENT, readLoveForMe, readNeeds } from "../lib/together";
+import { TOGETHER_EVENT, readLoveForMe, readNeeds, readTheirCheckin } from "../lib/together";
 
 /**
  * A small banner at the top of the home page when the other person has left
@@ -10,7 +10,7 @@ import { TOGETHER_EVENT, readLoveForMe, readNeeds } from "../lib/together";
  * it opens and scrolls to the "You & …" section. Remembered on this phone only.
  */
 const SEEN_KEY = "together-seen";
-type Seen = { note?: string; needs?: string; love?: string };
+type Seen = { note?: string; needs?: string; love?: string; checkin?: string };
 
 function readSeen(): Seen {
   try {
@@ -41,26 +41,29 @@ export default function HomeTogetherNudge({ otherName }: { otherName?: string })
   const note = theirLatestNote();
   const needs = readNeeds().theirs;
   const love = readLoveForMe();
+  const checkin = readTheirCheckin();
   const seen = readSeen();
   const isNew = (at?: string, last?: string) => !!at && (!last || at > last);
   const fresh = {
     note: isNew(note?.at, seen.note),
     needs: isNew(needs?.at, seen.needs),
     love: isNew(love?.at, seen.love),
+    checkin: isNew(checkin?.at, seen.checkin),
   };
   const parts = [
     fresh.note && "left you a note",
+    fresh.checkin && "checked in",
     fresh.needs && "shared what they need today",
     fresh.love && "is thinking of you",
   ].filter(Boolean) as string[];
   if (!parts.length) return null;
 
-  const name = otherName?.trim() || note?.name || needs?.name || love?.name || "Your supporter";
+  const name = otherName?.trim() || note?.name || needs?.name || love?.name || checkin?.name || "Your supporter";
   const Name = name.charAt(0).toUpperCase() + name.slice(1);
 
   const markSeen = () => {
     try {
-      localStorage.setItem(SEEN_KEY, JSON.stringify({ note: note?.at || seen.note, needs: needs?.at || seen.needs, love: love?.at || seen.love }));
+      localStorage.setItem(SEEN_KEY, JSON.stringify({ note: note?.at || seen.note, needs: needs?.at || seen.needs, love: love?.at || seen.love, checkin: checkin?.at || seen.checkin }));
     } catch {
       /* storage blocked */
     }

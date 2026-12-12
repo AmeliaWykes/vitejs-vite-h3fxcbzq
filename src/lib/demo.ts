@@ -57,11 +57,37 @@ export function demoPartner(): string {
   }
 }
 
+const DEMO_AS_PARTNER_KEY = "demo:as-partner";
+
+/** Preview only: see the app as the pretend partner would on their phone. */
+export function demoAsPartner(): boolean {
+  if (!DEMO || !demoPartner()) return false;
+  try {
+    return localStorage.getItem(DEMO_AS_PARTNER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function setDemoAsPartner(on: boolean) {
+  try {
+    if (on) localStorage.setItem(DEMO_AS_PARTNER_KEY, "1");
+    else localStorage.removeItem(DEMO_AS_PARTNER_KEY);
+  } catch {
+    /* ignore */
+  }
+  window.location.hash = "#/home";
+  window.location.reload();
+}
+
 /** Link (or unlink, with "") a pretend partner, then reload so every screen updates. */
 export function setDemoPartner(name: string) {
   try {
     if (name.trim()) localStorage.setItem(DEMO_PARTNER_KEY, name.trim());
-    else localStorage.removeItem(DEMO_PARTNER_KEY);
+    else {
+      localStorage.removeItem(DEMO_PARTNER_KEY);
+      localStorage.removeItem(DEMO_AS_PARTNER_KEY);
+    }
   } catch {
     /* ignore */
   }

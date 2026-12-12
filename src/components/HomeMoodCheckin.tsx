@@ -34,7 +34,7 @@ function writeLogs(logs: Record<string, DailyLogMoodFields>) {
 }
 
 /** Soft drawn faces that match the app's illustrations (instead of phone emojis). */
-function MoodFace({ mood, fill }: { mood: string; fill: string }) {
+export function MoodFace({ mood, fill }: { mood: string; fill: string }) {
   const ink = '#5a4a3a';
   const eyes =
     mood === 'Calm' ? (
@@ -82,7 +82,7 @@ function MoodFace({ mood, fill }: { mood: string; fill: string }) {
   );
 }
 
-const MOODS = [
+export const MOODS = [
   { label: 'Good', fill: '#f5d98f' },
   { label: 'Calm', fill: '#d3dfb9' },
   { label: 'Okay', fill: '#ece2cf' },

@@ -1,6 +1,6 @@
 import { otherPersonName } from "../lib/sync";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { DEMO, demoLogIn, demoPartner, demoSignUp, setDemoPartner } from "../lib/demo";
+import { DEMO, demoAsPartner, demoLogIn, demoPartner, demoSignUp, setDemoAsPartner, setDemoPartner } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import { askConfirm, tell } from "./ConfirmSheet";
 import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
@@ -701,7 +701,10 @@ function DemoPartnerCard() {
       {current ? (
         <>
           <p style={{ margin: "12px 0", fontWeight: 700, color: "#33291f" }}>You're linked with {current} (pretend).</p>
-          <button type="button" className="share-btn share-btn--full" onClick={() => setDemoPartner("")}>Unlink {current}</button>
+          <button type="button" className="share-btn share-btn--sage share-btn--full" onClick={() => setDemoAsPartner(!demoAsPartner())}>
+            {demoAsPartner() ? "Back to your side" : `See ${current}'s side of the app`}
+          </button>
+          <button type="button" className="share-btn share-btn--full" style={{ marginTop: 10 }} onClick={() => setDemoPartner("")}>Unlink {current}</button>
         </>
       ) : (
         <form

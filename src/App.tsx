@@ -11,6 +11,7 @@ import HomePaymentsDue from "./components/HomePaymentDue";
 import HomeStageTracker from './components/HomeStageTracker';
 import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
+import PartnerCheckin from './components/PartnerCheckin';
 import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeTogether from './components/HomeTogether';
@@ -26,7 +27,7 @@ import { communityArticles } from "./data/communityArticles";
 import SharingPage, { AccountPage, NotShared, WelcomeScreen } from "./components/SharingPage";
 import { NotificationsPage, usePushOn } from "./components/ReminderCard";
 import { hasForumAccess } from "./lib/forum";
-import { DEMO, demoMode, demoName, demoPartner, demoStartAgain, demoTourDone, markDemoTourDone } from "./lib/demo";
+import { DEMO, demoAsPartner, demoMode, demoName, demoPartner, demoStartAgain, demoTourDone, markDemoTourDone, setDemoAsPartner } from "./lib/demo";
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
@@ -465,6 +466,10 @@ const HOME_STYLES = `
     font: inherit; font-size: 0.95rem; font-weight: 700; text-align: left; cursor: pointer;
   }
   .home-v2 .home-questions-nudge span:nth-child(2) { flex: 1; }
+  .home-v2 .demo-side-bar {
+    width: 100%; min-height: 40px; padding: 8px 14px; border-radius: 14px; border: 1.5px dashed rgba(108, 113, 80, 0.45);
+    background: transparent; color: #5a5f40; font: inherit; font-size: 0.82rem; font-weight: 700; text-align: left; cursor: pointer;
+  }
   .home-v2 .partner-banner {
     display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; border-radius: 999px;
     background: #fbf1ee; border: 1px solid rgba(181, 99, 111, 0.18); color: #8a4a55;
@@ -1002,8 +1007,10 @@ export default function App() {
     if (DEMO || !sync.session) return;
     void hasForumAccess().then(setForumAvailable);
   }, [sync.session]);
-  const partnerView = isPartnerMode(sync);
-  const sharerName = sync.joined?.name || "Your partner";
+  const demoPartnerView = demoAsPartner();
+  const partnerView = isPartnerMode(sync) || demoPartnerView;
+  const sharerName = sync.joined?.name || (demoPartnerView ? profile.preferredName || "Your partner" : "Your partner");
+  const myLinkedName = sync.myName || (demoPartnerView ? demoPartner() : "");
   // In the preview, a pretend partner (Sharing page) stands in for a real link.
   const demoLinked = !!demoPartner();
   const linkedName = sync.partners.find((l) => l.status === "accepted")?.name || (demoLinked ? demoPartner() : undefined);
@@ -2279,7 +2286,7 @@ export default function App() {
         </p>
         <h1 id="home-title" className="home-title">
           {getGreeting()}
-          {(partnerView ? sync.myName : profile.preferredName) ? `, ${partnerView ? sync.myName : profile.preferredName}` : ""}
+          {(partnerView ? myLinkedName : profile.preferredName) ? `, ${partnerView ? myLinkedName : profile.preferredName}` : ""}
         </h1>
         {!(WAIT_STAGES.includes(profile.cycleStage || "") && currentWait()) && <HomeAffirmation />}
       </div>
@@ -2308,6 +2315,12 @@ export default function App() {
           <span>
             {sync.joined.status === "pending" ? `Waiting for ${sharerName} to accept` : `You're supporting ${sharerName}`}
           </span>
+        </button>
+      )}
+
+      {DEMO && demoLinked && (
+        <button type="button" className="demo-side-bar" onClick={() => setDemoAsPartner(!demoPartnerView)}>
+          {demoPartnerView ? `Preview: you're seeing ${myLinkedName}'s side · Switch back` : `Preview: see ${linkedName}'s side of the app ›`}
         </button>
       )}
 
@@ -2507,12 +2520,10 @@ export default function App() {
 
       <section className="home-support-section">
         <MinimiseSection id="support" title="A little space for you">
-        {!partnerView && (
         <div className="home-support-grid">
-          <HomeMoodCheckin showWeek={false} />
+          {partnerView ? <PartnerCheckin myName={myLinkedName} otherName={sharerName} /> : <HomeMoodCheckin showWeek={false} />}
         </div>
-        )}
-        <div style={{ marginTop: partnerView ? 0 : 14 }}>
+        <div style={{ marginTop: 14 }}>
           <CalmCorner collapsible />
         </div>
         {!isLinked && (
