@@ -2,8 +2,8 @@ import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /** Where people can contact us about their data. */
-export const CONTACT_EMAIL = "hello@houseoftheempress.co.uk";
-export const POLICY_UPDATED = "3 December 2026";
+export const CONTACT_EMAIL = "hello@hatchandbloom.co.uk";
+export const POLICY_UPDATED = "12 December 2026";
 export const COMPANY = {
   name: "HouseOfTheEmpress Ltd",
   number: "17580697",
@@ -84,9 +84,10 @@ export function Privacy() {
       <ul>
         <li><strong>Supabase:</strong> stores your account and information, and handles logging in. Servers in Frankfurt, Germany (EU).</li>
         <li><strong>Resend:</strong> sends password reset emails. EU (Ireland).</li>
+        <li><strong>ImprovMX and Google (Gmail):</strong> if you email us, your message is passed on by ImprovMX and kept in our Gmail inbox. Google may store it outside the UK, using safeguards approved under UK law.</li>
         <li><strong>Apple and Google:</strong> deliver phone notifications if you switch reminders on. The contents are encrypted on the way.</li>
         <li><strong>Have I Been Pwned:</strong> when you choose a new password, we check it isn't on a list of passwords leaked in other companies' data breaches. Your password never leaves your phone: only the first 5 characters of a scrambled version are sent, which can't be turned back into your password. It also sees your device's internet address.</li>
-        <li><strong>GitHub Pages:</strong> hosts the app's files, so it sees your device's internet address when the app loads.</li>
+        <li><strong>GitHub Pages:</strong> hosts the app's files and website, so it sees your device's internet address when the app loads.</li>
         <li><strong>YouTube:</strong> only if you open a video in the Community section.</li>
       </ul>
       <p>The EU has the same level of data protection as the UK, recognised under UK law.</p>
