@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     db
       .from("user_data")
       .select("owner_id,key,data")
-      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments", "ivf-trigger", "ivf-partner-note-date", "ivf-needs-today", "ivf-thinking-of-you"]),
+      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments", "ivf-trigger", "ivf-partner-note-date", "ivf-needs-today", "ivf-thinking-of-you", "ivf-attending"]),
     db.from("partner_links").select("owner_id,partner_id").eq("status", "accepted"),
     db.from("share_settings").select("owner_id,sections"),
     db.from("profiles").select("id,display_name"),
@@ -405,6 +405,47 @@ Deno.serve(async (req) => {
     }
   }
 
+  // ----- "I'll be there" on appointments: answers and asks go to the other person -----
+  for (const [ownerId, data] of owners) {
+    const everyone = [ownerId, ...(links ?? []).filter((l) => l.owner_id === ownerId).map((l) => l.partner_id)];
+    if (everyone.length < 2) continue;
+    const hideNames = ((data["ivf-reminder-settings"] ?? {}) as { hideNames?: unknown }).hideNames === true;
+    for (const [writerId, appts] of Object.entries(peopleIn(data["ivf-attending"]))) {
+      if (!appts || typeof appts !== "object") continue;
+      for (const [apptId, raw] of Object.entries(appts as Record<string, Record<string, unknown>>)) {
+        const e = raw ?? {};
+        const status = e.s === "yes" || e.s === "no" || e.s === "ask" ? e.s : null;
+        const iso = typeof e.at === "string" ? e.at : "";
+        const at = new Date(iso).getTime();
+        if (!status || !Number.isFinite(at) || !inWindow(at)) continue;
+        const date = typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : "";
+        if (!date || date < today) continue;
+        const recipients = everyone.filter((id) => id !== writerId);
+        if (!recipients.length) continue;
+        const writer = (typeof e.name === "string" && e.name.trim()) || names.get(writerId) || "Someone";
+        const what = hideNames ? "Appointment" : (typeof e.what === "string" && e.what.trim().slice(0, 60)) || "Appointment";
+        const [y, m, d] = date.split("-").map(Number);
+        const day = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+        const time = typeof e.time === "string" && /^\d{1,2}:\d{2}/.test(e.time) ? formatTime(e.time.slice(0, 5).padStart(5, "0")) : "";
+        const when = `${day}${time ? ` at ${time}` : ""}`;
+        outgoing.push({
+          id: `${ownerId}|attend|${writerId}|${apptId}|${iso}`,
+          ownerId,
+          recipients,
+          url: "#/appointments",
+          tag: `partner-attend|${apptId}`,
+          at,
+          build: () =>
+            status === "yes"
+              ? { title: `${writer} will be there`, body: `${what}, ${when}.` }
+              : status === "no"
+                ? { title: `${writer} can't make it`, body: `${what}, ${when}.` }
+                : { title: `${writer} would love you there`, body: `${what}, ${when}. Can you make it?` },
+        });
+      }
+    }
+  }
+
   // ----- Morning reminder to log temperature (BBT) and last night's sleep -----
   const partnerIds = new Set((links ?? []).map((l) => l.partner_id));
   for (const [userId, data] of owners) {
@@ -430,7 +471,7 @@ Deno.serve(async (req) => {
     tag.startsWith("trigger|") ? "trigger"
     : tag.startsWith("stock|") ? "lowStock"
     : tag.startsWith("appt|") ? (tag.endsWith("|leave") ? "leave" : "appointments")
-    : tag === "partner-note" || tag === "partner-needs" || tag === "partner-love" ? "notes"
+    : tag === "partner-note" || tag === "partner-needs" || tag === "partner-love" || tag.startsWith("partner-attend") ? "notes"
     : tag.startsWith("morning-log|") ? "morningLog"
     : tag.startsWith("summary|") ? "summary"
     : "doses";
@@ -456,7 +497,7 @@ Deno.serve(async (req) => {
     for (const userId of item.recipients.filter((u) => wants(u, category))) {
       const note = item.build(userId !== item.ownerId, names.get(item.ownerId) ?? "Someone");
       const isOwner = userId === item.ownerId;
-      const emoji = item.tag === "partner-needs" || item.tag === "partner-love" ? "💛" : EMOJI[category];
+      const emoji = item.tag === "partner-needs" || item.tag === "partner-love" ? "💛" : item.tag.startsWith("partner-attend") ? "📅" : EMOJI[category];
       const payload = JSON.stringify({
         ...note,
         title: emoji ? `${emoji} ${note.title}` : note.title,

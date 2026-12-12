@@ -5,7 +5,7 @@
  * someone saves what they need or taps "Thinking of you".
  */
 import { DEMO, demoAsPartner, demoPartner } from "./demo";
-import { getSyncState } from "./sync";
+import { getSyncState, isPartnerMode } from "./sync";
 
 export const NEEDS_KEY = "ivf-needs-today";
 export const LOVE_KEY = "ivf-thinking-of-you";
@@ -185,6 +185,61 @@ export function saveMyCheckin(mood: CheckinMood | null, note: string) {
   window.dispatchEvent(new Event(TOGETHER_EVENT));
 }
 
+// ----- "I'll be there" on appointments -----
+export const ATTEND_KEY = "ivf-attending";
+export type AttendStatus = "yes" | "no" | "ask";
+export interface AttendEntry {
+  s: AttendStatus;
+  at: string;
+  name?: string;
+  /** What and when, so the notification can say which appointment. */
+  what: string;
+  date: string;
+  time?: string;
+}
+type AttendPeople = Record<string, Record<string, AttendEntry>>;
+
+/** Whether I'm the supporter (the person who joined someone else's journey). */
+export function amSupporter() {
+  return isPartnerMode(getSyncState()) || demoAsPartner();
+}
+
+function readAttendPeople(): AttendPeople {
+  const people = readPeople<Record<string, AttendEntry>>(ATTEND_KEY);
+  const out: AttendPeople = {};
+  for (const [id, appts] of Object.entries(people)) {
+    if (!appts || typeof appts !== "object") continue;
+    out[id] = {};
+    for (const [apptId, e] of Object.entries(appts)) if (e && (e.s === "yes" || e.s === "no" || e.s === "ask") && typeof e.at === "string") out[id][apptId] = e;
+  }
+  return out;
+}
+
+/** For one appointment: my answer (or my ask) and the other person's. */
+export function readAttendance(apptId: string): { mine: AttendEntry | null; theirs: AttendEntry | null } {
+  const me = myTogetherId();
+  const people = readAttendPeople();
+  const theirs = Object.entries(people)
+    .filter(([id]) => id !== me)
+    .map(([, a]) => a[apptId])
+    .filter((e): e is AttendEntry => !!e)
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
+  return { mine: people[me]?.[apptId] ?? null, theirs: theirs ?? null };
+}
+
+export function setAttendance(appt: { id: string; type: string; date: string; time?: string }, status: AttendStatus | null) {
+  const people = readAttendPeople();
+  const me = myTogetherId();
+  const mine = { ...(people[me] ?? {}) };
+  if (status) mine[appt.id] = { s: status, at: new Date().toISOString(), name: myName(), what: appt.type, date: appt.date, ...(appt.time ? { time: appt.time } : {}) };
+  else delete mine[appt.id];
+  // Forget appointments more than a fortnight ago.
+  const cutoff = todayKey(new Date(Date.now() - 14 * 86400_000));
+  for (const [id, e] of Object.entries(mine)) if (e.date < cutoff) delete mine[id];
+  people[me] = mine;
+  writePeople(ATTEND_KEY, people);
+}
+
 /** Sample entries for the preview, so the card shows what the other person sees. */
 export function seedTogetherDemo() {
   const name = demoPartner();
@@ -196,6 +251,20 @@ export function seedTogetherDemo() {
     const history: Record<string, MyCheckin> = {};
     for (const [n, mood] of days) history[todayKey(new Date(Date.now() - n * 86400_000))] = { mood };
     localStorage.setItem("my-checkins:demo-partner", JSON.stringify(history));
+  }
+  if (!localStorage.getItem(ATTEND_KEY)) {
+    // Sam has said they'll be at the next appointment.
+    try {
+      const appts = (JSON.parse(localStorage.getItem("ivf-appointments") || "[]") as { id: string; type: string; date: string; time?: string }[])
+        .filter((a) => a && a.date >= todayKey())
+        .sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+      if (appts[0]) {
+        const a = appts[0];
+        localStorage.setItem(ATTEND_KEY, JSON.stringify({ v: 1, people: { "demo-partner": { [a.id]: { s: "yes", at: hoursAgo(5), name, what: a.type, date: a.date, time: a.time } } } }));
+      }
+    } catch {
+      /* no sample appointments */
+    }
   }
   if (localStorage.getItem(NEEDS_KEY)) return;
   localStorage.setItem(

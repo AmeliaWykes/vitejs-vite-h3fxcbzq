@@ -1,3 +1,4 @@
+import AppointmentAttend from "./AppointmentAttend";
 import { Icon } from "./Icon";
 import { AppointmentQuestions } from "./ClinicQuestions";
 import ClinicBag from "./ClinicBag";
@@ -400,7 +401,8 @@ export default function AppointmentTracker({
   onAppointmentEditOpened,
   bagOtherName,
   bagForPartner = false,
-}: AppointmentTrackerProps & { bagOtherName?: string; bagForPartner?: boolean }) {
+  attendOther,
+}: AppointmentTrackerProps & { bagOtherName?: string; bagForPartner?: boolean; attendOther?: string }) {
  
   const journey = useJourney();
   const [bagFromTodo, setBagFromTodo] = useState(() => window.location.hash.endsWith("clinic-bag"));
@@ -928,6 +930,8 @@ export default function AppointmentTracker({
             </div>
           </div>
         )}
+
+        {!isPast && attendOther !== undefined && <AppointmentAttend appt={appointment} otherName={attendOther} />}
 
         <AppointmentQuestions appointmentId={appointment.id} type={appointment.type} date={appointment.date} />
 

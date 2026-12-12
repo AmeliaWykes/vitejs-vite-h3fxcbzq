@@ -2448,7 +2448,7 @@ export default function App() {
           linkLabel="See all"
           onLink={() => navigate("appointments")}
         >
-          <HomeAppointmentSummary />
+          <HomeAppointmentSummary attendOther={isLinked ? (partnerView ? sharerName : linkedName || "") : undefined} />
         </UpcomingCard>
         )}
       </div>
@@ -3033,6 +3033,7 @@ export default function App() {
   }}
   bagForPartner={partnerView}
   bagOtherName={partnerView ? sync.joined?.name || undefined : linkedName}
+  attendOther={isLinked ? (partnerView ? sharerName : linkedName || "") : undefined}
 />
     ) : <NotShared what="their appointments" name={sharerName} />}
   </section>

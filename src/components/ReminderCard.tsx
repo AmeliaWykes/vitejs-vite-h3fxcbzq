@@ -327,7 +327,7 @@ function NotificationChoices({ settings, update, partner, ownerName }: { setting
       )}
 
       <p className="remind-group">From each other</p>
-      <Choice icon="envelope" title="Notes and messages" text={`When ${otherPersonName() || "the person you link with"} leaves you a note, shares what they need today, or is thinking of you.`} on={settings.notes !== false} onChange={(v) => update({ notes: v })} />
+      <Choice icon="envelope" title="Notes and messages" text={`When ${otherPersonName() || "the person you link with"} leaves you a note, shares what they need today, is thinking of you, or replies about an appointment.`} on={settings.notes !== false} onChange={(v) => update({ notes: v })} />
 
       {!partner && (
         <>

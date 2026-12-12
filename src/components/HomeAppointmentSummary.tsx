@@ -1,4 +1,5 @@
 import { Icon } from "./Icon";
+import { attendLine } from "./AppointmentAttend";
 import { useEffect, useMemo, useState } from "react";
 
 export interface Appointment {
@@ -137,7 +138,13 @@ function formatTime(timeValue: string): string {
   return `${hours % 12 === 0 ? 12 : hours % 12}:${String(minutes).padStart(2, "0")}${hours >= 12 ? "pm" : "am"}`;
 }
 
-export default function HomeAppointmentSummary() {
+export default function HomeAppointmentSummary({ attendOther }: { attendOther?: string } = {}) {
+  const [, setAttendTick] = useState(0);
+  useEffect(() => {
+    const refresh = () => setAttendTick((n) => n + 1);
+    window.addEventListener("ivf-together-updated", refresh);
+    return () => window.removeEventListener("ivf-together-updated", refresh);
+  }, []);
   const [appointments, setAppointments] = useState<Appointment[]>(
     readAppointments,
   );
@@ -247,6 +254,15 @@ export default function HomeAppointmentSummary() {
       {leaveBy(nextAppointment.time, nextAppointment.travelMinutes) && (
         <p className="home-appointment-summary__clinic" style={{ marginTop: 8 }}><Icon name="car" size={15} /> Leave by {leaveBy(nextAppointment.time, nextAppointment.travelMinutes)}</p>
       )}
+
+      {attendOther !== undefined && (() => {
+        const line = attendLine(nextAppointment.id, attendOther);
+        return line ? (
+          <p className="home-appointment-summary__clinic" style={{ marginTop: 8, color: line.yes ? "#4f6b3a" : "#9a6a2c", fontWeight: 700 }}>
+            <Icon name={line.yes ? "heart" : "people"} size={15} color="inherit" /> {line.text}
+          </p>
+        ) : null;
+      })()}
 
       {additionalCount > 0 && (
         <p className="home-appointment-summary__additional">
