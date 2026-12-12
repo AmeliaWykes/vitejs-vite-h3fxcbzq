@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 /**
  * Remembers which home sections are minimised, on this phone only
@@ -15,8 +15,27 @@ function readAll(): Record<string, boolean> {
   }
 }
 
+const OPEN_EVENT = "ui-minimised-open";
+
+/** Opens a minimised home section from elsewhere (e.g. a "tap to see" banner). */
+export function openSection(id: string) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [id]: false }));
+  } catch {
+    /* storage blocked */
+  }
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: id }));
+}
+
 export function useMinimised(id: string): [boolean, () => void] {
   const [min, setMin] = useState(() => Boolean(readAll()[id]));
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      if ((e as CustomEvent).detail === id) setMin(false);
+    };
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, [id]);
   const toggle = () => {
     const next = !min;
     setMin(next);
@@ -86,7 +105,7 @@ export default function MinimiseSection({
 }) {
   const [minimised, toggle] = useMinimised(id);
   return (
-    <section aria-label={typeof title === "string" ? title : undefined}>
+    <section id={`section-${id}`} aria-label={typeof title === "string" ? title : undefined} style={{ scrollMarginTop: 12 }}>
       <div
         style={{
           display: "flex",

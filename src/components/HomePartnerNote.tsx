@@ -43,6 +43,16 @@ function loadNotes(): Notes {
   return { [s.by || 'earlier']: { text: raw, at: s.iso, name: s.name } };
 }
 
+/** The newest note from the other person (for the "left you a note" banner). */
+export function theirLatestNote(): { at: string; name?: string } | null {
+  const notes = loadNotes();
+  const myId = getSyncState().session?.user.id ?? ME_OFFLINE;
+  const n = Object.entries(notes)
+    .filter(([id, x]) => id !== myId && x?.text)
+    .sort((a, b) => (b[1].at || '').localeCompare(a[1].at || ''))[0]?.[1];
+  return n ? { at: n.at || '', name: n.name } : null;
+}
+
 function describeWhen(iso: string): string {
   const date = new Date(iso);
   if (!iso || Number.isNaN(date.getTime())) return '';

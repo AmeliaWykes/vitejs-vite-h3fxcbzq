@@ -14,6 +14,7 @@ import HomeMoodCheckin from './components/HomeMoodCheckin';
 import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeTogether from './components/HomeTogether';
+import HomeTogetherNudge from './components/HomeTogetherNudge';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap, { stageLabel, stagesFor } from './components/JourneyMap';
 import PageBack, { BackIcon, backCircle } from './components/PageBack';
@@ -2309,6 +2310,8 @@ export default function App() {
           </span>
         </button>
       )}
+
+      {isLinked && <HomeTogetherNudge otherName={partnerView ? sharerName : linkedName} />}
 
       {show("countdown") && <TestDayResult partnerView={partnerView} />}
 

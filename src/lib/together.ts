@@ -142,4 +142,10 @@ export function seedTogetherDemo() {
     }),
   );
   localStorage.setItem(LOVE_KEY, JSON.stringify({ v: 1, people: { "demo-partner": { at: hoursAgo(1), name } } }));
+  if (!localStorage.getItem("ivf-partner-note")) {
+    localStorage.setItem(
+      "ivf-partner-note",
+      JSON.stringify({ v: 2, notes: { "demo-partner": { text: "So proud of how you're handling all of this. Pizza and a film tonight?", at: hoursAgo(3), name } } }),
+    );
+  }
 }
