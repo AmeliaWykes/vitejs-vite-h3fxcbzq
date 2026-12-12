@@ -72,45 +72,48 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
     setEditing(false);
     setJustSaved(picked.length > 0);
   };
-  const showPicker = editing || !mine;
+  const showPicker = editing;
 
   return (
-    <section className="together" aria-label="Today, together">
-      <div className="together-head">
-        <span className="together-icon" aria-hidden="true"><Icon name="heart" size={18} /></span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h3>Today, together</h3>
-          <p>Little ways to look after each other</p>
-        </div>
-      </div>
-
-      <div className="together-theirs">
+    <section className="together" aria-label={`What you each need today`}>
+      <div className="together-row together-row--top">
         <p className="together-label">{Them} needs today</p>
-        {theirs ? (
-          <>
-            <div className="together-chips">
-              {theirs.needs.map((id) => (
-                <span key={id} className="together-chip together-chip--theirs"><Icon name={needInfo(id).icon} size={16} color="inherit" /> {needInfo(id).label}</span>
-              ))}
-            </div>
-            {theirs.note && <p className="together-note">“{theirs.note}”</p>}
-            <p className="together-when">Shared {ago(theirs.at)}</p>
-          </>
-        ) : (
-          <p className="together-empty">{Them} hasn't shared yet today.</p>
-        )}
-        {love && (
-          <p className="together-love" role="status">
-            <Icon name="heart" size={16} /> {Them} is thinking of you <span>· {ago(love.at)}</span>
-          </p>
-        )}
+        <button
+          type="button"
+          className="together-love-btn"
+          disabled={loveSent}
+          aria-label={loveSent ? `Sent to ${Them}` : `Send ${Them} a "thinking of you"`}
+          onClick={() => {
+            sendThinkingOfYou();
+            setLoveSent(true);
+          }}
+        >
+          <Icon name="heart" size={15} /> {loveSent ? "Sent" : "Thinking of you"}
+        </button>
       </div>
+      {theirs ? (
+        <>
+          <div className="together-chips">
+            {theirs.needs.map((id) => (
+              <span key={id} className="together-chip together-chip--theirs"><Icon name={needInfo(id).icon} size={15} color="inherit" /> {needInfo(id).label}</span>
+            ))}
+          </div>
+          {theirs.note && <p className="together-note">“{theirs.note}”</p>}
+        </>
+      ) : (
+        <p className="together-empty">{Them} hasn't shared yet today.</p>
+      )}
+      {love && (
+        <p className="together-love" role="status">
+          <Icon name="heart" size={14} /> {Them} is thinking of you <span>· {ago(love.at)}</span>
+        </p>
+      )}
 
       <div className="together-mine">
         <div className="together-row">
-          <p className="together-label">{showPicker ? "What do you need today?" : "You need today"}</p>
+          <p className="together-label">You</p>
           {!showPicker && (
-            <button type="button" className="together-link" onClick={startEditing}>Change</button>
+            <button type="button" className="together-link" onClick={startEditing}>{mine ? "Change" : "Share what you need"}</button>
           )}
         </div>
         {showPicker ? (
@@ -128,7 +131,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
                     disabled={!on && picked.length >= MAX_NEEDS}
                     onClick={() => toggle(n.id)}
                   >
-                    <Icon name={n.icon} size={18} color="inherit" /> {n.label}
+                    <Icon name={n.icon} size={17} color="inherit" /> {n.label}
                   </button>
                 );
               })}
@@ -147,81 +150,63 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
               <button type="button" className="together-save" disabled={!picked.length && !mine} onClick={save}>
                 {picked.length || !mine ? "Share with " + Them : "Clear for today"}
               </button>
-              {editing && (
-                <button type="button" className="together-link" onClick={() => setEditing(false)}>Cancel</button>
-              )}
+              <button type="button" className="together-link" onClick={() => setEditing(false)}>Cancel</button>
             </div>
           </>
-        ) : (
+        ) : mine ? (
           <>
             <div className="together-chips">
-              {mine!.needs.map((id) => (
-                <span key={id} className="together-chip"><Icon name={needInfo(id).icon} size={16} color="inherit" /> {needInfo(id).label}</span>
+              {mine.needs.map((id) => (
+                <span key={id} className="together-chip"><Icon name={needInfo(id).icon} size={15} color="inherit" /> {needInfo(id).label}</span>
               ))}
             </div>
-            {mine!.note && <p className="together-note together-note--mine">“{mine!.note}”</p>}
+            {mine.note && <p className="together-note together-note--mine">“{mine.note}”</p>}
             {justSaved && online && <p className="together-when">{Them} will get a notification.</p>}
           </>
+        ) : (
+          <p className="together-empty">A hug, some space, food sorted… let {Them} know.</p>
         )}
       </div>
 
-      <button
-        type="button"
-        className="together-love-btn"
-        disabled={loveSent}
-        onClick={() => {
-          sendThinkingOfYou();
-          setLoveSent(true);
-        }}
-      >
-        <Icon name="heart" size={18} /> {loveSent ? `Sent to ${Them}` : `Send ${Them} a "thinking of you"`}
-      </button>
-
       <style>{`
         .together {
-          padding: 16px; border-radius: 26px;
-          background: linear-gradient(165deg, #fdf3e6 0%, #fffaf3 60%, #f6f2e6 100%);
-          border: 1px solid rgba(196, 146, 72, 0.2);
-          box-shadow: 0 12px 28px -22px rgba(120, 80, 30, 0.45);
+          padding: 14px 16px; border-radius: 22px;
+          background: #fffdf9; border: 1px solid rgba(196, 146, 72, 0.18);
+          box-shadow: 0 10px 24px -22px rgba(120, 80, 30, 0.45);
         }
-        .together-head { display: flex; align-items: center; gap: 12px; }
-        .together-icon { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #fffdf9; font-size: 1.05rem; box-shadow: 0 4px 12px -8px rgba(196, 146, 72, 0.7); }
-        .together h3 { margin: 0; font-family: "DM Serif Text", serif; font-weight: 400; font-size: 1.15rem; color: #33291f; }
-        .together-head p { margin: 1px 0 0; font-size: 0.82rem; color: #8a7458; }
-        .together-theirs { margin-top: 14px; padding: 14px; border-radius: 18px; background: #fffdf9; box-shadow: 0 8px 20px -16px rgba(51, 41, 31, 0.45); }
-        .together-mine { margin-top: 14px; padding: 0 4px; }
-        .together-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .together-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .together-label { margin: 0; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a08a6e; }
         .together-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-        .together-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #f3ecdf; color: #4a3f33; font-size: 0.9rem; font-weight: 700; }
+        .together-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: #f3ecdf; color: #4a3f33; font-size: 0.85rem; font-weight: 700; }
         .together-chip--theirs { background: #fbefd9; color: #6a4a1c; }
-        .together-note { margin: 8px 0 0; font-family: "DM Serif Text", serif; font-style: italic; font-size: 0.98rem; line-height: 1.45; color: #4a3f33; }
+        .together-note { margin: 6px 0 0; font-family: "DM Serif Text", serif; font-style: italic; font-size: 0.92rem; line-height: 1.4; color: #4a3f33; }
         .together-note--mine { color: #6a5e50; }
         .together-when { margin: 6px 0 0; font-size: 0.78rem; color: #8a7a68; }
-        .together-empty { margin: 6px 0 0; font-family: "DM Serif Text", serif; font-style: italic; font-size: 0.95rem; color: #8a7a68; }
-        .together-love { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(196, 146, 72, 0.18); font-size: 0.9rem; font-weight: 700; color: #6a4a1c; }
+        .together-empty { margin: 6px 0 0; font-size: 0.88rem; color: #8a7a68; }
+        .together-love { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; font-size: 0.85rem; font-weight: 700; color: #6a4a1c; }
         .together-love span:last-child { font-weight: 500; color: #8a7a68; }
+        .together-mine { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(160, 138, 110, 0.16); }
         .together-hint { margin: 4px 0 0; font-size: 0.82rem; color: #8a7a68; }
         .together-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
         .together-option {
-          display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(160, 138, 110, 0.3); background: #fffdf9;
-          font: inherit; font-size: 0.88rem; font-weight: 700; color: #4a3f33; text-align: left; cursor: pointer;
+          display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(160, 138, 110, 0.3); background: #fffdf9;
+          font: inherit; font-size: 0.86rem; font-weight: 700; color: #4a3f33; text-align: left; cursor: pointer;
         }
         .together-option[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
         .together-option:disabled { opacity: 0.45; cursor: default; }
         .together-input {
-          width: 100%; box-sizing: border-box; margin-top: 10px; min-height: 46px; padding: 0 14px; border-radius: 14px;
+          width: 100%; box-sizing: border-box; margin-top: 10px; min-height: 44px; padding: 0 14px; border-radius: 14px;
           border: 1px solid rgba(160, 138, 110, 0.3); background: #fffdf9; font: inherit; font-size: 1rem; color: #33291f;
         }
         .together-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
-        .together-save { min-height: 44px; padding: 0 20px; border: none; border-radius: 999px; background: #33291f; color: #fbf8f2; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+        .together-save { min-height: 42px; padding: 0 18px; border: none; border-radius: 999px; background: #33291f; color: #fbf8f2; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
         .together-save:disabled { opacity: 0.4; cursor: default; }
-        .together-link { padding: 4px 0; border: none; background: transparent; color: #9a6a2c; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+        .together-link { min-height: 36px; padding: 0; border: none; background: transparent; color: #9a6a2c; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
         .together-love-btn {
-          display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 16px; border-radius: 999px; border: 1px solid rgba(196, 146, 72, 0.35);
-          background: #fffdf9; color: #6a4a1c; font: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer;
+          flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px;
+          border: 1px solid rgba(196, 146, 72, 0.35); background: #fdf3e6; color: #6a4a1c; font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer;
         }
-        .together-love-btn:disabled { background: #fbefd9; cursor: default; }
+        .together-love-btn:disabled { opacity: 0.7; cursor: default; }
       `}</style>
     </section>
   );

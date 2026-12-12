@@ -2310,12 +2310,6 @@ export default function App() {
         </button>
       )}
 
-      {isLinked && <HomeTogether otherName={partnerView ? sharerName : linkedName} />}
-
-      {isLinked && (
-        <HomePartnerNote otherName={partnerView ? sharerName : linkedName} />
-      )}
-
       {show("countdown") && <TestDayResult partnerView={partnerView} />}
 
       {show("medication") && <TriggerCountdown soon partnerView={partnerView} />}
@@ -2452,6 +2446,15 @@ export default function App() {
           <span aria-hidden="true">→</span>
         </button>
       )}
+      </MinimiseSection>
+      )}
+
+      {isLinked && (
+      <MinimiseSection id="together" title={`You & ${partnerView ? sharerName : linkedName || "your supporter"}`}>
+        <HomeTogether otherName={partnerView ? sharerName : linkedName} />
+        <div style={{ marginTop: 12 }}>
+          <HomePartnerNote otherName={partnerView ? sharerName : linkedName} />
+        </div>
       </MinimiseSection>
       )}
 
