@@ -12,6 +12,7 @@ import HomeStageTracker from './components/HomeStageTracker';
 import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import PartnerCheckin from './components/PartnerCheckin';
+import PartnerGuide from './components/PartnerGuide';
 import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeTogether from './components/HomeTogether';
@@ -2340,7 +2341,7 @@ export default function App() {
       {show("journey") && (
       <article className="journey-card">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <p className="journey-card-label">Your current stage</p>
+          <p className="journey-card-label">{partnerView ? `${sharerName}'s current stage` : "Your current stage"}</p>
           <MinimiseToggle minimised={journeyMinimised} onToggle={toggleJourney} label="your journey card" />
         </div>
 
@@ -2424,6 +2425,8 @@ export default function App() {
         </>)}
       </article>
       )}
+
+      {partnerView && <PartnerGuide stage={show("journey") ? profile.cycleStage : ""} treatmentType={profile.treatmentType} name={sharerName} />}
 
       {(show("medication") || show("appointments")) && (
       <MinimiseSection id="today" title="Today">
