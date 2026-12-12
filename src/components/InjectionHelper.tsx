@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { describeDay, loadSiteLog, suggestedSite } from "../lib/injectionSites";
 import { MUSCLE_SITES, QUICK_SITES, quickName } from "./InjectionMap";
+import { Icon } from "./Icon";
 
 /**
  * A calm, step-by-step screen for giving an injection, made with the person
@@ -183,7 +184,7 @@ export default function InjectionHelper({
 
         {step === 4 && (
           <div className="ih-done">
-            <div className="ih-heart" aria-hidden="true">💛</div>
+            <div className="ih-heart" aria-hidden="true"><Icon name="heart" size={30} /></div>
             <h2>All done</h2>
             <p className="ih-lead">
               {name} given at {givenAt}{site ? `, ${quickName(site).toLowerCase()}` : ""}. It's ticked off on the Medication page.
@@ -246,7 +247,7 @@ export default function InjectionHelper({
         .ih-chip[aria-pressed="true"] { background: #f1f2e8; border-color: #6c7150; }
         .ih-chip--go { background: #33291f; border-color: #33291f; color: #fbf8f2; }
         .ih-done { text-align: center; padding-top: 24px; }
-        .ih-heart { font-size: 3rem; margin-bottom: 8px; }
+        .ih-heart { width: 64px; height: 64px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 50%; background: #fbeff0; }
         .ih-foot { display: flex; gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; box-sizing: border-box; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); }
         .ih-btn { flex: 1; min-height: 54px; border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; }
         .ih-btn--ghost { flex: 0 0 auto; padding: 0 22px; background: #fffdf9; color: #33291f; border: 1px solid rgba(125,129,93,0.3); }

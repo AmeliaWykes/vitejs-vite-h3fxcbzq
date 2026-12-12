@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { getSyncState } from "../lib/sync";
+import { Icon } from "./Icon";
 import {
   LOVE_GAP_MS,
   MAX_NEEDS,
   NEEDS,
   TOGETHER_EVENT,
   myLastLove,
-  needLabel,
+  needInfo,
   readLoveForMe,
   readNeeds,
   saveMyNeeds,
@@ -76,7 +77,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
   return (
     <section className="together" aria-label="Today, together">
       <div className="together-head">
-        <span className="together-icon" aria-hidden="true">💛</span>
+        <span className="together-icon" aria-hidden="true"><Icon name="heart" size={18} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h3>Today, together</h3>
           <p>Little ways to look after each other</p>
@@ -89,7 +90,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
           <>
             <div className="together-chips">
               {theirs.needs.map((id) => (
-                <span key={id} className="together-chip together-chip--theirs">{needLabel(id)}</span>
+                <span key={id} className="together-chip together-chip--theirs"><Icon name={needInfo(id).icon} size={16} color="inherit" /> {needInfo(id).label}</span>
               ))}
             </div>
             {theirs.note && <p className="together-note">“{theirs.note}”</p>}
@@ -100,7 +101,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
         )}
         {love && (
           <p className="together-love" role="status">
-            <span aria-hidden="true">💛</span> {Them} is thinking of you <span>· {ago(love.at)}</span>
+            <Icon name="heart" size={16} /> {Them} is thinking of you <span>· {ago(love.at)}</span>
           </p>
         )}
       </div>
@@ -127,7 +128,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
                     disabled={!on && picked.length >= MAX_NEEDS}
                     onClick={() => toggle(n.id)}
                   >
-                    <span aria-hidden="true">{n.emoji}</span> {n.label}
+                    <Icon name={n.icon} size={18} color="inherit" /> {n.label}
                   </button>
                 );
               })}
@@ -155,7 +156,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
           <>
             <div className="together-chips">
               {mine!.needs.map((id) => (
-                <span key={id} className="together-chip">{needLabel(id)}</span>
+                <span key={id} className="together-chip"><Icon name={needInfo(id).icon} size={16} color="inherit" /> {needInfo(id).label}</span>
               ))}
             </div>
             {mine!.note && <p className="together-note together-note--mine">“{mine!.note}”</p>}
@@ -173,7 +174,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
           setLoveSent(true);
         }}
       >
-        {loveSent ? `Sent to ${Them} 💛` : `💛 Send ${Them} a "thinking of you"`}
+        <Icon name="heart" size={18} /> {loveSent ? `Sent to ${Them}` : `Send ${Them} a "thinking of you"`}
       </button>
 
       <style>{`
@@ -192,18 +193,18 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
         .together-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         .together-label { margin: 0; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a08a6e; }
         .together-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-        .together-chip { padding: 7px 12px; border-radius: 999px; background: #f3ecdf; color: #4a3f33; font-size: 0.9rem; font-weight: 700; }
+        .together-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #f3ecdf; color: #4a3f33; font-size: 0.9rem; font-weight: 700; }
         .together-chip--theirs { background: #fbefd9; color: #6a4a1c; }
         .together-note { margin: 8px 0 0; font-family: "DM Serif Text", serif; font-style: italic; font-size: 0.98rem; line-height: 1.45; color: #4a3f33; }
         .together-note--mine { color: #6a5e50; }
         .together-when { margin: 6px 0 0; font-size: 0.78rem; color: #8a7a68; }
         .together-empty { margin: 6px 0 0; font-family: "DM Serif Text", serif; font-style: italic; font-size: 0.95rem; color: #8a7a68; }
-        .together-love { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(196, 146, 72, 0.18); font-size: 0.9rem; font-weight: 700; color: #6a4a1c; }
+        .together-love { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(196, 146, 72, 0.18); font-size: 0.9rem; font-weight: 700; color: #6a4a1c; }
         .together-love span:last-child { font-weight: 500; color: #8a7a68; }
         .together-hint { margin: 4px 0 0; font-size: 0.82rem; color: #8a7a68; }
         .together-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
         .together-option {
-          min-height: 46px; padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(160, 138, 110, 0.3); background: #fffdf9;
+          display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 10px; border-radius: 14px; border: 1px solid rgba(160, 138, 110, 0.3); background: #fffdf9;
           font: inherit; font-size: 0.88rem; font-weight: 700; color: #4a3f33; text-align: left; cursor: pointer;
         }
         .together-option[aria-pressed="true"] { background: #6c7150; border-color: #6c7150; color: #fbf8f2; }
@@ -217,7 +218,7 @@ export default function HomeTogether({ otherName }: { otherName?: string }) {
         .together-save:disabled { opacity: 0.4; cursor: default; }
         .together-link { padding: 4px 0; border: none; background: transparent; color: #9a6a2c; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
         .together-love-btn {
-          width: 100%; min-height: 50px; margin-top: 16px; border-radius: 999px; border: 1px solid rgba(196, 146, 72, 0.35);
+          display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 16px; border-radius: 999px; border: 1px solid rgba(196, 146, 72, 0.35);
           background: #fffdf9; color: #6a4a1c; font: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer;
         }
         .together-love-btn:disabled { background: #fbefd9; cursor: default; }

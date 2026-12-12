@@ -12,14 +12,14 @@ export const LOVE_KEY = "ivf-thinking-of-you";
 export const TOGETHER_EVENT = "ivf-together-updated";
 
 export const NEEDS = [
-  { id: "hug", label: "A hug", emoji: "🤗" },
-  { id: "space", label: "A bit of space", emoji: "🌿" },
-  { id: "talk", label: "To talk", emoji: "💬" },
-  { id: "distraction", label: "A distraction", emoji: "🎬" },
-  { id: "near", label: "Just be near me", emoji: "🛋️" },
-  { id: "food", label: "Food sorted", emoji: "🍲" },
-  { id: "jobs", label: "Help with jobs", emoji: "🧺" },
-  { id: "quiet", label: "A quiet night", emoji: "🌙" },
+  { id: "hug", label: "A hug", icon: "hands" },
+  { id: "space", label: "A bit of space", icon: "leaf" },
+  { id: "talk", label: "To talk", icon: "chat" },
+  { id: "distraction", label: "A distraction", icon: "sparkle" },
+  { id: "near", label: "Just be near me", icon: "sofa" },
+  { id: "food", label: "Food sorted", icon: "bowl" },
+  { id: "jobs", label: "Help with jobs", icon: "basket" },
+  { id: "quiet", label: "A quiet night", icon: "moon" },
 ] as const;
 export type NeedId = (typeof NEEDS)[number]["id"];
 export const MAX_NEEDS = 3;
@@ -123,9 +123,8 @@ export function sendThinkingOfYou() {
   writePeople(LOVE_KEY, people);
 }
 
-export function needLabel(id: NeedId) {
-  const n = NEEDS.find((x) => x.id === id)!;
-  return `${n.emoji} ${n.label}`;
+export function needInfo(id: NeedId) {
+  return NEEDS.find((x) => x.id === id)!;
 }
 
 /** Sample entries for the preview, so the card shows what the other person sees. */
