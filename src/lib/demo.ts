@@ -100,6 +100,7 @@ export function seedDemoData() {
     med("demo-m1", "Estradiol valerate (Progynova)", "2 mg", "Orally", "Three times daily", ["08:00", "14:00", "20:00"], 30, "Tablets"),
     med("demo-m2", "Progesterone pessaries (Cyclogest)", "400 mg", "Vaginally", "Twice daily", ["08:00", "20:00"], 5, "Pessaries"),
     med("demo-m3", "Low-dose aspirin", "75 mg", "Orally", "Once daily", ["09:00"], 40, "Tablets"),
+    med("demo-m4", "Clexane (enoxaparin)", "40 mg", "Injection", "Once daily", ["18:00"], 10, "Pre-filled syringes"),
   ]);
   const appt = (id: string, type: string, offset: number, time: string) => ({
     id, type, roundNumber: 1, date: isoDate(offset), time, clinic: "City Fertility", notes: "", hcgResult: "",

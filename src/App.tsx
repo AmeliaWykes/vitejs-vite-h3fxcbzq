@@ -13,6 +13,7 @@ import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
+import HomeTogether from './components/HomeTogether';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap, { stageLabel, stagesFor } from './components/JourneyMap';
 import PageBack, { BackIcon, backCircle } from './components/PageBack';
@@ -1002,8 +1003,10 @@ export default function App() {
   }, [sync.session]);
   const partnerView = isPartnerMode(sync);
   const sharerName = sync.joined?.name || "Your partner";
-  const linkedName = sync.partners.find((l) => l.status === "accepted")?.name || undefined;
-  const isLinked = partnerView || (!!sync.session && sync.partners.some((l) => l.status === "accepted"));
+  // The preview's sample data pretends to be linked with "Sam", so the together features show.
+  const demoLinked = DEMO && demoMode() === "login";
+  const linkedName = sync.partners.find((l) => l.status === "accepted")?.name || (demoLinked ? "Sam" : undefined);
+  const isLinked = demoLinked || partnerView || (!!sync.session && sync.partners.some((l) => l.status === "accepted"));
   const [dataVersion, setDataVersion] = useState(0);
   useEffect(
     () =>
@@ -2307,8 +2310,10 @@ export default function App() {
         </button>
       )}
 
+      {isLinked && <HomeTogether otherName={partnerView ? sharerName : linkedName} />}
+
       {isLinked && (
-        <HomePartnerNote otherName={partnerView ? sharerName : sync.partners.find((l) => l.status === "accepted")?.name || undefined} />
+        <HomePartnerNote otherName={partnerView ? sharerName : linkedName} />
       )}
 
       {show("countdown") && <TestDayResult partnerView={partnerView} />}

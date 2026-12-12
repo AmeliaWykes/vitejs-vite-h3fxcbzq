@@ -1,0 +1,145 @@
+/**
+ * "What I need today" and "Thinking of you": small ways for two linked people to
+ * look after each other. Both are kept per person in shared keys, so each phone
+ * sees both. The reminder service sends the other person a notification when
+ * someone saves what they need or taps "Thinking of you".
+ */
+import { DEMO } from "./demo";
+import { getSyncState } from "./sync";
+
+export const NEEDS_KEY = "ivf-needs-today";
+export const LOVE_KEY = "ivf-thinking-of-you";
+export const TOGETHER_EVENT = "ivf-together-updated";
+
+export const NEEDS = [
+  { id: "hug", label: "A hug", emoji: "🤗" },
+  { id: "space", label: "A bit of space", emoji: "🌿" },
+  { id: "talk", label: "To talk", emoji: "💬" },
+  { id: "distraction", label: "A distraction", emoji: "🎬" },
+  { id: "near", label: "Just be near me", emoji: "🛋️" },
+  { id: "food", label: "Food sorted", emoji: "🍲" },
+  { id: "jobs", label: "Help with jobs", emoji: "🧺" },
+  { id: "quiet", label: "A quiet night", emoji: "🌙" },
+] as const;
+export type NeedId = (typeof NEEDS)[number]["id"];
+export const MAX_NEEDS = 3;
+
+export interface NeedsEntry {
+  date: string; // YYYY-MM-DD, local
+  needs: NeedId[];
+  note?: string;
+  /** The chosen labels in words, for the notification. */
+  text: string;
+  name?: string;
+  at: string;
+}
+export interface LoveEntry {
+  at: string;
+  name?: string;
+}
+
+/** Who "I" am: the signed-in person, or "me" before logging in (and in the preview). */
+export function myTogetherId() {
+  return getSyncState().session?.user.id ?? "me";
+}
+
+export function todayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function readPeople<T>(key: string): Record<string, T> {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "null");
+    if (parsed && parsed.v === 1 && parsed.people && typeof parsed.people === "object") return parsed.people as Record<string, T>;
+  } catch {
+    /* nothing saved yet */
+  }
+  return {};
+}
+function writePeople<T>(key: string, people: Record<string, T>) {
+  localStorage.setItem(key, JSON.stringify({ v: 1, people }));
+  window.dispatchEvent(new Event(TOGETHER_EVENT));
+}
+
+const validNeeds = (x: unknown): NeedId[] =>
+  Array.isArray(x) ? (x.filter((n) => NEEDS.some((o) => o.id === n)) as NeedId[]).slice(0, MAX_NEEDS) : [];
+
+/** Today's needs: mine, and the newest from anyone else. Old days are ignored. */
+export function readNeeds(): { mine: NeedsEntry | null; theirs: NeedsEntry | null } {
+  const me = myTogetherId();
+  const today = todayKey();
+  const people = readPeople<NeedsEntry>(NEEDS_KEY);
+  const fresh = (e?: NeedsEntry) => (e && e.date === today && validNeeds(e.needs).length ? { ...e, needs: validNeeds(e.needs) } : null);
+  const theirs = Object.entries(people)
+    .filter(([id]) => id !== me)
+    .map(([, e]) => fresh(e))
+    .filter((e): e is NeedsEntry => !!e)
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
+  return { mine: fresh(people[me]), theirs: theirs ?? null };
+}
+
+export function saveMyNeeds(needs: NeedId[], note: string) {
+  const people = readPeople<NeedsEntry>(NEEDS_KEY);
+  const me = myTogetherId();
+  const chosen = validNeeds(needs);
+  if (!chosen.length) delete people[me];
+  else {
+    const labels = chosen.map((id) => NEEDS.find((n) => n.id === id)!.label);
+    people[me] = {
+      date: todayKey(),
+      needs: chosen,
+      ...(note.trim() ? { note: note.trim().slice(0, 140) } : {}),
+      text: labels.join(" · "),
+      name: getSyncState().myName || undefined,
+      at: new Date().toISOString(),
+    };
+  }
+  writePeople(NEEDS_KEY, people);
+}
+
+/** The latest "thinking of you" someone else sent, if it was today. */
+export function readLoveForMe(): LoveEntry | null {
+  const me = myTogetherId();
+  const today = todayKey();
+  const latest = Object.entries(readPeople<LoveEntry>(LOVE_KEY))
+    .filter(([id, e]) => id !== me && e?.at && todayKey(new Date(e.at)) === today)
+    .map(([, e]) => e)
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
+  return latest ?? null;
+}
+
+/** When I last sent one (to stop lots of taps sending lots of notifications). */
+export function myLastLove(): number {
+  const e = readPeople<LoveEntry>(LOVE_KEY)[myTogetherId()];
+  const t = e ? new Date(e.at).getTime() : 0;
+  return Number.isFinite(t) ? t : 0;
+}
+
+export const LOVE_GAP_MS = 60_000;
+
+export function sendThinkingOfYou() {
+  const people = readPeople<LoveEntry>(LOVE_KEY);
+  people[myTogetherId()] = { at: new Date().toISOString(), name: getSyncState().myName || undefined };
+  writePeople(LOVE_KEY, people);
+}
+
+export function needLabel(id: NeedId) {
+  const n = NEEDS.find((x) => x.id === id)!;
+  return `${n.emoji} ${n.label}`;
+}
+
+/** Sample entries for the preview, so the card shows what the other person sees. */
+export function seedTogetherDemo() {
+  if (!DEMO || localStorage.getItem(NEEDS_KEY)) return;
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
+  localStorage.setItem(
+    NEEDS_KEY,
+    JSON.stringify({
+      v: 1,
+      people: {
+        "demo-partner": { date: todayKey(), needs: ["near", "distraction"], text: "Just be near me · A distraction", note: "Long day at work. Film night?", name: "Sam", at: hoursAgo(2) },
+      },
+    }),
+  );
+  localStorage.setItem(LOVE_KEY, JSON.stringify({ v: 1, people: { "demo-partner": { at: hoursAgo(1), name: "Sam" } } }));
+}

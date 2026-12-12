@@ -5,6 +5,9 @@ import { Fragment } from 'react';
 import { DateField, TimeField } from './Pickers';
 import MedPhotos from './MedPhotos';
 import { InjectionSitePicker, quickName } from './InjectionMap';
+import InjectionHelper from './InjectionHelper';
+import { createPortal } from 'react-dom';
+import { logInjectionSite } from '../lib/injectionSites';
 import { useRemembered } from './CollapsibleCard';
 import { useContacts } from './ClinicContacts';
 import { isPartnerMode, useSync } from '../lib/sync';
@@ -827,6 +830,7 @@ function MedicationTracker({
   const surrogateOwn = journey.surrogateOwn.charAt(0).toUpperCase() + journey.surrogateOwn.slice(1);
   const [siteLog, setSiteLog] = useState<SiteLogEntry[]>(loadSiteLog);
   const [askSiteFor, setAskSiteFor] = useState<string | null>(null);
+  const [helperFor, setHelperFor] = useState<string | null>(null);
   const [missedHelp, setMissedHelp] = useState<string | null>(null);
   const clinicPhone = useContacts()[0] ?? null;
   const sync = useSync();
@@ -1396,6 +1400,14 @@ stockUsedPerDose:
                               </button>
                             </>
                           )}
+                          {!status && form === 'injection' && (
+                            <>
+                              {' · '}
+                              <button type="button" className="med-tl__skip med-tl__helper" onClick={() => setHelperFor(key)} aria-label={`Step-by-step helper for ${title} at ${formatTime(time)}`}>
+                                Step by step
+                              </button>
+                            </>
+                          )}
                           {status === 'taken' && (() => {
                             const h = doseHistory[key];
                             const at = h?.updatedAt ? new Date(h.updatedAt) : null;
@@ -1446,6 +1458,23 @@ stockUsedPerDose:
                         {!clinicPhone && <p className="med-tl__help-tip">Tip: add your clinic's number in About me and it'll appear here.</p>}
                       </li>
                     )}
+                    {helperFor === key &&
+                      createPortal(
+                        <InjectionHelper
+                          name={entry.name}
+                          dose={entry.dose}
+                          time={time}
+                          intoMuscle={/muscle/i.test(entry.route) || /gestone|progesterone in oil/i.test(entry.name)}
+                          forName={isPartnerMode(sync) ? sync.joined?.name || undefined : undefined}
+                          onGiven={(site) => {
+                            setDoseStatus(key, 'taken');
+                            if (site) logInjectionSite(site, entry.name);
+                          }}
+                          onClose={() => setHelperFor(null)}
+                          onOpenTips={onOpenInjectionTips ? () => { setHelperFor(null); onOpenInjectionTips(); } : undefined}
+                        />,
+                        document.body,
+                      )}
                     {askSiteFor === key && (
                       <li className="med-tl__site">
                         <InjectionSitePicker medication={entry.name} intoMuscle={/muscle/i.test(entry.route) || /gestone|progesterone in oil/i.test(entry.name)} onDone={() => setAskSiteFor(null)} onOpenTips={onOpenInjectionTips} />
@@ -2352,6 +2381,7 @@ stockUsedPerDose:
   .med-tl__what strong { font-size: 1rem; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .med-tl__what > span { font-size: 0.8rem; color: #766858; }
   .med-tl__skip { padding: 0; border: none; background: none; font: inherit; font-weight: 700; color: #8a7a68; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .med-tl__skip.med-tl__helper { color: #9a5560; }
   .med-tl__row.is-taken .med-tl__what, .med-tl__row.is-taken .med-tl__time, .med-tl__row.is-taken .med-tl__tile,
   .med-tl__row.is-skipped .med-tl__what strong, .med-tl__row.is-skipped .med-tl__time, .med-tl__row.is-skipped .med-tl__tile { opacity: 0.5; }
   .med-tl__row.is-taken .med-tl__what strong { text-decoration: line-through; text-decoration-color: rgba(51, 41, 31, 0.35); }

@@ -88,6 +88,8 @@ export function keySection(key: string): SectionId | "notes" | "private" {
     case "ivf-clinic-bag":
     case "ivf-test-day-plan":
     case "ivf-meal-plan":
+    case "ivf-needs-today":
+    case "ivf-thinking-of-you":
       return "notes";
     default:
       return "private";

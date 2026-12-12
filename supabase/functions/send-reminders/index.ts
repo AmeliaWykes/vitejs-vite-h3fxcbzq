@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     db
       .from("user_data")
       .select("owner_id,key,data")
-      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments", "ivf-trigger", "ivf-partner-note-date"]),
+      .in("key", ["ivf-medications", "ivf-dose-history", "ivf-reminder-settings", "ivf-appointments", "ivf-trigger", "ivf-partner-note-date", "ivf-needs-today", "ivf-thinking-of-you"]),
     db.from("partner_links").select("owner_id,partner_id").eq("status", "accepted"),
     db.from("share_settings").select("owner_id,sections"),
     db.from("profiles").select("id,display_name"),
@@ -371,6 +371,40 @@ Deno.serve(async (req) => {
     });
   }
 
+  // ----- "What I need today" and "Thinking of you": tell the other person -----
+  const peopleIn = (value: unknown): Record<string, Record<string, unknown>> => {
+    const v = value as { v?: number; people?: unknown } | null;
+    return v && v.v === 1 && v.people && typeof v.people === "object" ? (v.people as Record<string, Record<string, unknown>>) : {};
+  };
+  for (const [ownerId, data] of owners) {
+    const everyone = [ownerId, ...(links ?? []).filter((l) => l.owner_id === ownerId).map((l) => l.partner_id)];
+    if (everyone.length < 2) continue;
+    for (const [kind, key] of [["needs", "ivf-needs-today"], ["love", "ivf-thinking-of-you"]] as const) {
+      for (const [writerId, entry] of Object.entries(peopleIn(data[key]))) {
+        const iso = typeof entry.at === "string" ? entry.at : "";
+        const at = new Date(iso).getTime();
+        if (!Number.isFinite(at) || !inWindow(at)) continue;
+        const recipients = everyone.filter((id) => id !== writerId);
+        if (!recipients.length) continue;
+        const writer = (typeof entry.name === "string" && entry.name.trim()) || names.get(writerId) || "Someone";
+        const text = typeof entry.text === "string" ? entry.text.slice(0, 120) : "";
+        const note = typeof entry.note === "string" ? entry.note.slice(0, 140) : "";
+        outgoing.push({
+          id: `${ownerId}|${kind}|${writerId}|${iso}`,
+          ownerId,
+          recipients,
+          url: "#/home",
+          tag: kind === "needs" ? "partner-needs" : "partner-love",
+          at,
+          build: () =>
+            kind === "needs"
+              ? { title: `What ${writer} needs today`, body: note ? `${text}. "${note}"` : text || "Open the app to see." }
+              : { title: `${writer} is thinking of you`, body: "Just a little reminder that you're not on your own." },
+        });
+      }
+    }
+  }
+
   // ----- Morning reminder to log temperature (BBT) and last night's sleep -----
   const partnerIds = new Set((links ?? []).map((l) => l.partner_id));
   for (const [userId, data] of owners) {
@@ -396,7 +430,7 @@ Deno.serve(async (req) => {
     tag.startsWith("trigger|") ? "trigger"
     : tag.startsWith("stock|") ? "lowStock"
     : tag.startsWith("appt|") ? (tag.endsWith("|leave") ? "leave" : "appointments")
-    : tag === "partner-note" ? "notes"
+    : tag === "partner-note" || tag === "partner-needs" || tag === "partner-love" ? "notes"
     : tag.startsWith("morning-log|") ? "morningLog"
     : tag.startsWith("summary|") ? "summary"
     : "doses";
@@ -422,9 +456,10 @@ Deno.serve(async (req) => {
     for (const userId of item.recipients.filter((u) => wants(u, category))) {
       const note = item.build(userId !== item.ownerId, names.get(item.ownerId) ?? "Someone");
       const isOwner = userId === item.ownerId;
+      const emoji = item.tag === "partner-needs" || item.tag === "partner-love" ? "💛" : EMOJI[category];
       const payload = JSON.stringify({
         ...note,
-        title: EMOJI[category] ? `${EMOJI[category]} ${note.title}` : note.title,
+        title: emoji ? `${emoji} ${note.title}` : note.title,
         url: item.url,
         tag: item.tag,
         urgent: category === "trigger",
