@@ -34,7 +34,7 @@ const STYLES = `
   .info-sheet-note { margin-top: 18px !important; padding: 12px 14px; border-radius: 16px; background: #f3efe5; font-size: 0.88rem !important; }
 `;
 
-function Privacy() {
+export function Privacy() {
   return (
     <>
       <p className="eyebrow">Last updated {POLICY_UPDATED}</p>
@@ -146,7 +146,7 @@ function Privacy() {
   );
 }
 
-function Terms() {
+export function Terms() {
   return (
     <>
       <p className="eyebrow">Last updated {POLICY_UPDATED}</p>
@@ -263,7 +263,7 @@ function Terms() {
   );
 }
 
-function Medical() {
+export function Medical() {
   return (
     <>
       <p className="eyebrow">Please read</p>

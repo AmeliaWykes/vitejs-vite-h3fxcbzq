@@ -17,6 +17,8 @@ export default defineConfig({
       // Adds the phone-notification handlers (public/push-sw.js) to the service worker.
       workbox: {
         importScripts: ['push-sw.js'],
+        // The plain web pages (privacy policy, delete account…) open as themselves, not as the app.
+        navigateFallbackDenylist: [/^\/(privacy|terms|medical|delete-account)(\/|$)/],
         // Keep fonts and images too, so the app looks right offline.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       },
