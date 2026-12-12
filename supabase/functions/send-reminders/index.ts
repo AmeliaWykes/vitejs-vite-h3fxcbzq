@@ -17,7 +17,7 @@ import {
 
 const WINDOW_MS = 10 * 60_000; // catch up on anything missed in the last 10 minutes
 const NUDGE_AFTER_MS = 30 * 60_000;
-const APP_URL = "https://ameliawykes.github.io/vitejs-vite-h3fxcbzq/";
+const APP_URL = "https://www.hatchandbloom.co.uk/";
 
 function decode(data: unknown): unknown {
   if (data && typeof data === "object") {
