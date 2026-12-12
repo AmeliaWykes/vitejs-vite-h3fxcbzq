@@ -2451,9 +2451,9 @@ export default function App() {
 
       {isLinked && (
       <MinimiseSection id="together" title={`You & ${partnerView ? sharerName : linkedName || "your supporter"}`}>
-        <HomeTogether otherName={partnerView ? sharerName : linkedName} />
+        <HomePartnerNote otherName={partnerView ? sharerName : linkedName} />
         <div style={{ marginTop: 12 }}>
-          <HomePartnerNote otherName={partnerView ? sharerName : linkedName} />
+          <HomeTogether otherName={partnerView ? sharerName : linkedName} />
         </div>
       </MinimiseSection>
       )}
