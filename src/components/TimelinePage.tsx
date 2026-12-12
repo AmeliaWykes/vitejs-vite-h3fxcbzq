@@ -43,7 +43,10 @@ export default function TimelinePage({
   // Suggest what usually comes after the latest step you've added.
   const steps = [...ideas[0].items, ...ideas[1].items];
   const reached = Math.max(-1, ...steps.map((st, i) => (added.has(st.toLowerCase()) ? i : -1)));
-  const nextUp = steps.slice(reached + 1).filter((i) => !added.has(i.toLowerCase())).slice(0, 2);
+  // Clinics do the early steps in different orders, so any getting-started step
+  // that's been skipped comes first (e.g. "First consultation" after "Tests done").
+  const missed = reached < ideas[0].items.length ? ideas[0].items.slice(0, reached).filter((i) => !added.has(i.toLowerCase())) : [];
+  const nextUp = [...missed, ...steps.slice(reached + 1).filter((i) => !added.has(i.toLowerCase()))].slice(0, 2);
   const me = myTogetherId();
   const our = solo ? "My" : "Our";
 

@@ -22,7 +22,7 @@ export interface Moment {
 
 /** Common milestones to pick from, in the order they usually happen. */
 export function milestoneIdeas(treatmentType?: string): { group: string; items: string[] }[] {
-  const start = ["Referred by GP", "First consultation", "Tests done", "Chose our clinic", "Funding approved", "Consent forms signed"];
+  const start = ["Referred by GP", "Tests done", "First consultation", "Chose our clinic", "Funding approved", "Consent forms signed"];
   const treatment =
     treatmentType === "IUI"
       ? ["Started medication", "First scan", "Trigger injection", "IUI day", "Test day"]
