@@ -6,11 +6,15 @@ import { startSync } from './lib/sync'
 import { DEMO, demoMode, seedDemoData } from './lib/demo'
 import { startTapTargets } from './lib/tapTargets'
 import { seedTogetherDemo } from './lib/together'
+import { seedTimelineDemo } from './lib/timeline'
 import { startTheme } from './lib/theme'
 
 if (DEMO) {
   // Sample data only for a pretend log in; a pretend new account starts empty.
-  if (demoMode() === 'login') seedDemoData();
+  if (demoMode() === 'login') {
+    seedDemoData();
+    seedTimelineDemo();
+  }
   seedTogetherDemo();
 }
 else startSync();

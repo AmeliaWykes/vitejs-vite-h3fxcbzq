@@ -28,7 +28,8 @@ export type Page =
   | "notifications"
   | "summary"
   | "time-off"
-  | "forum";
+  | "forum"
+  | "timeline";
 
 interface BottomNavProps {
   currentPage: Page;

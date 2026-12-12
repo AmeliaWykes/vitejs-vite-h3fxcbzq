@@ -13,6 +13,7 @@ import HomeAffirmation from './components/HomeAffirmation';
 import HomeMoodCheckin from './components/HomeMoodCheckin';
 import PartnerCheckin from './components/PartnerCheckin';
 import PartnerGuide from './components/PartnerGuide';
+import TimelinePage from './components/TimelinePage';
 import CalmCorner from "./components/CalmCorner";
 import HomePartnerNote from './components/HomePartnerNote';
 import HomeTogether from './components/HomeTogether';
@@ -32,7 +33,7 @@ import { DEMO, demoAsPartner, demoMode, demoName, demoPartner, demoStartAgain, d
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
-import { SURROGACY_ENABLED } from "./lib/journey";
+import { SURROGACY_ENABLED, getJourney } from "./lib/journey";
 import { ConfirmHost, showMessage } from "./components/ConfirmSheet";
 import TwoWeekWait from "./components/TwoWeekWait";
 import ProcedureDayCard from "./components/ProcedureDayCard";
@@ -145,7 +146,8 @@ type Page =
   | "notifications"
   | "summary"
   | "time-off"
-  | "forum";
+  | "forum"
+  | "timeline";
 
   const activePages: Page[] = [
     "home",
@@ -176,6 +178,7 @@ type Page =
     "summary",
     "time-off",
     "forum",
+    "timeline",
   ];
   
   interface Profile {
@@ -222,7 +225,7 @@ surrogateName: "",
 };
 
 /** Pages not on the bottom menu get a back button at the top. */
-const BACK_PAGES: string[] = ["about", "account", "summary", "notifications", "sharing"];
+const BACK_PAGES: string[] = ["about", "account", "summary", "notifications", "sharing", "timeline"];
 const PAGE_NAMES: Record<string, string> = {
   home: "Home",
   about: "About me",
@@ -238,6 +241,7 @@ const PAGE_NAMES: Record<string, string> = {
   forum: "Forum",
   "time-off": "Time off",
   "ivf-guide": "IVF guide",
+  timeline: "Our journey",
 };
 
 /** Which "right now" panels can show for the stage chosen in About me. No stage chosen: go by dates alone. */
@@ -424,6 +428,7 @@ function isPage(value: string): value is Page {
     "summary",
     "time-off",
     "forum",
+    "timeline",
   ].includes(value);
 }
 
@@ -2413,10 +2418,17 @@ export default function App() {
           treatmentType={profile.treatmentType}
         />
 
-        {partnerView ? null : profile.preferredName ? (
-          <button type="button" className="journey-link" onClick={() => navigate("about")}>
-            Update my details →
-          </button>
+        {partnerView || profile.preferredName ? (
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+            <button type="button" className="journey-link" onClick={() => navigate("timeline")}>
+              {isLinked || !getJourney().solo ? "Our journey so far →" : "My journey so far →"}
+            </button>
+            {!partnerView && (
+              <button type="button" className="journey-link" onClick={() => navigate("about")}>
+                Update my details →
+              </button>
+            )}
+          </div>
         ) : (
           <button type="button" className="journey-button" onClick={() => navigate("about")}>
             Add my details
@@ -3053,6 +3065,14 @@ export default function App() {
 {currentPage === "account" && <AccountPage />}
 
 {currentPage === "summary" && <TreatmentSummary canEditNotes={!partnerView} />}
+{currentPage === "timeline" && (
+  <TimelinePage
+    show={{ appointments: show("appointments"), medication: show("medication"), embryos: show("embryos"), countdown: show("countdown") }}
+    linked={isLinked}
+    otherName={partnerView ? sharerName : linkedName}
+    solo={!isLinked && getJourney().solo}
+  />
+)}
 
 {currentPage === "time-off" && <TimeOffPlanner onBack={() => navigate("appointments")} />}
 
