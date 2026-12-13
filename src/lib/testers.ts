@@ -171,3 +171,8 @@ export function inviteMailto(r: TesterRequest): string {
 export function inviteGmail(r: TesterRequest): string {
   return `googlegmail://co?to=${encodeURIComponent(r.email)}&subject=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteBody(r))}`;
 }
+
+/** Opens Gmail in the browser (computers), which also adds your Gmail signature. */
+export function inviteGmailWeb(r: TesterRequest): string {
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(r.email)}&su=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteBody(r))}`;
+}

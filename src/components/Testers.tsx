@@ -9,6 +9,7 @@ import {
   INVITE_SUBJECT,
   inviteBody,
   inviteGmail,
+  inviteGmailWeb,
   inviteMailto,
   listTesterRequests,
   markInvited,
@@ -142,6 +143,9 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
   const [confirm, setConfirm] = useState("");
   const [copied, setCopied] = useState("");
   const isIphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const isComputer = !isIphone && !/Android|Mobi/i.test(navigator.userAgent);
+  // iPhone: the Gmail app. Computer: Gmail in a new tab. Android: the phone's own choice of email app.
+  const gmailLink = (r: TesterRequest) => (isIphone ? inviteGmail(r) : isComputer ? inviteGmailWeb(r) : inviteMailto(r));
 
   const copy = async (key: string, text: string) => {
     try {
@@ -219,10 +223,12 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
                 )}
               </dl>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
-                <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={isIphone ? inviteGmail(r) : inviteMailto(r)}>
-                  {isIphone ? "Email invite in Gmail" : "Email invite"}
+                <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r)}
+                  {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  {isIphone || isComputer ? "Email invite in Gmail" : "Email invite"}
                 </a>
-                {isIphone && (
+                {(isIphone || isComputer) && (
                   <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r)}>
                     Mail app
                   </a>
