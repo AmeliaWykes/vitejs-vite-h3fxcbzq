@@ -35,6 +35,8 @@ import { DEMO, demoAsPartner, demoMode, demoName, demoPartner, demoStartAgain, d
 import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
+import TesterWelcome from "./components/TesterWelcome";
+import { TESTER_CODE } from "./lib/testers";
 import { SURROGACY_ENABLED, getJourney } from "./lib/journey";
 import { ConfirmHost, showMessage } from "./components/ConfirmSheet";
 import TwoWeekWait from "./components/TwoWeekWait";
@@ -1060,6 +1062,20 @@ export default function App() {
     sync.session.user.user_metadata?.tour_done !== true &&
     !profile.preferredName &&
     !profile.cycleStage;
+  // Tester welcome: once, for people who joined with the tester code (earlier accounts never see it).
+  const [testerWelcomeDone, setTesterWelcomeDone] = useState(() => {
+    try { return localStorage.getItem("hb-tester-welcome") === "1"; } catch { return false; }
+  });
+  const showTesterWelcome = !testerWelcomeDone && (DEMO
+    ? demoMode() === "signup"
+    : !!sync.session &&
+      String(sync.session.user.user_metadata?.access_code ?? "").trim().toUpperCase() === TESTER_CODE &&
+      sync.session.user.user_metadata?.tester_welcome_seen !== true);
+  const finishTesterWelcome = () => {
+    setTesterWelcomeDone(true);
+    try { localStorage.setItem("hb-tester-welcome", "1"); } catch { /* private mode */ }
+    if (!DEMO) void supabase.auth.updateUser({ data: { tester_welcome_seen: true } });
+  };
   const finishTour = (details?: { cycleStage: string; clinic: string; treatmentType: string; family?: string }) => {
     setTourDone(true);
     if (DEMO) markDemoTourDone();
@@ -2275,7 +2291,8 @@ export default function App() {
       )}
       <ConfirmHost />
       <AppLockGate />
-      {showTour && (
+      {showTesterWelcome && <TesterWelcome onDone={finishTesterWelcome} />}
+      {showTour && !showTesterWelcome && (
         <WelcomeTour
           name={DEMO ? demoName() : sync.myName}
           onFinish={(details) => {
