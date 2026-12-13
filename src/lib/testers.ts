@@ -18,6 +18,10 @@ export interface TesterRequest {
   message: string | null;
   status: "new" | "invited";
   created_at: string;
+  /** When a reminder email was sent, if one has been. */
+  reminded_at?: string | null;
+  /** True when this email address now has an account (filled in for moderators). */
+  joined?: boolean;
 }
 
 export const ROLE_LABEL: Record<TesterRole, string> = {
@@ -102,6 +106,17 @@ const DEMO_SAMPLES: TesterRequest[] = [
     status: "invited",
     created_at: new Date(Date.now() - 2 * 86_400_000).toISOString(),
   },
+  {
+    id: "demo-t3",
+    first_name: "Chloe",
+    email: "chloe@example.com",
+    role: "treatment",
+    phone: "iphone",
+    message: null,
+    status: "invited",
+    created_at: new Date(Date.now() - 4 * 86_400_000).toISOString(),
+    joined: true,
+  },
 ];
 
 /** Everyone's requests, newest first. Only works for moderators. */
@@ -110,12 +125,28 @@ export async function listTesterRequests(): Promise<TesterRequest[] | null> {
     const mine = readDemo();
     return [...mine, ...DEMO_SAMPLES.filter((s) => !mine.some((m) => m.id === s.id))];
   }
-  const { data, error } = await supabase
-    .from("tester_requests")
-    .select("id,first_name,email,role,phone,message,status,created_at")
-    .order("created_at", { ascending: false })
-    .limit(300);
-  return error ? null : (data as TesterRequest[]);
+  const [{ data, error }, joined] = await Promise.all([
+    supabase
+      .from("tester_requests")
+      .select("id,first_name,email,role,phone,message,status,created_at,reminded_at")
+      .order("created_at", { ascending: false })
+      .limit(300),
+    supabase.rpc("mod_tester_requests_joined"),
+  ]);
+  if (error) return null;
+  const ids = new Set(((joined.data as unknown as string[] | null) ?? []).map(String));
+  return (data as TesterRequest[]).map((r) => ({ ...r, joined: ids.has(r.id) }));
+}
+
+/** Notes that a reminder email was sent, so it isn't sent twice. */
+export async function markReminded(id: string): Promise<string | null> {
+  const at = new Date().toISOString();
+  if (DEMO) {
+    writeDemo(readDemo().map((r) => (r.id === id ? { ...r, reminded_at: at } : r)));
+    return at;
+  }
+  const { error } = await supabase.from("tester_requests").update({ reminded_at: at }).eq("id", id);
+  return error ? null : at;
 }
 
 export async function markInvited(id: string): Promise<boolean> {
@@ -177,19 +208,54 @@ export function inviteBody(r: TesterRequest): string {
   ].join("\n");
 }
 
-/** Opens the phone's default mail app with the invitation ready to send. */
-export function inviteMailto(r: TesterRequest): string {
-  return `mailto:${r.email}?subject=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteBody(r))}`;
+export const REMINDER_SUBJECT = "Just checking your Hatch & Bloom invite reached you 💛";
+
+/** The follow-up for invited testers who haven't made an account yet. */
+export function reminderBody(r: TesterRequest): string {
+  const steps = inviteBody(r).split("\n");
+  // Reuse the invite's code, joining and home screen steps so the two never drift apart.
+  const from = steps.indexOf(`Your tester code: ${TESTER_CODE}`);
+  const to = steps.indexOf("Once it's on your home screen, open it from there and turn on reminders in Account.");
+  return [
+    `Hi ${r.first_name},`,
+    "",
+    "I just wanted to check my invite reached you, as it sometimes ends up in junk or promotions.",
+    "",
+    "No pressure at all. I know there's a lot going on during treatment. If you'd still like to try Hatch & Bloom, here's everything you need:",
+    "",
+    ...steps.slice(from, to + 1),
+    "",
+    "If you get stuck at any point, just reply to this email and I'll help.",
+    "",
+    "Thank you again for offering to help, it really means a lot.",
+    "",
+    "Warm wishes,",
+    "Hatch & Bloom",
+  ].join("\n");
+}
+
+export type EmailKind = "invite" | "reminder";
+const mail = (r: TesterRequest, kind: EmailKind) =>
+  kind === "invite"
+    ? { subject: INVITE_SUBJECT, body: inviteBody(r) }
+    : { subject: REMINDER_SUBJECT, body: reminderBody(r) };
+
+/** Opens the phone's default mail app with the email ready to send. */
+export function inviteMailto(r: TesterRequest, kind: EmailKind = "invite"): string {
+  const m = mail(r, kind);
+  return `mailto:${r.email}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
 }
 
 /** Opens the Gmail app directly (iPhone), for when Gmail isn't the default mail app. */
-export function inviteGmail(r: TesterRequest): string {
-  return `googlegmail://co?to=${encodeURIComponent(r.email)}&subject=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteBody(r))}`;
+export function inviteGmail(r: TesterRequest, kind: EmailKind = "invite"): string {
+  const m = mail(r, kind);
+  return `googlegmail://co?to=${encodeURIComponent(r.email)}&subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
 }
 
 /** Opens Gmail in the browser (computers), which also adds your Gmail signature. */
-export function inviteGmailWeb(r: TesterRequest): string {
-  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(r.email)}&su=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteBody(r))}`;
+export function inviteGmailWeb(r: TesterRequest, kind: EmailKind = "invite"): string {
+  const m = mail(r, kind);
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(r.email)}&su=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
 }
 
 /* ---------- Who's joined (moderators only) ---------- */

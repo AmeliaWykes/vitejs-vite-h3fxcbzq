@@ -16,6 +16,10 @@ import {
   inviteMailto,
   listTesterRequests,
   markInvited,
+  markReminded,
+  REMINDER_SUBJECT,
+  reminderBody,
+  type EmailKind,
   sendTesterRequest,
   type TesterPhone,
   type TesterRequest,
@@ -55,16 +59,16 @@ export function TesterForm() {
   if (sent) {
     return (
       <section className="landing-test" aria-live="polite">
-        <h2>Thank you{name.trim() ? `, ${name.trim()}` : ""}</h2>
-        <p>We've got your details. We're keeping the first group small, so we'll email you if there's a place for you.</p>
+        <h2>You're on the list{name.trim() ? `, ${name.trim()}` : ""}</h2>
+        <p>Thank you! We'll email you as soon as a tester place opens up. In the meantime, you can follow us on Instagram for updates.</p>
       </section>
     );
   }
 
   return (
     <section className="landing-test" aria-labelledby="landing-test-title">
-      <h2 id="landing-test-title">Want to become a tester?</h2>
-      <p>We're inviting a small group to try Hatch & Bloom before launch and tell us what they think. Leave your details and we'll be in touch.</p>
+      <h2 id="landing-test-title">Join the tester waiting list</h2>
+      <p>Our first group of testers is now full. Thank you to everyone who asked! Leave your details and we'll email you if a place opens up.</p>
       <form onSubmit={submit} noValidate>
         <label className="lt-field">
           <span>First name</span>
@@ -109,7 +113,7 @@ export function TesterForm() {
             <button type="button" onClick={(e) => { e.preventDefault(); setSheet("privacy"); }}>privacy policy</button>.
           </span>
         </label>
-        <button type="submit" className="lt-submit" disabled={busy}>{busy ? "One moment…" : "Send"}</button>
+        <button type="submit" className="lt-submit" disabled={busy}>{busy ? "One moment…" : "Join the waiting list"}</button>
         {error && <p className="lt-error" role="alert">{error}</p>}
       </form>
       {sheet && <InfoSheet kind={sheet} onClose={() => setSheet(null)} />}
@@ -142,13 +146,18 @@ export const TESTER_FORM_STYLES = `
 
 export function TesterInbox({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<TesterRequest[] | null | "loading">("loading");
-  const [filter, setFilter] = useState<"new" | "invited" | "all">("new");
+  const [filter, setFilter] = useState<"new" | "invited" | "waiting" | "all">("new");
   const [confirm, setConfirm] = useState("");
   const [copied, setCopied] = useState("");
   const isIphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const isComputer = !isIphone && !/Android|Mobi/i.test(navigator.userAgent);
   // iPhone: the Gmail app. Computer: Gmail in a new tab. Android: the phone's own choice of email app.
-  const gmailLink = (r: TesterRequest) => (isIphone ? inviteGmail(r) : isComputer ? inviteGmailWeb(r) : inviteMailto(r));
+  const gmailLink = (r: TesterRequest, kind: EmailKind = "invite") =>
+    isIphone ? inviteGmail(r, kind) : isComputer ? inviteGmailWeb(r, kind) : inviteMailto(r, kind);
+  const reminded = async (r: TesterRequest) => {
+    const at = await markReminded(r.id);
+    if (at) update(r.id, { reminded_at: at });
+  };
 
   const copy = async (key: string, text: string) => {
     try {
@@ -173,8 +182,10 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   const all = Array.isArray(rows) ? rows : [];
-  const list = all.filter((r) => filter === "all" || r.status === filter);
+  const waiting = (r: TesterRequest) => r.status === "invited" && !r.joined;
+  const list = all.filter((r) => filter === "all" || (filter === "waiting" ? waiting(r) : r.status === filter));
   const count = (s: "new" | "invited") => all.filter((r) => r.status === s).length;
+  const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const update = (id: string, change: Partial<TesterRequest> | null) =>
     setRows(all.flatMap((r) => (r.id !== id ? [r] : change ? [{ ...r, ...change }] : [])));
 
@@ -188,11 +199,18 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
         <p className="fb-intro">
           People who asked to test from the website. Only moderators can see this. <strong>Email invite</strong> opens your email app with
           the code and instructions ready to send. If nothing opens, use <strong>Copy invite</strong> and paste it into an email.
+          Invited testers who haven't made an account yet show <strong>Send reminder</strong>, a gentle follow-up with the same steps.
         </p>
         <div className="fb-chips" role="group" aria-label="Show">
-          {(["new", "invited", "all"] as const).map((k) => (
+          {(["new", "invited", "waiting", "all"] as const).map((k) => (
             <button key={k} type="button" className="fb-chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>
-              {k === "new" ? `New (${count("new")})` : k === "invited" ? `Invited (${count("invited")})` : "All"}
+              {k === "new"
+                ? `New (${count("new")})`
+                : k === "invited"
+                  ? `Invited (${count("invited")})`
+                  : k === "waiting"
+                    ? `Not joined yet (${all.filter(waiting).length})`
+                    : "All"}
             </button>
           ))}
         </div>
@@ -205,6 +223,8 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
               <p className="fb-item__meta">
                 {new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                 {r.status === "invited" ? " · Invited" : ""}
+                {r.status === "invited" && (r.joined ? " · Joined ✓" : " · Not joined yet")}
+                {r.status === "invited" && !r.joined && r.reminded_at ? ` · Reminder sent ${shortDate(r.reminded_at)}` : ""}
               </p>
               <dl>
                 <div>
@@ -226,19 +246,43 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
                 )}
               </dl>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
-                <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r)}
-                  {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                >
-                  {isIphone || isComputer ? "Email invite in Gmail" : "Email invite"}
-                </a>
-                {(isIphone || isComputer) && (
-                  <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r)}>
-                    Mail app
-                  </a>
+                {r.status === "new" && (
+                  <>
+                    <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r)}
+                      {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    >
+                      {isIphone || isComputer ? "Email invite in Gmail" : "Email invite"}
+                    </a>
+                    {(isIphone || isComputer) && (
+                      <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r)}>
+                        Mail app
+                      </a>
+                    )}
+                    <button type="button" className="fb-link" onClick={() => void copy(`${r.id}-msg`, `${INVITE_SUBJECT}\n\n${inviteBody(r)}`)}>
+                      {copied === `${r.id}-msg` ? "Copied ✓" : "Copy invite"}
+                    </button>
+                  </>
                 )}
-                <button type="button" className="fb-link" onClick={() => void copy(`${r.id}-msg`, `${INVITE_SUBJECT}\n\n${inviteBody(r)}`)}>
-                  {copied === `${r.id}-msg` ? "Copied ✓" : "Copy invite"}
-                </button>
+                {waiting(r) && (
+                  <>
+                    <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r, "reminder")}
+                      onClick={() => void reminded(r)}
+                      {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    >
+                      {r.reminded_at ? "Send reminder again" : isIphone || isComputer ? "Send reminder in Gmail" : "Send reminder"}
+                    </a>
+                    {(isIphone || isComputer) && (
+                      <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r, "reminder")}
+                        onClick={() => void reminded(r)}
+                      >
+                        Mail app
+                      </a>
+                    )}
+                    <button type="button" className="fb-link" onClick={() => { void copy(`${r.id}-rem`, `${REMINDER_SUBJECT}\n\n${reminderBody(r)}`); void reminded(r); }}>
+                      {copied === `${r.id}-rem` ? "Copied ✓" : "Copy reminder"}
+                    </button>
+                  </>
+                )}
                 <button type="button" className="fb-link" onClick={() => void copy(`${r.id}-email`, r.email)}>
                   {copied === `${r.id}-email` ? "Copied ✓" : "Copy email"}
                 </button>
