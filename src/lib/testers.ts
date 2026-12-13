@@ -178,3 +178,34 @@ export function inviteGmail(r: TesterRequest): string {
 export function inviteGmailWeb(r: TesterRequest): string {
   return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(r.email)}&su=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteBody(r))}`;
 }
+
+/* ---------- Who's joined (moderators only) ---------- */
+
+export type JoinedWith = "tester" | "supporter" | "code" | "early";
+export interface Member {
+  first_name: string;
+  joined_at: string;
+  last_active: string | null;
+  joined_with: JoinedWith;
+  reminders_on: boolean;
+}
+export const JOINED_LABEL: Record<JoinedWith, string> = {
+  tester: "Tester code",
+  supporter: "Partner or supporter",
+  code: "Other code",
+  early: "Before testing opened",
+};
+
+const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString();
+const DEMO_MEMBERS: Member[] = [
+  { first_name: "Priya", joined_at: daysAgo(0), last_active: daysAgo(0), joined_with: "tester", reminders_on: true },
+  { first_name: "Dan", joined_at: daysAgo(1), last_active: daysAgo(1), joined_with: "supporter", reminders_on: false },
+  { first_name: "Emily", joined_at: daysAgo(12), last_active: daysAgo(0), joined_with: "early", reminders_on: true },
+  { first_name: "Matthew", joined_at: daysAgo(12), last_active: daysAgo(3), joined_with: "early", reminders_on: true },
+];
+
+export async function listMembers(): Promise<Member[] | null> {
+  if (DEMO) return DEMO_MEMBERS;
+  const { data, error } = await supabase.rpc("mod_list_members");
+  return error ? null : (data as Member[]);
+}

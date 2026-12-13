@@ -15,7 +15,7 @@ import {
   type FeedbackRow,
 } from "../lib/feedback";
 import { isModerator } from "../lib/forum";
-import { TesterInbox } from "./Testers";
+import { MembersSheet, TesterInbox } from "./Testers";
 
 /* ---------- the sheet ---------- */
 
@@ -195,6 +195,7 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
   const [mod, setMod] = useState(false);
   const [inbox, setInbox] = useState(false);
   const [testers, setTesters] = useState(false);
+  const [members, setMembers] = useState(false);
   useEffect(() => {
     let live = true;
     void isModerator().then((m) => live && setMod(m));
@@ -223,6 +224,9 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
             <button type="button" className={ghost} onClick={() => setTesters(true)}>
               Tester requests
             </button>
+            <button type="button" className={ghost} onClick={() => setMembers(true)}>
+              Who's joined
+            </button>
             <button type="button" className={ghost} onClick={() => { try { sessionStorage.setItem("hb-mod-from", "account"); } catch { /* ignore */ } window.location.hash = "#/forum/mod"; window.scrollTo({ top: 0 }); }}>
               Forum moderation
             </button>
@@ -230,6 +234,7 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
         </div>
       )}
       {testers && <TesterInbox onClose={() => setTesters(false)} />}
+      {members && <MembersSheet onClose={() => setMembers(false)} />}
       {open && <FeedbackSheet kind="general" linkedName={linkedName} onClose={() => setOpen(false)} />}
       {inbox && <FeedbackInbox onClose={() => setInbox(false)} />}
     </>

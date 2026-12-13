@@ -3,6 +3,9 @@ import { createPortal } from "react-dom";
 import { FB_STYLES } from "./Feedback";
 import { InfoSheet, type InfoKind } from "./InfoSheet";
 import {
+  JOINED_LABEL,
+  listMembers,
+  type Member,
   PHONE_LABEL,
   ROLE_LABEL,
   deleteTesterRequest,
@@ -262,6 +265,83 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
         </ul>
       </div>
       <style>{FB_STYLES}</style>
+    </div>,
+    document.body,
+  );
+}
+
+/* ---------- Who's joined (moderators only) ---------- */
+
+function activeLabel(iso: string | null): string {
+  if (!iso) return "Not active yet";
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((start(new Date()) - start(new Date(iso))) / 86400000);
+  if (days <= 0) return "Active today";
+  if (days === 1) return "Active yesterday";
+  return `Active ${days} days ago`;
+}
+
+export function MembersSheet({ onClose }: { onClose: () => void }) {
+  const [rows, setRows] = useState<Member[] | null | "loading">("loading");
+  const [filter, setFilter] = useState<"all" | "tester">("all");
+
+  useEffect(() => {
+    void listMembers().then(setRows);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  const all = Array.isArray(rows) ? rows : [];
+  const list = filter === "all" ? all : all.filter((m) => m.joined_with === "tester");
+  const weekAgo = Date.now() - 7 * 86400000;
+  const newThisWeek = all.filter((m) => new Date(m.joined_at).getTime() >= weekAgo).length;
+
+  return createPortal(
+    <div className="fb-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <style>{FB_STYLES}</style>
+      <div className="fb-sheet fb-sheet--tall" role="dialog" aria-modal="true" aria-labelledby="wj-title">
+        <div className="fb-inbox-head">
+          <h2 id="wj-title">Who's joined</h2>
+          <button type="button" className="fb-link" onClick={onClose}>Close</button>
+        </div>
+        <p className="fb-intro">
+          Everyone with an account, newest first. Only moderators can see this. It shows first names only, never emails or anything
+          from their treatment.
+        </p>
+        {Array.isArray(rows) && (
+          <p className="fb-small" style={{ marginBottom: 12 }}>
+            <strong>{all.length}</strong> {all.length === 1 ? "account" : "accounts"} · <strong>{newThisWeek}</strong> new this week
+          </p>
+        )}
+        <div className="fb-chips" role="group" aria-label="Show">
+          <button type="button" className="fb-chip" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>Everyone</button>
+          <button type="button" className="fb-chip" aria-pressed={filter === "tester"} onClick={() => setFilter("tester")}>
+            Testers ({all.filter((m) => m.joined_with === "tester").length})
+          </button>
+        </div>
+        {rows === "loading" && <p className="fb-small">Loading…</p>}
+        {rows === null && <p className="fb-error">Couldn't load the list. Please try again.</p>}
+        {Array.isArray(rows) && !list.length && <p className="fb-small">No one here yet.</p>}
+        <ul className="fb-list">
+          {list.map((m, i) => (
+            <li key={`${m.joined_at}-${i}`} className="fb-item">
+              <p className="fb-item__meta">
+                Joined {new Date(m.joined_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+              </p>
+              <p style={{ margin: "2px 0 6px", fontWeight: 700, fontSize: "1.02rem", color: "#33291f" }}>{m.first_name}</p>
+              <p className="fb-small" style={{ margin: 0 }}>
+                {JOINED_LABEL[m.joined_with] ?? "Other"} · {activeLabel(m.last_active)} · Reminders {m.reminders_on ? "on" : "off"}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>,
     document.body,
   );
