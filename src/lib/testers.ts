@@ -26,7 +26,7 @@ export interface TesterRequest {
 
 export const ROLE_LABEL: Record<TesterRole, string> = {
   treatment: "Going through IVF or IUI",
-  supporter: "Supporting someone who is",
+  supporter: "Supporting someone through it",
   other: "Something else",
 };
 

@@ -841,13 +841,11 @@ const WELCOME_STYLES = `
     position: fixed; inset: 0; z-index: 50; overflow-y: auto; -webkit-overflow-scrolling: touch;
     display: flex; flex-direction: column; box-sizing: border-box;
     padding: calc(28px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
-    background:
-      radial-gradient(60% 38% at 0% 0%, rgba(234, 196, 196, 0.45) 0%, transparent 70%),
-      radial-gradient(55% 35% at 100% 8%, rgba(196, 204, 160, 0.4) 0%, transparent 70%),
-      linear-gradient(180deg, #f8f1e8 0%, #f3efe5 60%, #efeadf 100%);
+    background: #f6f1e8;
     font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   }
   .welcome-inner { width: 100%; max-width: 420px; margin: auto; }
+  .welcome-inner--wide { max-width: 1080px; }
   .welcome-logo {
     width: 72px; height: 72px; margin: 0 auto 14px; display: block; border-radius: 22px;
     box-shadow: 0 18px 34px -20px rgba(51, 41, 31, 0.6);
@@ -857,34 +855,50 @@ const WELCOME_STYLES = `
 `;
 
 const LANDING_STYLES = `
-  .landing { text-align: center; color: #33291f; }
+  .landing { color: #33291f; text-align: center; }
+  .lp-hero { max-width: 560px; margin: 0 auto; padding: 12px 0 8px; }
   .landing-kicker { margin: 4px 0 6px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #a65d68; }
+  .landing h1 { font-size: 2.4rem; }
+  .lp-hero .welcome-tagline { max-width: 340px; font-size: 1.05rem; margin-bottom: 22px; }
+  .lp-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .lp-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .lp-btn--main { border: 0; background: #4f5536; color: #fbf8f2; }
+  .lp-btn--ghost { border: 1px solid rgba(79, 85, 54, 0.35); background: transparent; color: #4f5536; }
+  .lp-section { margin: 44px 0 0; }
+  .lp-section > h2, .lp-name h2 { margin: 0 0 12px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.6rem; color: #33291f; }
   .landing-peek {
-    --shot: min(280px, 72vw);
-    margin: 8px -16px 0; display: flex;
+    --shot: min(260px, 70vw);
+    margin: 0 -16px; display: flex;
     /* Side padding so the first and last screens sit in the middle. */
-    padding: 4px calc((100% + 32px - var(--shot)) / 2) 18px; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    padding: 4px calc((100% + 32px - var(--shot)) / 2) 14px; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .landing-peek::-webkit-scrollbar { display: none; }
   .landing-shot { flex: 0 0 var(--shot); scroll-snap-align: center; margin: 0; }
-  .landing-phone { background: #33291f; border-radius: 34px; padding: 7px; box-shadow: 0 22px 40px -26px rgba(51, 41, 31, 0.7); }
-  .landing-phone img { display: block; width: 100%; aspect-ratio: 9 / 15; object-fit: cover; object-position: top; border-radius: 28px; background: #f3efe5; }
+  .landing-phone { background: #33291f; border-radius: 32px; padding: 7px; box-shadow: 0 22px 40px -28px rgba(51, 41, 31, 0.6); }
+  .landing-phone img { display: block; width: 100%; aspect-ratio: 9 / 15; object-fit: cover; object-position: top; border-radius: 26px; background: #f3efe5; }
   .landing-shot figcaption { margin-top: 12px; font-size: 0.92rem; line-height: 1.45; color: #5c5247; }
-  .landing-shot figcaption strong { display: block; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.2rem; color: #4f5536; margin-bottom: 2px; }
-  .landing-hint { margin: 0 0 22px; font-size: 0.82rem; color: #766858; }
-  .landing-expect { margin: 0 0 22px; padding: 20px 20px 8px; border-radius: 22px; background: #fbf8f2; border: 1px solid rgba(125, 129, 93, 0.18); text-align: left; }
-  .landing-expect h2 { margin: 0 0 10px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.35rem; color: #33291f; }
-  .landing-expect ul { list-style: none; margin: 0; padding: 0; }
-  .landing-expect li { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; font-size: 0.95rem; line-height: 1.45; }
-  .landing-expect li svg { flex: none; margin-top: 2px; }
-  .landing-name { margin: 0 0 22px; padding: 22px 20px; border-radius: 22px; background: #eef0e3; text-align: left; }
-  .landing-name h2 { margin: 0 0 10px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.35rem; color: #33291f; }
-  .landing-name p { margin: 0 0 10px; font-size: 0.95rem; line-height: 1.55; color: #4a4036; }
-  .landing-name p:last-child { margin-bottom: 0; }
-  .landing-name strong { color: #4f5536; }
-  .landing-follow { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; background: #4f5536; color: #fbf8f2; font-weight: 600; text-decoration: none; }
-  .landing-tester { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(125, 129, 93, 0.2); font-size: 0.9rem; color: #5c5247; }
-  .landing-tester button { margin-top: 8px; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(79, 85, 54, 0.35); background: transparent; color: #4f5536; font: inherit; font-weight: 600; cursor: pointer; }
+  .landing-shot figcaption strong { display: block; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.15rem; color: #4f5536; margin-bottom: 2px; }
+  .landing-hint { margin: 4px 0 0; font-size: 0.82rem; color: #766858; }
+  .lp-two { display: grid; gap: 36px; text-align: left; }
+  .lp-name p { margin: 0 0 10px; font-size: 1rem; line-height: 1.6; color: #4a4036; }
+  .lp-name strong { color: #4f5536; }
+  .lp-expect { list-style: none; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(125, 129, 93, 0.2); }
+  .lp-expect li { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; font-size: 0.95rem; line-height: 1.45; color: #4a4036; }
+  .lp-expect li svg { flex: none; margin-top: 2px; }
+  .lp-two .landing-test { margin: 0; }
+  .lp-foot { margin: 40px 0 0; padding: 22px 0 0; border-top: 1px solid rgba(125, 129, 93, 0.2); font-size: 0.92rem; color: #5c5247; }
+  .lp-foot a { color: #4f5536; font-weight: 700; }
   .welcome-back { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0 6px; padding: 0 4px; border: 0; background: none; color: #6c7150; font: inherit; font-weight: 600; cursor: pointer; }
+  @media (min-width: 900px) {
+    .welcome { padding-left: 32px; padding-right: 32px; }
+    .landing h1 { font-size: 3.2rem; }
+    .lp-hero { padding-top: 28px; }
+    .lp-hero .welcome-tagline { max-width: 520px; font-size: 1.15rem; }
+    .lp-section { margin-top: 64px; }
+    .landing-peek { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin: 0; padding: 0; overflow: visible; }
+    .landing-shot { flex: none; }
+    .landing-hint--swipe { display: none; }
+    .lp-two { grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  }
 `;
 
 const PEEK = [
@@ -915,60 +929,72 @@ function wantsLogin() {
 /** The public "Coming soon" page people see before launch. */
 function ComingSoon({ onTester }: { onTester: () => void }) {
   const base = import.meta.env.BASE_URL;
+  const toForm = () => document.getElementById("waiting-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
   return (
     <div className="landing">
-      <img className="welcome-logo" src={`${base}pwa-192x192.png`} alt="" />
-      <p className="landing-kicker">Coming soon</p>
-      <h1>Hatch & Bloom</h1>
-      <p className="welcome-tagline">A calm IVF companion for you and the people beside you.</p>
-      <div className="landing-peek" aria-label="A first look at the app">
-        {PEEK.map((p) => (
-          <figure className="landing-shot" key={p.img}>
-            <div className="landing-phone">
-              <img src={`${base}landing/${p.img}.jpg`} alt={`The ${p.title.toLowerCase()} screen, with sample information`} loading="lazy" />
-            </div>
-            <figcaption>
-              <strong>{p.title}</strong>
-              {p.text}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <p className="landing-hint">Swipe to see more. Screens show made-up sample information.</p>
-      <section className="landing-name" aria-labelledby="landing-name-title">
-        <h2 id="landing-name-title">Why "Hatch & Bloom"?</h2>
-        <p>
-          <strong>Hatch</strong> is for the eggs and embryos at the heart of treatment, and all the small, hopeful beginnings along the way.
-        </p>
-        <p>
-          <strong>Bloom</strong> is about nurturing. Every bloom starts as a seed that needs time, patience and care, and so do you, your hope and the people beside you, however your story unfolds.
-        </p>
-        <p>Together, they're a gentle reminder that you don't have to do this alone.</p>
-      </section>
-      <section className="landing-expect" aria-labelledby="landing-expect-title">
-        <h2 id="landing-expect-title">What to expect</h2>
-        <ul>
-          {EXPECT.map((t) => (
-            <li key={t}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6c7150" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M8 12.5l2.5 2.5L16 9.5" />
-              </svg>
-              <span>{t}</span>
-            </li>
+      <header className="lp-hero">
+        <img className="welcome-logo" src={`${base}pwa-192x192.png`} alt="" />
+        <p className="landing-kicker">Coming soon</p>
+        <h1>Hatch & Bloom</h1>
+        <p className="welcome-tagline">A calm IVF companion for you and the people beside you.</p>
+        <div className="lp-actions">
+          <button type="button" className="lp-btn lp-btn--main" onClick={toForm}>Join the waiting list</button>
+          <button type="button" className="lp-btn lp-btn--ghost" onClick={onTester}>Tester log in</button>
+        </div>
+      </header>
+
+      <section className="lp-section" aria-label="A first look at the app">
+        <div className="landing-peek">
+          {PEEK.map((p) => (
+            <figure className="landing-shot" key={p.img}>
+              <div className="landing-phone">
+                <img src={`${base}landing/${p.img}.jpg`} alt={`The ${p.title.toLowerCase()} screen, with sample information`} loading="lazy" />
+              </div>
+              <figcaption>
+                <strong>{p.title}</strong>
+                {p.text}
+              </figcaption>
+            </figure>
           ))}
-        </ul>
+        </div>
+        <p className="landing-hint">
+          <span className="landing-hint--swipe">Swipe to see more. </span>Screens show made-up sample information.
+        </p>
       </section>
-      <TesterForm />
-      <a className="landing-follow" href="https://www.instagram.com/hatchandbloomivf/" target="_blank" rel="noopener noreferrer">
-        Follow @hatchandbloomivf for launch news
-      </a>
-      <div className="landing-tester">
-        Already a tester?
-        <br />
-        <button type="button" onClick={onTester}>Tester log in</button>
+
+      <div className="lp-section lp-two">
+        <section className="lp-name" aria-labelledby="landing-name-title">
+          <h2 id="landing-name-title">Why "Hatch & Bloom"?</h2>
+          <p>
+            <strong>Hatch</strong> is for the eggs and embryos at the heart of treatment, and all the small, hopeful beginnings along the way.
+          </p>
+          <p>
+            <strong>Bloom</strong> is about nurturing. Every bloom starts as a seed that needs time, patience and care, and so do you, your hope and the people beside you, however your story unfolds.
+          </p>
+          <p>Together, they're a gentle reminder that you don't have to do this alone.</p>
+          <ul className="lp-expect" aria-label="What to expect">
+            {EXPECT.map((t) => (
+              <li key={t}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6c7150" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M8 12.5l2.5 2.5L16 9.5" />
+                </svg>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div id="waiting-list" style={{ scrollMarginTop: 16 }}>
+          <TesterForm />
+        </div>
       </div>
-      <WelcomeLinks />
+
+      <footer className="lp-foot">
+        Follow{" "}
+        <a href="https://www.instagram.com/hatchandbloomivf/" target="_blank" rel="noopener noreferrer">@hatchandbloomivf</a>{" "}
+        on Instagram for launch news
+        <WelcomeLinks />
+      </footer>
     </div>
   );
 }
@@ -989,7 +1015,7 @@ export function WelcomeScreen() {
   return (
     <main className="welcome share-v2">
       <style>{STYLES + WELCOME_STYLES + LANDING_STYLES + TESTER_FORM_STYLES}</style>
-      <div className="welcome-inner">
+      <div className={`welcome-inner${login ? "" : " welcome-inner--wide"}`}>
         {!login ? (
           <ComingSoon onTester={() => showLogin(true)} />
         ) : (
