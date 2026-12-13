@@ -1112,6 +1112,18 @@ export default function App() {
     window.dispatchEvent(new Event("ivf-profile-changed"));
     setProfile((current) => ({ ...current, ...patch }));
   };
+  // Typed fields (name, clinic) save a moment after typing stops, and when leaving the box.
+  const typingSave = useRef<number | undefined>(undefined);
+  const saveTypedSoon = (patch: Partial<Profile>, now = false) => {
+    window.clearTimeout(typingSave.current);
+    const run = () => {
+      // A name is needed, so an emptied name box isn't saved.
+      if ("preferredName" in patch && !patch.preferredName) return;
+      saveProfileNow(patch);
+    };
+    if (now) run();
+    else typingSave.current = window.setTimeout(run, 800);
+  };
 
   const advanceCycleStage = (nextStage: string) => {
     const updatedProfile = { ...profile, cycleStage: nextStage };
@@ -2721,8 +2733,9 @@ export default function App() {
                         ...current,
                         preferredName: event.target.value,
                       }));
-                      setProfileSaved(false);
+                      saveTypedSoon({ preferredName: event.target.value.trim() });
                     }}
+                    onBlur={(event) => saveTypedSoon({ preferredName: event.target.value.trim() }, true)}
                     placeholder="The name you would like us to use"
                   />
                 </div>
@@ -2775,8 +2788,9 @@ export default function App() {
                         ...current,
                         clinic: event.target.value,
                       }));
-                      setProfileSaved(false);
+                      saveTypedSoon({ clinic: event.target.value.trim() });
                     }}
+                    onBlur={(event) => saveTypedSoon({ clinic: event.target.value.trim() }, true)}
                     placeholder="The name of your fertility clinic"
                   />
                   <p className="form-help">
