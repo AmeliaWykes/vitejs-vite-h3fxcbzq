@@ -939,7 +939,7 @@ function ComingSoon({ onTester }: { onTester: () => void }) {
           <strong>Hatch</strong> is for the eggs and embryos at the heart of treatment, and all the small, hopeful beginnings along the way.
         </p>
         <p>
-          <strong>Bloom</strong> is for you: looking after yourself and the people beside you, however your story unfolds.
+          <strong>Bloom</strong> is about nurturing. Every bloom starts as a seed that needs time, patience and care, and so do you, your hope and the people beside you, however your story unfolds.
         </p>
         <p>Together, they're a gentle reminder that you don't have to do this alone.</p>
       </section>
