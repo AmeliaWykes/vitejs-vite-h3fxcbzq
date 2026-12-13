@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 
 /** Where people can contact us about their data. */
 export const CONTACT_EMAIL = "hello@hatchandbloom.co.uk";
-export const POLICY_UPDATED = "12 December 2026";
+export const POLICY_UPDATED = "13 December 2026";
 export const COMPANY = {
   name: "HouseOfTheEmpress Ltd",
   number: "17580697",
@@ -66,6 +66,7 @@ export function Privacy() {
         <li><strong>Reminders:</strong> your reminder settings and, if you switch reminders on, a technical address for your phone so notifications can reach it.</li>
         <li><strong>Community forum:</strong> if you join, your nickname, whether you're going through treatment or supporting a partner, what you post, reply, report or block, and any photo you add to a post.</li>
         <li><strong>Feedback:</strong> if you send feedback, what you write, whether you're going through treatment or supporting someone, the app version and whether you use an iPhone, Android or computer. Only the app's team can read it, without your name.</li>
+        <li><strong>Tester requests:</strong> if you ask to become a tester on our website, your first name, email address, whether you're going through treatment or supporting someone, your type of phone and anything you choose to tell us. We use this only to choose testers and email you about testing, and delete it after launch. You don't need an account for this, and you can ask us to delete it at any time.</li>
       </ul>
 
       <h2>Why we keep it</h2>

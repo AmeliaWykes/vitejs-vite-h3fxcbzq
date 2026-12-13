@@ -525,6 +525,46 @@ Deno.serve(async (req) => {
     }
   }
 
+  // New "become a tester" requests from the website: tell the moderators.
+  if (!dryRun) {
+    const { data: fresh } = await db
+      .from("tester_requests")
+      .select("id,first_name")
+      .is("notified_at", null)
+      .order("created_at")
+      .limit(20);
+    if (fresh?.length) {
+      // Claim them first, so nobody is told twice if two runs overlap.
+      const { data: claimed } = await db
+        .from("tester_requests")
+        .update({ notified_at: now.toISOString() })
+        .in("id", fresh.map((r) => r.id))
+        .is("notified_at", null)
+        .select("id,first_name");
+      if (claimed?.length) {
+        const { data: mods } = await db.from("forum_moderators").select("user_id");
+        const modIds = new Set((mods ?? []).map((m) => m.user_id));
+        const who = claimed.length === 1 ? `${claimed[0].first_name} would` : `${claimed.length} people would`;
+        const payload = JSON.stringify({
+          title: "🌱 New tester request",
+          body: `${who} like to test Hatch & Bloom. Open Account to see the details.`,
+          url: "#/account",
+          tag: "tester-request",
+        });
+        for (const sub of (subs ?? []).filter((s) => modIds.has(s.user_id))) {
+          try {
+            await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { TTL: 24 * 60 * 60 });
+            sent++;
+          } catch (err) {
+            const status = (err as { statusCode?: number }).statusCode;
+            if (status === 404 || status === 410) await db.from("push_subscriptions").delete().eq("id", sub.id);
+            else console.error("push failed", status);
+          }
+        }
+      }
+    }
+  }
+
   // Tidy the log of reminders older than 3 days.
   if (!dryRun) await db.from("reminders_sent").delete().lt("sent_at", new Date(now.getTime() - 3 * 86_400_000).toISOString());
 

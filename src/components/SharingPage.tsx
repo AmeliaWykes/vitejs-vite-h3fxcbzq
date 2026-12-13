@@ -1,4 +1,5 @@
 import { FeedbackCard } from "./Feedback";
+import { TESTER_FORM_STYLES, TesterForm } from "./Testers";
 import { otherPersonName } from "../lib/sync";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { DEMO, demoAsPartner, demoLogIn, demoPartner, demoSignUp, setDemoAsPartner, setDemoPartner } from "../lib/demo";
@@ -956,11 +957,12 @@ function ComingSoon({ onTester }: { onTester: () => void }) {
           ))}
         </ul>
       </section>
+      <TesterForm />
       <a className="landing-follow" href="https://www.instagram.com/hatchandbloomivf/" target="_blank" rel="noopener noreferrer">
         Follow @hatchandbloomivf for launch news
       </a>
       <div className="landing-tester">
-        Helping us test the app?
+        Already a tester?
         <br />
         <button type="button" onClick={onTester}>Tester log in</button>
       </div>
@@ -984,7 +986,7 @@ export function WelcomeScreen() {
   };
   return (
     <main className="welcome share-v2">
-      <style>{STYLES + WELCOME_STYLES + LANDING_STYLES}</style>
+      <style>{STYLES + WELCOME_STYLES + LANDING_STYLES + TESTER_FORM_STYLES}</style>
       <div className="welcome-inner">
         {!login ? (
           <ComingSoon onTester={() => showLogin(true)} />

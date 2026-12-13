@@ -15,6 +15,7 @@ import {
   type FeedbackRow,
 } from "../lib/feedback";
 import { isModerator } from "../lib/forum";
+import { TesterInbox } from "./Testers";
 
 /* ---------- the sheet ---------- */
 
@@ -140,7 +141,7 @@ export function FeedbackSheet({ kind, linkedName, onClose }: { kind: FeedbackKin
           </>
         )}
       </div>
-      <style>{STYLES}</style>
+      <style>{FB_STYLES}</style>
     </div>,
     document.body,
   );
@@ -182,7 +183,7 @@ export function HomeFeedbackPrompt({ linkedName }: { linkedName?: string }) {
         </div>
       )}
       {open && <FeedbackSheet kind={kind} linkedName={linkedName} onClose={() => setOpen(false)} />}
-      <style>{STYLES}</style>
+      <style>{FB_STYLES}</style>
     </>
   );
 }
@@ -193,6 +194,7 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
   const [open, setOpen] = useState(false);
   const [mod, setMod] = useState(false);
   const [inbox, setInbox] = useState(false);
+  const [testers, setTesters] = useState(false);
   useEffect(() => {
     let live = true;
     void isModerator().then((m) => live && setMod(m));
@@ -212,6 +214,12 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
           Feedback inbox (moderator)
         </button>
       )}
+      {mod && (
+        <button type="button" className="share-btn share-btn--ghost share-btn--full" style={{ marginTop: 10 }} onClick={() => setTesters(true)}>
+          Tester requests (moderator)
+        </button>
+      )}
+      {testers && <TesterInbox onClose={() => setTesters(false)} />}
       {open && <FeedbackSheet kind="general" linkedName={linkedName} onClose={() => setOpen(false)} />}
       {inbox && <FeedbackInbox onClose={() => setInbox(false)} />}
     </div>
@@ -294,13 +302,13 @@ function FeedbackInbox({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       </div>
-      <style>{STYLES}</style>
+      <style>{FB_STYLES}</style>
     </div>,
     document.body,
   );
 }
 
-const STYLES = `
+export const FB_STYLES = `
   .fb-backdrop { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: rgba(40, 30, 20, 0.35); }
   .fb-sheet { width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; box-sizing: border-box; padding: 20px 16px 28px; border-radius: 24px 24px 0 0; background: #fbf8f2; }
   .fb-sheet--tall { min-height: 70vh; }
