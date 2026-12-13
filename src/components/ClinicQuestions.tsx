@@ -218,6 +218,12 @@ const SUGGESTIONS: [RegExp, string[]][] = [
     "How should I store my medication, and where do I get a sharps bin?",
     "Who do I call if I'm unsure about anything?",
   ]],
+  [/acupunct/, [
+    "Do you have experience working with people having fertility treatment?",
+    "Are you registered with a professional body, like the British Acupuncture Council?",
+    "How many sessions do you usually suggest, and how much does each one cost?",
+    "Is there anything I should do before or after a session?",
+  ]],
   [/counsel/, [
     "Is this session just for me, or can we come together?",
     "How many free sessions are included?",

@@ -9,7 +9,7 @@ function howLong(type: string): string {
   const kind = procedureKind(type);
   if (kind === "collection") return "full day, as it's done under sedation";
   if (kind === "transfer") return "half a day";
-  if (/scan|ultrasound|blood|test|labs|screening/i.test(type)) return "about 1 to 2 hours";
+  if (/scan|ultrasound|blood|test|labs|screening|acupunct/i.test(type)) return "about 1 to 2 hours";
   return "a few hours";
 }
 

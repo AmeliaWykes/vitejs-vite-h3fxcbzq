@@ -61,6 +61,7 @@ const appointmentTypes = [
   "Consultation",
   "Nurse Planning / Injection Teach",
   "Counselling",
+  "Acupuncture",
   "ID Check",
   "Consent Forms",
   "GP Appointment",
