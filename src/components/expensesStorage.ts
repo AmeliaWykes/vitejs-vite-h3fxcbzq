@@ -39,6 +39,7 @@ export const expenseCategories = [
   "Donor sperm",
   "Donor eggs",
   "Counselling",
+  "Acupuncture",
   "Clinic administration fee",
   "Prescription or delivery fee",
   "Travel costs",

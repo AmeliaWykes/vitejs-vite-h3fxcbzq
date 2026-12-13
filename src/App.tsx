@@ -1104,6 +1104,15 @@ export default function App() {
   );
   const shownAboutTab: AboutTab = aboutTabs.some((t) => t.id === aboutTab) ? aboutTab : aboutTabs[0].id;
 
+  // Pickers (date of birth, pronouns) save straight away, so a choice isn't lost
+  // if someone leaves the page or logs out without pressing Save.
+  const saveProfileNow = (patch: Partial<Profile>) => {
+    const saved = { ...readProfile(), ...patch };
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(saved));
+    window.dispatchEvent(new Event("ivf-profile-changed"));
+    setProfile((current) => ({ ...current, ...patch }));
+  };
+
   const advanceCycleStage = (nextStage: string) => {
     const updatedProfile = { ...profile, cycleStage: nextStage };
     localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updatedProfile));
@@ -2726,7 +2735,7 @@ export default function App() {
     value={profileDraft.pronouns}
     onChange={(v) => {
       setProfileDraft((current) => ({ ...current, pronouns: v }));
-      setProfileSaved(false);
+      saveProfileNow({ pronouns: v });
     }}
     options={pronounOptions}
     placeholder="Choose pronouns (optional)"
@@ -2738,7 +2747,7 @@ export default function App() {
                   value={profileDraft.dateOfBirth}
                   onChange={(dateOfBirth) => {
                     setProfileDraft((current) => ({ ...current, dateOfBirth }));
-                    setProfileSaved(false);
+                    saveProfileNow({ dateOfBirth });
                   }}
                 />
                
