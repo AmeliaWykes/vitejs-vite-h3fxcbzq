@@ -17,6 +17,7 @@ import {
 import { isModerator } from "../lib/forum";
 import { MembersSheet, TesterInbox } from "./Testers";
 import { LeavingSheet } from "./Leaving";
+import { MOD_OPEN_KEY, SEEN_FEEDBACK_KEY, SEEN_LEAVING_KEY, markSeen } from "./ModeratorAlerts";
 
 /* ---------- the sheet ---------- */
 
@@ -200,11 +201,32 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     let live = true;
-    void isModerator().then((m) => live && setMod(m));
+    void isModerator().then((m) => {
+      if (!live || !m) return;
+      setMod(true);
+      // Arrived from the Home page alert: open the right list straight away.
+      let open = "";
+      try {
+        open = sessionStorage.getItem(MOD_OPEN_KEY) || "";
+        sessionStorage.removeItem(MOD_OPEN_KEY);
+      } catch {
+        /* ignore */
+      }
+      if (open === "testers") setTesters(true);
+      if (open === "feedback") setInbox(true);
+      if (open === "leaving") setLeaving(true);
+    });
     return () => {
       live = false;
     };
   }, []);
+  // Opening a list counts as having seen what's new in it (for the Home page alert).
+  useEffect(() => {
+    if (inbox) markSeen(SEEN_FEEDBACK_KEY);
+  }, [inbox]);
+  useEffect(() => {
+    if (leaving) markSeen(SEEN_LEAVING_KEY);
+  }, [leaving]);
   const ghost = "share-btn share-btn--ghost share-btn--full";
   return (
     <>

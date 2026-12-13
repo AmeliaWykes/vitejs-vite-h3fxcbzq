@@ -36,6 +36,7 @@ import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
 import TesterWelcome from "./components/TesterWelcome";
+import ModeratorAlerts from "./components/ModeratorAlerts";
 import { TESTER_CODE } from "./lib/testers";
 import { SURROGACY_ENABLED, getJourney } from "./lib/journey";
 import { ConfirmHost, showMessage } from "./components/ConfirmSheet";
@@ -2363,6 +2364,8 @@ export default function App() {
     </header>
 
     <div className="home-stack">
+
+      {!partnerView && <ModeratorAlerts />}
 
       {sync.joined && (
         <button type="button" className="partner-banner" onClick={() => navigate("sharing")}>
