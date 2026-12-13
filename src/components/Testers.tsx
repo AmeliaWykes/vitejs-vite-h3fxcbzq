@@ -6,6 +6,9 @@ import {
   PHONE_LABEL,
   ROLE_LABEL,
   deleteTesterRequest,
+  INVITE_SUBJECT,
+  inviteBody,
+  inviteGmail,
   inviteMailto,
   listTesterRequests,
   markInvited,
@@ -137,6 +140,18 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<TesterRequest[] | null | "loading">("loading");
   const [filter, setFilter] = useState<"new" | "invited" | "all">("new");
   const [confirm, setConfirm] = useState("");
+  const [copied, setCopied] = useState("");
+  const isIphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+  const copy = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      window.setTimeout(() => setCopied((c) => (c === key ? "" : c)), 2500);
+    } catch {
+      setCopied("");
+    }
+  };
 
   useEffect(() => {
     void listTesterRequests().then(setRows);
@@ -165,7 +180,7 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
         </div>
         <p className="fb-intro">
           People who asked to test from the website. Only moderators can see this. <strong>Email invite</strong> opens your email app with
-          the code and instructions ready to send.
+          the code and instructions ready to send. If nothing opens, use <strong>Copy invite</strong> and paste it into an email.
         </p>
         <div className="fb-chips" role="group" aria-label="Show">
           {(["new", "invited", "all"] as const).map((k) => (
@@ -204,9 +219,20 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
                 )}
               </dl>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
-                <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r)}>
-                  Email invite
+                <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={isIphone ? inviteGmail(r) : inviteMailto(r)}>
+                  {isIphone ? "Email invite in Gmail" : "Email invite"}
                 </a>
+                {isIphone && (
+                  <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r)}>
+                    Mail app
+                  </a>
+                )}
+                <button type="button" className="fb-link" onClick={() => void copy(`${r.id}-msg`, `${INVITE_SUBJECT}\n\n${inviteBody(r)}`)}>
+                  {copied === `${r.id}-msg` ? "Copied ✓" : "Copy invite"}
+                </button>
+                <button type="button" className="fb-link" onClick={() => void copy(`${r.id}-email`, r.email)}>
+                  {copied === `${r.id}-email` ? "Copied ✓" : "Copy email"}
+                </button>
                 {r.status === "new" && (
                   <button type="button" className="fb-link" onClick={async () => (await markInvited(r.id)) && update(r.id, { status: "invited" })}>
                     Mark as invited

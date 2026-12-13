@@ -136,10 +136,11 @@ export async function deleteTesterRequest(id: string): Promise<boolean> {
   return !error;
 }
 
-/** A ready-to-send invitation email, opened in the phone's mail app. */
-export function inviteMailto(r: TesterRequest): string {
-  const subject = "Your Hatch & Bloom tester invite";
-  const body = [
+export const INVITE_SUBJECT = "Your Hatch & Bloom tester invite";
+
+/** The words of the invitation email. */
+export function inviteBody(r: TesterRequest): string {
+  return [
     `Hi ${r.first_name},`,
     "",
     "Thank you so much for offering to test Hatch & Bloom. We'd love to have you!",
@@ -159,5 +160,14 @@ export function inviteMailto(r: TesterRequest): string {
     "Thank you,",
     "Hatch & Bloom",
   ].join("\n");
-  return `mailto:${r.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+/** Opens the phone's default mail app with the invitation ready to send. */
+export function inviteMailto(r: TesterRequest): string {
+  return `mailto:${r.email}?subject=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteBody(r))}`;
+}
+
+/** Opens the Gmail app directly (iPhone), for when Gmail isn't the default mail app. */
+export function inviteGmail(r: TesterRequest): string {
+  return `googlegmail://co?to=${encodeURIComponent(r.email)}&subject=${encodeURIComponent(INVITE_SUBJECT)}&body=${encodeURIComponent(inviteBody(r))}`;
 }
