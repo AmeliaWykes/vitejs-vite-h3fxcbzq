@@ -696,6 +696,15 @@ function PendingPhoto({ post, author, onDone, onRemoveMember }: { post: ForumPos
 }
 
 function ModView() {
+  // Opened from Moderator tools in Account: the back button goes back there.
+  const [fromAccount] = useState(() => {
+    try { return sessionStorage.getItem("hb-mod-from") === "account"; } catch { return false; }
+  });
+  const backToAccount = () => {
+    try { sessionStorage.removeItem("hb-mod-from"); } catch { /* ignore */ }
+    window.location.hash = "#/account";
+    window.scrollTo({ top: 0 });
+  };
   const [items, setItems] = useState<
     { key: string; target: { postId?: string; replyId?: string }; title: string; body: string; author: string; authorId: string; reasons: string[]; hidden: boolean }[]
   >([]);
@@ -768,7 +777,11 @@ function ModView() {
   }, [load]);
   return (
     <>
-      <button type="button" className="forum-back" onClick={() => go("")}><BackIcon label={`Forum`} /></button>
+      {fromAccount ? (
+        <button type="button" className="forum-back" onClick={backToAccount}><BackIcon label="Account" /></button>
+      ) : (
+        <button type="button" className="forum-back" onClick={() => go("")}><BackIcon label={`Forum`} /></button>
+      )}
       <p className="eyebrow">Moderator</p>
       <h1>Moderator tools</h1>
       <div className="forum-card" style={{ marginBottom: 6 }}>
@@ -1001,7 +1014,7 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
           You're here as <strong>{profile.nickname}</strong>. Share how you're doing, ask questions and support each other.
         </p>
         {mod && (
-          <button type="button" className="forum-btn forum-btn--ghost forum-btn--full" style={{ marginBottom: 14 }} onClick={() => go("/mod")}>
+          <button type="button" className="forum-btn forum-btn--ghost forum-btn--full" style={{ marginBottom: 14 }} onClick={() => { try { sessionStorage.removeItem("hb-mod-from"); } catch { /* ignore */ } go("/mod"); }}>
             Moderator tools
           </button>
         )}

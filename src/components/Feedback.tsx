@@ -202,27 +202,37 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
       live = false;
     };
   }, []);
+  const ghost = "share-btn share-btn--ghost share-btn--full";
   return (
-    <div className="share-card">
-      <h2>Send feedback</h2>
-      <p style={{ marginBottom: 14 }}>Found something broken, got an idea, or something felt wrong? We'd love to hear it.</p>
-      <button type="button" className="share-btn share-btn--full" onClick={() => setOpen(true)}>
-        Send feedback
-      </button>
-      {mod && (
-        <button type="button" className="share-btn share-btn--ghost share-btn--full" style={{ marginTop: 10 }} onClick={() => setInbox(true)}>
-          Feedback inbox (moderator)
+    <>
+      <div className="share-card">
+        <h2>Send feedback</h2>
+        <p style={{ marginBottom: 14 }}>Found something broken, got an idea, or something felt wrong? We'd love to hear it.</p>
+        <button type="button" className="share-btn share-btn--full" onClick={() => setOpen(true)}>
+          Send feedback
         </button>
-      )}
+      </div>
       {mod && (
-        <button type="button" className="share-btn share-btn--ghost share-btn--full" style={{ marginTop: 10 }} onClick={() => setTesters(true)}>
-          Tester requests (moderator)
-        </button>
+        <div className="share-card">
+          <h2>Moderator tools</h2>
+          <p style={{ marginBottom: 14 }}>Only moderators can see this.</p>
+          <div style={{ display: "grid", gap: 10 }}>
+            <button type="button" className={ghost} onClick={() => setInbox(true)}>
+              Feedback inbox
+            </button>
+            <button type="button" className={ghost} onClick={() => setTesters(true)}>
+              Tester requests
+            </button>
+            <button type="button" className={ghost} onClick={() => { try { sessionStorage.setItem("hb-mod-from", "account"); } catch { /* ignore */ } window.location.hash = "#/forum/mod"; window.scrollTo({ top: 0 }); }}>
+              Forum moderation
+            </button>
+          </div>
+        </div>
       )}
       {testers && <TesterInbox onClose={() => setTesters(false)} />}
       {open && <FeedbackSheet kind="general" linkedName={linkedName} onClose={() => setOpen(false)} />}
       {inbox && <FeedbackInbox onClose={() => setInbox(false)} />}
-    </div>
+    </>
   );
 }
 
