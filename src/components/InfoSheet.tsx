@@ -103,8 +103,7 @@ export function Privacy() {
       <h2>The community forum</h2>
       <p>
         Posts and replies can be read by other forum members, shown with your nickname only, never your name or email.
-        Partners' corner is only visible to partners and supporters. Moderators can hide posts, and remove people who
-        break the community guidelines. They only see Partners' corner posts that have been reported. You can delete
+        Partners' corner is only visible to partners, supporters and the Hatch & Bloom moderators. Moderators can hide posts, and remove people who break the community guidelines. You can delete
         your own posts and replies at any time.
       </p>
       <p>

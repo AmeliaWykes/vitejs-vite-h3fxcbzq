@@ -13,6 +13,10 @@ export const TOPICS: { id: TopicId; title: string; blurb: string; emoji: string 
   { id: "partners", title: "Partners and supporters", blurb: "Just for partners and supporters, a space to be honest", emoji: "💛" },
 ];
 
+/** Shown at the top of Partners' corner so supporters know who can read it. */
+export const PARTNERS_NOTICE =
+  "Only partners, supporters and the Hatch & Bloom moderator can see posts here.";
+
 export const GUIDELINES = [
   "Be kind. Everyone here is going through something hard.",
   "Share experiences, not medical advice. Always check with your clinic.",
@@ -171,7 +175,7 @@ export async function listPosts(topic?: TopicId): Promise<ForumPost[]> {
   if (DEMO) {
     return demo.posts
       .filter((p) => (topic ? p.topic === topic : true))
-      .filter((p) => p.topic !== "partners" || demo.profile?.role === "supporter")
+      // The preview person is always a moderator, and moderators can read Partners' corner.
       .sort((a, b) => b.last_activity_at.localeCompare(a.last_activity_at));
   }
   let query = supabase.from("forum_posts").select("*").order("last_activity_at", { ascending: false }).limit(100);

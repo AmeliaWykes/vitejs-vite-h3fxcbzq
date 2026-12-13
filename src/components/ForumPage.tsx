@@ -7,6 +7,7 @@ import { useSync } from "../lib/sync";
 import {
   GUIDELINES,
   TOPICS,
+  PARTNERS_NOTICE,
   addModerator,
   approvePhoto,
   banUser,
@@ -569,7 +570,7 @@ function PostView({ id, profile, mod }: { id: string; profile: ForumProfile; mod
             </div>
           </div>
         ))}
-        {!profile.banned && (
+        {!profile.banned && (post.topic !== "partners" || profile.role === "supporter") && (
           <form onSubmit={sendReply} style={{ marginTop: replies.length ? 12 : 16 }}>
             <label className="forum-field" style={{ marginBottom: 10 }}>
               <span>Write a reply</span>
@@ -984,7 +985,9 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
   } else if (view.name === "post") {
     content = <PostView id={view.id} profile={profile} mod={mod} />;
   } else if (view.name === "new") {
-    content = <NewPost topic={view.topic} profile={profile} />;
+    content = view.topic === "partners" && profile.role !== "supporter"
+      ? <div className="forum-card forum-empty">Only partners and supporters can post in Partners' corner.</div>
+      : <NewPost topic={view.topic} profile={profile} />;
   } else if (view.name === "mod" && mod) {
     content = <ModView />;
   } else if (view.name === "topic") {
@@ -995,7 +998,14 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
         <p className="eyebrow"><Icon name={info.emoji} size={14} /> Topic</p>
         <h1>{info.title}</h1>
         <p className="intro">{info.blurb}</p>
-        {!profile.banned && (
+        {view.topic === "partners" && (
+          <p className="forum-hidden" style={{ marginTop: 0, marginBottom: 14 }}>
+            {profile.role === "supporter"
+              ? PARTNERS_NOTICE
+              : "You can read this as a moderator. Only partners and supporters can post or reply here."}
+          </p>
+        )}
+        {!profile.banned && (view.topic !== "partners" || profile.role === "supporter") && (
           <button type="button" className="forum-btn forum-btn--full" style={{ marginBottom: 16 }} onClick={() => go(`/new/${view.topic}`)}>
             + New post
           </button>
@@ -1004,7 +1014,7 @@ export default function ForumPage({ onBack }: { onBack: () => void }) {
       </>
     );
   } else {
-    const topics = TOPICS.filter((t) => t.id !== "partners" || profile.role === "supporter");
+    const topics = TOPICS.filter((t) => t.id !== "partners" || profile.role === "supporter" || mod);
     content = (
       <>
         <button type="button" className="forum-back" onClick={onBack}><BackIcon label={`Community`} /></button>
