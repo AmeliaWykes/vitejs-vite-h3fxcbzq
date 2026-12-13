@@ -66,6 +66,7 @@ export function Privacy() {
         <li><strong>Reminders:</strong> your reminder settings and, if you switch reminders on, a technical address for your phone so notifications can reach it.</li>
         <li><strong>Community forum:</strong> if you join, your nickname, whether you're going through treatment or supporting a partner, what you post, reply, report or block, and any photo you add to a post.</li>
         <li><strong>Feedback:</strong> if you send feedback, what you write, whether you're going through treatment or supporting someone, the app version and whether you use an iPhone, Android or computer. Only the app's team can read it, without your name.</li>
+        <li><strong>Reasons for leaving:</strong> if you delete your account, you can choose to tell us why by ticking some reasons. This is optional and saved without your name, email or anything that identifies you, so it stays after your account is deleted.</li>
         <li><strong>Tester requests:</strong> if you ask to become a tester on our website, your first name, email address, whether you're going through treatment or supporting someone, your type of phone and anything you choose to tell us. We use this only to choose testers and email you about testing, and delete it after launch. You don't need an account for this, and you can ask us to delete it at any time.</li>
       </ul>
 
@@ -116,7 +117,7 @@ export function Privacy() {
       <h2>How long we keep it</h2>
       <p>
         Until you delete it or delete your account. When you delete your account, everything is removed from our
-        database straight away. It may stay in our hosting provider's backups for a short time before those are
+        database straight away, apart from any reasons for leaving you choose to give, which don't identify you. It may stay in our hosting provider's backups for a short time before those are
         overwritten. Records of reminders already sent are cleared after 3 days.
       </p>
 

@@ -1,8 +1,10 @@
 import { FeedbackCard } from "./Feedback";
+import { LeavingReasons } from "./Leaving";
+import { sendLeavingReasons, type LeavingId } from "../lib/leaving";
 import { TESTER_FORM_STYLES, TesterForm } from "./Testers";
 import { otherPersonName } from "../lib/sync";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { DEMO, demoAsPartner, demoLogIn, demoPartner, demoSignUp, setDemoAsPartner, setDemoPartner } from "../lib/demo";
+import { DEMO, demoAsPartner, demoLogIn, demoPartner, demoSignUp, demoStartAgain, setDemoAsPartner, setDemoPartner } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import { askConfirm, tell } from "./ConfirmSheet";
 import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
@@ -1128,7 +1130,7 @@ export function AccountPage() {
           {busy ? "One moment…" : "Log out"}
         </button>
       </div>
-      {!DEMO && <DeleteAccount />}
+      <DeleteAccount />
       <WelcomeLinks />
       <p className="share-note" style={{ textAlign: "center", marginTop: 0 }}>
         {typeof __APP_BUILD__ !== "undefined" && __APP_BUILD__
@@ -1144,6 +1146,9 @@ function DeleteAccount() {
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reasons, setReasons] = useState<LeavingId[]>([]);
+  const [otherReason, setOtherReason] = useState("");
+  const [reasonsSent, setReasonsSent] = useState(false);
   const s = useSync();
   const linked = s.partners.some((l) => l.status === "accepted") || s.joined?.status === "accepted";
   return (
@@ -1166,12 +1171,24 @@ function DeleteAccount() {
             if (typed.trim().toUpperCase() !== "DELETE") return setError('Please type DELETE to confirm.');
             setBusy(true);
             setError(null);
-            void deleteMyAccount().then((err) => {
+            // Reasons are sent once, even if deleting needs a second try.
+            void (reasonsSent ? Promise.resolve() : sendLeavingReasons(reasons, otherReason, s.joined?.status === "accepted" ? "supporter" : "owner"))
+              .then(() => {
+                setReasonsSent(true);
+                // Preview: nothing real to delete, so just start the preview again.
+                if (DEMO) {
+                  demoStartAgain();
+                  return null;
+                }
+                return deleteMyAccount();
+              })
+              .then((err) => {
               setBusy(false);
               if (err) setError(err);
             });
           }}
         >
+          <LeavingReasons value={reasons} onChange={setReasons} other={otherReason} onOther={setOtherReason} />
           <label className="share-field">
             <span>Type DELETE to confirm</span>
             <input value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} />
@@ -1180,7 +1197,7 @@ function DeleteAccount() {
             <button type="submit" className="share-btn" style={{ flex: 1, background: "#9a3d4a" }} disabled={busy}>
               {busy ? "Deleting…" : "Delete forever"}
             </button>
-            <button type="button" className="share-btn share-btn--ghost" onClick={() => { setOpen(false); setTyped(""); setError(null); }}>
+            <button type="button" className="share-btn share-btn--ghost" onClick={() => { setOpen(false); setTyped(""); setError(null); setReasons([]); setOtherReason(""); }}>
               Cancel
             </button>
           </div>
