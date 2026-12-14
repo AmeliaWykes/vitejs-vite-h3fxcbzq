@@ -1,8 +1,9 @@
-// Sends the branded tester emails (waiting list for now) through Resend when a
+// Sends the branded tester emails (waiting list and invitation) through Resend when a
 // moderator taps the button in the tester inbox, and notes when it was sent.
 // A test copy can also be sent to any address with the cron secret.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WAITLIST_SUBJECT, waitlistHtml, waitlistText } from "./waitlist.ts";
+import { INVITE_SUBJECT, inviteHtml, inviteText } from "./invite.ts";
 
 const FROM = "Amelia at Hatch & Bloom <hello@hatchandbloom.co.uk>";
 const REPLY_TO = "hello@hatchandbloom.co.uk";
@@ -13,9 +14,10 @@ const CORS = {
 };
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: CORS });
 
-type Kind = "waitlist";
+type Kind = "waitlist" | "invite";
 const EMAILS: Record<Kind, { subject: string; html: (n: string) => string; text: (n: string) => string }> = {
   waitlist: { subject: WAITLIST_SUBJECT, html: waitlistHtml, text: waitlistText },
+  invite: { subject: INVITE_SUBJECT, html: inviteHtml, text: inviteText },
 };
 
 async function send(kind: Kind, to: string, firstName: string, idempotencyKey: string) {
@@ -37,7 +39,7 @@ Deno.serve(async (req) => {
   if (!Deno.env.get("RESEND_API_KEY")) return reply({ error: "Email isn't set up yet." }, 500);
   const body = await req.json().catch(() => ({}));
   const kind = body.kind as Kind;
-  if (!(kind in EMAILS)) return reply({ error: "Unknown email." }, 400);
+  if (!Object.hasOwn(EMAILS, kind)) return reply({ error: "Unknown email." }, 400);
 
   // Test copy, sent from the server only.
   if (req.headers.get("x-cron-secret")) {
@@ -71,6 +73,9 @@ Deno.serve(async (req) => {
     return reply({ error: "The email didn't send. Please try again." }, 502);
   }
   const at = new Date().toISOString();
-  await db.from("tester_requests").update({ waitlisted_at: at }).eq("id", r.id);
+  await db
+    .from("tester_requests")
+    .update(kind === "invite" ? { status: "invited" } : { waitlisted_at: at })
+    .eq("id", r.id);
   return reply({ sent: true, at });
 });

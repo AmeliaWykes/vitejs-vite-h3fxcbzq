@@ -151,15 +151,24 @@ export async function markReminded(id: string): Promise<string | null> {
   return error ? null : at;
 }
 
-/** Notes that the waiting list email was sent. */
-export async function markWaitlisted(id: string): Promise<string | null> {
-  const at = new Date().toISOString();
+/**
+ * Sends the branded waiting list or invitation email from hello@ (through the
+ * tester-email service), and notes it on the request. Returns an error message,
+ * or null when it sent.
+ */
+export async function sendBrandedEmail(id: string, kind: "waitlist" | "invite"): Promise<string | null> {
   if (DEMO) {
-    writeDemo(readDemo().map((r) => (r.id === id ? { ...r, waitlisted_at: at } : r)));
-    return at;
+    await new Promise((r) => setTimeout(r, 600));
+    const at = new Date().toISOString();
+    writeDemo(readDemo().map((r) => (r.id !== id ? r : kind === "invite" ? { ...r, status: "invited" } : { ...r, waitlisted_at: at })));
+    return null;
   }
-  const { error } = await supabase.from("tester_requests").update({ waitlisted_at: at }).eq("id", id);
-  return error ? null : at;
+  const { data, error } = await supabase.functions.invoke("tester-email", { body: { id, kind } });
+  if (error || !data?.sent) {
+    if (/fetch|network/i.test(error?.message ?? "")) return "You seem to be offline. Please try again when you're connected.";
+    return "The email didn't send. Please try again in a moment.";
+  }
+  return null;
 }
 
 export async function markInvited(id: string): Promise<boolean> {

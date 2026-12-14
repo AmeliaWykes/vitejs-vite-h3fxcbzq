@@ -13,7 +13,7 @@ import {
   inviteGmailWeb,
   inviteMailto,
   listTesterRequests,
-  markWaitlisted,
+  sendBrandedEmail,
   markInvited,
   markReminded,
   type EmailKind,
@@ -151,10 +151,24 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
   const gmailLink = (r: TesterRequest, kind: EmailKind = "invite") =>
     isIphone ? inviteGmail(r, kind) : isComputer ? inviteGmailWeb(r, kind) : inviteMailto(r, kind);
   const newTab = isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {};
-  const waitlisted = async (r: TesterRequest) => {
-    const at = await markWaitlisted(r.id);
-    if (at) update(r.id, { waitlisted_at: at });
+  // Branded emails send straight away, so the first tap asks to tap again.
+  const [armed, setArmed] = useState("");
+  const [sending, setSending] = useState("");
+  const [sendError, setSendError] = useState<{ id: string; text: string } | null>(null);
+  const sendEmail = async (r: TesterRequest, kind: "waitlist" | "invite") => {
+    const key = `${r.id}-${kind}`;
+    if (sending) return;
+    if (armed !== key) return setArmed(key);
+    setArmed("");
+    setSendError(null);
+    setSending(key);
+    const err = await sendBrandedEmail(r.id, kind);
+    setSending("");
+    if (err) return setSendError({ id: r.id, text: err });
+    update(r.id, kind === "invite" ? { status: "invited" } : { waitlisted_at: new Date().toISOString() });
   };
+  const sendLabel = (r: TesterRequest, kind: "waitlist" | "invite", label: string) =>
+    sending === `${r.id}-${kind}` ? "Sending…" : armed === `${r.id}-${kind}` ? "Tap again to send" : label;
   const reminded = async (r: TesterRequest) => {
     const at = await markReminded(r.id);
     if (at) update(r.id, { reminded_at: at });
@@ -189,8 +203,8 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
           <button type="button" className="fb-link" onClick={onClose}>Close</button>
         </div>
         <p className="fb-intro">
-          People who asked to test from the website. Only moderators can see this. Each button opens{" "}
-          {isIphone || isComputer ? "Gmail" : "your email app"} with the email written and ready to send.
+          People who asked to test from the website. Only moderators can see this. The waiting list and invite buttons send a
+          branded email from hello@hatchandbloom.co.uk straight away. Tap once, then tap again to send.
         </p>
         <div className="fb-chips" role="group" aria-label="Show">
           {(["new", "invited", "waiting", "all"] as const).map((k) => (
@@ -239,15 +253,16 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
               </dl>
               {r.status === "new" && (
                 <div className="tr-buttons">
-                  <a className={r.waitlisted_at ? "tr-btn tr-btn--outline" : "tr-btn"} href={gmailLink(r, "waitlist")}
-                    onClick={() => void waitlisted(r)} {...newTab}
-                  >
-                    {r.waitlisted_at ? "Send waiting list email again" : "Send waiting list email"}
-                  </a>
-                  <a className={r.waitlisted_at ? "tr-btn" : "tr-btn tr-btn--outline"} href={gmailLink(r)} {...newTab}>
-                    Send invite email
-                  </a>
+                  <button type="button" className={r.waitlisted_at ? "tr-btn tr-btn--outline" : "tr-btn"} onClick={() => void sendEmail(r, "waitlist")}>
+                    {sendLabel(r, "waitlist", r.waitlisted_at ? "Send waiting list email again" : "Send waiting list email")}
+                  </button>
+                  <button type="button" className={r.waitlisted_at ? "tr-btn" : "tr-btn tr-btn--outline"} onClick={() => void sendEmail(r, "invite")}>
+                    {sendLabel(r, "invite", "Send invite email")}
+                  </button>
                 </div>
+              )}
+              {sendError?.id === r.id && (
+                <p className="fb-error" role="alert" style={{ margin: "8px 0 0" }}>{sendError.text}</p>
               )}
               {waiting(r) && (
                 <div className="tr-buttons">
@@ -290,6 +305,7 @@ const TR_STYLES = `
   .tr-btn { flex: 1 1 200px; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px;
     border-radius: 999px; background: #6c7150; color: #fbf8f2; border: 1.5px solid #6c7150; font-weight: 700; font-size: 0.95rem;
     text-decoration: none; text-align: center; }
+  .tr-btn { font-family: inherit; cursor: pointer; }
   .tr-btn--outline { background: transparent; color: #4f5536; }
   .tr-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px solid #efe7da; }
   .tr-foot .fb-link { padding: 0; }
