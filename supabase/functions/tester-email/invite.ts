@@ -24,7 +24,7 @@ body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
   <tr><td class="card" style="background:#fffdf9;border-radius:20px;padding:44px 44px 40px;border:1px solid #ece3d6">
     <div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a65d68;margin:0 0 12px">You're invited</div>
     <h1 class="h1" style="font-family:'DM Serif Text',Georgia,serif;font-weight:400;font-size:40px;line-height:1.1;color:#33291f;margin:0 0 20px">Welcome, <em style="color:#a65d68">{{first_name}}</em></h1>
-    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 16px">Thank you for offering to help test Hatch &amp; Bloom. I'm delighted to invite you to join our first group of testers.</p>
+    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 16px">Thank you for offering to help test Hatch &amp; Bloom. We're delighted to invite you to join our first group of testers.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0e4;border-radius:14px;margin:12px 0 0">
       <tr><td align="center" style="padding:22px 20px">
         <div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#6c7150;margin:0 0 6px">Your tester code</div>
@@ -48,10 +48,9 @@ body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
     <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 16px">You can invite a partner or supporter from inside the app. They won't need a tester code.</p>
     <div style="font-family:'DM Serif Text',Georgia,serif;font-size:22px;color:#33291f;margin:32px 0 12px">Sharing your thoughts</div>
     <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 16px">Your feedback will shape the app. Tap <strong>Send feedback</strong> in Account at any time to tell us what works, what doesn't and what you'd like to see.</p>
-    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0">If you have any questions or get stuck, just reply to this email and I'll be happy to help.</p>
+    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0">If you have any questions or get stuck, just reply to this email and we'll be happy to help.</p>
     <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:32px 0 0">With love,</p>
-    <p style="font-family:'DM Serif Text',Georgia,serif;font-size:22px;color:#33291f;margin:4px 0 0">Amelia</p>
-    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#8a7c6b;margin:2px 0 0">Founder, Hatch &amp; Bloom</p>
+    <p style="font-family:'DM Serif Text',Georgia,serif;font-size:22px;color:#33291f;margin:4px 0 0">The Hatch &amp; Bloom team</p>
   </td></tr>
   <tr><td align="center" style="padding:24px 12px 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8a7c6b">
     You're getting this because you asked to test Hatch &amp; Bloom at <a href="https://www.hatchandbloom.co.uk" style="color:#6c7150">hatchandbloom.co.uk</a>.<br>
@@ -71,7 +70,7 @@ export function inviteText(firstName: string): string {
   return [
     `Hi ${firstName},`,
     "",
-    "Thank you for offering to help test Hatch & Bloom. I'm delighted to invite you to join our first group of testers.",
+    "Thank you for offering to help test Hatch & Bloom. We're delighted to invite you to join our first group of testers.",
     "",
     `Your tester code: ${TESTER_CODE}`,
     "Please keep this code to yourself for now.",
@@ -102,11 +101,10 @@ export function inviteText(firstName: string): string {
     "SHARING YOUR THOUGHTS",
     "Tap \"Send feedback\" in Account at any time to tell us what works, what doesn't and what you'd like to see.",
     "",
-    "If you have any questions or get stuck, just reply to this email and I'll be happy to help.",
+    "If you have any questions or get stuck, just reply to this email and we'll be happy to help.",
     "",
     "With love,",
-    "Amelia",
-    "Founder, Hatch & Bloom",
+    "The Hatch & Bloom team",
     "",
     "HouseOfTheEmpress Ltd. Company no. 17580697. Registered in England and Wales. 9 Tetbury Road, Manchester, M22 1GW",
   ].join("\n");

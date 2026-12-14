@@ -191,7 +191,7 @@ export async function deleteTesterRequest(id: string): Promise<boolean> {
 
 export const INVITE_SUBJECT = "Your invitation to test Hatch & Bloom";
 
-const SIGN_OFF = ["Kind regards,", "Amelia", "Founder, Hatch & Bloom", "www.hatchandbloom.co.uk"];
+const SIGN_OFF = ["Kind regards,", "The Hatch & Bloom team", "www.hatchandbloom.co.uk"];
 
 const HOW_TO_JOIN = [
   "HOW TO JOIN",
@@ -220,7 +220,7 @@ export function inviteBody(r: TesterRequest): string {
   return [
     `Hi ${r.first_name},`,
     "",
-    "Thank you for offering to help test Hatch & Bloom. I'm delighted to invite you to join our first group of testers.",
+    "Thank you for offering to help test Hatch & Bloom. We're delighted to invite you to join our first group of testers.",
     "",
     `Your tester code: ${TESTER_CODE}`,
     "Please keep this code to yourself for now.",
@@ -233,7 +233,7 @@ export function inviteBody(r: TesterRequest): string {
     "SHARING YOUR THOUGHTS",
     "Your feedback will shape the app. Tap \"Send feedback\" in Account at any time to tell us what works, what doesn't and what you'd like to see.",
     "",
-    "If you have any questions or get stuck, just reply to this email and I'll be happy to help.",
+    "If you have any questions or get stuck, just reply to this email and we'll be happy to help.",
     "",
     ...SIGN_OFF,
   ].join("\n");
@@ -246,15 +246,15 @@ export function reminderBody(r: TesterRequest): string {
   return [
     `Hi ${r.first_name},`,
     "",
-    "I wanted to check that my invitation reached you, as emails like this sometimes end up in junk or promotions.",
+    "We wanted to check that our invitation reached you, as emails like this sometimes end up in junk or promotions.",
     "",
-    "There's no pressure at all, and I know there's a lot going on during treatment. If you'd still like to try Hatch & Bloom, everything you need is below.",
+    "There's no pressure at all, and we know there's a lot going on during treatment. If you'd still like to try Hatch & Bloom, everything you need is below.",
     "",
     `Your tester code: ${TESTER_CODE}`,
     "",
     ...HOW_TO_JOIN,
     "",
-    "If you have any questions or get stuck, just reply to this email and I'll be happy to help.",
+    "If you have any questions or get stuck, just reply to this email and we'll be happy to help.",
     "",
     ...SIGN_OFF,
   ].join("\n");

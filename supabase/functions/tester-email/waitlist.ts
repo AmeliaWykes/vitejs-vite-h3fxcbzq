@@ -43,8 +43,7 @@ body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
       <td style="background:#4f5536;border-radius:999px"><a href="https://www.facebook.com/profile.php?id=61597404604849" style="display:inline-block;padding:14px 26px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:15px;color:#ffffff;text-decoration:none">Facebook</a></td>
     </tr></table>
     <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:32px 0 0">With love,</p>
-    <p style="font-family:'DM Serif Text',Georgia,serif;font-size:22px;color:#33291f;margin:4px 0 0">Amelia</p>
-    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#8a7c6b;margin:2px 0 0">Founder, Hatch &amp; Bloom</p>
+    <p style="font-family:'DM Serif Text',Georgia,serif;font-size:22px;color:#33291f;margin:4px 0 0">The Hatch &amp; Bloom team</p>
   </td></tr>
   <tr><td align="center" style="padding:24px 12px 0;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8a7c6b">
     You're getting this because you joined the waiting list at <a href="https://www.hatchandbloom.co.uk" style="color:#6c7150">hatchandbloom.co.uk</a>.<br>
@@ -78,8 +77,7 @@ export function waitlistText(firstName: string): string {
     "Facebook: https://www.facebook.com/profile.php?id=61597404604849",
     "",
     "With love,",
-    "Amelia",
-    "Founder, Hatch & Bloom",
+    "The Hatch & Bloom team",
     "",
     "You're getting this because you joined the waiting list at hatchandbloom.co.uk. Not you, or changed your mind? Just reply and we'll take you off the list.",
     "",
