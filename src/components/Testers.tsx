@@ -9,19 +9,13 @@ import {
   PHONE_LABEL,
   ROLE_LABEL,
   deleteTesterRequest,
-  INVITE_SUBJECT,
-  inviteBody,
   inviteGmail,
   inviteGmailWeb,
   inviteMailto,
   listTesterRequests,
   markWaitlisted,
-  WAITLIST_SUBJECT,
-  waitlistBody,
   markInvited,
   markReminded,
-  REMINDER_SUBJECT,
-  reminderBody,
   type EmailKind,
   sendTesterRequest,
   type TesterPhone,
@@ -151,12 +145,12 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<TesterRequest[] | null | "loading">("loading");
   const [filter, setFilter] = useState<"new" | "invited" | "waiting" | "all">("new");
   const [confirm, setConfirm] = useState("");
-  const [copied, setCopied] = useState("");
   const isIphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const isComputer = !isIphone && !/Android|Mobi/i.test(navigator.userAgent);
   // iPhone: the Gmail app. Computer: Gmail in a new tab. Android: the phone's own choice of email app.
   const gmailLink = (r: TesterRequest, kind: EmailKind = "invite") =>
     isIphone ? inviteGmail(r, kind) : isComputer ? inviteGmailWeb(r, kind) : inviteMailto(r, kind);
+  const newTab = isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {};
   const waitlisted = async (r: TesterRequest) => {
     const at = await markWaitlisted(r.id);
     if (at) update(r.id, { waitlisted_at: at });
@@ -166,15 +160,6 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
     if (at) update(r.id, { reminded_at: at });
   };
 
-  const copy = async (key: string, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(key);
-      window.setTimeout(() => setCopied((c) => (c === key ? "" : c)), 2500);
-    } catch {
-      setCopied("");
-    }
-  };
 
   useEffect(() => {
     void listTesterRequests().then(setRows);
@@ -204,10 +189,8 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
           <button type="button" className="fb-link" onClick={onClose}>Close</button>
         </div>
         <p className="fb-intro">
-          People who asked to test from the website. Only moderators can see this. New sign-ups show <strong>Send waiting list email</strong>,
-          which lets them know they're on the list. When a place opens up, <strong>Email invite</strong> sends the code and instructions.
-          If nothing opens, use the <strong>Copy</strong> buttons and paste into an email.
-          Invited testers who haven't made an account yet show <strong>Send reminder</strong>, a gentle follow-up with the same steps.
+          People who asked to test from the website. Only moderators can see this. Each button opens{" "}
+          {isIphone || isComputer ? "Gmail" : "your email app"} with the email written and ready to send.
         </p>
         <div className="fb-chips" role="group" aria-label="Show">
           {(["new", "invited", "waiting", "all"] as const).map((k) => (
@@ -254,67 +237,26 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
                   </div>
                 )}
               </dl>
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
-                {r.status === "new" && !r.waitlisted_at && (
-                  <>
-                    <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r, "waitlist")}
-                      onClick={() => void waitlisted(r)}
-                      {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    >
-                      {isIphone || isComputer ? "Send waiting list email in Gmail" : "Send waiting list email"}
-                    </a>
-                    {(isIphone || isComputer) && (
-                      <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r, "waitlist")}
-                        onClick={() => void waitlisted(r)}
-                      >
-                        Mail app
-                      </a>
-                    )}
-                    <button type="button" className="fb-link" onClick={() => { void copy(`${r.id}-wl`, `${WAITLIST_SUBJECT}\n\n${waitlistBody(r)}`); void waitlisted(r); }}>
-                      {copied === `${r.id}-wl` ? "Copied ✓" : "Copy waiting list email"}
-                    </button>
-                  </>
-                )}
-                {r.status === "new" && r.waitlisted_at && (
-                  <>
-                    <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r)}
-                      {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    >
-                      {isIphone || isComputer ? "Email invite in Gmail" : "Email invite"}
-                    </a>
-                    {(isIphone || isComputer) && (
-                      <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r)}>
-                        Mail app
-                      </a>
-                    )}
-                    <button type="button" className="fb-link" onClick={() => void copy(`${r.id}-msg`, `${INVITE_SUBJECT}\n\n${inviteBody(r)}`)}>
-                      {copied === `${r.id}-msg` ? "Copied ✓" : "Copy invite"}
-                    </button>
-                  </>
-                )}
-                {waiting(r) && (
-                  <>
-                    <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r, "reminder")}
-                      onClick={() => void reminded(r)}
-                      {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    >
-                      {r.reminded_at ? "Send reminder again" : isIphone || isComputer ? "Send reminder in Gmail" : "Send reminder"}
-                    </a>
-                    {(isIphone || isComputer) && (
-                      <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r, "reminder")}
-                        onClick={() => void reminded(r)}
-                      >
-                        Mail app
-                      </a>
-                    )}
-                    <button type="button" className="fb-link" onClick={() => { void copy(`${r.id}-rem`, `${REMINDER_SUBJECT}\n\n${reminderBody(r)}`); void reminded(r); }}>
-                      {copied === `${r.id}-rem` ? "Copied ✓" : "Copy reminder"}
-                    </button>
-                  </>
-                )}
-                <button type="button" className="fb-link" onClick={() => void copy(`${r.id}-email`, r.email)}>
-                  {copied === `${r.id}-email` ? "Copied ✓" : "Copy email"}
-                </button>
+              {r.status === "new" && (
+                <div className="tr-buttons">
+                  <a className={r.waitlisted_at ? "tr-btn tr-btn--outline" : "tr-btn"} href={gmailLink(r, "waitlist")}
+                    onClick={() => void waitlisted(r)} {...newTab}
+                  >
+                    {r.waitlisted_at ? "Send waiting list email again" : "Send waiting list email"}
+                  </a>
+                  <a className={r.waitlisted_at ? "tr-btn" : "tr-btn tr-btn--outline"} href={gmailLink(r)} {...newTab}>
+                    Send invite email
+                  </a>
+                </div>
+              )}
+              {waiting(r) && (
+                <div className="tr-buttons">
+                  <a className="tr-btn tr-btn--outline" href={gmailLink(r, "reminder")} onClick={() => void reminded(r)} {...newTab}>
+                    {r.reminded_at ? "Send reminder again" : "Send reminder email"}
+                  </a>
+                </div>
+              )}
+              <div className="tr-foot">
                 {r.status === "new" && (
                   <button type="button" className="fb-link" onClick={async () => (await markInvited(r.id)) && update(r.id, { status: "invited" })}>
                     Mark as invited
@@ -337,11 +279,21 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       </div>
-      <style>{FB_STYLES}</style>
+      <style>{FB_STYLES + TR_STYLES}</style>
     </div>,
     document.body,
   );
 }
+
+const TR_STYLES = `
+  .tr-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tr-btn { flex: 1 1 200px; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px;
+    border-radius: 999px; background: #6c7150; color: #fbf8f2; border: 1.5px solid #6c7150; font-weight: 700; font-size: 0.95rem;
+    text-decoration: none; text-align: center; }
+  .tr-btn--outline { background: transparent; color: #4f5536; }
+  .tr-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px solid #efe7da; }
+  .tr-foot .fb-link { padding: 0; }
+`;
 
 /* ---------- Who's joined (moderators only) ---------- */
 
