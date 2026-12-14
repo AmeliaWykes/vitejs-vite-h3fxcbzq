@@ -180,93 +180,102 @@ export async function deleteTesterRequest(id: string): Promise<boolean> {
   return !error;
 }
 
-export const INVITE_SUBJECT = "Your Hatch & Bloom tester invite";
+export const INVITE_SUBJECT = "Your invitation to test Hatch & Bloom";
+
+const SIGN_OFF = ["Kind regards,", "Amelia", "Founder, Hatch & Bloom", "www.hatchandbloom.co.uk"];
+
+const HOW_TO_JOIN = [
+  "HOW TO JOIN",
+  "1. Open www.hatchandbloom.co.uk on your phone.",
+  "2. Tap \"Tester log in\", then \"Create account\".",
+  "3. Enter your details and your tester code.",
+  "",
+  "ADD IT TO YOUR HOME SCREEN",
+  "Once it's on your home screen, Hatch & Bloom opens like a normal app. There's nothing to download from an app store.",
+  "",
+  "On iPhone:",
+  "1. Open the website in Safari (it won't work from Chrome or the Facebook app).",
+  "2. Tap the Share button (the square with an arrow) at the bottom.",
+  "3. Scroll down, tap \"Add to Home Screen\", then \"Add\".",
+  "",
+  "On Android:",
+  "1. Open the website in Chrome.",
+  "2. Tap the three dots at the top right.",
+  "3. Tap \"Add to Home screen\" or \"Install app\".",
+  "",
+  "Then open Hatch & Bloom from your home screen and turn on reminders in Account.",
+];
 
 /** The words of the invitation email. */
 export function inviteBody(r: TesterRequest): string {
   return [
     `Hi ${r.first_name},`,
     "",
-    "You're in! Thank you so much for offering to help test Hatch & Bloom. It really means a lot.",
+    "Thank you for offering to help test Hatch & Bloom. I'm delighted to invite you to join our first group of testers.",
     "",
     `Your tester code: ${TESTER_CODE}`,
+    "Please keep this code to yourself for now.",
     "",
-    "How to join",
-    "1. Open www.hatchandbloom.co.uk on your phone",
-    "2. Tap \"Tester log in\", then \"Create account\"",
-    "3. Enter your details and your tester code",
+    ...HOW_TO_JOIN,
     "",
-    "Add it to your home screen so it opens like a normal app. There's nothing to download from an app store.",
+    "INVITING A PARTNER OR SUPPORTER",
+    "You can invite them from inside the app. They won't need a tester code.",
     "",
-    "On iPhone:",
-    "1. Open the website in Safari (it won't work from Chrome or the Facebook app)",
-    "2. Tap the Share button (the square with an arrow) at the bottom",
-    "3. Scroll down and tap \"Add to Home Screen\", then \"Add\"",
+    "SHARING YOUR THOUGHTS",
+    "Your feedback will shape the app. Tap \"Send feedback\" in Account at any time to tell us what works, what doesn't and what you'd like to see.",
     "",
-    "On Android:",
-    "1. Open the website in Chrome",
-    "2. Tap the three dots at the top right",
-    "3. Tap \"Add to Home screen\" or \"Install app\"",
+    "If you have any questions or get stuck, just reply to this email and I'll be happy to help.",
     "",
-    "Once it's on your home screen, open it from there and turn on reminders in Account.",
-    "",
-    "Have a partner or supporter? Invite them from inside the app. They won't need a code.",
-    "",
-    "If you get stuck at any point, just reply to this email and I'll help.",
-    "",
-    "Please keep the code to yourself for now.",
-    "",
-    "Warm wishes,",
-    "Hatch & Bloom",
+    ...SIGN_OFF,
   ].join("\n");
 }
 
-export const REMINDER_SUBJECT = "Just checking your Hatch & Bloom invite reached you 💛";
+export const REMINDER_SUBJECT = "A quick reminder about your Hatch & Bloom invitation";
 
 /** The follow-up for invited testers who haven't made an account yet. */
 export function reminderBody(r: TesterRequest): string {
-  const steps = inviteBody(r).split("\n");
-  // Reuse the invite's code, joining and home screen steps so the two never drift apart.
-  const from = steps.indexOf(`Your tester code: ${TESTER_CODE}`);
-  const to = steps.indexOf("Once it's on your home screen, open it from there and turn on reminders in Account.");
   return [
     `Hi ${r.first_name},`,
     "",
-    "I just wanted to check my invite reached you, as it sometimes ends up in junk or promotions.",
+    "I wanted to check that my invitation reached you, as emails like this sometimes end up in junk or promotions.",
     "",
-    "No pressure at all. I know there's a lot going on during treatment. If you'd still like to try Hatch & Bloom, here's everything you need:",
+    "There's no pressure at all, and I know there's a lot going on during treatment. If you'd still like to try Hatch & Bloom, everything you need is below.",
     "",
-    ...steps.slice(from, to + 1),
+    `Your tester code: ${TESTER_CODE}`,
     "",
-    "If you get stuck at any point, just reply to this email and I'll help.",
+    ...HOW_TO_JOIN,
     "",
-    "Thank you again for offering to help, it really means a lot.",
+    "If you have any questions or get stuck, just reply to this email and I'll be happy to help.",
     "",
-    "Warm wishes,",
-    "Hatch & Bloom",
+    ...SIGN_OFF,
   ].join("\n");
 }
 
-export const WAITLIST_SUBJECT = "You're on the Hatch & Bloom waiting list 💛";
+export const WAITLIST_SUBJECT = "You're on the Hatch & Bloom waiting list";
 
 /** Lets people who asked to test know they're on the waiting list. */
 export function waitlistBody(r: TesterRequest): string {
   return [
     `Hi ${r.first_name},`,
     "",
-    "Thank you for joining the Hatch & Bloom waiting list. It really means a lot.",
+    "Thank you for joining the Hatch & Bloom waiting list. Your support really does mean a lot.",
     "",
-    "Our first group of testers is full for now, but your name is on the list. We'll email you as soon as a place opens up, or when the app is ready for everyone.",
+    "Our first group of testers is now full, but your name is on the list. We'll be in touch as soon as a place opens up, or when the app is ready for everyone.",
     "",
-    "Hatch & Bloom is a calm companion for IVF and IUI. It keeps your medication, injections and appointments in one place, and lets your partner or a supporter help along the way.",
+    "ABOUT HATCH & BLOOM",
+    "Hatch & Bloom is a calm companion for IVF and IUI. It brings everything into one place:",
+    "- Medication and injection reminders",
+    "- Appointments and questions for your clinic",
+    "- A partner or supporter can help along the way",
     "",
-    "In the meantime, you can follow along for updates and sneak peeks on Instagram (@hatchandbloomivf) and Facebook (facebook.com/profile.php?id=61597404604849).",
+    "STAY IN TOUCH",
+    "For updates and sneak peeks, follow us on:",
+    "Instagram: instagram.com/hatchandbloomivf",
+    "Facebook: facebook.com/profile.php?id=61597404604849",
     "",
-    "Thank you again for your support.",
+    "If you have any questions in the meantime, just reply to this email.",
     "",
-    "Amelia",
-    "Hatch & Bloom",
-    "hatchandbloom.co.uk",
+    ...SIGN_OFF,
   ].join("\n");
 }
 
