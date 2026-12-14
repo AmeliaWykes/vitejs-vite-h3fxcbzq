@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WAITLIST_SUBJECT, waitlistHtml, waitlistText } from "./waitlist.ts";
 import { INVITE_SUBJECT, inviteHtml, inviteText } from "./invite.ts";
 
-const FROM = "Amelia at Hatch & Bloom <hello@hatchandbloom.co.uk>";
+const FROM = "Hatch & Bloom <hello@hatchandbloom.co.uk>";
 const REPLY_TO = "hello@hatchandbloom.co.uk";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
