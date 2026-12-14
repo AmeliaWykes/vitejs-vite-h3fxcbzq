@@ -1,9 +1,10 @@
-// Sends the branded tester emails (waiting list and invitation) through Resend when a
+// Sends the branded tester emails (waiting list, invitation and reminder) through Resend when a
 // moderator taps the button in the tester inbox, and notes when it was sent.
 // A test copy can also be sent to any address with the cron secret.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WAITLIST_SUBJECT, waitlistHtml, waitlistText } from "./waitlist.ts";
 import { INVITE_SUBJECT, inviteHtml, inviteText } from "./invite.ts";
+import { REMINDER_SUBJECT, reminderHtml, reminderText } from "./reminder.ts";
 
 const FROM = "Hatch & Bloom <hello@hatchandbloom.co.uk>";
 const REPLY_TO = "hello@hatchandbloom.co.uk";
@@ -14,10 +15,11 @@ const CORS = {
 };
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: CORS });
 
-type Kind = "waitlist" | "invite";
+type Kind = "waitlist" | "invite" | "reminder";
 const EMAILS: Record<Kind, { subject: string; html: (n: string) => string; text: (n: string) => string }> = {
   waitlist: { subject: WAITLIST_SUBJECT, html: waitlistHtml, text: waitlistText },
   invite: { subject: INVITE_SUBJECT, html: inviteHtml, text: inviteText },
+  reminder: { subject: REMINDER_SUBJECT, html: reminderHtml, text: reminderText },
 };
 
 async function send(kind: Kind, to: string, firstName: string, idempotencyKey: string) {
@@ -75,7 +77,7 @@ Deno.serve(async (req) => {
   const at = new Date().toISOString();
   await db
     .from("tester_requests")
-    .update(kind === "invite" ? { status: "invited" } : { waitlisted_at: at })
+    .update(kind === "invite" ? { status: "invited" } : kind === "reminder" ? { reminded_at: at } : { waitlisted_at: at })
     .eq("id", r.id);
   return reply({ sent: true, at });
 });

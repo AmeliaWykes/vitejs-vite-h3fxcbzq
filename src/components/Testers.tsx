@@ -9,14 +9,10 @@ import {
   PHONE_LABEL,
   ROLE_LABEL,
   deleteTesterRequest,
-  inviteGmail,
-  inviteGmailWeb,
-  inviteMailto,
   listTesterRequests,
   sendBrandedEmail,
+  type BrandedKind,
   markInvited,
-  markReminded,
-  type EmailKind,
   sendTesterRequest,
   type TesterPhone,
   type TesterRequest,
@@ -145,17 +141,11 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<TesterRequest[] | null | "loading">("loading");
   const [filter, setFilter] = useState<"new" | "invited" | "waiting" | "all">("new");
   const [confirm, setConfirm] = useState("");
-  const isIphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  const isComputer = !isIphone && !/Android|Mobi/i.test(navigator.userAgent);
-  // iPhone: the Gmail app. Computer: Gmail in a new tab. Android: the phone's own choice of email app.
-  const gmailLink = (r: TesterRequest, kind: EmailKind = "invite") =>
-    isIphone ? inviteGmail(r, kind) : isComputer ? inviteGmailWeb(r, kind) : inviteMailto(r, kind);
-  const newTab = isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {};
   // Branded emails send straight away, so the first tap asks to tap again.
   const [armed, setArmed] = useState("");
   const [sending, setSending] = useState("");
   const [sendError, setSendError] = useState<{ id: string; text: string } | null>(null);
-  const sendEmail = async (r: TesterRequest, kind: "waitlist" | "invite") => {
+  const sendEmail = async (r: TesterRequest, kind: BrandedKind) => {
     const key = `${r.id}-${kind}`;
     if (sending) return;
     if (armed !== key) return setArmed(key);
@@ -165,14 +155,11 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
     const err = await sendBrandedEmail(r.id, kind);
     setSending("");
     if (err) return setSendError({ id: r.id, text: err });
-    update(r.id, kind === "invite" ? { status: "invited" } : { waitlisted_at: new Date().toISOString() });
+    const at = new Date().toISOString();
+    update(r.id, kind === "invite" ? { status: "invited" } : kind === "reminder" ? { reminded_at: at } : { waitlisted_at: at });
   };
-  const sendLabel = (r: TesterRequest, kind: "waitlist" | "invite", label: string) =>
+  const sendLabel = (r: TesterRequest, kind: BrandedKind, label: string) =>
     sending === `${r.id}-${kind}` ? "Sending…" : armed === `${r.id}-${kind}` ? "Tap again to send" : label;
-  const reminded = async (r: TesterRequest) => {
-    const at = await markReminded(r.id);
-    if (at) update(r.id, { reminded_at: at });
-  };
 
 
   useEffect(() => {
@@ -203,7 +190,7 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
           <button type="button" className="fb-link" onClick={onClose}>Close</button>
         </div>
         <p className="fb-intro">
-          People who asked to test from the website. Only moderators can see this. The waiting list and invite buttons send a
+          People who asked to test from the website. Only moderators can see this. Each button sends a
           branded email from hello@hatchandbloom.co.uk straight away. Tap once, then tap again to send.
         </p>
         <div className="fb-chips" role="group" aria-label="Show">
@@ -266,9 +253,9 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
               )}
               {waiting(r) && (
                 <div className="tr-buttons">
-                  <a className="tr-btn tr-btn--outline" href={gmailLink(r, "reminder")} onClick={() => void reminded(r)} {...newTab}>
-                    {r.reminded_at ? "Send reminder again" : "Send reminder email"}
-                  </a>
+                  <button type="button" className="tr-btn tr-btn--outline" onClick={() => void sendEmail(r, "reminder")}>
+                    {sendLabel(r, "reminder", r.reminded_at ? "Send reminder again" : "Send reminder email")}
+                  </button>
                 </div>
               )}
               <div className="tr-foot">
