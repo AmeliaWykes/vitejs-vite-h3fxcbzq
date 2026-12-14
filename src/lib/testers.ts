@@ -260,7 +260,7 @@ export function waitlistBody(r: TesterRequest): string {
     "",
     "Hatch & Bloom is a calm companion for IVF and IUI. It keeps your medication, injections and appointments in one place, and lets your partner or a supporter help along the way.",
     "",
-    "In the meantime, you can follow along for updates and sneak peeks on Instagram (@hatchandbloomivf) and Facebook (facebook.com/profile.php?id=61597404604849).",
+    "In the meantime, you can follow along on Instagram at @hatchandbloomivf for updates and sneak peeks.",
     "",
     "Thank you again for your support.",
     "",
