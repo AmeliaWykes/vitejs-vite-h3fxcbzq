@@ -356,6 +356,22 @@ function readProfile(): Profile {
   }
 }
 
+/** Makes the given day cycle day 1, so the cycle day counts up from there. */
+function restartCycleDay(start: Date) {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) || '{}');
+    const profile = isRecord(saved) ? saved : {};
+    localStorage.setItem(
+      PROFILE_STORAGE_KEY,
+      JSON.stringify({ ...profile, cycleDay: '1', cycleDaySetOn: format(start, 'yyyy-MM-dd') }),
+    );
+    window.dispatchEvent(new Event('ivf-profile-changed'));
+    window.dispatchEvent(new Event('ivf-cycle-day-reset'));
+  } catch {
+    /* storage blocked */
+  }
+}
+
 function getCycleDayForDate(
   profile: Profile,
   date: Date,
@@ -1839,6 +1855,17 @@ const [bbtTrendUnit, setBbtTrendUnit] = useState<'C' | 'F'>('C');
   
     writePeriodRanges(updated);
     setPeriodRanges(updated);
+
+    // A new period starts a new cycle: if this is the latest period and it has
+    // started, its first day becomes cycle day 1 and the count goes on from there.
+    const latest = updated[updated.length - 1];
+    const startedBy = differenceInCalendarDays(new Date(), startDate) >= 0;
+    if (latest?.start === periodStartDDMM && startedBy) {
+      restartCycleDay(startDate);
+      setProfile(readProfile());
+      setPeriodSaveStatus(`Saved. Cycle day 1 is now ${format(startDate, 'd MMMM')}`);
+      return;
+    }
     setPeriodSaveStatus(replaced ? 'Period updated' : 'Saved');
   }
   

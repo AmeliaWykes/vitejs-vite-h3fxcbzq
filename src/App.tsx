@@ -1149,11 +1149,20 @@ export default function App() {
     };
 
     handleHashChange();
+    // Saving a new period in the calendar restarts the cycle day: keep the
+    // profile form in step so a later Save doesn't put the old number back.
+    const handleCycleDayReset = () => {
+      const fresh = readProfile();
+      setProfile(fresh);
+      setProfileDraft((d) => ({ ...d, cycleDay: fresh.cycleDay, cycleDaySetOn: fresh.cycleDaySetOn }));
+    };
+    window.addEventListener("ivf-cycle-day-reset", handleCycleDayReset);
     window.addEventListener("hashchange", handleHashChange);
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("focus", handleFocus);
 
     return () => {
+      window.removeEventListener("ivf-cycle-day-reset", handleCycleDayReset);
       window.removeEventListener("hashchange", handleHashChange);
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("focus", handleFocus);
