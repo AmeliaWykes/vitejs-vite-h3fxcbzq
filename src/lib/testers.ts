@@ -20,6 +20,8 @@ export interface TesterRequest {
   created_at: string;
   /** When a reminder email was sent, if one has been. */
   reminded_at?: string | null;
+  /** When the "you're on the waiting list" email was sent, if it has been. */
+  waitlisted_at?: string | null;
   /** True when this email address now has an account (filled in for moderators). */
   joined?: boolean;
 }
@@ -128,7 +130,7 @@ export async function listTesterRequests(): Promise<TesterRequest[] | null> {
   const [{ data, error }, joined] = await Promise.all([
     supabase
       .from("tester_requests")
-      .select("id,first_name,email,role,phone,message,status,created_at,reminded_at")
+      .select("id,first_name,email,role,phone,message,status,created_at,reminded_at,waitlisted_at")
       .order("created_at", { ascending: false })
       .limit(300),
     supabase.rpc("mod_tester_requests_joined"),
@@ -146,6 +148,17 @@ export async function markReminded(id: string): Promise<string | null> {
     return at;
   }
   const { error } = await supabase.from("tester_requests").update({ reminded_at: at }).eq("id", id);
+  return error ? null : at;
+}
+
+/** Notes that the waiting list email was sent. */
+export async function markWaitlisted(id: string): Promise<string | null> {
+  const at = new Date().toISOString();
+  if (DEMO) {
+    writeDemo(readDemo().map((r) => (r.id === id ? { ...r, waitlisted_at: at } : r)));
+    return at;
+  }
+  const { error } = await supabase.from("tester_requests").update({ waitlisted_at: at }).eq("id", id);
   return error ? null : at;
 }
 
@@ -234,11 +247,36 @@ export function reminderBody(r: TesterRequest): string {
   ].join("\n");
 }
 
-export type EmailKind = "invite" | "reminder";
+export const WAITLIST_SUBJECT = "You're on the Hatch & Bloom waiting list 💛";
+
+/** Lets people who asked to test know they're on the waiting list. */
+export function waitlistBody(r: TesterRequest): string {
+  return [
+    `Hi ${r.first_name},`,
+    "",
+    "Thank you for joining the Hatch & Bloom waiting list. It really means a lot.",
+    "",
+    "Our first group of testers is full for now, but your name is on the list. We'll email you as soon as a place opens up, or when the app is ready for everyone.",
+    "",
+    "Hatch & Bloom is a calm companion for IVF and IUI. It keeps your medication, injections and appointments in one place, and lets your partner or a supporter help along the way.",
+    "",
+    "In the meantime, you can follow along on Instagram at @hatchandbloomivf for updates and sneak peeks.",
+    "",
+    "Thank you again for your support.",
+    "",
+    "Amelia",
+    "Hatch & Bloom",
+    "hatchandbloom.co.uk",
+  ].join("\n");
+}
+
+export type EmailKind = "invite" | "reminder" | "waitlist";
 const mail = (r: TesterRequest, kind: EmailKind) =>
   kind === "invite"
     ? { subject: INVITE_SUBJECT, body: inviteBody(r) }
-    : { subject: REMINDER_SUBJECT, body: reminderBody(r) };
+    : kind === "waitlist"
+      ? { subject: WAITLIST_SUBJECT, body: waitlistBody(r) }
+      : { subject: REMINDER_SUBJECT, body: reminderBody(r) };
 
 /** Opens the phone's default mail app with the email ready to send. */
 export function inviteMailto(r: TesterRequest, kind: EmailKind = "invite"): string {

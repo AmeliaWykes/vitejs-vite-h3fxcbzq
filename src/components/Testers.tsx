@@ -15,6 +15,9 @@ import {
   inviteGmailWeb,
   inviteMailto,
   listTesterRequests,
+  markWaitlisted,
+  WAITLIST_SUBJECT,
+  waitlistBody,
   markInvited,
   markReminded,
   REMINDER_SUBJECT,
@@ -154,6 +157,10 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
   // iPhone: the Gmail app. Computer: Gmail in a new tab. Android: the phone's own choice of email app.
   const gmailLink = (r: TesterRequest, kind: EmailKind = "invite") =>
     isIphone ? inviteGmail(r, kind) : isComputer ? inviteGmailWeb(r, kind) : inviteMailto(r, kind);
+  const waitlisted = async (r: TesterRequest) => {
+    const at = await markWaitlisted(r.id);
+    if (at) update(r.id, { waitlisted_at: at });
+  };
   const reminded = async (r: TesterRequest) => {
     const at = await markReminded(r.id);
     if (at) update(r.id, { reminded_at: at });
@@ -197,8 +204,9 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
           <button type="button" className="fb-link" onClick={onClose}>Close</button>
         </div>
         <p className="fb-intro">
-          People who asked to test from the website. Only moderators can see this. <strong>Email invite</strong> opens your email app with
-          the code and instructions ready to send. If nothing opens, use <strong>Copy invite</strong> and paste it into an email.
+          People who asked to test from the website. Only moderators can see this. New sign-ups show <strong>Send waiting list email</strong>,
+          which lets them know they're on the list. When a place opens up, <strong>Email invite</strong> sends the code and instructions.
+          If nothing opens, use the <strong>Copy</strong> buttons and paste into an email.
           Invited testers who haven't made an account yet show <strong>Send reminder</strong>, a gentle follow-up with the same steps.
         </p>
         <div className="fb-chips" role="group" aria-label="Show">
@@ -223,6 +231,7 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
               <p className="fb-item__meta">
                 {new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                 {r.status === "invited" ? " · Invited" : ""}
+                {r.status === "new" && r.waitlisted_at ? ` · Waiting list email sent ${shortDate(r.waitlisted_at)}` : ""}
                 {r.status === "invited" && (r.joined ? " · Joined ✓" : " · Not joined yet")}
                 {r.status === "invited" && !r.joined && r.reminded_at ? ` · Reminder sent ${shortDate(r.reminded_at)}` : ""}
               </p>
@@ -246,7 +255,27 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
                 )}
               </dl>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 12 }}>
-                {r.status === "new" && (
+                {r.status === "new" && !r.waitlisted_at && (
+                  <>
+                    <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r, "waitlist")}
+                      onClick={() => void waitlisted(r)}
+                      {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    >
+                      {isIphone || isComputer ? "Send waiting list email in Gmail" : "Send waiting list email"}
+                    </a>
+                    {(isIphone || isComputer) && (
+                      <a className="fb-link" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={inviteMailto(r, "waitlist")}
+                        onClick={() => void waitlisted(r)}
+                      >
+                        Mail app
+                      </a>
+                    )}
+                    <button type="button" className="fb-link" onClick={() => { void copy(`${r.id}-wl`, `${WAITLIST_SUBJECT}\n\n${waitlistBody(r)}`); void waitlisted(r); }}>
+                      {copied === `${r.id}-wl` ? "Copied ✓" : "Copy waiting list email"}
+                    </button>
+                  </>
+                )}
+                {r.status === "new" && r.waitlisted_at && (
                   <>
                     <a className="fb-send" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} href={gmailLink(r)}
                       {...(isComputer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
