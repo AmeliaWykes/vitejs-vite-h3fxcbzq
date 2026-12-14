@@ -204,8 +204,8 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
           <button type="button" className="fb-link" onClick={onClose}>Close</button>
         </div>
         <p className="fb-intro">
-          People who asked to test from the website. Only moderators can see this. New sign-ups show <strong>Send waiting list email</strong>,
-          which lets them know they're on the list. When a place opens up, <strong>Email invite</strong> sends the code and instructions.
+          People who asked to test from the website. Only moderators can see this. New sign-ups are sent the waiting list email automatically
+          within a few minutes. If one hasn't gone, <strong>Send waiting list email</strong> lets you send it yourself. When a place opens up, <strong>Email invite</strong> sends the code and instructions.
           If nothing opens, use the <strong>Copy</strong> buttons and paste into an email.
           Invited testers who haven't made an account yet show <strong>Send reminder</strong>, a gentle follow-up with the same steps.
         </p>
