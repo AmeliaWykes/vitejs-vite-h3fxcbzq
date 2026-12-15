@@ -302,7 +302,7 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
                 aria-labelledby="forum-hero"
                 style={{ position: "relative", overflow: "hidden", margin: "16px 0 0", padding: "18px 18px 16px", borderRadius: 26, background: "linear-gradient(150deg, #f6dfe0 0%, #fbefec 45%, #fffaf6 100%)", border: "1px solid rgba(166,93,104,0.22)", boxShadow: "0 16px 34px -22px rgba(140,70,80,0.55)" }}
               >
-                <svg aria-hidden="true" viewBox="0 0 120 90" style={{ position: "absolute", right: -8, top: -6, width: 130, opacity: 0.9 }}>
+                <svg aria-hidden="true" viewBox="0 0 120 90" style={{ position: "absolute", right: -10, top: -8, width: 110, opacity: 0.9 }}>
                   <rect x="40" y="10" width="70" height="40" rx="16" fill="#fffdf9" />
                   <path d="M92 50l8 12 2-12z" fill="#fffdf9" />
                   <rect x="12" y="38" width="62" height="36" rx="14" fill="#d79a9f" />
@@ -311,7 +311,7 @@ export default function CommunityPage({ onNavigate, forumAvailable, partnerView 
                   <path d="M43 52c-2-5-11-6-11 0 0 5 11 11 11 11s11-6 11-11c0-6-9-5-11 0Z" fill="#fffdf9" transform="translate(0 -4)" />
                 </svg>
                 <p style={{ margin: "0 0 4px", fontSize: "0.7rem", fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase", color: "#a65d68" }}>Community forum</p>
-                <h2 id="forum-hero" style={{ maxWidth: "70%", margin: "0 0 6px", fontFamily: DISPLAY, fontSize: "1.45rem", lineHeight: 1.2, fontWeight: 600, color: INK }}>Talk to people who really get it</h2>
+                <h2 id="forum-hero" style={{ maxWidth: "64%", margin: "0 0 6px", fontFamily: DISPLAY, fontSize: "1.45rem", lineHeight: 1.2, fontWeight: 600, color: INK }}>Talk to people who really get it</h2>
                 <p style={{ maxWidth: "78%", margin: "0 0 14px", fontSize: "0.9rem", lineHeight: 1.5, color: "#6f5d58" }}>Ask questions, share how you're feeling, and support others going through IVF. Only your nickname is shown.</p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
                   {FORUM_TOPICS.filter((t) => t.id !== "partners" || partnerView).map((t) => (
