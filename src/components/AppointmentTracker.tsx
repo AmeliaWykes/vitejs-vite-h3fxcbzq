@@ -1,5 +1,7 @@
 import AppointmentAttend from "./AppointmentAttend";
 import { Icon } from "./Icon";
+import { openPlanSheet, usePlan, viewOnly } from "../lib/plan";
+import { TrialEndedBar } from "./Plan";
 import { AppointmentQuestions } from "./ClinicQuestions";
 import ClinicBag from "./ClinicBag";
 import RetestReminders from "./RetestReminders";
@@ -424,6 +426,7 @@ export default function AppointmentTracker({
   );
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const viewOnlyPlan = viewOnly(usePlan());
   const [showPast, setShowPast] = useState(false);
   useFocusItem("appointments", () => setShowPast(true));
 
@@ -493,6 +496,10 @@ export default function AppointmentTracker({
   );
 
   const openNewAppointmentForm = (type = "") => {
+    if (viewOnlyPlan) {
+      openPlanSheet();
+      return;
+    }
     const latestClinic = readProfileClinic();
 
     setDefaultClinic(latestClinic);
@@ -513,6 +520,10 @@ export default function AppointmentTracker({
   };
 
   const beginEditing = (appointment: Appointment) => {
+    if (viewOnlyPlan) {
+      openPlanSheet();
+      return;
+    }
     const latestClinic = readProfileClinic();
   
     const isStandardAppointmentType = appointmentTypes.includes(
@@ -1647,6 +1658,8 @@ export default function AppointmentTracker({
             Add +
           </button>
         </header>
+
+        <TrialEndedBar what="appointments" />
 
         <div style={{ display: "grid", gap: 12, marginBottom: 22 }}>
           <a href="#time-off" className="appointments__time-off-button">

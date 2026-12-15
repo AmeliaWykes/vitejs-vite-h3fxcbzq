@@ -1,5 +1,7 @@
 import { Icon } from "./Icon";
 import { useFocusItem } from '../lib/focusItem';
+import { openPlanSheet, usePlan, viewOnly } from '../lib/plan';
+import { TrialEndedBar } from './Plan';
 import type React from 'react';
 import { Fragment } from 'react';
 import { DateField, TimeField } from './Pickers';
@@ -827,6 +829,7 @@ function MedicationTracker({
   onOpenInjectionTips?: () => void;
 } = {}) {
   const journey = useJourney();
+  const viewOnlyPlan = viewOnly(usePlan());
   const surrogateOwn = journey.surrogateOwn.charAt(0).toUpperCase() + journey.surrogateOwn.slice(1);
   const [siteLog, setSiteLog] = useState<SiteLogEntry[]>(loadSiteLog);
   const [askSiteFor, setAskSiteFor] = useState<string | null>(null);
@@ -1139,6 +1142,10 @@ stockUsedPerDose,
   }
 
   function handleEdit(entry: MedicationEntry) {
+    if (viewOnlyPlan) {
+      openPlanSheet();
+      return;
+    }
     const catalogName = findCatalogItem(entry.name)?.name;
     const option = MEDICATION_OPTIONS.find((item) => item.name === catalogName);
     const isKnown = Boolean(option);
@@ -1209,7 +1216,7 @@ stockUsedPerDose:
             <button
               type="button"
               className="tracker__add-button"
-              onClick={() => setIsFormOpen((open) => !open)}
+              onClick={() => (viewOnlyPlan ? openPlanSheet() : setIsFormOpen((open) => !open))}
               aria-expanded={isFormOpen}
             >
               {isFormOpen ? 'Close' : '+ Add'}
@@ -1222,6 +1229,8 @@ stockUsedPerDose:
             : 'Every dose, time and reminder in one calm place.'}
         </p>
       </header>
+
+      <TrialEndedBar what="medication" />
 
       {entries.length === 0 && !isFormOpen ? (
         <section className="tracker__empty" aria-label="No medication yet">
@@ -1242,7 +1251,7 @@ stockUsedPerDose:
           <button
             type="button"
             className="tracker__empty-button"
-            onClick={() => setIsFormOpen(true)}
+            onClick={() => (viewOnlyPlan ? openPlanSheet() : setIsFormOpen(true))}
           >
             Add your first medication
           </button>

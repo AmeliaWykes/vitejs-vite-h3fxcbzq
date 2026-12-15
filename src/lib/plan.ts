@@ -6,8 +6,9 @@ import { DEMO } from "./demo";
  *
  * - New accounts get 7 days of the full app, with no card needed.
  * - After that, the full app is £4.99 a month. One subscription covers both linked people.
- * - Medication (and its reminders) and the Account page (download or delete your data)
- *   always keep working, even when the trial has ended.
+ * - When the trial has ended: medication reminders and ticking doses keep working, medication
+ *   and appointments can still be seen (but not added or changed), and the Account page
+ *   (download or delete your data) always works.
  * - Everyone who had an account before payments go live keeps the full app free, for good.
  *
  * Payments aren't switched on yet: until PAYMENTS_LIVE is true, the real app behaves exactly
@@ -29,7 +30,12 @@ export type Plan =
   | { kind: "ended" };
 
 /** Pages that keep working when the trial has ended. */
-export const ALWAYS_OPEN_PAGES = ["medication", "injection-tips", "account", "notifications", "sharing"];
+export const ALWAYS_OPEN_PAGES = ["medication", "injection-tips", "appointments", "account", "notifications", "sharing"];
+
+/** After the trial: you can see your medication and appointments, tick doses and get reminders, but not add or change them. */
+export function viewOnly(plan: Plan): boolean {
+  return plan.kind === "ended";
+}
 
 // ---- Preview only: try each state from the Account page ----
 

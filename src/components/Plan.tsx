@@ -40,6 +40,10 @@ const STYLES = SHEET_STYLES + `
   .trial-nudge { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 20px; border: 1px solid rgba(166, 93, 104, 0.22); background: #fdf6f4; text-align: left; font: inherit; color: #4a3f33; cursor: pointer; }
   .trial-nudge strong { display: block; font-size: 0.95rem; color: #33291f; }
   .trial-nudge span { font-size: 0.85rem; color: #766858; }
+  .trial-ended-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border-radius: 20px; background: #fdf6f4; border: 1px solid rgba(166, 93, 104, 0.22); }
+  .trial-ended-bar p { margin: 0; flex: 1; font-size: 0.88rem; line-height: 1.5; color: #5c4f40; }
+  .trial-ended-bar strong { color: #33291f; }
+  .trial-ended-bar__btn { flex: none; min-height: 40px; padding: 0 16px; border: none; border-radius: 999px; background: #6c7150; color: #fbf8f2; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
   .plan-locked { max-width: 560px; margin: 0 auto; padding: 28px 4px 40px; text-align: center; }
   .plan-locked h1 { margin: 16px 0 8px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.8rem; line-height: 1.2; color: #33291f; }
   .plan-locked p { margin: 0 auto; max-width: 420px; color: #766858; font-size: 0.97rem; line-height: 1.6; }
@@ -104,7 +108,7 @@ export function PlanHost() {
 
           <p className="plan-reassure">
             <Icon name="pill" size={18} color="#6c7150" style={{ flex: "none", marginTop: 2 }} />
-            <span>Your medication reminders always keep working, and you can download your information at any time.</span>
+            <span>Your medication reminders always keep working and you can still tick doses. You can always see your medication and appointments, and download your information.</span>
           </p>
 
           <div className="app-sheet__buttons">
@@ -188,7 +192,7 @@ export function PlanCard() {
       break;
     case "ended":
       status = { text: "Free trial ended", warn: true };
-      body = "Your information is safe. Medication and its reminders still work, and you can download your information below.";
+      body = "Your information is safe. You can still see your medication and appointments, tick doses and get reminders. To add or change anything, subscribe. You can download your information below.";
       action = `Subscribe for ${PRICE_LINE}`;
       break;
     case "off":
@@ -245,13 +249,32 @@ export function PlanLocked({ onNavigate, partnerView, otherName }: { onNavigate:
         {partnerView && otherName
           ? `Either of you can subscribe for ${PRICE_LINE}, and it covers you and ${otherName}. `
           : `Subscribe for ${PRICE_LINE} to carry on with everything. One subscription covers you both. `}
-        Nothing has been deleted, and your medication reminders still work.
+        Nothing has been deleted. You can still see your medication and appointments, tick doses and get reminders.
       </p>
       <div className="app-sheet__buttons">
         <button type="button" className="app-sheet__btn" onClick={openPlanSheet}>See what's included</button>
         <button type="button" className="app-sheet__btn app-sheet__btn--ghost" onClick={() => onNavigate("medication")}>Go to medication</button>
+        <button type="button" className="app-sheet__btn app-sheet__btn--ghost" onClick={() => onNavigate("appointments")}>Go to appointments</button>
         <button type="button" className="app-sheet__btn app-sheet__btn--ghost" onClick={() => onNavigate("account")}>Download my information</button>
       </div>
     </section>
+  );
+}
+
+/** Top of Medication and Appointments once the trial has ended. */
+export function TrialEndedBar({ what }: { what: "medication" | "appointments" }) {
+  const plan = usePlan();
+  if (plan.kind !== "ended") return null;
+  return (
+    <div className="trial-ended-bar">
+      <style>{STYLES}</style>
+      <p>
+        <strong>Your free trial has ended.</strong>{" "}
+        {what === "medication"
+          ? "Your reminders still come and you can still tick doses. To add or change medication, subscribe."
+          : "You can still see your appointments. To add or change them, subscribe."}
+      </p>
+      <button type="button" className="trial-ended-bar__btn" onClick={openPlanSheet}>Subscribe</button>
+    </div>
   );
 }
