@@ -62,6 +62,7 @@ export function Privacy() {
       <ul>
         <li><strong>Your account:</strong> your first name, email address and password. Passwords are stored scrambled (hashed), so nobody can read them, including us.</li>
         <li><strong>What you add:</strong> treatment details, medication and doses, appointments, results, embryo details, cycle and symptom logs, mood check-ins, notes, saved recipes and expenses. This is health information.</li>
+        <li><strong>Documents and photos:</strong> files you attach to an appointment (photos or PDFs, such as clinic letters or results) and photos of tests you add to your daily log. These are backed up with the rest of your information. Medication photos stay on your phone and aren't uploaded.</li>
         <li><strong>Sharing:</strong> who you're linked with and which sections you share.</li>
         <li><strong>Reminders:</strong> your reminder settings and, if you switch reminders on, a technical address for your phone so notifications can reach it.</li>
         <li><strong>Community forum:</strong> if you join, your nickname, whether you're going through treatment or supporting a partner, what you post, reply, report or block, and any photo you add to a post.</li>
