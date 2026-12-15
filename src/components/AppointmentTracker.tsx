@@ -943,9 +943,9 @@ export default function AppointmentTracker({
           </div>
         )}
 
-        {!isPast && attendOther !== undefined && <AppointmentAttend appt={appointment} otherName={attendOther} />}
+        {!isPast && !viewOnlyPlan && attendOther !== undefined && <AppointmentAttend appt={appointment} otherName={attendOther} />}
 
-        <AppointmentQuestions appointmentId={appointment.id} type={appointment.type} date={appointment.date} />
+        {!viewOnlyPlan && <AppointmentQuestions appointmentId={appointment.id} type={appointment.type} date={appointment.date} />}
 
         <div className="appointments__actions">
           <button
@@ -1661,6 +1661,7 @@ export default function AppointmentTracker({
 
         <TrialEndedBar what="appointments" />
 
+        {!viewOnlyPlan && (<>
         <div style={{ display: "grid", gap: 12, marginBottom: 22 }}>
           <a href="#time-off" className="appointments__time-off-button">
             <span aria-hidden="true" style={{ color: "#7d815d", display: "inline-flex" }}><Icon name="bag" size={22} /></span>
@@ -1685,6 +1686,7 @@ export default function AppointmentTracker({
             <ProcedureDayCard />
           </div>
         )}
+        </>)}
 
         {savedMessage && (
           <p
