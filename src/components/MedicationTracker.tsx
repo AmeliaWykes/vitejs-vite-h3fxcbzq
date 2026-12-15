@@ -1409,7 +1409,7 @@ stockUsedPerDose:
                               </button>
                             </>
                           )}
-                          {!status && form === 'injection' && (
+                          {!status && form === 'injection' && !viewOnlyPlan && (
                             <>
                               {' · '}
                               <button type="button" className="med-tl__skip med-tl__helper" onClick={() => setHelperFor(key)} aria-label={`Step-by-step helper for ${title} at ${formatTime(time)}`}>
@@ -1484,7 +1484,7 @@ stockUsedPerDose:
                         />,
                         document.body,
                       )}
-                    {askSiteFor === key && (
+                    {askSiteFor === key && !viewOnlyPlan && (
                       <li className="med-tl__site">
                         <InjectionSitePicker medication={entry.name} intoMuscle={/muscle/i.test(entry.route) || /gestone|progesterone in oil/i.test(entry.name)} onDone={() => setAskSiteFor(null)} onOpenTips={onOpenInjectionTips} />
                       </li>
@@ -1494,8 +1494,8 @@ stockUsedPerDose:
               })}
             </ol>
           )}
-          {((onLogSideEffects && todayDoses.length > 0) || remindersSlot) && <div className="med-today__foot">
-            {onLogSideEffects && todayDoses.length > 0 && (
+          {((onLogSideEffects && todayDoses.length > 0 && !viewOnlyPlan) || remindersSlot) && <div className="med-today__foot">
+            {onLogSideEffects && todayDoses.length > 0 && !viewOnlyPlan && (
               <button type="button" className="med-today__se" onClick={onLogSideEffects}>
                 + Log side effects
               </button>
@@ -1981,10 +1981,12 @@ stockUsedPerDose:
         );
       })()}
 
-      <section className="med-more" aria-label="More">
-        {extrasSlot}
-        <MedPhotos bare />
-      </section>
+      {!viewOnlyPlan && (
+        <section className="med-more" aria-label="More">
+          {extrasSlot}
+          <MedPhotos bare />
+        </section>
+      )}
 
       <style>{`
   .tracker {
