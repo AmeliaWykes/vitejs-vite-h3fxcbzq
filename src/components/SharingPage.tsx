@@ -1,3 +1,4 @@
+import { PlanCard } from "./Plan";
 import { FeedbackCard } from "./Feedback";
 import { LeavingReasons } from "./Leaving";
 import { sendLeavingReasons, type LeavingId } from "../lib/leaving";
@@ -1105,6 +1106,7 @@ export function AccountPage() {
         <p className="page-intro">Everything you add is backed up to this account, so it's safe if you change phones.</p>
       </header>
       {DEMO ? <div className="share-card"><p className="share-note" style={{ marginTop: 0 }}>This isn't available in the preview. It works in your real app.</p></div> : <AccountCard />}
+      <PlanCard />
       <NightModeCard />
       <AppLockCard />
       <div className="share-card">

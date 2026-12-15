@@ -141,3 +141,4 @@ export function ConfirmHost() {
     document.body,
   );
 }
+export { STYLES as SHEET_STYLES };

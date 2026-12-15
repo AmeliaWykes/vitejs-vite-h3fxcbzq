@@ -36,6 +36,8 @@ import { localDateKey } from "./lib/injectionSites";
 import { canSee, isPartnerMode, onRemoteChange, supabase, useSync } from "./lib/sync";
 import WelcomeTour from "./components/WelcomeTour";
 import TesterWelcome from "./components/TesterWelcome";
+import { PlanHost, PlanLocked, TrialNudge } from "./components/Plan";
+import { pageLocked, usePlan } from "./lib/plan";
 import ModeratorAlerts from "./components/ModeratorAlerts";
 import { TESTER_CODE } from "./lib/testers";
 import { SURROGACY_ENABLED, getJourney } from "./lib/journey";
@@ -1031,6 +1033,7 @@ export default function App() {
   }, [sync.session]);
   const demoPartnerView = demoAsPartner();
   const partnerView = isPartnerMode(sync) || demoPartnerView;
+  const plan = usePlan();
   const sharerName = sync.joined?.name || (demoPartnerView ? profile.preferredName || "Your partner" : "Your partner");
   const myLinkedName = sync.myName || (demoPartnerView ? demoPartner() : "");
   // In the preview, a pretend partner (Sharing page) stands in for a real link.
@@ -2322,6 +2325,7 @@ export default function App() {
       )}
       <ConfirmHost />
       <AppLockGate />
+      <PlanHost />
       {showTesterWelcome && <TesterWelcome onDone={finishTesterWelcome} />}
       {showTour && !showTesterWelcome && (
         <WelcomeTour
@@ -2340,6 +2344,9 @@ export default function App() {
       <main className="app-main">
       <Suspense fallback={<PageLoading />}>
       <Fragment key={dataVersion}>
+      {pageLocked(plan, currentPage) ? (
+        <PlanLocked onNavigate={(p) => navigate(p as Page)} partnerView={partnerView} otherName={partnerView ? sharerName : linkedName} />
+      ) : (<>
       {BACK_PAGES.includes(currentPage) && currentPage !== "about" && <PageBack label={PAGE_NAMES[backTarget()] ?? "Back"} onBack={goBack} />}
        
       {currentPage === "home" && (
@@ -2375,6 +2382,8 @@ export default function App() {
     <div className="home-stack">
 
       {!partnerView && <ModeratorAlerts />}
+
+      <TrialNudge />
 
       {sync.joined && (
         <button type="button" className="partner-banner" onClick={() => navigate("sharing")}>
@@ -3196,6 +3205,7 @@ export default function App() {
       />
     )
 )}
+      </>)}
       </Fragment>
       </Suspense>
       </main>
