@@ -46,7 +46,34 @@ function DeleteAccount() {
       </ul>
       <p>
         It's removed from our database straight away. It may stay in our hosting provider's backups for a short time
-        before those are overwritten. We don't keep anything else.
+        before those are overwritten. If you choose to tell us why you're leaving, those ticked reasons are kept
+        without your name, email or anything that identifies you. We don't keep anything else.
+      </p>
+
+      <h2 id="some-data">Delete some of your data without deleting your account</h2>
+      <p>You don't have to delete your whole account to remove information. In the app you can:</p>
+      <ul>
+        <li>
+          <strong>Delete anything you've added</strong>, such as a medication, appointment, result, log, check-in, note,
+          recipe or expense: open it and use its delete option. It's removed from our database straight away.
+        </li>
+        <li>
+          <strong>Delete your forum posts and replies</strong>: open the post or reply and choose delete. Any photo on it
+          is deleted too.
+        </li>
+        <li>
+          <strong>Stop sharing</strong> with a partner or supporter, or switch off the sections they can see, from the
+          sharing settings. They lose access straight away.
+        </li>
+        <li>
+          <strong>Switch off reminders</strong> in the app, so we stop sending notifications to your phone.
+        </li>
+      </ul>
+      <p>
+        Or email <a href={`mailto:${CONTACT_EMAIL}?subject=Delete%20some%20of%20my%20data`}>{CONTACT_EMAIL}</a> from the
+        email address you signed up with, telling us what you'd like deleted. We'll delete it within 30 days and email
+        you when it's done. As above, deleted information may stay in our hosting provider's backups for a short time
+        before those are overwritten.
       </p>
     </>
   );
