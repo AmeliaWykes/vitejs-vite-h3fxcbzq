@@ -7,6 +7,7 @@ import { INVITE_SUBJECT, inviteHtml, inviteText } from "./invite.ts";
 import { REMINDER_SUBJECT, reminderHtml, reminderText } from "./reminder.ts";
 import { FEATURES_SUBJECT, featuresHtml, featuresText } from "./features.ts";
 import { WELCOME_SUBJECT, welcomeHtml, welcomeText } from "./welcome.ts";
+import { newsHtml, newsText, PICTURES, type News } from "./news.ts";
 
 const FROM = "Hatch & Bloom <hello@hatchandbloom.co.uk>";
 const REPLY_TO = "hello@hatchandbloom.co.uk";
@@ -105,10 +106,111 @@ async function sendWelcomes() {
   return sent;
 }
 
+const FUNCTION_URL = "https://ctlpbuoqgfxjfrysumzf.supabase.co/functions/v1/tester-email";
+const unsubscribePage = (token: string) => `https://www.hatchandbloom.co.uk/unsubscribe/?t=${token}`;
+const serviceDb = () =>
+  createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// One-tap unsubscribe, from the link in a news email (or the mail app's own unsubscribe button).
+async function unsubscribe(token: string): Promise<boolean> {
+  if (!UUID.test(token)) return false;
+  const { data, error } = await serviceDb().rpc("unsubscribe_with_token", { p_token: token });
+  if (error) console.error("unsubscribe", error);
+  return data === true;
+}
+
+type Recipient = { email: string; firstName: string; token: string };
+
+// Everyone who said yes: account holders (and linked partners, who choose for themselves),
+// plus people on the waiting list who ticked the box. Each email address only once.
+async function newsAudience(): Promise<{ list: Recipient[]; fromApp: number; fromWaitlist: number }> {
+  const db = serviceDb();
+  const { data: yes } = await db.from("profiles").select("id,display_name").eq("marketing_opt_in", true);
+  const ids = (yes ?? []).map((p) => p.id as string);
+  if (ids.length) await db.from("marketing_tokens").upsert(ids.map((user_id) => ({ user_id })), { onConflict: "user_id", ignoreDuplicates: true });
+  const { data: tokens } = ids.length ? await db.from("marketing_tokens").select("user_id,token").in("user_id", ids) : { data: [] };
+  const tokenOf = new Map((tokens ?? []).map((t) => [t.user_id as string, t.token as string]));
+  const emails = new Map<string, string>();
+  const allAccountEmails = new Set<string>();
+  for (let page = 1; page < 20; page++) {
+    const { data } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    for (const u of data?.users ?? []) {
+      if (!u.email) continue;
+      emails.set(u.id, u.email);
+      allAccountEmails.add(u.email.toLowerCase());
+    }
+    if ((data?.users ?? []).length < 1000) break;
+  }
+  const seen = new Set<string>();
+  const list: Recipient[] = [];
+  let fromApp = 0;
+  for (const p of yes ?? []) {
+    const email = emails.get(p.id);
+    const first = firstWord(p.display_name);
+    if (!email || first.toLowerCase() === "tester" || !tokenOf.has(p.id) || seen.has(email.toLowerCase())) continue;
+    seen.add(email.toLowerCase());
+    list.push({ email, firstName: first || "there", token: tokenOf.get(p.id)! });
+    fromApp++;
+  }
+  // The waiting list: skip anyone who now has an account (their account choice counts instead).
+  const { data: waiting } = await db.from("tester_requests").select("email,first_name,unsubscribe_token").eq("marketing_opt_in", true);
+  let fromWaitlist = 0;
+  for (const w of waiting ?? []) {
+    const e = String(w.email).toLowerCase();
+    if (seen.has(e) || allAccountEmails.has(e)) continue;
+    seen.add(e);
+    list.push({ email: w.email, firstName: firstWord(w.first_name) || "there", token: w.unsubscribe_token });
+    fromWaitlist++;
+  }
+  return { list, fromApp, fromWaitlist };
+}
+
+const cleanNews = (n: Record<string, unknown>): News => ({
+  subject: String(n.subject ?? "").trim().slice(0, 150),
+  picture: PICTURES.includes(String(n.picture)) ? String(n.picture) : null,
+  body: String(n.body ?? "").slice(0, 5000),
+  button_label: n.button_label ? String(n.button_label).trim().slice(0, 40) : null,
+  button_url: /^https:\/\//.test(String(n.button_url ?? "")) ? String(n.button_url).trim() : null,
+});
+
+const oneClickHeaders = (token: string) => ({
+  "List-Unsubscribe": `<${FUNCTION_URL}?unsubscribe=${token}>, <mailto:${REPLY_TO}?subject=Unsubscribe>`,
+  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+});
+
+// Up to 100 emails in one request to Resend.
+async function deliverBatch(items: Recipient[], n: News, key: string) {
+  const res = await fetch("https://api.resend.com/emails/batch", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+    },
+    body: JSON.stringify(items.map((r) => ({
+      from: FROM,
+      to: [r.email],
+      reply_to: REPLY_TO,
+      subject: n.subject,
+      html: newsHtml(n, r.firstName, unsubscribePage(r.token)),
+      text: newsText(n, r.firstName, unsubscribePage(r.token)),
+      headers: oneClickHeaders(r.token),
+    }))),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+
+  // One-tap unsubscribe: from mail apps (token in the address) or the website page (token in the body).
+  const urlToken = new URL(req.url).searchParams.get("unsubscribe");
+  if (urlToken) return reply({ unsubscribed: await unsubscribe(urlToken) });
+
   if (!Deno.env.get("RESEND_API_KEY")) return reply({ error: "Email isn't set up yet." }, 500);
   const body = await req.json().catch(() => ({}));
+  if (typeof body.unsubscribe === "string") return reply({ unsubscribed: await unsubscribe(body.unsubscribe) });
 
   // Welcome emails: from the schedule, or a test copy of either version.
   if (body.kind === "welcome") {
@@ -153,6 +255,53 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
+
+  // News emails (moderators): preview, who it goes to, a test copy, and sending.
+  if (body.kind === "news") {
+    const { data: me } = await asUser.auth.getUser();
+    if (!me.user?.email) return reply({ error: "Not allowed" }, 403);
+    const { data: myProfile } = await db.from("profiles").select("display_name").eq("id", me.user.id).maybeSingle();
+    const myFirst = firstWord(myProfile?.display_name) || "there";
+    if (body.action === "preview") return reply({ html: newsHtml(cleanNews(body.news ?? {}), myFirst, "#") });
+    if (body.action === "audience") {
+      const a = await newsAudience();
+      return reply({ total: a.list.length, fromApp: a.fromApp, fromWaitlist: a.fromWaitlist });
+    }
+    const { data: row } = await db.from("news_emails").select("*").eq("id", String(body.id)).maybeSingle();
+    if (!row) return reply({ error: "That email has been deleted." }, 404);
+    const n = cleanNews(row);
+    if (!n.subject || !n.body.trim()) return reply({ error: "Please add a subject and a message first." }, 400);
+    if (body.action === "test") {
+      try {
+        await deliver(me.user.email, `[Test] ${n.subject}`, newsHtml(n, myFirst, unsubscribePage("test")), newsText(n, myFirst, unsubscribePage("test")), `news-test-${row.id}-${Date.now()}`);
+      } catch (e) {
+        console.error("news test", e);
+        return reply({ error: "The test didn't send. Please try again." }, 502);
+      }
+      return reply({ sent: true, test: true });
+    }
+    if (body.action === "send") {
+      // Claim it first, so it can never go out twice.
+      const { data: claimed } = await db.from("news_emails").update({ status: "sending" }).eq("id", row.id).eq("status", "draft").select("id");
+      if (!claimed?.length) return reply({ error: "This email has already been sent." }, 409);
+      const { list } = await newsAudience();
+      let sent = 0;
+      let failed = 0;
+      for (let i = 0; i < list.length; i += 100) {
+        const chunk = list.slice(i, i + 100);
+        try {
+          await deliverBatch(chunk, n, `news-${row.id}-${i}`);
+          sent += chunk.length;
+        } catch (e) {
+          console.error("news send", e);
+          failed += chunk.length;
+        }
+      }
+      await db.from("news_emails").update({ status: "sent", sent_at: new Date().toISOString(), sent_count: sent }).eq("id", row.id);
+      return reply({ sent, failed });
+    }
+    return reply({ error: "Unknown action." }, 400);
+  }
 
   // The features email: a test copy to the moderator, or to everyone (with a preview of who first).
   // "Everyone" means each account holder, not linked partners or supporters, not the moderator

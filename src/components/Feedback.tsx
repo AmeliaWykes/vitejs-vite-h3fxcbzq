@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NewsEmailsSheet } from "./NewsEmails";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import {
@@ -199,6 +200,7 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
   const [testers, setTesters] = useState(false);
   const [members, setMembers] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [news, setNews] = useState(false);
   useEffect(() => {
     let live = true;
     void isModerator().then((m) => {
@@ -251,6 +253,9 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
             <button type="button" className={ghost} onClick={() => setMembers(true)}>
               Who's joined
             </button>
+            <button type="button" className={ghost} onClick={() => setNews(true)}>
+              News emails
+            </button>
             <button type="button" className={ghost} onClick={() => setLeaving(true)}>
               Why people left
             </button>
@@ -263,6 +268,7 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
       {testers && <TesterInbox onClose={() => setTesters(false)} />}
       {members && <MembersSheet onClose={() => setMembers(false)} />}
       {leaving && <LeavingSheet onClose={() => setLeaving(false)} />}
+      {news && <NewsEmailsSheet onClose={() => setNews(false)} />}
       {open && <FeedbackSheet kind="general" linkedName={linkedName} onClose={() => setOpen(false)} />}
       {inbox && <FeedbackInbox onClose={() => setInbox(false)} />}
     </>

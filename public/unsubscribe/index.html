@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe · Hatch &amp; Bloom</title>
+<link rel="icon" type="image/png" href="/favicon-hb-32.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=DM+Serif+Text&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; background: #f6f1e8; font-family: "DM Sans", system-ui, sans-serif; color: #4a3f33; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; }
+  main { width: 100%; max-width: 440px; background: #fffdf9; border: 1px solid #ece3d6; border-radius: 22px; padding: 32px 26px; text-align: center; }
+  img { width: 56px; height: 56px; border-radius: 14px; }
+  h1 { font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.7rem; color: #33291f; margin: 16px 0 10px; }
+  p { font-size: 1rem; line-height: 1.6; margin: 0 0 12px; }
+  a { color: #4f5536; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/pwa-192x192.png" alt="Hatch &amp; Bloom">
+  <h1 id="title">One moment…</h1>
+  <div id="text"><p>Unsubscribing you from news and tips emails.</p></div>
+</main>
+<script>
+(function () {
+  var title = document.getElementById("title");
+  var text = document.getElementById("text");
+  function show(h, html) { title.textContent = h; text.innerHTML = html; }
+  var token = new URLSearchParams(location.search).get("t") || "";
+  var help = '<p>If you keep getting emails you didn\'t ask for, just reply to one and we\'ll sort it.</p>';
+  if (!token) return show("That link isn't complete", '<p>Please use the Unsubscribe link at the bottom of one of our emails.</p>' + help);
+  if (token === "test") return show("This is a test email", '<p>Unsubscribe links work in the real emails.</p>');
+  fetch("https://ctlpbuoqgfxjfrysumzf.supabase.co/functions/v1/tester-email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ unsubscribe: token })
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d.unsubscribed) {
+        show("You've been unsubscribed", '<p>You won\'t get news and tips emails from Hatch &amp; Bloom any more. Emails about your account, like password resets, will still come.</p><p>Changed your mind? You can switch them back on in the app, in Account, under Emails from us.</p>');
+      } else {
+        show("You're already unsubscribed", '<p>We couldn\'t find that link, so you may have unsubscribed already.</p>' + help);
+      }
+    })
+    .catch(function () {
+      show("That didn't work", '<p>Please check you\'re online and <a href="">try again</a>.</p>' + help);
+    });
+})();
+</script>
+</body>
+</html>

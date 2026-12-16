@@ -18,7 +18,7 @@ export default defineConfig({
       workbox: {
         importScripts: ['push-sw.js'],
         // The plain web pages (privacy policy, delete account…) open as themselves, not as the app.
-        navigateFallbackDenylist: [/^\/(privacy|terms|medical|delete-account)(\/|$)/],
+        navigateFallbackDenylist: [/^\/(privacy|terms|medical|delete-account|unsubscribe)(\/|$)/],
         // Keep fonts and images too, so the app looks right offline.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       },
