@@ -41,7 +41,7 @@ const openAccountSheet = (sheet: "testers" | "feedback" | "leaving") => {
   } catch {
     /* ignore */
   }
-  window.location.hash = "#/account";
+  window.location.hash = "#/account/mod";
   window.scrollTo({ top: 0 });
 };
 const openForumMod = () => {

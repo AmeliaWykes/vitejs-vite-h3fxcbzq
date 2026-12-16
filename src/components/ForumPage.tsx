@@ -703,7 +703,7 @@ function ModView() {
   });
   const backToAccount = () => {
     try { sessionStorage.removeItem("hb-mod-from"); } catch { /* ignore */ }
-    window.location.hash = "#/account";
+    window.location.hash = "#/account/mod";
     window.scrollTo({ top: 0 });
   };
   const [items, setItems] = useState<
@@ -779,7 +779,7 @@ function ModView() {
   return (
     <>
       {fromAccount ? (
-        <button type="button" className="forum-back" onClick={backToAccount}><BackIcon label="Account" /></button>
+        <button type="button" className="forum-back" onClick={backToAccount}><BackIcon label="Moderator tools" /></button>
       ) : (
         <button type="button" className="forum-back" onClick={() => go("")}><BackIcon label={`Forum`} /></button>
       )}

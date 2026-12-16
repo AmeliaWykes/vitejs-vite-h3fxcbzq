@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NewsEmailsSheet } from "./NewsEmails";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
+import { BackIcon, backCircle } from "./PageBack";
 import {
   FEEDBACK_EVENT,
   KIND_LABEL,
@@ -191,45 +192,20 @@ export function HomeFeedbackPrompt({ linkedName }: { linkedName?: string }) {
   );
 }
 
-/* ---------- Account page card, with the moderator inbox ---------- */
+/* ---------- Account page card, plus the moderator page ---------- */
+
+export const MOD_PAGE_HASH = "#/account/mod";
 
 export function FeedbackCard({ linkedName }: { linkedName?: string }) {
   const [open, setOpen] = useState(false);
   const [mod, setMod] = useState(false);
-  const [inbox, setInbox] = useState(false);
-  const [testers, setTesters] = useState(false);
-  const [members, setMembers] = useState(false);
-  const [leaving, setLeaving] = useState(false);
-  const [news, setNews] = useState(false);
   useEffect(() => {
     let live = true;
-    void isModerator().then((m) => {
-      if (!live || !m) return;
-      setMod(true);
-      // Arrived from the Home page alert: open the right list straight away.
-      let open = "";
-      try {
-        open = sessionStorage.getItem(MOD_OPEN_KEY) || "";
-        sessionStorage.removeItem(MOD_OPEN_KEY);
-      } catch {
-        /* ignore */
-      }
-      if (open === "testers") setTesters(true);
-      if (open === "feedback") setInbox(true);
-      if (open === "leaving") setLeaving(true);
-    });
+    void isModerator().then((m) => live && setMod(m));
     return () => {
       live = false;
     };
   }, []);
-  // Opening a list counts as having seen what's new in it (for the Home page alert).
-  useEffect(() => {
-    if (inbox) markSeen(SEEN_FEEDBACK_KEY);
-  }, [inbox]);
-  useEffect(() => {
-    if (leaving) markSeen(SEEN_LEAVING_KEY);
-  }, [leaving]);
-  const ghost = "share-btn share-btn--ghost share-btn--full";
   return (
     <>
       <div className="share-card">
@@ -243,34 +219,129 @@ export function FeedbackCard({ linkedName }: { linkedName?: string }) {
         <div className="share-card">
           <h2>Moderator tools</h2>
           <p style={{ marginBottom: 14 }}>Only moderators can see this.</p>
-          <div style={{ display: "grid", gap: 10 }}>
-            <button type="button" className={ghost} onClick={() => setInbox(true)}>
-              Feedback inbox
-            </button>
-            <button type="button" className={ghost} onClick={() => setTesters(true)}>
-              Tester requests
-            </button>
-            <button type="button" className={ghost} onClick={() => setMembers(true)}>
-              Who's joined
-            </button>
-            <button type="button" className={ghost} onClick={() => setNews(true)}>
-              News emails
-            </button>
-            <button type="button" className={ghost} onClick={() => setLeaving(true)}>
-              Why people left
-            </button>
-            <button type="button" className={ghost} onClick={() => { try { sessionStorage.setItem("hb-mod-from", "account"); } catch { /* ignore */ } window.location.hash = "#/forum/mod"; window.scrollTo({ top: 0 }); }}>
-              Forum moderation
-            </button>
-          </div>
+          <button
+            type="button"
+            className="share-btn share-btn--ghost share-btn--full"
+            onClick={() => {
+              window.location.hash = MOD_PAGE_HASH;
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            Open moderator tools
+          </button>
         </div>
       )}
-      {testers && <TesterInbox onClose={() => setTesters(false)} />}
-      {members && <MembersSheet onClose={() => setMembers(false)} />}
-      {leaving && <LeavingSheet onClose={() => setLeaving(false)} />}
-      {news && <NewsEmailsSheet onClose={() => setNews(false)} />}
       {open && <FeedbackSheet kind="general" linkedName={linkedName} onClose={() => setOpen(false)} />}
-      {inbox && <FeedbackInbox onClose={() => setInbox(false)} />}
+    </>
+  );
+}
+
+const MOD_PAGE_STYLES = `
+  .page-back { display: none !important; }
+  .mod-group { margin: 22px 0 8px; padding: 0 4px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9f6d47; }
+  .mod-list { padding: 4px 0 !important; }
+  .mod-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .mod-row + .mod-row { border-top: 1px solid rgba(125,129,93,0.14); }
+  .mod-row__icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: rgba(125,129,93,0.12); color: #5f6447; }
+  .mod-row__text { flex: 1; min-width: 0; }
+  .mod-row__text strong { display: block; font-size: 0.98rem; color: #33291f; }
+  .mod-row__text span { display: block; margin-top: 2px; font-size: 0.84rem; color: #7a6d60; line-height: 1.35; }
+  .mod-row__chev { flex: none; color: #a99c8e; }
+`;
+
+type ModSheet = "feedback" | "testers" | "members" | "leaving" | "news";
+
+/** Its own page inside Account (#/account/mod), so the Account page stays short. */
+export function ModeratorPage() {
+  const [mod, setMod] = useState<boolean | null>(null);
+  const [sheet, setSheet] = useState<ModSheet | null>(null);
+  useEffect(() => {
+    let live = true;
+    void isModerator().then((m) => {
+      if (!live) return;
+      setMod(m);
+      if (!m) return;
+      // Arrived from the Home page alert: open the right list straight away.
+      let want = "";
+      try {
+        want = sessionStorage.getItem(MOD_OPEN_KEY) || "";
+        sessionStorage.removeItem(MOD_OPEN_KEY);
+      } catch {
+        /* ignore */
+      }
+      if (want === "testers" || want === "feedback" || want === "leaving") setSheet(want);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  // Opening a list counts as having seen what's new in it (for the Home page alert).
+  useEffect(() => {
+    if (sheet === "feedback") markSeen(SEEN_FEEDBACK_KEY);
+    if (sheet === "leaving") markSeen(SEEN_LEAVING_KEY);
+  }, [sheet]);
+  const back = () => {
+    window.location.hash = "#/account";
+    window.scrollTo({ top: 0 });
+  };
+  const forum = () => {
+    try {
+      sessionStorage.setItem("hb-mod-from", "account");
+    } catch {
+      /* ignore */
+    }
+    window.location.hash = "#/forum/mod";
+    window.scrollTo({ top: 0 });
+  };
+  const row = (icon: string, title: string, sub: string, onClick: () => void) => (
+    <button type="button" className="mod-row" onClick={onClick}>
+      <span className="mod-row__icon"><Icon name={icon} size={20} /></span>
+      <span className="mod-row__text">
+        <strong>{title}</strong>
+        <span>{sub}</span>
+      </span>
+      <svg className="mod-row__chev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m9 6 6 6-6 6" />
+      </svg>
+    </button>
+  );
+  return (
+    <>
+      <style>{MOD_PAGE_STYLES}</style>
+      <button type="button" onClick={back} className="no-print" style={{ ...backCircle, margin: "0 0 8px" }}>
+        <BackIcon label="Account" />
+      </button>
+      <header>
+        <p className="eyebrow">Account</p>
+        <h1 className="page-title">Moderator tools</h1>
+        <p className="page-intro">Only moderators can see this page.</p>
+      </header>
+      {mod === null && <div className="share-card"><p style={{ margin: 0 }}>Loading…</p></div>}
+      {mod === false && <div className="share-card"><p style={{ margin: 0 }}>This page is for moderators only.</p></div>}
+      {mod && (
+        <>
+          <p className="mod-group">People</p>
+          <div className="share-card mod-list">
+            {row("people", "Who's joined", "Everyone with an account", () => setSheet("members"))}
+            {row("envelope", "Tester requests", "The waiting list, with a spreadsheet download", () => setSheet("testers"))}
+            {row("note", "Why people left", "Reasons given when deleting an account", () => setSheet("leaving"))}
+          </div>
+          <p className="mod-group">Messages</p>
+          <div className="share-card mod-list">
+            {row("chat", "Feedback inbox", "What people have told us", () => setSheet("feedback"))}
+            {row("pencil", "News emails", "Write and send news to people who said yes", () => setSheet("news"))}
+          </div>
+          <p className="mod-group">Community</p>
+          <div className="share-card mod-list">
+            {row("flower", "Forum moderation", "Reports, photos, pausing posts and moderators", forum)}
+          </div>
+        </>
+      )}
+      {sheet === "testers" && <TesterInbox onClose={() => setSheet(null)} />}
+      {sheet === "members" && <MembersSheet onClose={() => setSheet(null)} />}
+      {sheet === "leaving" && <LeavingSheet onClose={() => setSheet(null)} />}
+      {sheet === "news" && <NewsEmailsSheet onClose={() => setSheet(null)} />}
+      {sheet === "feedback" && <FeedbackInbox onClose={() => setSheet(null)} />}
     </>
   );
 }
