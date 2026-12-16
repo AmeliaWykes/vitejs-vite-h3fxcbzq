@@ -8,6 +8,7 @@ import { REMINDER_SUBJECT, reminderHtml, reminderText } from "./reminder.ts";
 import { FEATURES_SUBJECT, featuresHtml, featuresText } from "./features.ts";
 import { WELCOME_SUBJECT, welcomeHtml, welcomeText } from "./welcome.ts";
 import { newsHtml, newsText, PICTURES, type News } from "./news.ts";
+import { checkStatuses, logFailed, logSent, logStart, recordClick, trackLinks, type LogMeta } from "./history.ts";
 
 const FROM = "Hatch & Bloom <hello@hatchandbloom.co.uk>";
 const REPLY_TO = "hello@hatchandbloom.co.uk";
@@ -26,12 +27,33 @@ const EMAILS: Record<Kind, { subject: string; html: (n: string) => string; text:
   features: { subject: FEATURES_SUBJECT, html: featuresHtml, text: featuresText },
 };
 
-async function send(kind: Kind, to: string, firstName: string, idempotencyKey: string) {
+type Who = { userId?: string | null; testerId?: string | null };
+
+// Sends one of the tester emails. With `who`, it's a real send: it goes in Email history.
+async function send(kind: Kind, to: string, firstName: string, idempotencyKey: string, who?: Who) {
   const e = EMAILS[kind];
-  await deliver(to, e.subject, e.html(firstName), e.text(firstName), idempotencyKey);
+  if (!who) {
+    await deliver(to, e.subject, e.html(firstName), e.text(firstName), idempotencyKey);
+    return;
+  }
+  await deliverLogged({ kind, subject: e.subject, to, firstName, ...who }, e.html(firstName), e.text(firstName), idempotencyKey);
 }
 
-async function deliver(to: string, subject: string, html: string, text: string, idempotencyKey: string) {
+// Sends and records it in Email history, with links that note a tap.
+async function deliverLogged(meta: LogMeta, html: string, text: string, idempotencyKey: string) {
+  const db = serviceDb();
+  const logId = await logStart(db, meta);
+  const tracked = trackLinks(html, logId);
+  try {
+    const resendId = await deliver(meta.to, meta.subject, tracked.html, text, idempotencyKey);
+    await logSent(db, logId, resendId, tracked.links);
+  } catch (e) {
+    await logFailed(db, logId);
+    throw e;
+  }
+}
+
+async function deliver(to: string, subject: string, html: string, text: string, idempotencyKey: string): Promise<string | null> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -42,6 +64,8 @@ async function deliver(to: string, subject: string, html: string, text: string, 
     body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const j = await res.json().catch(() => ({}));
+  return typeof j?.id === "string" ? j.id : null;
 }
 
 const firstWord = (s: unknown) => String(s ?? "").trim().split(/\s+/)[0];
@@ -94,7 +118,12 @@ async function sendWelcomes() {
       linkedName = firstWord(owner?.display_name) || null;
     }
     try {
-      await deliver(user.email, WELCOME_SUBJECT, welcomeHtml(first, linkedName), welcomeText(first, linkedName), `welcome-v1-${person.id}`);
+      await deliverLogged(
+        { kind: "welcome", subject: WELCOME_SUBJECT, to: user.email, firstName: first, userId: person.id },
+        welcomeHtml(first, linkedName),
+        welcomeText(first, linkedName),
+        `welcome-v1-${person.id}`,
+      );
       sent++;
     } catch (e) {
       console.error("welcome", e);
@@ -120,7 +149,7 @@ async function unsubscribe(token: string): Promise<boolean> {
   return data === true;
 }
 
-type Recipient = { email: string; firstName: string; token: string };
+type Recipient = { email: string; firstName: string; token: string; userId?: string; testerId?: string };
 
 // Everyone who said yes: account holders (and linked partners, who choose for themselves),
 // plus people on the waiting list who ticked the box. Each email address only once.
@@ -150,17 +179,17 @@ async function newsAudience(): Promise<{ list: Recipient[]; fromApp: number; fro
     const first = firstWord(p.display_name);
     if (!email || first.toLowerCase() === "tester" || !tokenOf.has(p.id) || seen.has(email.toLowerCase())) continue;
     seen.add(email.toLowerCase());
-    list.push({ email, firstName: first || "there", token: tokenOf.get(p.id)! });
+    list.push({ email, firstName: first || "there", token: tokenOf.get(p.id)!, userId: p.id });
     fromApp++;
   }
   // The waiting list: skip anyone who now has an account (their account choice counts instead).
-  const { data: waiting } = await db.from("tester_requests").select("email,first_name,unsubscribe_token").eq("marketing_opt_in", true);
+  const { data: waiting } = await db.from("tester_requests").select("id,email,first_name,unsubscribe_token").eq("marketing_opt_in", true);
   let fromWaitlist = 0;
   for (const w of waiting ?? []) {
     const e = String(w.email).toLowerCase();
     if (seen.has(e) || allAccountEmails.has(e)) continue;
     seen.add(e);
-    list.push({ email: w.email, firstName: firstWord(w.first_name) || "there", token: w.unsubscribe_token });
+    list.push({ email: w.email, firstName: firstWord(w.first_name) || "there", token: w.unsubscribe_token, testerId: w.id });
     fromWaitlist++;
   }
   return { list, fromApp, fromWaitlist };
@@ -179,8 +208,14 @@ const oneClickHeaders = (token: string) => ({
   "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
 });
 
-// Up to 100 emails in one request to Resend.
-async function deliverBatch(items: Recipient[], n: News, key: string) {
+// Up to 100 emails in one request to Resend, each recorded in Email history.
+async function deliverBatch(items: Recipient[], n: News, newsId: string, key: string) {
+  const db = serviceDb();
+  const prepared = [];
+  for (const r of items) {
+    const logId = await logStart(db, { kind: "news", subject: n.subject, to: r.email, firstName: r.firstName, userId: r.userId, testerId: r.testerId, newsId });
+    prepared.push({ r, logId, ...trackLinks(newsHtml(n, r.firstName, unsubscribePage(r.token)), logId) });
+  }
   const res = await fetch("https://api.resend.com/emails/batch", {
     method: "POST",
     headers: {
@@ -188,17 +223,26 @@ async function deliverBatch(items: Recipient[], n: News, key: string) {
       "Content-Type": "application/json",
       "Idempotency-Key": key,
     },
-    body: JSON.stringify(items.map((r) => ({
+    body: JSON.stringify(prepared.map(({ r, html }) => ({
       from: FROM,
       to: [r.email],
       reply_to: REPLY_TO,
       subject: n.subject,
-      html: newsHtml(n, r.firstName, unsubscribePage(r.token)),
+      html,
       text: newsText(n, r.firstName, unsubscribePage(r.token)),
       headers: oneClickHeaders(r.token),
     }))),
   });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) {
+    for (const p of prepared) await logFailed(db, p.logId);
+    throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  }
+  const j = await res.json().catch(() => ({}));
+  const ids: unknown[] = Array.isArray(j?.data) ? j.data.map((d: { id?: string }) => d?.id) : [];
+  for (let i = 0; i < prepared.length; i++) {
+    const id = ids[i];
+    await logSent(db, prepared[i].logId, typeof id === "string" ? id : null, prepared[i].links);
+  }
 }
 
 Deno.serve(async (req) => {
@@ -212,6 +256,9 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   if (typeof body.unsubscribe === "string") return reply({ unsubscribed: await unsubscribe(body.unsubscribe) });
 
+  // A tap on a link in an email, from the website's /go/ page: note it and say where to go.
+  if (typeof body.go === "string") return reply({ url: await recordClick(serviceDb(), body.go, Number(body.l)) });
+
   // Welcome emails: from the schedule, or a test copy of either version.
   if (body.kind === "welcome") {
     if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) return reply({ error: "Not allowed" }, 401);
@@ -222,7 +269,10 @@ Deno.serve(async (req) => {
         await deliver(String(body.testTo), WELCOME_SUBJECT, welcomeHtml(first, linked), welcomeText(first, linked), `test-${crypto.randomUUID()}`);
         return reply({ sent: true, test: true });
       }
-      return reply({ sent: await sendWelcomes() });
+      const sent = await sendWelcomes();
+      // Also find out whether recent emails were delivered (Resend only keeps this for a day).
+      const checked = await checkStatuses(serviceDb());
+      return reply({ sent, checked });
     } catch (e) {
       console.error("welcome", e);
       return reply({ error: (e as Error).message }, 500);
@@ -230,7 +280,7 @@ Deno.serve(async (req) => {
   }
 
   const kind = body.kind as Kind;
-  if ((kind as string) !== "news" && !Object.hasOwn(EMAILS, kind)) return reply({ error: "Unknown email." }, 400);
+  if ((kind as string) !== "news" && (kind as string) !== "history" && !Object.hasOwn(EMAILS, kind)) return reply({ error: "Unknown email." }, 400);
 
   // Test copy, sent from the server only.
   if (req.headers.get("x-cron-secret")) {
@@ -256,6 +306,9 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
+
+  // Email history (moderators): check for delivery updates now.
+  if ((kind as string) === "history") return reply({ checked: await checkStatuses(db, 15) });
 
   // News emails (moderators): preview, who it goes to, a test copy, and sending.
   if (body.kind === "news") {
@@ -291,7 +344,7 @@ Deno.serve(async (req) => {
       for (let i = 0; i < list.length; i += 100) {
         const chunk = list.slice(i, i + 100);
         try {
-          await deliverBatch(chunk, n, `news-${row.id}-${i}`);
+          await deliverBatch(chunk, n, row.id, `news-${row.id}-${i}`);
           sent += chunk.length;
         } catch (e) {
           console.error("news send", e);
@@ -323,7 +376,7 @@ Deno.serve(async (req) => {
     const failed: string[] = [];
     for (const u of people) {
       try {
-        await send("features", u.email!, firstName(u) || "there", `features-v1-${u.id}`);
+        await send("features", u.email!, firstName(u) || "there", `features-v1-${u.id}`, { userId: u.id });
         sent++;
       } catch (e) {
         console.error("tester-email features", e);
@@ -350,7 +403,7 @@ Deno.serve(async (req) => {
   const { data: r } = await db.from("tester_requests").select("id,first_name,email").eq("id", String(body.id)).maybeSingle();
   if (!r) return reply({ error: "That request has been deleted." }, 404);
   try {
-    await send(kind, r.email, r.first_name, `${kind}-${r.id}-${Date.now()}`);
+    await send(kind, r.email, r.first_name, `${kind}-${r.id}-${Date.now()}`, { testerId: r.id });
   } catch (e) {
     console.error("tester-email", e);
     return reply({ error: "The email didn't send. Please try again." }, 502);

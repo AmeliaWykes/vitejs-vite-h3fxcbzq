@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NewsEmailsSheet } from "./NewsEmails";
+import { EmailHistorySheet } from "./EmailHistory";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import { BackIcon, backCircle } from "./PageBack";
@@ -249,7 +250,7 @@ const MOD_PAGE_STYLES = `
   .mod-row__chev { flex: none; color: #a99c8e; }
 `;
 
-type ModSheet = "feedback" | "testers" | "members" | "leaving" | "news";
+type ModSheet = "feedback" | "testers" | "members" | "leaving" | "news" | "history";
 
 /** Its own page inside Account (#/account/mod), so the Account page stays short. */
 export function ModeratorPage() {
@@ -330,6 +331,7 @@ export function ModeratorPage() {
           <div className="share-card mod-list">
             {row("chat", "Feedback inbox", "What people have told us", () => setSheet("feedback"))}
             {row("pencil", "News emails", "Write and send news to people who said yes", () => setSheet("news"))}
+            {row("clock", "Email history", "What's been sent to whom, and whether it arrived", () => setSheet("history"))}
           </div>
           <p className="mod-group">Community</p>
           <div className="share-card mod-list">
@@ -341,6 +343,7 @@ export function ModeratorPage() {
       {sheet === "members" && <MembersSheet onClose={() => setSheet(null)} />}
       {sheet === "leaving" && <LeavingSheet onClose={() => setSheet(null)} />}
       {sheet === "news" && <NewsEmailsSheet onClose={() => setSheet(null)} />}
+      {sheet === "history" && <EmailHistorySheet onClose={() => setSheet(null)} />}
       {sheet === "feedback" && <FeedbackInbox onClose={() => setSheet(null)} />}
     </>
   );

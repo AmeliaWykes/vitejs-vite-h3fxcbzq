@@ -101,6 +101,11 @@ export function Privacy() {
         <li>We never use your health information, treatment stage or anything you add to the app to decide what emails you get.</li>
         <li>To stop them, use the unsubscribe link in any of these emails, switch them off in Account → Emails from us, or just reply and ask.</li>
         <li>We keep a record of when you said yes or no, so we can show we had your permission. It's deleted with your account.</li>
+        <li>
+          We also keep a simple record of the emails we send you: which email, when, whether it reached you, and whether you tapped a link
+          in it (links pass briefly through our website to note this). It helps us check emails are arriving and not sending too many.
+          We don't track whether you open emails. These records are deleted after two years, or with your account.
+        </li>
       </ul>
 
       <h2>Who else handles it</h2>
