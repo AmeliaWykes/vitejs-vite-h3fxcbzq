@@ -230,10 +230,11 @@ Deno.serve(async (req) => {
   }
 
   const kind = body.kind as Kind;
-  if (!Object.hasOwn(EMAILS, kind)) return reply({ error: "Unknown email." }, 400);
+  if ((kind as string) !== "news" && !Object.hasOwn(EMAILS, kind)) return reply({ error: "Unknown email." }, 400);
 
   // Test copy, sent from the server only.
   if (req.headers.get("x-cron-secret")) {
+    if (!Object.hasOwn(EMAILS, kind)) return reply({ error: "Unknown email." }, 400);
     if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) return reply({ error: "Not allowed" }, 401);
     try {
       await send(kind, String(body.testTo), String(body.testName ?? "Amelia"), `test-${crypto.randomUUID()}`);
