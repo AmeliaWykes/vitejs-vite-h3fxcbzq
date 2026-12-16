@@ -20,6 +20,7 @@ import HomePartnerNote from './components/HomePartnerNote';
 import HomeTogether from './components/HomeTogether';
 import HomeTogetherNudge from './components/HomeTogetherNudge';
 import { HomeFeedbackPrompt } from './components/Feedback';
+import { HomeEmailsPrompt } from './components/EmailsPrompt';
 import HomeKeyDate from './components/HomeKeyDate';
 import JourneyMap, { stageLabel, stagesFor } from './components/JourneyMap';
 import PageBack, { BackIcon, backCircle } from './components/PageBack';
@@ -2622,6 +2623,7 @@ export default function App() {
       </section>
 
       <HomeFeedbackPrompt linkedName={(partnerView ? sharerName : linkedName) || undefined} />
+      <HomeEmailsPrompt />
 
       <aside className="support-note">
         <p>

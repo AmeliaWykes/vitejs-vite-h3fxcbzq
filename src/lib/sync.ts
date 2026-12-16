@@ -805,7 +805,23 @@ export async function getMarketingOptIn(): Promise<boolean | null> {
 }
 
 /** Turns news and tips emails on or off, and keeps a record of the choice. */
-export async function setMarketingOptIn(on: boolean): Promise<string | null> {
-  const { error } = await supabase.rpc("set_marketing_opt_in", { p_opt_in: on, p_wording: MARKETING_WORDING });
+export async function setMarketingOptIn(on: boolean, wording = MARKETING_WORDING): Promise<string | null> {
+  const { error } = await supabase.rpc("set_marketing_opt_in", { p_opt_in: on, p_wording: wording });
   return error ? friendly(error.message) : null;
+}
+
+/** When the news emails box first appeared at sign-up. Accounts made before this are asked once in the app. */
+const MARKETING_BOX_LIVE = "2026-12-16T18:30:00Z";
+
+/** True when this person had an account before the news emails box, and hasn't answered yet. */
+export async function needsMarketingQuestion(): Promise<boolean> {
+  const me = myId();
+  if (!me) return false;
+  const [{ data: profile }, { data: log, error }] = await Promise.all([
+    supabase.from("profiles").select("created_at,display_name").eq("id", me).maybeSingle(),
+    supabase.from("marketing_consent_log").select("id").eq("user_id", me).limit(1),
+  ]);
+  if (!profile || error) return false;
+  if (String(profile.display_name ?? "").trim().toLowerCase() === "tester") return false;
+  return profile.created_at < MARKETING_BOX_LIVE && (log ?? []).length === 0;
 }
