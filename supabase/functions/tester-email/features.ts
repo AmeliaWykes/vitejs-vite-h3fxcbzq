@@ -7,11 +7,15 @@ const SANS = "'DM Sans',Helvetica,Arial,sans-serif";
 const SERIF = "'DM Serif Text',Georgia,serif";
 
 type Item = { title: string; body: string; where: string };
-type Group = { heading: string; items: Item[] };
+type Group = { heading: string; image: string; tint: string; items: Item[] };
+
+const IMG = "https://www.hatchandbloom.co.uk/email/features/";
 
 const GROUPS: Group[] = [
   {
     heading: "Your medication",
+    image: "medication",
+    tint: "#f4f5ee",
     items: [
       {
         title: "Reminders on your phone",
@@ -32,6 +36,8 @@ const GROUPS: Group[] = [
   },
   {
     heading: "Your appointments",
+    image: "appointments",
+    tint: "#faf5ee",
     items: [
       {
         title: "Questions to ask",
@@ -57,6 +63,8 @@ const GROUPS: Group[] = [
   },
   {
     heading: "Doing it together",
+    image: "together",
+    tint: "#fbf1ef",
     items: [
       {
         title: "Link with your partner or supporter",
@@ -72,6 +80,8 @@ const GROUPS: Group[] = [
   },
   {
     heading: "Community and food",
+    image: "community",
+    tint: "#fbf0ea",
     items: [
       {
         title: "A community forum",
@@ -92,6 +102,8 @@ const GROUPS: Group[] = [
   },
   {
     heading: "Looking after you",
+    image: "calm",
+    tint: "#f4f5ee",
     items: [
       {
         title: "A calm corner",
@@ -107,17 +119,22 @@ const GROUPS: Group[] = [
   },
 ];
 
-function itemHtml(i: Item): string {
-  return `<tr><td style="padding:0 0 18px">
+function itemHtml(i: Item, tint: string): string {
+  return `<tr><td style="padding:0 0 10px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${tint};border-radius:14px"><tr><td style="padding:16px 18px">
     <div style="font-family:${SANS};font-weight:600;font-size:16px;line-height:1.4;color:#33291f;margin:0 0 4px">${i.title}</div>
     <div style="font-family:${SANS};font-size:15px;line-height:1.55;color:#5c4f40;margin:0 0 6px">${i.body}</div>
     <div style="font-family:${SANS};font-size:13px;line-height:1.4;color:#a65d68"><span style="font-weight:600">Find it:</span> ${i.where}</div>
+    </td></tr></table>
   </td></tr>`;
 }
 
+const picture = (name: string, alt: string) =>
+  `<img src="${IMG}${name}.jpg" width="472" alt="${alt}" style="display:block;width:100%;max-width:472px;height:auto;border:0;border-radius:18px">`;
+
 function groupHtml(g: Group): string {
-  return `<div style="font-family:${SERIF};font-size:22px;color:#33291f;margin:30px 0 14px;padding-top:24px;border-top:1px solid #ece3d6">${g.heading}</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${g.items.map(itemHtml).join("")}</table>`;
+  return `<div style="margin:34px 0 14px">${picture(g.image, g.heading)}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${g.items.map((i) => itemHtml(i, g.tint)).join("")}</table>`;
 }
 
 const HTML = `<!doctype html>
@@ -126,7 +143,7 @@ const HTML = `<!doctype html>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
 <style>
 body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
-@media (max-width:620px){.card{padding:32px 24px !important}.h1{font-size:34px !important}}
+@media (max-width:620px){.card{padding:20px 18px 32px !important}.h1{font-size:34px !important}}
 </style></head>
 <body style="margin:0;padding:0;background:#f6f1e8">
 <div style="display:none;max-height:0;overflow:hidden">Reminders, questions for your clinic, recipes, a calm corner and more, and where to find them.</div>
@@ -137,8 +154,8 @@ body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
     <img src="https://www.hatchandbloom.co.uk/pwa-192x192.png" width="56" height="56" alt="" style="display:block;border-radius:14px;margin:0 auto 10px">
     <div style="font-family:${SERIF};font-size:22px;color:#33291f">Hatch &amp; Bloom</div>
   </td></tr>
-  <tr><td class="card" style="background:#fffdf9;border-radius:20px;padding:44px 44px 40px;border:1px solid #ece3d6">
-    <div style="font-family:${SANS};font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a65d68;margin:0 0 12px">Did you know?</div>
+  <tr><td class="card" style="background:#fffdf9;border-radius:20px;padding:24px 44px 40px;border:1px solid #ece3d6">
+    <div style="margin:0 0 28px">${picture("hero", "Did you know? A few things you might have missed")}</div>
     <h1 class="h1" style="font-family:${SERIF};font-weight:400;font-size:40px;line-height:1.1;color:#33291f;margin:0 0 20px">Hi <em style="color:#a65d68">{{first_name}}</em>,</h1>
     <p style="font-family:${SANS};font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 16px">Thank you for being one of the first to use Hatch &amp; Bloom. It means so much to us.</p>
     <p style="font-family:${SANS};font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 4px">There's quite a lot tucked away in the app, so we've put together a few things you might not have found yet, and where to find them. Use as much or as little as helps.</p>
