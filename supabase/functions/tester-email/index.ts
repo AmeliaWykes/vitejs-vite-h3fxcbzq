@@ -1,10 +1,11 @@
-// Sends the branded tester emails (waiting list, invitation and reminder) through Resend when a
+// Sends the branded tester emails (waiting list, invitation, reminder and features) through Resend when a
 // moderator taps the button in the tester inbox, and notes when it was sent.
 // A test copy can also be sent to any address with the cron secret.
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WAITLIST_SUBJECT, waitlistHtml, waitlistText } from "./waitlist.ts";
 import { INVITE_SUBJECT, inviteHtml, inviteText } from "./invite.ts";
 import { REMINDER_SUBJECT, reminderHtml, reminderText } from "./reminder.ts";
+import { FEATURES_SUBJECT, featuresHtml, featuresText } from "./features.ts";
 
 const FROM = "Hatch & Bloom <hello@hatchandbloom.co.uk>";
 const REPLY_TO = "hello@hatchandbloom.co.uk";
@@ -15,11 +16,12 @@ const CORS = {
 };
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: CORS });
 
-type Kind = "waitlist" | "invite" | "reminder";
+type Kind = "waitlist" | "invite" | "reminder" | "features";
 const EMAILS: Record<Kind, { subject: string; html: (n: string) => string; text: (n: string) => string }> = {
   waitlist: { subject: WAITLIST_SUBJECT, html: waitlistHtml, text: waitlistText },
   invite: { subject: INVITE_SUBJECT, html: inviteHtml, text: inviteText },
   reminder: { subject: REMINDER_SUBJECT, html: reminderHtml, text: reminderText },
+  features: { subject: FEATURES_SUBJECT, html: featuresHtml, text: featuresText },
 };
 
 async function send(kind: Kind, to: string, firstName: string, idempotencyKey: string) {
@@ -53,6 +55,9 @@ Deno.serve(async (req) => {
       return reply({ error: (e as Error).message }, 502);
     }
   }
+
+  // The features email only goes out as a test copy for now.
+  if (kind === "features") return reply({ error: "Not ready to send yet." }, 400);
 
   // From the app: only moderators.
   const auth = req.headers.get("Authorization") ?? "";
