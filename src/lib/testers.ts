@@ -14,7 +14,7 @@ export interface TesterRequest {
   id: string;
   first_name: string;
   email: string;
-  role: TesterRole;
+  role: TesterRole | null;
   phone: TesterPhone | null;
   message: string | null;
   status: "new" | "invited";
@@ -63,7 +63,7 @@ function writeDemo(list: TesterRequest[]) {
 export async function sendTesterRequest(r: {
   first_name: string;
   email: string;
-  role: TesterRole;
+  role: TesterRole | null;
   phone: TesterPhone | null;
   message: string;
   marketing?: boolean;
@@ -274,7 +274,7 @@ export function downloadTesterRequests(rows: TesterRequest[]) {
         new Date(r.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
         r.first_name,
         r.email,
-        ROLE_LABEL[r.role] ?? r.role,
+        r.role ? ROLE_LABEL[r.role] : "",
         r.phone ? PHONE_LABEL[r.phone] : "",
         r.message ?? "",
         status(r),
