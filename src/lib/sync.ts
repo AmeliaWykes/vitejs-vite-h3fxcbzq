@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { createClient, type RealtimeChannel, type Session } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig";
+import { MARKETING_WORDING } from "./marketingWording";
 import { newPasswordProblem } from "./passwordCheck";
 import { demoPartner } from "./demo";
 
@@ -505,7 +506,7 @@ function friendly(message: string) {
   return message;
 }
 
-export async function signUp(name: string, email: string, password: string, accessCode: string) {
+export async function signUp(name: string, email: string, password: string, accessCode: string, marketing = false) {
   const problem = await newPasswordProblem(password);
   if (problem) return problem;
   const { error } = await supabase.auth.signUp({
@@ -513,7 +514,16 @@ export async function signUp(name: string, email: string, password: string, acce
     password,
     // Records when they agreed to the privacy policy and health-data consent.
     // access_code: the tester code (or a partner code) needed to join before launch.
-    options: { data: { display_name: name.trim(), consented_at: new Date().toISOString(), access_code: accessCode.trim() } },
+    // marketing_opt_in: the separate, optional box for news emails, with the exact wording shown.
+    options: {
+      data: {
+        display_name: name.trim(),
+        consented_at: new Date().toISOString(),
+        access_code: accessCode.trim(),
+        marketing_opt_in: marketing,
+        marketing_wording: marketing ? MARKETING_WORDING : "",
+      },
+    },
   });
   return error ? friendly(error.message) : null;
 }
@@ -600,6 +610,8 @@ export async function downloadMyData(): Promise<string | null> {
     supabase.from("share_settings").select("sections,updated_at").eq("owner_id", me).maybeSingle(),
   ]);
   if (error) return friendly(error.message);
+  // Separate query, so the download still works if this isn't set up yet.
+  const { data: marketing } = await supabase.from("profiles").select("marketing_opt_in,marketing_updated_at").eq("id", me).maybeSingle();
   const saved: Record<string, unknown> = {};
   for (const r of rows ?? []) {
     const raw = decode(r.data);
@@ -613,6 +625,10 @@ export async function downloadMyData(): Promise<string | null> {
     app: "Hatch & Bloom",
     exportedAt: new Date().toISOString(),
     account: { email: state.session?.user.email, name: profile?.display_name ?? "", createdAt: profile?.created_at },
+    emailsFromUs: {
+      newsAndTips: marketing?.marketing_opt_in ?? false,
+      lastChanged: marketing?.marketing_updated_at ?? null,
+    },
     sharing: {
       sectionsYouShare: share?.sections ?? [],
       links: (links ?? []).map((l) => ({
@@ -777,4 +793,19 @@ export function useOtherName(fallback = "your supporter"): string {
 
 export function useSync() {
   return useSyncExternalStore(subscribeSync, getSyncState);
+}
+
+/** Whether this person has chosen to get news and tips emails. Null if unknown. */
+export async function getMarketingOptIn(): Promise<boolean | null> {
+  const me = myId();
+  if (!me) return null;
+  const { data, error } = await supabase.from("profiles").select("marketing_opt_in").eq("id", me).maybeSingle();
+  if (error || !data) return null;
+  return !!data.marketing_opt_in;
+}
+
+/** Turns news and tips emails on or off, and keeps a record of the choice. */
+export async function setMarketingOptIn(on: boolean): Promise<string | null> {
+  const { error } = await supabase.rpc("set_marketing_opt_in", { p_opt_in: on, p_wording: MARKETING_WORDING });
+  return error ? friendly(error.message) : null;
 }

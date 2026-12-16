@@ -1,5 +1,6 @@
 import { DEMO } from "./demo";
 import { supabase } from "./sync";
+import { MARKETING_WORDING } from "./marketingWording";
 
 /**
  * Requests to become a tester, sent from the Coming soon page. Anyone can send
@@ -63,17 +64,23 @@ export async function sendTesterRequest(r: {
   role: TesterRole;
   phone: TesterPhone | null;
   message: string;
+  marketing?: boolean;
 }): Promise<string | null> {
-  const row = {
+  const base = {
     first_name: r.first_name.trim().slice(0, 60),
     email: r.email.trim().toLowerCase().slice(0, 200),
     role: r.role,
     phone: r.phone,
     message: r.message.trim().slice(0, 1000) || null,
   };
+  const row = {
+    ...base,
+    // Only sent when ticked: the optional news emails box, with its exact wording.
+    ...(r.marketing ? { marketing_opt_in: true, marketing_wording: MARKETING_WORDING } : {}),
+  };
   if (DEMO) {
     const list = readDemo().filter((x) => x.email !== row.email);
-    list.unshift({ ...row, id: crypto.randomUUID(), status: "new", created_at: new Date().toISOString() });
+    list.unshift({ ...base, id: crypto.randomUUID(), status: "new", created_at: new Date().toISOString() });
     writeDemo(list);
     return null;
   }

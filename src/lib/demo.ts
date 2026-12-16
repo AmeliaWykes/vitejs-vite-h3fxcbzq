@@ -94,9 +94,10 @@ export function setDemoPartner(name: string) {
   window.location.reload();
 }
 
-function restart(mode: "login" | "signup" | null, name = "") {
+function restart(mode: "login" | "signup" | null, name = "", marketing = false) {
   try {
     localStorage.clear();
+    if (marketing) localStorage.setItem("hb-demo-marketing", "1");
     if (mode) localStorage.setItem(DEMO_MODE_KEY, mode);
     // The sample data comes with a pretend partner, Sam; a new account starts on its own.
     if (mode === "login") localStorage.setItem(DEMO_PARTNER_KEY, "Sam");
@@ -111,7 +112,7 @@ function restart(mode: "login" | "signup" | null, name = "") {
 /** Log in: the app with sample data. */
 export const demoLogIn = () => restart("login");
 /** Create an account: an empty account and the welcome tour. */
-export const demoSignUp = (name: string) => restart("signup", name.trim());
+export const demoSignUp = (name: string, marketing = false) => restart("signup", name.trim(), marketing);
 /** Back to the log in screen, clearing everything. */
 export const demoStartAgain = () => restart(null);
 
