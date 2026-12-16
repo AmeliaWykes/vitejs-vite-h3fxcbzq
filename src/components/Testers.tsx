@@ -18,6 +18,7 @@ import {
   type BrandedKind,
   markInvited,
   sendTesterRequest,
+  downloadTesterRequests,
   type TesterPhone,
   type TesterRequest,
   type TesterRole,
@@ -46,7 +47,7 @@ export function TesterForm() {
     if (!name.trim()) return setError("Please add your first name.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError("Please check your email address.");
     if (!role) return setError("Please choose the option that fits you best.");
-    if (!agreed) return setError("Please tick the box so we can email you about testing.");
+    if (!agreed) return setError("Please tick the box so we can email you when the app is ready.");
     setBusy(true);
     const err = await sendTesterRequest({ first_name: name, email, role, phone, message, marketing: newsEmails });
     setBusy(false);
@@ -58,15 +59,15 @@ export function TesterForm() {
     return (
       <section className="landing-test" aria-live="polite">
         <h2>You're on the list{name.trim() ? `, ${name.trim()}` : ""}</h2>
-        <p>Thank you! We'll email you as soon as a tester place opens up. In the meantime, you can follow us on Instagram for updates.</p>
+        <p>Thank you! We'll email you as soon as Hatch &amp; Bloom is ready. In the meantime, you can follow us on Instagram for updates.</p>
       </section>
     );
   }
 
   return (
     <section className="landing-test" aria-labelledby="landing-test-title">
-      <h2 id="landing-test-title">Join the tester waiting list</h2>
-      <p>Our first group of testers is now full. Thank you to everyone who asked! Leave your details and we'll email you if a place opens up.</p>
+      <h2 id="landing-test-title">Join the waiting list</h2>
+      <p>Hatch &amp; Bloom is coming soon. Leave your details and we'll email you as soon as it's ready to download.</p>
       <form onSubmit={submit} noValidate>
         <label className="lt-field">
           <span>First name</span>
@@ -107,7 +108,7 @@ export function TesterForm() {
         <label className="lt-consent">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
           <span>
-            I'm 18 or over and happy for Hatch & Bloom to email me about testing. See our{" "}
+            I'm 18 or over and happy for Hatch & Bloom to email me when the app is ready. See our{" "}
             <button type="button" onClick={(e) => { e.preventDefault(); setSheet("privacy"); }}>privacy policy</button>.
           </span>
         </label>
@@ -202,6 +203,11 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
           People who asked to test from the website. Only moderators can see this. Each button sends a
           branded email from hello@hatchandbloom.co.uk straight away. Tap once, then tap again to send.
         </p>
+        {Array.isArray(rows) && rows.length > 0 && (
+          <button type="button" className="fb-link" style={{ margin: "0 0 12px" }} onClick={() => downloadTesterRequests(rows)}>
+            Download everyone as a spreadsheet ({rows.length})
+          </button>
+        )}
         <div className="fb-chips" role="group" aria-label="Show">
           {(["new", "invited", "waiting", "all"] as const).map((k) => (
             <button key={k} type="button" className="fb-chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>

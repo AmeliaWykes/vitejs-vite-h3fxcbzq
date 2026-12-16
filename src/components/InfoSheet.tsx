@@ -70,7 +70,7 @@ export function Privacy() {
         <li><strong>Community forum:</strong> if you join, your nickname, whether you're going through treatment or supporting a partner, what you post, reply, report or block, and any photo you add to a post.</li>
         <li><strong>Feedback:</strong> if you send feedback, what you write, whether you're going through treatment or supporting someone, the app version and whether you use an iPhone, Android or computer. Only the app's team can read it, without your name.</li>
         <li><strong>Reasons for leaving:</strong> if you delete your account, you can choose to tell us why by ticking some reasons. This is optional and saved without your name, email or anything that identifies you, so it stays after your account is deleted.</li>
-        <li><strong>Tester requests:</strong> if you ask to become a tester on our website, your first name, email address, whether you're going through treatment or supporting someone, your type of phone, anything you choose to tell us and whether you ticked the optional box for news and tips emails. We use this only to choose testers and email you about testing, and delete it after launch. You don't need an account for this, and you can ask us to delete it at any time.</li>
+        <li><strong>Waiting list:</strong> if you join the waiting list on our website, your first name, email address, whether you're going through treatment or supporting someone, your type of phone, anything you choose to tell us and whether you ticked the optional box for news and tips emails. We use this only to email you when the app is ready (and sometimes to invite you to test it early), and delete it after launch. You don't need an account for this, and you can ask us to delete it at any time.</li>
       </ul>
 
       <h2>Why we keep it</h2>
@@ -107,7 +107,7 @@ export function Privacy() {
       <p>We use a small number of trusted services to run the app. They only use your information to provide their service to us:</p>
       <ul>
         <li><strong>Supabase:</strong> stores your account and information, and handles logging in. Servers in Frankfurt, Germany (EU).</li>
-        <li><strong>Resend:</strong> sends login and password reset emails, our emails about testing (the waiting list and tester invitations), and news and tips emails if you've asked for them. EU (Ireland).</li>
+        <li><strong>Resend:</strong> sends login and password reset emails, our emails about the waiting list and testing, and news and tips emails if you've asked for them. EU (Ireland).</li>
         <li><strong>ImprovMX and Google (Gmail):</strong> if you email us, your message is passed on by ImprovMX and kept in our Gmail inbox. Google may store it outside the UK, using safeguards approved under UK law.</li>
         <li><strong>Apple and Google:</strong> deliver phone notifications if you switch reminders on. The contents are encrypted on the way.</li>
         <li><strong>Have I Been Pwned:</strong> when you choose a new password, we check it isn't on a list of passwords leaked in other companies' data breaches. Your password never leaves your phone: only the first 5 characters of a scrambled version are sent, which can't be turned back into your password. It also sees your device's internet address.</li>

@@ -23,6 +23,8 @@ export interface TesterRequest {
   reminded_at?: string | null;
   /** When the "you're on the waiting list" email was sent, if it has been. */
   waitlisted_at?: string | null;
+  /** True when they ticked the optional news and tips box. */
+  marketing_opt_in?: boolean;
   /** True when this email address now has an account (filled in for moderators). */
   joined?: boolean;
 }
@@ -137,7 +139,7 @@ export async function listTesterRequests(): Promise<TesterRequest[] | null> {
   const [{ data, error }, joined] = await Promise.all([
     supabase
       .from("tester_requests")
-      .select("id,first_name,email,role,phone,message,status,created_at,reminded_at,waitlisted_at")
+      .select("id,first_name,email,role,phone,message,status,created_at,reminded_at,waitlisted_at,marketing_opt_in")
       .order("created_at", { ascending: false })
       .limit(300),
     supabase.rpc("mod_tester_requests_joined"),
@@ -253,4 +255,39 @@ export async function listMembers(): Promise<Member[] | null> {
   if (DEMO) return DEMO_MEMBERS;
   const { data, error } = await supabase.rpc("mod_list_members");
   return error ? null : (data as Member[]);
+}
+
+/** Saves the waiting list as a spreadsheet file (opens in Excel, Numbers or Google Sheets). */
+export function downloadTesterRequests(rows: TesterRequest[]) {
+  const cell = (v: unknown) => {
+    let t = v == null ? "" : String(v);
+    // Stop spreadsheet apps treating text as a formula.
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+    return `"${t.replace(/"/g, '""')}"`;
+  };
+  const status = (r: TesterRequest) => (r.status === "invited" ? (r.joined ? "Invited, joined" : "Invited, not joined yet") : "Waiting");
+  const lines = [
+    ["Signed up", "First name", "Email", "Which fits", "Phone", "Message", "Status", "News and tips emails"],
+    ...[...rows]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((r) => [
+        new Date(r.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        r.first_name,
+        r.email,
+        ROLE_LABEL[r.role] ?? r.role,
+        r.phone ? PHONE_LABEL[r.phone] : "",
+        r.message ?? "",
+        status(r),
+        r.marketing_opt_in ? "Yes" : "No",
+      ]),
+  ];
+  const csv = "\ufeff" + lines.map((l) => l.map(cell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `hatch-and-bloom-waiting-list-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
