@@ -324,7 +324,7 @@ export function ModeratorPage() {
           <p className="mod-group">People</p>
           <div className="share-card mod-list">
             {row("people", "Who's joined", "Everyone with an account", () => setSheet("members"))}
-            {row("envelope", "Tester requests", "The waiting list, with a spreadsheet download", () => setSheet("testers"))}
+            {row("envelope", "Waiting list", "Everyone who has signed up, with a spreadsheet download", () => setSheet("testers"))}
             {row("note", "Why people left", "Reasons given when deleting an account", () => setSheet("leaving"))}
           </div>
           <p className="mod-group">Messages</p>
