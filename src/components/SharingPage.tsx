@@ -1,7 +1,7 @@
 import { FeedbackCard } from "./Feedback";
 import { LeavingReasons } from "./Leaving";
 import { sendLeavingReasons, type LeavingId } from "../lib/leaving";
-import { TESTER_FORM_STYLES, TesterForm } from "./Testers";
+import { TESTER_FORM_STYLES, WaitlistCard, WaitlistDialog } from "./Testers";
 import { otherPersonName } from "../lib/sync";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { DEMO, demoAsPartner, demoLogIn, demoPartner, demoSignUp, demoStartAgain, setDemoAsPartner, setDemoPartner } from "../lib/demo";
@@ -940,9 +940,11 @@ function wantsLogin() {
 /** The public "Coming soon" page people see before launch. */
 function ComingSoon({ onTester }: { onTester: () => void }) {
   const base = import.meta.env.BASE_URL;
-  const toForm = () => document.getElementById("waiting-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const [joining, setJoining] = useState(false);
+  const toForm = () => setJoining(true);
   return (
     <div className="landing">
+      {joining && <WaitlistDialog onClose={() => setJoining(false)} />}
       <header className="lp-hero">
         <img className="welcome-logo" src={`${base}pwa-192x192.png`} alt="" />
         <p className="landing-kicker">Coming soon</p>
@@ -996,7 +998,7 @@ function ComingSoon({ onTester }: { onTester: () => void }) {
           </ul>
         </section>
         <div id="waiting-list" style={{ scrollMarginTop: 16 }}>
-          <TesterForm />
+          <WaitlistCard onOpen={toForm} />
         </div>
       </div>
 

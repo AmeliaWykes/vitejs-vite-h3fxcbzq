@@ -24,14 +24,11 @@ import {
   type TesterRole,
 } from "../lib/testers";
 
-/* ---------- the form on the Coming soon page ---------- */
+/* ---------- the waiting list pop-up on the Coming soon page ---------- */
 
-export function TesterForm() {
+export function WaitlistDialog({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<TesterRole | null>(null);
-  const [phone, setPhone] = useState<TesterPhone | null>(null);
-  const [message, setMessage] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [newsEmails, setNewsEmails] = useState(false);
   const [trap, setTrap] = useState(""); // hidden from people; bots fill it in
@@ -40,86 +37,83 @@ export function TesterForm() {
   const [sent, setSent] = useState(false);
   const [sheet, setSheet] = useState<InfoKind | null>(null);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !sheet && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, sheet]);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     if (trap) return setSent(true);
     if (!name.trim()) return setError("Please add your first name.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError("Please check your email address.");
-    if (!role) return setError("Please choose the option that fits you best.");
-    if (!agreed) return setError("Please tick the box so we can email you when the app is ready.");
+    if (!agreed) return setError("Please tick the box to confirm you're 18 or over.");
     setBusy(true);
-    const err = await sendTesterRequest({ first_name: name, email, role, phone, message, marketing: newsEmails });
+    const err = await sendTesterRequest({ first_name: name, email, role: null, phone: null, message: "", marketing: newsEmails });
     setBusy(false);
     if (err) return setError(err);
     setSent(true);
   };
 
-  if (sent) {
-    return (
-      <section className="landing-test" aria-live="polite">
-        <h2>You're on the list{name.trim() ? `, ${name.trim()}` : ""}</h2>
-        <p>Thank you! We'll email you as soon as Hatch &amp; Bloom is ready. In the meantime, you can follow us on Instagram for updates.</p>
-      </section>
-    );
-  }
+  return createPortal(
+    <div className="wl-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="wl-box" role="dialog" aria-modal="true" aria-labelledby="wl-title">
+        <button type="button" className="wl-close" aria-label="Close" onClick={onClose}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        {sent ? (
+          <div aria-live="polite">
+            <h2 id="wl-title">You're on the list{name.trim() ? `, ${name.trim()}` : ""}</h2>
+            <p className="wl-intro">Thank you! We'll email you as soon as Hatch &amp; Bloom is ready. In the meantime, follow @hatchandbloomivf on Instagram for updates.</p>
+            <button type="button" className="lt-submit" onClick={onClose}>Done</button>
+          </div>
+        ) : (
+          <form onSubmit={submit} noValidate>
+            <h2 id="wl-title">Join the waiting list</h2>
+            <p className="wl-intro">We'll email you as soon as Hatch &amp; Bloom is ready.</p>
+            <label className="lt-field">
+              <span>First name</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} autoFocus />
+            </label>
+            <label className="lt-field">
+              <span>Email</span>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" maxLength={200} />
+            </label>
+            <label className="lt-trap" aria-hidden="true">
+              Leave this empty
+              <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+            </label>
+            <label className="lt-consent">
+              <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+              <span>
+                I'm 18 or over and happy for Hatch & Bloom to email me when the app is ready. See our{" "}
+                <button type="button" onClick={(e) => { e.preventDefault(); setSheet("privacy"); }}>privacy policy</button>.
+              </span>
+            </label>
+            <label className="lt-consent">
+              <input type="checkbox" checked={newsEmails} onChange={(e) => setNewsEmails(e.target.checked)} />
+              <span>{MARKETING_WORDING}</span>
+            </label>
+            <button type="submit" className="lt-submit" disabled={busy}>{busy ? "One moment…" : "Join the waiting list"}</button>
+            {error && <p className="lt-error" role="alert">{error}</p>}
+          </form>
+        )}
+      </div>
+      {sheet && <InfoSheet kind={sheet} onClose={() => setSheet(null)} />}
+    </div>,
+    document.body,
+  );
+}
 
+/** The small card on the Coming soon page that opens the pop-up. */
+export function WaitlistCard({ onOpen }: { onOpen: () => void }) {
   return (
     <section className="landing-test" aria-labelledby="landing-test-title">
       <h2 id="landing-test-title">Join the waiting list</h2>
-      <p>Hatch &amp; Bloom is coming soon. Leave your details and we'll email you as soon as it's ready to download.</p>
-      <form onSubmit={submit} noValidate>
-        <label className="lt-field">
-          <span>First name</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} />
-        </label>
-        <label className="lt-field">
-          <span>Email</span>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" maxLength={200} />
-        </label>
-        <fieldset className="lt-field">
-          <legend>Which fits you best?</legend>
-          <div className="lt-chips">
-            {(Object.keys(ROLE_LABEL) as TesterRole[]).map((r) => (
-              <button key={r} type="button" className="lt-chip" aria-pressed={role === r} onClick={() => setRole(r)}>
-                {ROLE_LABEL[r]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="lt-field">
-          <legend>Your phone <em>(optional)</em></legend>
-          <div className="lt-chips">
-            {(Object.keys(PHONE_LABEL) as TesterPhone[]).map((p) => (
-              <button key={p} type="button" className="lt-chip" aria-pressed={phone === p} onClick={() => setPhone(phone === p ? null : p)}>
-                {PHONE_LABEL[p]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <label className="lt-field">
-          <span>Anything you'd like to tell us? <em>(optional)</em></span>
-          <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={1000} />
-        </label>
-        <label className="lt-trap" aria-hidden="true">
-          Leave this empty
-          <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
-        </label>
-        <label className="lt-consent">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          <span>
-            I'm 18 or over and happy for Hatch & Bloom to email me when the app is ready. See our{" "}
-            <button type="button" onClick={(e) => { e.preventDefault(); setSheet("privacy"); }}>privacy policy</button>.
-          </span>
-        </label>
-        <label className="lt-consent">
-          <input type="checkbox" checked={newsEmails} onChange={(e) => setNewsEmails(e.target.checked)} />
-          <span>{MARKETING_WORDING}</span>
-        </label>
-        <button type="submit" className="lt-submit" disabled={busy}>{busy ? "One moment…" : "Join the waiting list"}</button>
-        {error && <p className="lt-error" role="alert">{error}</p>}
-      </form>
-      {sheet && <InfoSheet kind={sheet} onClose={() => setSheet(null)} />}
+      <p>Hatch &amp; Bloom is coming soon. Leave your name and email and we'll let you know as soon as it's ready to download.</p>
+      <button type="button" className="lt-submit" onClick={onOpen}>Join the waiting list</button>
     </section>
   );
 }
@@ -139,6 +133,11 @@ export const TESTER_FORM_STYLES = `
   .lt-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .lt-consent { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 16px; font-size: 0.88rem; line-height: 1.45; color: #4a4036; }
   .lt-consent input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #6c7150; }
+  .wl-backdrop { position: fixed; inset: 0; z-index: 9000; background: rgba(51, 41, 31, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .wl-box { position: relative; width: 100%; max-width: 420px; max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; padding: 26px 22px 22px; border-radius: 24px; background: #fbf8f2; text-align: left; font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; box-shadow: 0 30px 60px -30px rgba(51, 41, 31, 0.5); }
+  .wl-box h2 { margin: 0 36px 6px 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.45rem; color: #33291f; }
+  .wl-intro { margin: 0 0 16px; font-size: 0.95rem; line-height: 1.5; color: #4a4036; }
+  .wl-close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(125, 129, 93, 0.25); background: #fffdf9; color: #33291f; cursor: pointer; }
   .lt-consent button { padding: 0; border: 0; background: none; font: inherit; color: #4f5536; font-weight: 700; text-decoration: underline; cursor: pointer; }
   .lt-submit { width: 100%; min-height: 48px; border: none; border-radius: 999px; background: #4f5536; color: #fbf8f2; font: inherit; font-weight: 700; cursor: pointer; }
   .lt-submit:disabled { opacity: 0.5; cursor: default; }
@@ -243,8 +242,7 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
                 </div>
                 <div>
                   <dd>
-                    {ROLE_LABEL[r.role]}
-                    {r.phone ? ` · ${PHONE_LABEL[r.phone]}` : ""}
+                    {[r.role ? ROLE_LABEL[r.role] : "", r.phone ? PHONE_LABEL[r.phone] : ""].filter(Boolean).join(" · ")}
                   </dd>
                 </div>
                 {r.message && (
