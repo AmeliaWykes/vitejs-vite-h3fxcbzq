@@ -71,6 +71,26 @@ const GROUPS: Group[] = [
     ],
   },
   {
+    heading: "Community and food",
+    items: [
+      {
+        title: "A community forum",
+        body: "Ask questions, share how you're feeling and support others going through treatment. Only your nickname is shown.",
+        where: "Community",
+      },
+      {
+        title: "Recipes",
+        body: "Nourishing and comforting recipes, from breakfasts to smoothies, with air fryer and soup maker ways. Tap Start cooking for simple, step-by-step instructions.",
+        where: "Community, then Recipes",
+      },
+      {
+        title: "Meal planner and shopping list",
+        body: "Plan your week's meals together, and get a shopping list sorted by aisle.",
+        where: "Community, then Meal planner",
+      },
+    ],
+  },
+  {
     heading: "Looking after you",
     items: [
       {
@@ -109,7 +129,7 @@ body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
 @media (max-width:620px){.card{padding:32px 24px !important}.h1{font-size:34px !important}}
 </style></head>
 <body style="margin:0;padding:0;background:#f6f1e8">
-<div style="display:none;max-height:0;overflow:hidden">Reminders, questions for your clinic, a calm corner and more, and where to find them.</div>
+<div style="display:none;max-height:0;overflow:hidden">Reminders, questions for your clinic, recipes, a calm corner and more, and where to find them.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1e8">
 <tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
