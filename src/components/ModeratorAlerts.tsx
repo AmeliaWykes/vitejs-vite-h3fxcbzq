@@ -72,7 +72,7 @@ export default function ModeratorAlerts() {
       ]);
       const out: Item[] = [];
       const newRequests = (requests ?? []).filter((r) => r.status === "new").length;
-      if (newRequests) out.push({ id: "testers", icon: "envelope", text: `${plural(newRequests, "tester request", "tester requests")} to invite`, go: () => openAccountSheet("testers") });
+      if (newRequests) out.push({ id: "testers", icon: "envelope", text: `${plural(newRequests, "new person", "new people")} on the waiting list`, go: () => openAccountSheet("testers") });
       const reported = new Set(reports.map((r) => r.post_id ?? `r:${r.reply_id}`)).size;
       if (reported) out.push({ id: "reports", icon: "warning", text: `${plural(reported, "forum report", "forum reports")} to check`, go: openForumMod });
       if (photos.length) out.push({ id: "photos", icon: "camera", text: `${plural(photos.length, "forum photo", "forum photos")} to check`, go: openForumMod });

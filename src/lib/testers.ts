@@ -4,7 +4,7 @@ import { MARKETING_WORDING } from "./marketingWording";
 
 /**
  * Requests to become a tester, sent from the Coming soon page. Anyone can send
- * one; only moderators can see them (in Account → Tester requests).
+ * one; only moderators can see them (in Moderator tools → Waiting list).
  */
 
 export type TesterRole = "treatment" | "supporter" | "other";

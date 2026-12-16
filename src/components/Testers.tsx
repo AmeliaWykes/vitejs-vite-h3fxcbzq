@@ -195,11 +195,11 @@ export function TesterInbox({ onClose }: { onClose: () => void }) {
     <div className="fb-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="fb-sheet fb-sheet--tall" role="dialog" aria-modal="true" aria-labelledby="tr-title">
         <div className="fb-inbox-head">
-          <h2 id="tr-title">Tester requests</h2>
+          <h2 id="tr-title">Waiting list</h2>
           <button type="button" className="fb-link" onClick={onClose}>Close</button>
         </div>
         <p className="fb-intro">
-          People who asked to test from the website. Only moderators can see this. Each button sends a
+          People who joined the waiting list on the website. Only moderators can see this. Each button sends a
           branded email from hello@hatchandbloom.co.uk straight away. Tap once, then tap again to send.
         </p>
         {Array.isArray(rows) && rows.length > 0 && (
