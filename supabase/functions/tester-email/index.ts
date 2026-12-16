@@ -56,9 +56,6 @@ Deno.serve(async (req) => {
     }
   }
 
-  // The features email only goes out as a test copy for now.
-  if (kind === "features") return reply({ error: "Not ready to send yet." }, 400);
-
   // From the app: only moderators.
   const auth = req.headers.get("Authorization") ?? "";
   const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
