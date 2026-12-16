@@ -12,6 +12,8 @@ import {
   listTesterRequests,
   sendBrandedEmail,
   sendFeaturesTestToMe,
+  featuresEveryonePreview,
+  sendFeaturesToEveryone,
   type BrandedKind,
   markInvited,
   sendTesterRequest,
@@ -328,6 +330,29 @@ export function MembersSheet({ onClose }: { onClose: () => void }) {
     }
     setTestState("sent");
   };
+  // Sending to everyone: first show who it's going to, then a final tap sends it.
+  const [allNames, setAllNames] = useState<string[] | null>(null);
+  const [allState, setAllState] = useState<"" | "loading" | "sending" | "done">("");
+  const [allResult, setAllResult] = useState("");
+  const showEveryone = async () => {
+    setAllResult("");
+    setAllState("loading");
+    const names = await featuresEveryonePreview();
+    setAllState("");
+    if (!names) return setAllResult("Couldn't load the list. Please try again.");
+    setAllNames(names);
+  };
+  const sendEveryone = async () => {
+    if (allState === "sending") return;
+    setAllState("sending");
+    const r = await sendFeaturesToEveryone();
+    setAllNames(null);
+    setAllState("done");
+    if (typeof r === "string") return setAllResult(r);
+    setAllResult(
+      `Sent to ${r.sent} ${r.sent === 1 ? "person" : "people"}.` + (r.failed.length ? ` It didn't send to: ${r.failed.join(", ")}.` : ""),
+    );
+  };
 
   useEffect(() => {
     void listMembers().then(setRows);
@@ -366,6 +391,30 @@ export function MembersSheet({ onClose }: { onClose: () => void }) {
             {testState === "sending" ? "Sending…" : testState === "armed" ? "Tap again to send" : testState === "sent" ? "Sent. Send another" : "Send me a test copy"}
           </button>
           {testError && <p className="fb-error" style={{ margin: "8px 0 0" }}>{testError}</p>}
+          <div style={{ borderTop: "1px solid #ece3d6", margin: "12px 0 0", paddingTop: 12 }}>
+            {!allNames && allState !== "done" && (
+              <button type="button" className="fb-chip" onClick={showEveryone} disabled={allState === "loading"}>
+                {allState === "loading" ? "Checking who…" : "Send to everyone…"}
+              </button>
+            )}
+            {allNames && (
+              <>
+                <p className="fb-small" style={{ margin: "0 0 8px" }}>
+                  This will send to <strong>{allNames.length} {allNames.length === 1 ? "person" : "people"}</strong>: {allNames.join(", ")}.
+                  Not linked partners, not you, and not the Tester login.
+                </p>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button type="button" className="fb-chip" aria-pressed="true" onClick={sendEveryone} disabled={allState === "sending" || !allNames.length}>
+                    {allState === "sending" ? "Sending… please keep this open" : `Send to ${allNames.length} now`}
+                  </button>
+                  {allState !== "sending" && (
+                    <button type="button" className="fb-chip" onClick={() => setAllNames(null)}>Cancel</button>
+                  )}
+                </div>
+              </>
+            )}
+            {allResult && <p className="fb-small" style={{ margin: "8px 0 0" }}>{allResult}</p>}
+          </div>
         </div>
         {Array.isArray(rows) && (
           <p className="fb-small" style={{ marginBottom: 12 }}>

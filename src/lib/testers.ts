@@ -177,6 +177,28 @@ export async function sendFeaturesTestToMe(): Promise<string | null> {
   return null;
 }
 
+/** Who the features email would go to: first names only. Null if it couldn't load. */
+export async function featuresEveryonePreview(): Promise<string[] | null> {
+  if (DEMO) return ["Rebecca", "Courtney", "Sarah"];
+  const { data, error } = await supabase.functions.invoke("tester-email", { body: { kind: "features", audience: "everyone", preview: true } });
+  if (error || !Array.isArray(data?.names)) return null;
+  return data.names as string[];
+}
+
+/** Sends the features email to everyone in the preview. */
+export async function sendFeaturesToEveryone(): Promise<{ sent: number; failed: string[] } | string> {
+  if (DEMO) {
+    await new Promise((r) => setTimeout(r, 800));
+    return { sent: 3, failed: [] };
+  }
+  const { data, error } = await supabase.functions.invoke("tester-email", { body: { kind: "features", audience: "everyone" } });
+  if (error || typeof data?.sent !== "number") {
+    if (/fetch|network/i.test(error?.message ?? "")) return "You seem to be offline. Please try again when you're connected.";
+    return "Something went wrong. Please check your Resend dashboard before trying again, as some emails may have sent.";
+  }
+  return { sent: data.sent as number, failed: (data.failed ?? []) as string[] };
+}
+
 export async function markInvited(id: string): Promise<boolean> {
   if (DEMO) {
     writeDemo(readDemo().map((r) => (r.id === id ? { ...r, status: "invited" } : r)));
