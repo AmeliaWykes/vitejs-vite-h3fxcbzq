@@ -13,7 +13,7 @@ body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
 @media (max-width:620px){.card{padding:32px 24px !important}.h1{font-size:34px !important}}
 </style></head>
 <body style="margin:0;padding:0;background:#f6f1e8">
-<div style="display:none;max-height:0;overflow:hidden">Your tester code and everything you need, in case our invitation went astray.</div>
+<div style="display:none;max-height:0;overflow:hidden">What Hatch &amp; Bloom can do for you, and your tester code in case our invitation went astray.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1e8">
 <tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
@@ -22,11 +22,31 @@ body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
     <div style="font-family:'DM Serif Text',Georgia,serif;font-size:22px;color:#33291f">Hatch &amp; Bloom</div>
   </td></tr>
   <tr><td class="card" style="background:#fffdf9;border-radius:20px;padding:44px 44px 40px;border:1px solid #ece3d6">
+    <img src="https://www.hatchandbloom.co.uk/email/features/reminder.jpg" width="472" alt="Still here, whenever you're ready" style="display:block;width:100%;max-width:472px;height:auto;border:0;border-radius:18px;margin:0 0 28px">
     <div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#a65d68;margin:0 0 12px">Just checking in</div>
     <h1 class="h1" style="font-family:'DM Serif Text',Georgia,serif;font-weight:400;font-size:40px;line-height:1.1;color:#33291f;margin:0 0 20px">Hi again, <em style="color:#a65d68">{{first_name}}</em></h1>
     <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 16px">We wanted to check that our invitation reached you, as emails like this sometimes end up in junk or promotions.</p>
-    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 16px">There's no pressure at all, and we know there's a lot going on during treatment. If you'd still like to try Hatch &amp; Bloom, everything you need is below.</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0e4;border-radius:14px;margin:12px 0 0">
+    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 16px">There's no pressure at all, and we know there's a lot going on during treatment. If you'd still like to try Hatch &amp; Bloom, here's a little more about it and everything you need to join.</p>
+    <div style="font-family:'DM Serif Text',Georgia,serif;font-size:22px;color:#33291f;margin:30px 0 6px">What Hatch &amp; Bloom does</div>
+    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:0 0 14px">A gentle companion for IVF and IUI that keeps everything in one place, so you have one less thing to hold in your head.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3e8;border-radius:14px"><tr>
+      <td width="30" valign="top" style="padding:20px 0 14px 18px"><div style="width:10px;height:10px;border-radius:5px;background:#7d815d"></div></td>
+      <td valign="top" style="padding:14px 18px 14px 12px"><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:16px;line-height:1.4;color:#33291f;margin:0 0 3px">Your medication</div><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#5c4f40">Every dose in one place, with reminders on your phone and a calm step-by-step helper for injections.</div></td>
+    </tr></table></td></tr><tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f1e6;border-radius:14px"><tr>
+      <td width="30" valign="top" style="padding:20px 0 14px 18px"><div style="width:10px;height:10px;border-radius:5px;background:#b58a5c"></div></td>
+      <td valign="top" style="padding:14px 18px 14px 12px"><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:16px;line-height:1.4;color:#33291f;margin:0 0 3px">Your appointments</div><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#5c4f40">Dates, times and questions to ask, saved to your phone's calendar in one tap.</div></td>
+    </tr></table></td></tr><tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8ecea;border-radius:14px"><tr>
+      <td width="30" valign="top" style="padding:20px 0 14px 18px"><div style="width:10px;height:10px;border-radius:5px;background:#a65d68"></div></td>
+      <td valign="top" style="padding:14px 18px 14px 12px"><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:16px;line-height:1.4;color:#33291f;margin:0 0 3px">Doing it together</div><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#5c4f40">Link with a partner or supporter so they can see what you choose to share and get their own reminders.</div></td>
+    </tr></table></td></tr><tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8ede6;border-radius:14px"><tr>
+      <td width="30" valign="top" style="padding:20px 0 14px 18px"><div style="width:10px;height:10px;border-radius:5px;background:#c07a5f"></div></td>
+      <td valign="top" style="padding:14px 18px 14px 12px"><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:16px;line-height:1.4;color:#33291f;margin:0 0 3px">Community and food</div><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#5c4f40">A friendly forum where only your nickname is shown, plus nourishing recipes and a meal planner.</div></td>
+    </tr></table></td></tr><tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3e8;border-radius:14px"><tr>
+      <td width="30" valign="top" style="padding:20px 0 14px 18px"><div style="width:10px;height:10px;border-radius:5px;background:#7d815d"></div></td>
+      <td valign="top" style="padding:14px 18px 14px 12px"><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:16px;line-height:1.4;color:#33291f;margin:0 0 3px">Looking after you</div><div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#5c4f40">A calm corner for the harder days, night mode for late doses, and a PIN lock so it stays private.</div></td>
+    </tr></table></td></tr></table>
+    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#7a6c5c;margin:6px 0 24px">It's free for everyone testing it, and it works whether you're going through treatment with a partner, on your own, or supporting someone you love.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0e4;border-radius:14px;margin:0">
       <tr><td align="center" style="padding:22px 20px">
         <div style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#6c7150;margin:0 0 6px">Your tester code</div>
         <div style="font-family:'DM Serif Text',Georgia,serif;font-size:34px;letter-spacing:3px;color:#33291f">{{code}}</div>
@@ -69,7 +89,17 @@ export function reminderText(firstName: string): string {
     "",
     "We wanted to check that our invitation reached you, as emails like this sometimes end up in junk or promotions.",
     "",
-    "There's no pressure at all, and we know there's a lot going on during treatment. If you'd still like to try Hatch & Bloom, everything you need is below.",
+    "There's no pressure at all, and we know there's a lot going on during treatment. If you'd still like to try Hatch & Bloom, here's a little more about it and everything you need to join.",
+    "",
+    "WHAT HATCH & BLOOM DOES",
+    "A gentle companion for IVF and IUI that keeps everything in one place, so you have one less thing to hold in your head.",
+    "- Your medication: Every dose in one place, with reminders on your phone and a calm step-by-step helper for injections.",
+    "- Your appointments: Dates, times and questions to ask, saved to your phone's calendar in one tap.",
+    "- Doing it together: Link with a partner or supporter so they can see what you choose to share and get their own reminders.",
+    "- Community and food: A friendly forum where only your nickname is shown, plus nourishing recipes and a meal planner.",
+    "- Looking after you: A calm corner for the harder days, night mode for late doses, and a PIN lock so it stays private.",
+    "",
+    "It's free for everyone testing it, and it works whether you're going through treatment with a partner, on your own, or supporting someone you love.",
     "",
     `Your tester code: ${TESTER_CODE}`,
     "",
