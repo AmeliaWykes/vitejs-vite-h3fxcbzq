@@ -71,6 +71,22 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
+
+  // The features email only goes to the moderator sending it, as a test copy, for now.
+  if (kind === "features") {
+    if (body.toSelf !== true) return reply({ error: "Not ready to send yet." }, 400);
+    const { data: u } = await asUser.auth.getUser();
+    if (!u.user?.email) return reply({ error: "Not allowed" }, 403);
+    const { data: p } = await db.from("profiles").select("display_name").eq("id", u.user.id).maybeSingle();
+    const first = String(p?.display_name ?? "").trim().split(/\s+/)[0] || "there";
+    try {
+      await send("features", u.user.email, first, `features-test-${u.user.id}-${Date.now()}`);
+    } catch (e) {
+      console.error("tester-email", e);
+      return reply({ error: "The email didn't send. Please try again." }, 502);
+    }
+    return reply({ sent: true, test: true });
+  }
   const { data: r } = await db.from("tester_requests").select("id,first_name,email").eq("id", String(body.id)).maybeSingle();
   if (!r) return reply({ error: "That request has been deleted." }, 404);
   try {

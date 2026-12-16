@@ -163,6 +163,20 @@ export async function sendBrandedEmail(id: string, kind: BrandedKind): Promise<s
   return null;
 }
 
+/** Sends the "things you might have missed" email to the moderator's own address, as a test copy. */
+export async function sendFeaturesTestToMe(): Promise<string | null> {
+  if (DEMO) {
+    await new Promise((r) => setTimeout(r, 600));
+    return null;
+  }
+  const { data, error } = await supabase.functions.invoke("tester-email", { body: { kind: "features", toSelf: true } });
+  if (error || !data?.sent) {
+    if (/fetch|network/i.test(error?.message ?? "")) return "You seem to be offline. Please try again when you're connected.";
+    return "The email didn't send. Please try again in a moment.";
+  }
+  return null;
+}
+
 export async function markInvited(id: string): Promise<boolean> {
   if (DEMO) {
     writeDemo(readDemo().map((r) => (r.id === id ? { ...r, status: "invited" } : r)));

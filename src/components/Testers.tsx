@@ -11,6 +11,7 @@ import {
   deleteTesterRequest,
   listTesterRequests,
   sendBrandedEmail,
+  sendFeaturesTestToMe,
   type BrandedKind,
   markInvited,
   sendTesterRequest,
@@ -312,6 +313,21 @@ function activeLabel(iso: string | null): string {
 export function MembersSheet({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<Member[] | null | "loading">("loading");
   const [filter, setFilter] = useState<"all" | "tester">("all");
+  // The test email sends straight away, so the first tap asks to tap again.
+  const [testState, setTestState] = useState<"" | "armed" | "sending" | "sent">("");
+  const [testError, setTestError] = useState("");
+  const sendTest = async () => {
+    if (testState === "sending") return;
+    if (testState !== "armed") return setTestState("armed");
+    setTestError("");
+    setTestState("sending");
+    const err = await sendFeaturesTestToMe();
+    if (err) {
+      setTestError(err);
+      return setTestState("");
+    }
+    setTestState("sent");
+  };
 
   useEffect(() => {
     void listMembers().then(setRows);
@@ -342,6 +358,15 @@ export function MembersSheet({ onClose }: { onClose: () => void }) {
           Everyone with an account, newest first. Only moderators can see this. It shows first names only, never emails or anything
           from their treatment.
         </p>
+        <div style={{ marginBottom: 14, padding: "12px 14px", borderRadius: 14, background: "#f6f1e8", border: "1px solid #ece3d6" }}>
+          <p className="fb-small" style={{ margin: "0 0 8px" }}>
+            <strong>"Things you might have missed" email.</strong> Send a test copy to your own email to check it first.
+          </p>
+          <button type="button" className="fb-chip" onClick={sendTest} disabled={testState === "sending"}>
+            {testState === "sending" ? "Sending…" : testState === "armed" ? "Tap again to send" : testState === "sent" ? "Sent. Send another" : "Send me a test copy"}
+          </button>
+          {testError && <p className="fb-error" style={{ margin: "8px 0 0" }}>{testError}</p>}
+        </div>
         {Array.isArray(rows) && (
           <p className="fb-small" style={{ marginBottom: 12 }}>
             <strong>{all.length}</strong> {all.length === 1 ? "account" : "accounts"} · <strong>{newThisWeek}</strong> new this week
