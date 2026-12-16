@@ -69,7 +69,35 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
-  // The features email only goes to the moderator sending it, as a test copy, for now.
+  // The features email: a test copy to the moderator, or to everyone (with a preview of who first).
+  // "Everyone" means each account holder, not linked partners or supporters, not the moderator
+  // sending it, and not the "Tester" login made for Google Play's reviewers.
+  if (kind === "features" && body.audience === "everyone") {
+    const { data: me } = await asUser.auth.getUser();
+    const { data: links } = await db.from("partner_links").select("partner_id");
+    const partners = new Set((links ?? []).map((l) => l.partner_id as string));
+    const { data: list, error } = await db.auth.admin.listUsers({ page: 1, perPage: 500 });
+    if (error) return reply({ error: "Couldn't load the list. Please try again." }, 500);
+    const firstName = (u: { user_metadata?: Record<string, unknown> }) =>
+      String(u.user_metadata?.display_name ?? "").trim().split(/\s+/)[0];
+    const people = list.users
+      .filter((u) => u.email && u.id !== me.user?.id && !partners.has(u.id) && firstName(u).toLowerCase() !== "tester")
+      .sort((x, y) => x.created_at.localeCompare(y.created_at));
+    if (body.preview === true) return reply({ names: people.map((u) => firstName(u) || "No name") });
+    let sent = 0;
+    const failed: string[] = [];
+    for (const u of people) {
+      try {
+        await send("features", u.email!, firstName(u) || "there", `features-v1-${u.id}`);
+        sent++;
+      } catch (e) {
+        console.error("tester-email features", e);
+        failed.push(firstName(u) || "No name");
+      }
+      await new Promise((r) => setTimeout(r, 600));
+    }
+    return reply({ sent, failed });
+  }
   if (kind === "features") {
     if (body.toSelf !== true) return reply({ error: "Not ready to send yet." }, 400);
     const { data: u } = await asUser.auth.getUser();
