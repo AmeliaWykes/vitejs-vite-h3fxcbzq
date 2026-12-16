@@ -6,6 +6,7 @@ import { WAITLIST_SUBJECT, waitlistHtml, waitlistText } from "./waitlist.ts";
 import { INVITE_SUBJECT, inviteHtml, inviteText } from "./invite.ts";
 import { REMINDER_SUBJECT, reminderHtml, reminderText } from "./reminder.ts";
 import { FEATURES_SUBJECT, featuresHtml, featuresText } from "./features.ts";
+import { WELCOME_SUBJECT, welcomeHtml, welcomeText } from "./welcome.ts";
 
 const FROM = "Hatch & Bloom <hello@hatchandbloom.co.uk>";
 const REPLY_TO = "hello@hatchandbloom.co.uk";
@@ -26,6 +27,10 @@ const EMAILS: Record<Kind, { subject: string; html: (n: string) => string; text:
 
 async function send(kind: Kind, to: string, firstName: string, idempotencyKey: string) {
   const e = EMAILS[kind];
+  await deliver(to, e.subject, e.html(firstName), e.text(firstName), idempotencyKey);
+}
+
+async function deliver(to: string, subject: string, html: string, text: string, idempotencyKey: string) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -33,15 +38,95 @@ async function send(kind: Kind, to: string, firstName: string, idempotencyKey: s
       "Content-Type": "application/json",
       "Idempotency-Key": idempotencyKey,
     },
-    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject: e.subject, html: e.html(firstName), text: e.text(firstName) }),
+    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
+}
+
+const firstWord = (s: unknown) => String(s ?? "").trim().split(/\s+/)[0];
+
+// Welcome emails: runs every 10 minutes (scheduled with pg_cron). Sends to accounts made at
+// least 15 minutes ago (so a partner has usually linked by then) and in the last 7 days, that
+// haven't had one yet. Accounts that existed before this started are marked as already welcomed.
+async function sendWelcomes() {
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false },
+  });
+  const now = Date.now();
+  const { data: due, error } = await db
+    .from("profiles")
+    .select("id,display_name")
+    .is("welcome_sent_at", null)
+    .lte("created_at", new Date(now - 15 * 60_000).toISOString())
+    .gte("created_at", new Date(now - 7 * 86_400_000).toISOString())
+    .limit(20);
+  if (error) throw new Error(error.message);
+  let sent = 0;
+  for (const person of due ?? []) {
+    const { data: got } = await db.auth.admin.getUserById(person.id);
+    const user = got?.user;
+    // Wait until they've confirmed their email (if that's switched on).
+    if (!user?.email || (!user.email_confirmed_at && !user.confirmed_at)) continue;
+    const first = firstWord(person.display_name) || "there";
+    if (first.toLowerCase() === "tester") {
+      await db.from("profiles").update({ welcome_sent_at: new Date().toISOString() }).eq("id", person.id);
+      continue;
+    }
+    // Claim it first, so it can never be sent twice.
+    const { data: claimed } = await db
+      .from("profiles")
+      .update({ welcome_sent_at: new Date().toISOString() })
+      .eq("id", person.id)
+      .is("welcome_sent_at", null)
+      .select("id");
+    if (!claimed?.length) continue;
+    const { data: link } = await db
+      .from("partner_links")
+      .select("owner_id")
+      .eq("partner_id", person.id)
+      .eq("status", "accepted")
+      .limit(1)
+      .maybeSingle();
+    let linkedName: string | null = null;
+    if (link) {
+      const { data: owner } = await db.from("profiles").select("display_name").eq("id", link.owner_id).maybeSingle();
+      linkedName = firstWord(owner?.display_name) || null;
+    }
+    try {
+      await deliver(user.email, WELCOME_SUBJECT, welcomeHtml(first, linkedName), welcomeText(first, linkedName), `welcome-v1-${person.id}`);
+      sent++;
+    } catch (e) {
+      console.error("welcome", e);
+      // Let the next run try again.
+      await db.from("profiles").update({ welcome_sent_at: null }).eq("id", person.id);
+    }
+    await new Promise((r) => setTimeout(r, 600));
+  }
+  return sent;
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (!Deno.env.get("RESEND_API_KEY")) return reply({ error: "Email isn't set up yet." }, 500);
   const body = await req.json().catch(() => ({}));
+
+  // Welcome emails: from the schedule, or a test copy of either version.
+  if (body.kind === "welcome") {
+    if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) return reply({ error: "Not allowed" }, 401);
+    try {
+      if (body.testTo) {
+        const first = String(body.testName ?? "Amelia");
+        const linked = body.testLinked ? String(body.testLinked) : null;
+        await deliver(String(body.testTo), WELCOME_SUBJECT, welcomeHtml(first, linked), welcomeText(first, linked), `test-${crypto.randomUUID()}`);
+        return reply({ sent: true, test: true });
+      }
+      return reply({ sent: await sendWelcomes() });
+    } catch (e) {
+      console.error("welcome", e);
+      return reply({ error: (e as Error).message }, 500);
+    }
+  }
+
   const kind = body.kind as Kind;
   if (!Object.hasOwn(EMAILS, kind)) return reply({ error: "Unknown email." }, 400);
 
