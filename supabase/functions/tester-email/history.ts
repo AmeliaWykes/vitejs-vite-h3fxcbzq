@@ -123,3 +123,82 @@ export async function checkStatuses(db: Db, limit = 25): Promise<number> {
   }
   return changed;
 }
+
+/**
+ * Brings in emails Resend still has (it keeps them for about a day) that aren't in Email history yet,
+ * e.g. ones sent before Email history existed. Only our own emails are matched, by subject. Test copies
+ * (subject starting "[Test]", or the features email to a moderator) are left out.
+ */
+export async function importFromResend(db: Db, subjects: Record<string, LogKind>): Promise<{ added: number; seen: number }> {
+  const all: any[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 10; page++) {
+    const url = new URL("https://api.resend.com/emails");
+    url.searchParams.set("limit", "100");
+    if (after) url.searchParams.set("after", after);
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}` } });
+    if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const j = await res.json();
+    const data = Array.isArray(j?.data) ? j.data : [];
+    all.push(...data);
+    if (!j?.has_more || !data.length) break;
+    after = data[data.length - 1].id;
+    await new Promise((r) => setTimeout(r, 550));
+  }
+  const { data: known } = await db.from("email_log").select("resend_id").not("resend_id", "is", null);
+  const have = new Set((known ?? []).map((k: any) => k.resend_id));
+  const { data: news } = await db.from("news_emails").select("id,subject").eq("status", "sent");
+  const newsBySubject = new Map((news ?? []).map((n: any) => [n.subject, n.id]));
+  const { data: mods } = await db.from("forum_moderators").select("user_id");
+  const modIds = new Set((mods ?? []).map((m: any) => m.user_id));
+  const users = new Map<string, string>();
+  for (let page = 1; page < 20; page++) {
+    const { data } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    for (const u of data?.users ?? []) if (u.email) users.set(u.email.toLowerCase(), u.id);
+    if ((data?.users ?? []).length < 1000) break;
+  }
+  const { data: testers } = await db.from("tester_requests").select("id,email,first_name");
+  const testerBy = new Map((testers ?? []).map((t: any) => [String(t.email).toLowerCase(), t]));
+  const { data: profiles } = await db.from("profiles").select("id,display_name");
+  const nameOf = new Map((profiles ?? []).map((p: any) => [p.id, String(p.display_name ?? "").trim().split(/\s+/)[0]]));
+
+  const rows = [];
+  for (const e of all) {
+    if (!e?.id || have.has(e.id)) continue;
+    const subject = String(e.subject ?? "");
+    const newsId = newsBySubject.get(subject) ?? null;
+    const kind: LogKind | undefined = newsId ? "news" : subjects[subject];
+    if (!kind) continue;
+    const to = String(Array.isArray(e.to) ? e.to[0] : e.to ?? "").trim();
+    if (!to) continue;
+    const userId = users.get(to.toLowerCase()) ?? null;
+    if (kind === "features" && userId && modIds.has(userId)) continue; // a test copy
+    const tester = testerBy.get(to.toLowerCase());
+    rows.push({
+      kind,
+      subject,
+      news_id: newsId,
+      to_email: to,
+      first_name: (userId && nameOf.get(userId)) || tester?.first_name || null,
+      user_id: kind === "welcome" || kind === "features" || kind === "news" ? userId : null,
+      tester_request_id: kind === "waitlist" || kind === "invite" || kind === "reminder" ? tester?.id ?? null : null,
+      resend_id: e.id,
+      status: STATUS[String(e.last_event ?? "")] ?? "sent",
+      sent_at: e.created_at ?? new Date().toISOString(),
+      status_checked_at: new Date().toISOString(),
+    });
+  }
+  // Earlier "from records" rows for the same email and person are replaced by the fuller Resend ones.
+  for (const r of rows) {
+    if (r.tester_request_id) {
+      await db.from("email_log").delete().eq("from_records", true).eq("kind", r.kind).eq("tester_request_id", r.tester_request_id)
+        .gte("sent_at", new Date(new Date(r.sent_at).getTime() - 5 * 60_000).toISOString())
+        .lte("sent_at", new Date(new Date(r.sent_at).getTime() + 5 * 60_000).toISOString());
+    }
+  }
+  if (rows.length) {
+    const { error } = await db.from("email_log").insert(rows);
+    if (error) throw new Error(error.message);
+  }
+  return { added: rows.length, seen: all.length };
+}

@@ -8,7 +8,7 @@ import { REMINDER_SUBJECT, reminderHtml, reminderText } from "./reminder.ts";
 import { FEATURES_SUBJECT, featuresHtml, featuresText } from "./features.ts";
 import { WELCOME_SUBJECT, welcomeHtml, welcomeText } from "./welcome.ts";
 import { newsHtml, newsText, PICTURES, type News } from "./news.ts";
-import { checkStatuses, logFailed, logSent, logStart, recordClick, trackLinks, type LogMeta } from "./history.ts";
+import { checkStatuses, importFromResend, logFailed, logSent, logStart, recordClick, trackLinks, type LogMeta } from "./history.ts";
 
 const FROM = "Hatch & Bloom <hello@hatchandbloom.co.uk>";
 const REPLY_TO = "hello@hatchandbloom.co.uk";
@@ -258,6 +258,23 @@ Deno.serve(async (req) => {
 
   // A tap on a link in an email, from the website's /go/ page: note it and say where to go.
   if (typeof body.go === "string") return reply({ url: await recordClick(serviceDb(), body.go, Number(body.l)) });
+
+  // Bring in emails Resend still has that aren't in Email history yet (run from the server only).
+  if (body.kind === "import-history") {
+    if (req.headers.get("x-cron-secret") !== Deno.env.get("CRON_SECRET")) return reply({ error: "Not allowed" }, 401);
+    try {
+      return reply(await importFromResend(serviceDb(), {
+        [WELCOME_SUBJECT]: "welcome",
+        [WAITLIST_SUBJECT]: "waitlist",
+        [INVITE_SUBJECT]: "invite",
+        [REMINDER_SUBJECT]: "reminder",
+        [FEATURES_SUBJECT]: "features",
+      }));
+    } catch (e) {
+      console.error("import-history", e);
+      return reply({ error: (e as Error).message }, 500);
+    }
+  }
 
   // Welcome emails: from the schedule, or a test copy of either version.
   if (body.kind === "welcome") {
