@@ -1,4 +1,4 @@
-import { FeedbackCard } from "./Feedback";
+import { FeedbackCard, MOD_PAGE_HASH, ModeratorPage } from "./Feedback";
 import { LeavingReasons } from "./Leaving";
 import { sendLeavingReasons, type LeavingId } from "../lib/leaving";
 import { TESTER_FORM_STYLES, WaitlistCard, WaitlistDialog } from "./Testers";
@@ -1172,6 +1172,19 @@ function EmailsCard() {
 
 export function AccountPage() {
   const [busy, setBusy] = useState(false);
+  const [modPage, setModPage] = useState(() => window.location.hash.startsWith(MOD_PAGE_HASH));
+  useEffect(() => {
+    const onHash = () => setModPage(window.location.hash.startsWith(MOD_PAGE_HASH));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  if (modPage)
+    return (
+      <section className="share-v2">
+        <style>{STYLES}</style>
+        <ModeratorPage />
+      </section>
+    );
   return (
     <section className="share-v2" aria-labelledby="account-title">
       <style>{STYLES}</style>
