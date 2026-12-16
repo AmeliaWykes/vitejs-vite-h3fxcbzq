@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 
 /** Where people can contact us about their data. */
 export const CONTACT_EMAIL = "hello@hatchandbloom.co.uk";
-export const POLICY_UPDATED = "14 December 2026";
+export const POLICY_UPDATED = "16 December 2026";
 export const COMPANY = {
   name: "HouseOfTheEmpress Ltd",
   number: "17580697",
@@ -55,6 +55,7 @@ export function Privacy() {
         <li>We only keep what you add, so the app can work and back it up.</li>
         <li>We never sell your information, show adverts or use tracking.</li>
         <li>Anyone you link with only sees the sections you switch on.</li>
+        <li>We only send you news and tips emails if you tick the box to ask for them, and you can stop at any time.</li>
         <li>You can download everything or delete your account at any time, from the Account page.</li>
       </ul>
 
@@ -64,11 +65,12 @@ export function Privacy() {
         <li><strong>What you add:</strong> treatment details, medication and doses, appointments, results, embryo details, cycle and symptom logs, mood check-ins, notes, saved recipes and expenses. This is health information.</li>
         <li><strong>Documents and photos:</strong> files you attach to an appointment (photos or PDFs, such as clinic letters or results) and photos of tests you add to your daily log. These are backed up with the rest of your information. Medication photos stay on your phone and aren't uploaded.</li>
         <li><strong>Sharing:</strong> who you're linked with and which sections you share.</li>
+        <li><strong>Email choices:</strong> whether you've asked for news and tips emails, and a record of each time you said yes or no (the date and the wording you saw).</li>
         <li><strong>Reminders:</strong> your reminder settings and, if you switch reminders on, a technical address for your phone so notifications can reach it.</li>
         <li><strong>Community forum:</strong> if you join, your nickname, whether you're going through treatment or supporting a partner, what you post, reply, report or block, and any photo you add to a post.</li>
         <li><strong>Feedback:</strong> if you send feedback, what you write, whether you're going through treatment or supporting someone, the app version and whether you use an iPhone, Android or computer. Only the app's team can read it, without your name.</li>
         <li><strong>Reasons for leaving:</strong> if you delete your account, you can choose to tell us why by ticking some reasons. This is optional and saved without your name, email or anything that identifies you, so it stays after your account is deleted.</li>
-        <li><strong>Tester requests:</strong> if you ask to become a tester on our website, your first name, email address, whether you're going through treatment or supporting someone, your type of phone and anything you choose to tell us. We use this only to choose testers and email you about testing, and delete it after launch. You don't need an account for this, and you can ask us to delete it at any time.</li>
+        <li><strong>Tester requests:</strong> if you ask to become a tester on our website, your first name, email address, whether you're going through treatment or supporting someone, your type of phone, anything you choose to tell us and whether you ticked the optional box for news and tips emails. We use this only to choose testers and email you about testing, and delete it after launch. You don't need an account for this, and you can ask us to delete it at any time.</li>
       </ul>
 
       <h2>Why we keep it</h2>
@@ -81,12 +83,31 @@ export function Privacy() {
         explicit consent when you create an account. You can withdraw that consent at any time by deleting your
         account. Your account details are kept so we can provide the app you've asked for.
       </p>
+      <p>
+        We send news and tips emails only if you've given your consent by ticking the optional box, and you can withdraw it at any time.
+      </p>
+
+      <h2>Emails from us</h2>
+      <p>
+        Some emails come to everyone because they're part of running your account, such as login codes, password resets and important
+        changes to the app or this policy.
+      </p>
+      <p>
+        News and tips emails, about new features and ideas that might help, are optional. You'll only get them if you tick the box when you
+        sign up or join the waiting list, or switch them on in Account → Emails from us. Each person decides for themselves: if you link with
+        someone, their choice doesn't change yours.
+      </p>
+      <ul>
+        <li>We never use your health information, treatment stage or anything you add to the app to decide what emails you get.</li>
+        <li>To stop them, use the unsubscribe link in any of these emails, switch them off in Account → Emails from us, or just reply and ask.</li>
+        <li>We keep a record of when you said yes or no, so we can show we had your permission. It's deleted with your account.</li>
+      </ul>
 
       <h2>Who else handles it</h2>
       <p>We use a small number of trusted services to run the app. They only use your information to provide their service to us:</p>
       <ul>
         <li><strong>Supabase:</strong> stores your account and information, and handles logging in. Servers in Frankfurt, Germany (EU).</li>
-        <li><strong>Resend:</strong> sends login and password reset emails, and our emails about testing (the waiting list and tester invitations). EU (Ireland).</li>
+        <li><strong>Resend:</strong> sends login and password reset emails, our emails about testing (the waiting list and tester invitations), and news and tips emails if you've asked for them. EU (Ireland).</li>
         <li><strong>ImprovMX and Google (Gmail):</strong> if you email us, your message is passed on by ImprovMX and kept in our Gmail inbox. Google may store it outside the UK, using safeguards approved under UK law.</li>
         <li><strong>Apple and Google:</strong> deliver phone notifications if you switch reminders on. The contents are encrypted on the way.</li>
         <li><strong>Have I Been Pwned:</strong> when you choose a new password, we check it isn't on a list of passwords leaked in other companies' data breaches. Your password never leaves your phone: only the first 5 characters of a scrambled version are sent, which can't be turned back into your password. It also sees your device's internet address.</li>
@@ -132,6 +153,7 @@ export function Privacy() {
         <li><strong>See your information:</strong> Account → Download my data.</li>
         <li><strong>Correct it:</strong> edit anything in the app.</li>
         <li><strong>Delete it:</strong> Account → Delete my account.</li>
+        <li><strong>Stop news emails:</strong> Account → Emails from us, the unsubscribe link in the email, or reply and ask.</li>
         <li><strong>Take it elsewhere,</strong> object to how we use it, or withdraw your consent.</li>
       </ul>
       <p>
@@ -233,7 +255,7 @@ export function Terms() {
       <p>
         Our privacy policy explains what we keep and why. You can download everything from Account → Download my data,
         and delete your account at any time from Account → Delete my account. We never sell your information or show
-        adverts.
+        adverts. We only send news and tips emails if you ask for them, and you can stop at any time.
       </p>
 
       <h2>7. The legal bits</h2>

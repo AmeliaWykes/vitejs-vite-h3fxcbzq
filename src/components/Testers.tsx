@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { FB_STYLES } from "./Feedback";
 import { InfoSheet, type InfoKind } from "./InfoSheet";
+import { MARKETING_WORDING } from "../lib/marketingWording";
 import {
   JOINED_LABEL,
   listMembers,
@@ -31,6 +32,7 @@ export function TesterForm() {
   const [phone, setPhone] = useState<TesterPhone | null>(null);
   const [message, setMessage] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [newsEmails, setNewsEmails] = useState(false);
   const [trap, setTrap] = useState(""); // hidden from people; bots fill it in
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function TesterForm() {
     if (!role) return setError("Please choose the option that fits you best.");
     if (!agreed) return setError("Please tick the box so we can email you about testing.");
     setBusy(true);
-    const err = await sendTesterRequest({ first_name: name, email, role, phone, message });
+    const err = await sendTesterRequest({ first_name: name, email, role, phone, message, marketing: newsEmails });
     setBusy(false);
     if (err) return setError(err);
     setSent(true);
@@ -108,6 +110,10 @@ export function TesterForm() {
             I'm 18 or over and happy for Hatch & Bloom to email me about testing. See our{" "}
             <button type="button" onClick={(e) => { e.preventDefault(); setSheet("privacy"); }}>privacy policy</button>.
           </span>
+        </label>
+        <label className="lt-consent">
+          <input type="checkbox" checked={newsEmails} onChange={(e) => setNewsEmails(e.target.checked)} />
+          <span>{MARKETING_WORDING}</span>
         </label>
         <button type="submit" className="lt-submit" disabled={busy}>{busy ? "One moment…" : "Join the waiting list"}</button>
         {error && <p className="lt-error" role="alert">{error}</p>}

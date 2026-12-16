@@ -3,7 +3,7 @@ import { LeavingReasons } from "./Leaving";
 import { sendLeavingReasons, type LeavingId } from "../lib/leaving";
 import { TESTER_FORM_STYLES, TesterForm } from "./Testers";
 import { otherPersonName } from "../lib/sync";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { DEMO, demoAsPartner, demoLogIn, demoPartner, demoSignUp, demoStartAgain, setDemoAsPartner, setDemoPartner } from "../lib/demo";
 import { InfoLinks, InfoSheet, type InfoKind } from "./InfoSheet";
 import { askConfirm, tell } from "./ConfirmSheet";
@@ -11,6 +11,7 @@ import { PASSWORD_HINT, passwordRuleProblem } from "../lib/passwordCheck";
 import { useThemeChoice, type ThemeChoice } from "../lib/theme";
 import { AppLockCard } from "./AppLock";
 import { Icon } from "./Icon";
+import { MARKETING_WORDING } from "../lib/marketingWording";
 import {
   DEFAULT_SHARED,
   SHARE_SECTIONS,
@@ -18,6 +19,7 @@ import {
   changePassword,
   deleteMyAccount,
   downloadMyData,
+  getMarketingOptIn,
   isPartnerMode,
   joinWithCode,
   logIn,
@@ -26,6 +28,7 @@ import {
   removeLink,
   resetWithCode,
   sendResetCode,
+  setMarketingOptIn,
   setSharedSections,
   signUp,
   useSync,
@@ -123,6 +126,7 @@ const STYLES = `
   }
   .auth-consent input { width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 auto; accent-color: #6c7150; }
   .auth-consent button { border: none; background: none; padding: 0; font: inherit; font-weight: 700; color: #6c7150; text-decoration: underline; cursor: pointer; }
+  .auth-consent--news { margin-top: -8px; background: transparent; border: 1px solid rgba(160, 138, 110, 0.25); }
   .auth-submit { min-height: 52px; background: #6c7150; box-shadow: 0 12px 22px -14px rgba(79, 84, 58, 0.9); }
   .auth-forgot { display: block; margin: 6px auto 0; }
   .auth-trust { list-style: none; margin: 18px 0 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 16px; }
@@ -181,6 +185,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
+  const [newsEmails, setNewsEmails] = useState(false);
   const [accessCode, setAccessCode] = useState("");
   const [sheet, setSheet] = useState<InfoKind | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -209,7 +214,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
         if (!name.trim()) return setError("Please add your first name, so the person you link with knows it's you.");
         if (!accessCode.trim()) return setError(CODE_NEEDED);
         if (!agreed) return setError("Please tick the box to confirm you're 18 or over and agree to the terms and privacy policy.");
-        return demoSignUp(name);
+        return demoSignUp(name, newsEmails);
       }
       if (mode === "login") return demoLogIn();
       return setInfo("Resetting a password isn't available in the preview. It works in your real app.");
@@ -235,7 +240,7 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
       const rule = passwordRuleProblem(password);
       if (rule) return setError(rule);
     } else if (!password) return setError("Please enter your password.");
-    void run(() => (mode === "signup" ? signUp(name, email, password, accessCode) : logIn(email, password)));
+    void run(() => (mode === "signup" ? signUp(name, email, password, accessCode, newsEmails) : logIn(email, password)));
   };
 
   const recovering = mode === "forgot" || mode === "reset";
@@ -357,6 +362,12 @@ function AuthForms({ initialMode = "signup" }: { initialMode?: "signup" | "login
               <button type="button" onClick={(e) => { e.preventDefault(); setSheet("privacy"); }}>privacy policy</button>, and consent to
               Hatch & Bloom storing the health information I add, so the app can work.
             </span>
+          </label>
+        )}
+        {mode === "signup" && (
+          <label className="auth-consent auth-consent--news">
+            <input type="checkbox" checked={newsEmails} onChange={(e) => setNewsEmails(e.target.checked)} />
+            <span>{MARKETING_WORDING}</span>
           </label>
         )}
         {sheet && <InfoSheet kind={sheet} onClose={() => setSheet(null)} />}
@@ -1094,6 +1105,69 @@ function NightModeCard() {
   );
 }
 
+function EmailsCard() {
+  const [on, setOn] = useState<boolean | null>(() => {
+    if (!DEMO) return null;
+    try {
+      return localStorage.getItem("hb-demo-marketing") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (DEMO) return;
+    let live = true;
+    void getMarketingOptIn().then((v) => live && setOn(v));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (on === null) return null;
+  const toggle = async () => {
+    const next = !on;
+    setError(null);
+    if (DEMO) {
+      try {
+        if (next) localStorage.setItem("hb-demo-marketing", "1");
+        else localStorage.removeItem("hb-demo-marketing");
+      } catch {
+        /* ignore */
+      }
+      return setOn(next);
+    }
+    setBusy(true);
+    const err = await setMarketingOptIn(next);
+    setBusy(false);
+    if (err) return setError(err);
+    setOn(next);
+  };
+  return (
+    <div className="share-card">
+      <h2>Emails from us</h2>
+      <ul className="share-list">
+        <li className="share-item">
+          <div className="share-item-text">
+            <strong>News and tips</strong>
+            <span>Occasional emails about new features and ideas that might help. Emails about your account still come either way.</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={on}
+            aria-label="News and tips emails"
+            className="share-switch"
+            disabled={busy}
+            onClick={() => void toggle()}
+          />
+        </li>
+      </ul>
+      {error && <p className="share-error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 export function AccountPage() {
   const [busy, setBusy] = useState(false);
   return (
@@ -1106,6 +1180,7 @@ export function AccountPage() {
       </header>
       {DEMO ? <div className="share-card"><p className="share-note" style={{ marginTop: 0 }}>This isn't available in the preview. It works in your real app.</p></div> : <AccountCard />}
       <NightModeCard />
+      <EmailsCard />
       <AppLockCard />
       <div className="share-card">
         <h2>Password</h2>
