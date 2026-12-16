@@ -24,7 +24,7 @@ create policy "see own consent log" on public.marketing_consent_log
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
-  opt boolean := coalesce((new.raw_user_meta_data ->> 'marketing_opt_in')::boolean, false);
+  opt boolean := coalesce(new.raw_user_meta_data ->> 'marketing_opt_in', '') = 'true';
 begin
   insert into public.profiles (id, display_name, marketing_opt_in, marketing_updated_at)
   values (
