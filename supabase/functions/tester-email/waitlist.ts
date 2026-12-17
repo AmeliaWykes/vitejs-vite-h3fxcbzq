@@ -42,6 +42,7 @@ body{margin:0;padding:0;background:#f6f1e8;-webkit-text-size-adjust:100%}
       <td style="width:10px"></td>
       <td style="background:#4f5536;border-radius:999px"><a href="https://www.facebook.com/profile.php?id=61597404604849" style="display:inline-block;padding:14px 26px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:600;font-size:15px;color:#ffffff;text-decoration:none">Facebook</a></td>
     </tr></table>
+    <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:28px 0 0">Know someone going through IVF or IUI who might find it helpful? Send them to <a href="https://www.hatchandbloom.co.uk" style="color:#a65d68;font-weight:600">hatchandbloom.co.uk</a> so they can join too.</p>
     <p style="font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#5c4f40;margin:32px 0 0">With love,</p>
     <p style="font-family:'DM Serif Text',Georgia,serif;font-size:22px;color:#33291f;margin:4px 0 0">The Hatch &amp; Bloom team</p>
   </td></tr>
@@ -75,6 +76,8 @@ export function waitlistText(firstName: string): string {
     "In the meantime, follow along for updates and sneak peeks:",
     "Instagram: https://www.instagram.com/hatchandbloomivf",
     "Facebook: https://www.facebook.com/profile.php?id=61597404604849",
+    "",
+    "Know someone going through IVF or IUI who might find it helpful? Send them to https://www.hatchandbloom.co.uk so they can join too.",
     "",
     "With love,",
     "The Hatch & Bloom team",

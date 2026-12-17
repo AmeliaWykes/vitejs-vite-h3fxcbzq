@@ -26,6 +26,49 @@ import {
 
 /* ---------- the waiting list pop-up on the Coming soon page ---------- */
 
+const SHARE_URL = "https://www.hatchandbloom.co.uk/";
+// Deliberately says nothing about the sender, so sharing never reveals that they're in treatment.
+const SHARE_TEXT = "Hatch & Bloom is a gentle companion app for IVF and IUI, coming soon. You can join the waiting list here:";
+
+/** Opens the phone's share menu, or copies the link where there isn't one. */
+async function shareHatchAndBloom(): Promise<"shared" | "copied" | "cancelled" | "failed"> {
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: "Hatch & Bloom", text: SHARE_TEXT, url: SHARE_URL });
+      return "shared";
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return "cancelled";
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(`${SHARE_TEXT} ${SHARE_URL}`);
+    return "copied";
+  } catch {
+    return "failed";
+  }
+}
+
+function ShareWithAFriend() {
+  const [note, setNote] = useState<string | null>(null);
+  const onShare = async () => {
+    const r = await shareHatchAndBloom();
+    if (r === "shared") setNote("Thank you for sharing.");
+    else if (r === "copied") setNote("Link copied. Paste it into a message to a friend.");
+    else if (r === "failed") setNote("Send them to hatchandbloom.co.uk");
+  };
+  return (
+    <div className="wl-share">
+      <h3>Know someone going through IVF or IUI?</h3>
+      <p>Share Hatch &amp; Bloom with them. The message just recommends the app and doesn't mention you.</p>
+      <button type="button" className="wl-share-btn" onClick={onShare}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+        Share with a friend
+      </button>
+      {note && <p className="wl-share-note" role="status">{note}</p>}
+    </div>
+  );
+}
+
 export function WaitlistDialog({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -67,6 +110,7 @@ export function WaitlistDialog({ onClose }: { onClose: () => void }) {
           <div aria-live="polite">
             <h2 id="wl-title">You're on the list{name.trim() ? `, ${name.trim()}` : ""}</h2>
             <p className="wl-intro">Thank you! We'll email you as soon as Hatch &amp; Bloom is ready. In the meantime, follow @hatchandbloomivf on Instagram for updates.</p>
+            <ShareWithAFriend />
             <button type="button" className="lt-submit" onClick={onClose}>Done</button>
           </div>
         ) : (
@@ -136,6 +180,11 @@ export const TESTER_FORM_STYLES = `
   .wl-backdrop { position: fixed; inset: 0; z-index: 9000; background: rgba(51, 41, 31, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .wl-box { position: relative; width: 100%; max-width: 420px; max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; padding: 26px 22px 22px; border-radius: 24px; background: #fbf8f2; text-align: left; font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; box-shadow: 0 30px 60px -30px rgba(51, 41, 31, 0.5); }
   .wl-box h2 { margin: 0 36px 6px 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.45rem; color: #33291f; }
+  .wl-share { margin: 0 0 16px; padding: 16px 16px 14px; border-radius: 18px; background: #f1e1dc; }
+  .wl-share h3 { margin: 0 0 4px; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.1rem; color: #33291f; }
+  .wl-share > p { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.45; color: #4a4036; }
+  .wl-share-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; border-radius: 999px; border: 1.5px solid #a65d68; background: #fffdf9; color: #8e4a55; font: inherit; font-weight: 700; cursor: pointer; }
+  .wl-share-note { margin: 10px 0 0 !important; font-size: 0.88rem; color: #4f5536; text-align: center; }
   .wl-intro { margin: 0 0 16px; font-size: 0.95rem; line-height: 1.5; color: #4a4036; }
   .wl-close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(125, 129, 93, 0.25); background: #fffdf9; color: #33291f; cursor: pointer; }
   .lt-consent button { padding: 0; border: 0; background: none; font: inherit; color: #4f5536; font-weight: 700; text-decoration: underline; cursor: pointer; }
