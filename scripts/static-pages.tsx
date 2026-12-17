@@ -112,6 +112,7 @@ export function renderPages(): { path: string; html: string }[] {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} – Hatch &amp; Bloom</title>
+<link rel="canonical" href="https://www.hatchandbloom.co.uk/${path}/">
 <link rel="icon" href="/favicon.ico">
 <style>${CSS}</style>
 </head>
