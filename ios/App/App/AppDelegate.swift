@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -7,8 +8,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Dose reminders get two buttons: "Taken ✓" (marks the dose as taken) and "Open".
+        let taken = UNNotificationAction(identifier: "taken", title: "Taken ✓", options: [.foreground])
+        let open = UNNotificationAction(identifier: "open", title: "Open", options: [.foreground])
+        let dose = UNNotificationCategory(identifier: "DOSE", actions: [taken, open], intentIdentifiers: [], options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([dose])
         return true
+    }
+
+    // Pass Apple's notification address for this phone on to the app (reminders).
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
     }
 
     func applicationWillResignActive(_ application: UIApplication) {

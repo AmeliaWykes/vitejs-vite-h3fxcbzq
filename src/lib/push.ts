@@ -5,7 +5,7 @@ import { NATIVE } from "./native";
 /** Public half of the notification key pair (the private half lives in Supabase secrets). */
 const VAPID_PUBLIC_KEY = "BM0aQITqMXSqd9cV2u7iACXbDTJwP4JQvJzH7LNuYxmS0IiPoCZ2Ci0QgoLhE-dUh3zxu9IIb-dCWYPdyT1Xr9Q";
 
-export type PushStatus = "unsupported" | "needs-install" | "app-soon" | "blocked" | "off" | "on";
+export type PushStatus = "unsupported" | "needs-install" | "blocked" | "off" | "on";
 
 function isIos() {
   return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -40,8 +40,8 @@ async function saveSubscription(sub: PushSubscription) {
 }
 
 export async function getPushStatus(): Promise<PushStatus> {
-  // The iPhone app will use Apple's own notifications (being added next), not web push.
-  if (NATIVE) return "app-soon";
+  // The iPhone app uses Apple's own notifications, not web push.
+  if (NATIVE) return import("./nativePush").then((n) => n.nativePushStatus()).catch(() => "unsupported" as const);
   if (isIos() && !isInstalled()) return "needs-install";
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
     return "unsupported";
@@ -58,6 +58,7 @@ export async function getPushStatus(): Promise<PushStatus> {
 }
 
 export async function turnOnPush(): Promise<string | null> {
+  if (NATIVE) return import("./nativePush").then((n) => n.nativeTurnOn());
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
     return permission === "denied"
@@ -77,6 +78,7 @@ export async function turnOnPush(): Promise<string | null> {
 }
 
 export async function turnOffPush() {
+  if (NATIVE) return import("./nativePush").then((n) => n.nativeTurnOff());
   const reg = await registration();
   const sub = await reg?.pushManager.getSubscription();
   if (!sub) return;

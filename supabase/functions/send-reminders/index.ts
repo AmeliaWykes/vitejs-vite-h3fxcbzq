@@ -3,6 +3,7 @@
 // they were due, and sends a phone notification to the person and to a linked
 // partner who has Medication shared with them. Each reminder is sent once.
 import webpush from "npm:web-push@3.6.7";
+import { sendApns } from "./apns.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import {
   dateInZone,
@@ -18,6 +19,13 @@ import {
 const WINDOW_MS = 10 * 60_000; // catch up on anything missed in the last 10 minutes
 const NUDGE_AFTER_MS = 30 * 60_000;
 const APP_URL = "https://www.hatchandbloom.co.uk/";
+
+type Sub = { endpoint: string; p256dh: string; auth: string };
+/** Sends to one phone: the iPhone app through Apple, everything else by web push. */
+function deliver(sub: Sub, payload: string, options: { TTL: number; urgency?: "high" }) {
+  if (sub.endpoint.startsWith("apns:")) return sendApns(sub.endpoint.slice(5), payload, options.TTL);
+  return webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, options);
+}
 
 function decode(data: unknown): unknown {
   if (data && typeof data === "object") {
@@ -79,8 +87,8 @@ async function sendTest(req: Request) {
   let sent = 0;
   for (const sub of subs ?? []) {
     try {
-      await webpush.sendNotification(
-        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+      await deliver(
+        sub,
         JSON.stringify({ title: "🌱 Reminders are working", body: "This is how your reminders will look.", url: "#/medication", tag: "test" }),
         { TTL: 600, urgency: "high" },
       );
@@ -510,8 +518,8 @@ Deno.serve(async (req) => {
       });
       for (const sub of (subs ?? []).filter((s) => s.user_id === userId)) {
         try {
-          await webpush.sendNotification(
-            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          await deliver(
+            sub,
             payload,
             { TTL: 60 * 60, urgency: "high" },
           );
@@ -553,7 +561,7 @@ Deno.serve(async (req) => {
         });
         for (const sub of (subs ?? []).filter((s) => modIds.has(s.user_id))) {
           try {
-            await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { TTL: 24 * 60 * 60 });
+            await deliver(sub, payload, { TTL: 24 * 60 * 60 });
             sent++;
           } catch (err) {
             const status = (err as { statusCode?: number }).statusCode;

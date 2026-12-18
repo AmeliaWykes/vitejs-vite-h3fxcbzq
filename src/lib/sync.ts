@@ -1,3 +1,4 @@
+import { NATIVE } from "./native";
 import { useSyncExternalStore } from "react";
 import { createClient, type RealtimeChannel, type Session } from "@supabase/supabase-js";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./supabaseConfig";
@@ -568,6 +569,7 @@ export async function logOut(): Promise<string | null> {
     return "Some of your changes haven't saved online yet. Please connect to the internet, then log out.";
   }
   // Stop reminders reaching this phone for the account that's logging out.
+  if (NATIVE) await import("./nativePush").then((n) => n.nativeTurnOff()).catch(() => {});
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     const sub = await reg?.pushManager.getSubscription();
