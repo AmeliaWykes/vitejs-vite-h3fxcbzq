@@ -8,6 +8,7 @@ import { startTapTargets } from './lib/tapTargets'
 import { seedTogetherDemo } from './lib/together'
 import { seedTimelineDemo } from './lib/timeline'
 import { startTheme } from './lib/theme'
+import { NATIVE } from './lib/native'
 
 if (DEMO) {
   // Sample data only for a pretend log in; a pretend new account starts empty.
@@ -23,7 +24,8 @@ startTheme();
 
 // Pick up new versions of the app: check whenever it's opened, and reload once
 // the new version has taken over (only if an older version was running).
-if (!DEMO && 'serviceWorker' in navigator) {
+// (Not in the iPhone app: its files come inside the app, so updates arrive through the App Store.)
+if (!DEMO && !NATIVE && 'serviceWorker' in navigator) {
   const hadOldVersion = !!navigator.serviceWorker.controller;
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {

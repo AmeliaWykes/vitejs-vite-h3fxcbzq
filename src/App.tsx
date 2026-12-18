@@ -1423,7 +1423,7 @@ export default function App() {
           min-height: 100vh;
           margin: 0 auto;
           /* Room for the bottom navigation (about 90px tall) plus a small gap. */
-          padding: 26px 20px calc(108px + env(safe-area-inset-bottom));
+          padding: calc(26px + env(safe-area-inset-top)) 20px calc(108px + env(safe-area-inset-bottom));
         }
 
         .home-header {

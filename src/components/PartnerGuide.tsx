@@ -136,7 +136,7 @@ const STYLES = `
   .pguide-say strong { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; font-style: normal; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8a7a68; font-family: system-ui, sans-serif; }
   .pguide-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
   .pguide-link { min-height: 40px; padding: 0; border: none; background: transparent; color: #9a5560; font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
-  .pguide-sheet { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; padding: 16px 16px 40px; background: #fbf8f2; }
+  .pguide-sheet { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); background: #fbf8f2; }
   .pguide-sheet__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 640px; margin: 0 auto; }
   .pguide-sheet__top h2 { margin: 0; font-family: "DM Serif Text", Georgia, serif; font-weight: 400; font-size: 1.45rem; color: #33291f; }
   .pguide-close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: none; border-radius: 50%; background: #f1ebe0; color: #4a3f33; cursor: pointer; }

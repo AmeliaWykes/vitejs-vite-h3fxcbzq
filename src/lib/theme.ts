@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { setNativeStatusBar } from "./native";
 
 /**
  * Night mode. Kept per phone (not synced), so Callum's phone can be different.
@@ -30,6 +31,7 @@ function apply() {
   const night = isNight();
   document.documentElement.classList.toggle("night", night);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", night ? DARK_BAR : LIGHT_BAR);
+  setNativeStatusBar(night);
 }
 
 export function setThemeChoice(choice: ThemeChoice) {

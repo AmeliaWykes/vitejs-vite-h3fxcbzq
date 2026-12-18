@@ -1,3 +1,4 @@
+import { NATIVE } from "./native";
 import { procedureKind } from "./treatmentDates";
 
 /**
@@ -66,7 +67,8 @@ export async function addToPhoneCalendar(appts: CalendarAppointment[], name = "a
   const file = new File([text], fileName, { type: "text/calendar" });
   // Phones that can share files (most Android phones) let you pick the calendar app.
   try {
-    if (navigator.canShare?.({ files: [file] }) && !/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    // The iPhone app can't open downloaded files, so it uses the share sheet too.
+    if (navigator.canShare?.({ files: [file] }) && (NATIVE || !/iPhone|iPad|iPod/.test(navigator.userAgent))) {
       await navigator.share({ files: [file], title: "Add to calendar" });
       return;
     }

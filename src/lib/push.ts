@@ -1,10 +1,11 @@
 import { SUPABASE_URL } from "./supabaseConfig";
 import { getSyncState, supabase } from "./sync";
+import { NATIVE } from "./native";
 
 /** Public half of the notification key pair (the private half lives in Supabase secrets). */
 const VAPID_PUBLIC_KEY = "BM0aQITqMXSqd9cV2u7iACXbDTJwP4JQvJzH7LNuYxmS0IiPoCZ2Ci0QgoLhE-dUh3zxu9IIb-dCWYPdyT1Xr9Q";
 
-export type PushStatus = "unsupported" | "needs-install" | "blocked" | "off" | "on";
+export type PushStatus = "unsupported" | "needs-install" | "app-soon" | "blocked" | "off" | "on";
 
 function isIos() {
   return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -39,6 +40,8 @@ async function saveSubscription(sub: PushSubscription) {
 }
 
 export async function getPushStatus(): Promise<PushStatus> {
+  // The iPhone app will use Apple's own notifications (being added next), not web push.
+  if (NATIVE) return "app-soon";
   if (isIos() && !isInstalled()) return "needs-install";
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
     return "unsupported";

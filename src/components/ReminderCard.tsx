@@ -224,6 +224,9 @@ export default function ReminderCard({ onSetUpAccount }: { onSetUpAccount: () =>
           Screen". Open the app from your home screen and switch reminders on here.
         </p>
       )}
+      {sync.session && status === "app-soon" && (
+        <p className="remind-help">Phone reminders are coming to the iPhone app very soon.</p>
+      )}
       {sync.session && status === "blocked" && (
         <p className="remind-help">
           <strong>Notifications are turned off for this app.</strong> On iPhone: Settings → Notifications → Hatch & Bloom →
