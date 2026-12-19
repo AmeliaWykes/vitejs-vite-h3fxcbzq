@@ -3,11 +3,12 @@ import { createPortal } from "react-dom";
 
 /** Where people can contact us about their data. */
 export const CONTACT_EMAIL = "hello@hatchandbloom.co.uk";
-export const POLICY_UPDATED = "16 December 2026";
+export const POLICY_UPDATED = "19 December 2026";
 export const COMPANY = {
   name: "HouseOfTheEmpress Ltd",
   number: "17580697",
   address: "9 Tetbury Road, Manchester, M22 1GW",
+  ico: "ZC329928",
 };
 
 export type InfoKind = "privacy" | "medical" | "terms";
@@ -47,7 +48,8 @@ export function Privacy() {
       <h2>Who we are</h2>
       <p>
         Hatch & Bloom is run by {COMPANY.name}, a company registered in England and Wales (company number {COMPANY.number}),
-        registered office {COMPANY.address}. We're responsible for your information (the "data controller").
+        registered office {COMPANY.address}. We're responsible for your information (the "data controller"), and we're
+        registered with the Information Commissioner's Office (registration number {COMPANY.ico}).
       </p>
 
       <h2>The short version</h2>
